@@ -707,12 +707,35 @@ function genChunk(cx,cz){
   }
   /* Caves: 3D value noise carves winding tunnels and caverns out of
      the stone — never through bedrock, never breaching the surface or
-     a lake bed (the top 4 stone layers always stay). Ore blocks are
-     left standing, so cave walls glitter with exposed minerals. */
+     a lake bed (the top 4 stone layers always stay). Ores follow the
+     SAME carve rule as stone: an ore whose own cell sits inside the
+     cave volume is removed along with the rock around it, while one
+     embedded in the cave wall (noise below the threshold at its own
+     cell) stays put and glitters. Before, only stone was carved, so
+     ores deep inside a cavern were left floating in mid-air. */
   for(x=x0;x<x0+CHUNK;x++) for(z=z0;z<z0+CHUNK;z++){
     h = heights[(x-x0)*CHUNK+(z-z0)];
     for(y=2;y<h-4;y++){
-      if(getB(x,y,z)===STONE && caveNoise(x,y,z)>0.72) world.delete(key(x,y,z));
+      var cb=getB(x,y,z);
+      if((cb===STONE||cb===COAL_ORE||cb===IRON_ORE||cb===DIAMOND_ORE) && caveNoise(x,y,z)>0.72) world.delete(key(x,y,z));
+    }
+  }
+  /* Support sweep, chunk-interior cells only (so all six neighbours
+     are already generated and getB tells the truth): whatever carved
+     around it — cave, chamber, odd border case — an ore with air or
+     water on ALL six sides is floating. Take it out. */
+  var DIRS6=[[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]];
+  for(x=x0+1;x<x0+CHUNK-1;x++) for(z=z0+1;z<z0+CHUNK-1;z++){
+    h = heights[(x-x0)*CHUNK+(z-z0)];
+    for(y=2;y<h-4;y++){
+      var ob=getB(x,y,z);
+      if(ob!==COAL_ORE&&ob!==IRON_ORE&&ob!==DIAMOND_ORE) continue;
+      var supported=false;
+      for(var di=0;di<6;di++){
+        var nb=getB(x+DIRS6[di][0], y+DIRS6[di][1], z+DIRS6[di][2]);
+        if(nb!==AIR && nb!==WATER){ supported=true; break; }
+      }
+      if(!supported) world.delete(key(x,y,z));
     }
   }
   /* Trees whose trunk stands in this chunk; the canopy may spill up to
@@ -1113,6 +1136,7 @@ function makeTexture(type){
   }
   var tex = new THREE.CanvasTexture(c);
   tex.magFilter = THREE.NearestFilter; tex.minFilter = THREE.NearestFilter;
+  if(THREE.SRGBColorSpace) tex.colorSpace = THREE.SRGBColorSpace;   /* painted in sRGB — say so, or the frame washes out */
   return tex;
 }
 /* BoxGeometry face order is [+x,-x,+y,-y,+z,-z]: remap each face's
@@ -1171,6 +1195,7 @@ function mobMat(base, dark, light, seed, patchCol, patches){
   tSpeck(g,0,r,light,4);
   var tex=new THREE.CanvasTexture(c);
   tex.magFilter=THREE.NearestFilter; tex.minFilter=THREE.NearestFilter;
+  if(THREE.SRGBColorSpace) tex.colorSpace = THREE.SRGBColorSpace;
   return new THREE.MeshLambertMaterial({ map:tex });
 }
 var materials = {};
@@ -1215,6 +1240,7 @@ function decoInst(geo, mat, list, yOff, meshes){
     im.setMatrixAt(i, dummy.matrix);
   }
   im.instanceMatrix.needsUpdate=true;
+  im.receiveShadow=true;
   dummy.rotation.set(0,0,0);
   scene.add(im); meshes.push(im);
 }
@@ -1263,6 +1289,8 @@ function buildChunkMesh(cx,cz){
     }
     dummy.rotation.y = 0;
     mesh.instanceMatrix.needsUpdate = true;
+    mesh.castShadow = (+tt!==WATER);   /* water doesn't cast, everything else does */
+    mesh.receiveShadow = true;
     scene.add(mesh); meshes.push(mesh);
   });
   /* Flowers (red/yellow, on little stems) and grass tufts scattered
@@ -1429,17 +1457,149 @@ var mobs = [];
 var AC = null;
 /* ---------- Settings (main menu → Ajustes) ---------- */
 var settings = { sens:1, fov:75, view:2, dayLen:600, sound:true, vol:0.8, invY:false };
-function sfx(freq,dur,type,vol){
+/* ---------- Sound engine ----------
+   Everything is synthesised live — no audio files. On top of the old
+   one-oscillator beep there is now: a master chain with a gentle
+   compressor (so overlapping hits don't clip), pitch glides on every
+   tone (percussive sounds fall, squeals rise), a shared white-noise
+   buffer run through filters for the physical sounds (digging,
+   breaking, footsteps, eating), material-aware dig/break sounds, and
+   a quiet ambient layer: wind over the surface, birds by day,
+   crickets by night and dripping water deep in the caves. */
+var masterOut=null, noiseBuf=null, windGain=null;
+function ensureAudio(){
+  if(!AC){
+    AC = new (window.AudioContext||window.webkitAudioContext)();
+    var comp=AC.createDynamicsCompressor();
+    comp.threshold.value=-18; comp.knee.value=22; comp.ratio.value=8;
+    comp.connect(AC.destination);
+    masterOut=AC.createGain(); masterOut.gain.value=0.9; masterOut.connect(comp);
+    noiseBuf=AC.createBuffer(1, AC.sampleRate*2, AC.sampleRate);
+    var d=noiseBuf.getChannelData(0);
+    for(var i=0;i<d.length;i++) d[i]=Math.random()*2-1;
+    /* Wind: looped noise through a low, slowly breathing lowpass */
+    try{
+      var wsrc=AC.createBufferSource(); wsrc.buffer=noiseBuf; wsrc.loop=true;
+      var wf=AC.createBiquadFilter(); wf.type='lowpass'; wf.frequency.value=300; wf.Q.value=0.4;
+      windGain=AC.createGain(); windGain.gain.value=0;
+      wsrc.connect(wf); wf.connect(windGain); windGain.connect(masterOut);
+      wsrc.start();
+    }catch(e){}
+  }
+  if(AC.state==='suspended') AC.resume();
+  return AC;
+}
+/* One tone with a pitch glide: falls to `slide` Hz if given, else to a
+   fraction of its start (percussive waveforms fall further). A touch
+   of random detune keeps repeated sounds from feeling robotic. */
+function sfx(freq,dur,type,vol,slide){
   if(!settings.sound) return;
   try{
-    if(!AC) AC = new (window.AudioContext||window.webkitAudioContext)();
-    if(AC.state==='suspended') AC.resume();
+    ensureAudio();
+    var t=AC.currentTime;
     var o=AC.createOscillator(), g=AC.createGain();
-    o.type=type||'square'; o.frequency.value=freq;
-    g.gain.setValueAtTime((vol||0.05)*settings.vol, AC.currentTime);
-    g.gain.exponentialRampToValueAtTime(0.001, AC.currentTime+dur);
-    o.connect(g); g.connect(AC.destination); o.start(); o.stop(AC.currentTime+dur);
+    o.type=type||'square';
+    var f=freq*(0.96+Math.random()*0.08);
+    o.frequency.setValueAtTime(f,t);
+    var end = slide ? slide : ((o.type==='sine'||o.type==='triangle') ? f*0.8 : f*0.5);
+    o.frequency.exponentialRampToValueAtTime(Math.max(26,end), t+dur);
+    g.gain.setValueAtTime(0.0001,t);
+    g.gain.exponentialRampToValueAtTime(Math.max(0.0002,(vol||0.05)*settings.vol), t+0.008);
+    g.gain.exponentialRampToValueAtTime(0.0001, t+dur);
+    o.connect(g); g.connect(masterOut); o.start(t); o.stop(t+dur+0.03);
   }catch(e){}
+}
+/* One filtered noise burst — the physical half of the soundscape:
+   scrapes, crunches, thuds and splashes are noise shaped by a filter,
+   not beeps. type: 'bandpass' (default), 'lowpass' or 'highpass'. */
+function nz(dur,vol,freq,type,q){
+  if(!settings.sound) return;
+  try{
+    ensureAudio();
+    var t=AC.currentTime;
+    var src=AC.createBufferSource(); src.buffer=noiseBuf; src.loop=true;
+    src.playbackRate.value=0.85+Math.random()*0.3;
+    var fl=AC.createBiquadFilter(); fl.type=type||'bandpass';
+    fl.frequency.value=(freq||800)*(0.9+Math.random()*0.2); fl.Q.value=q||0.9;
+    var g=AC.createGain();
+    g.gain.setValueAtTime(0.0001,t);
+    g.gain.exponentialRampToValueAtTime(Math.max(0.0002,vol*settings.vol), t+0.006);
+    g.gain.exponentialRampToValueAtTime(0.0001, t+dur);
+    src.connect(fl); fl.connect(g); g.connect(masterOut);
+    src.start(t); src.stop(t+dur+0.03);
+  }catch(e){}
+}
+/* What a block sounds like: soft earth, gritty sand, hard stone,
+   woody knock, rustly leaves, clinky metal. */
+function matClass(t){
+  if(t===GRASS||t===DIRT) return 'earth';
+  if(t===SAND||t===GRAVEL) return 'sand';
+  if(t===LOG||t===PLANKS) return 'wood';
+  if(t===LEAVES) return 'leaf';
+  if(t===FURNACE) return 'metal';
+  return 'stone';
+}
+function sndDig(t){
+  var c=matClass(t);
+  if(c==='earth') nz(0.07,0.10,420,'lowpass');
+  else if(c==='sand') nz(0.08,0.09,1100,'bandpass',0.6);
+  else if(c==='wood'){ nz(0.05,0.08,750,'bandpass',1.4); sfx(190,0.05,'triangle',0.03); }
+  else if(c==='leaf') nz(0.07,0.06,2800,'highpass');
+  else if(c==='metal'){ nz(0.05,0.07,2100,'bandpass',2.5); sfx(620,0.06,'square',0.02); }
+  else { nz(0.05,0.09,1900,'bandpass',1.6); sfx(240,0.04,'triangle',0.025); }   /* stone & ores: pick ticks */
+}
+function sndBreak(t){
+  var c=matClass(t);
+  if(c==='earth'){ nz(0.16,0.13,380,'lowpass'); sfx(95,0.12,'triangle',0.05); }
+  else if(c==='sand'){ nz(0.18,0.11,900,'bandpass',0.5); }
+  else if(c==='wood'){ nz(0.13,0.12,650,'bandpass',1.1); sfx(150,0.11,'triangle',0.06); }
+  else if(c==='leaf'){ nz(0.15,0.08,2400,'highpass'); }
+  else if(c==='metal'){ nz(0.16,0.11,1700,'bandpass',2); sfx(340,0.14,'square',0.035); }
+  else { nz(0.15,0.13,1500,'bandpass',1.1); sfx(110,0.13,'triangle',0.06); }   /* stone crunches and crumbles */
+}
+function sndPlace(){ nz(0.06,0.11,850,'bandpass',1.2); sfx(165,0.07,'triangle',0.05); }
+function sndStep(){
+  var bt=getB(Math.floor(player.pos.x), Math.floor(player.pos.y)-1, Math.floor(player.pos.z));
+  if(bt===WATER){ nz(0.09,0.05,700,'bandpass',0.7); return; }
+  var c=matClass(bt);
+  if(c==='earth') nz(0.055,0.045,400,'lowpass');
+  else if(c==='sand') nz(0.06,0.04,1000,'bandpass',0.6);
+  else if(c==='wood') nz(0.045,0.04,800,'bandpass',1.6);
+  else if(c==='leaf') nz(0.055,0.03,2600,'highpass');
+  else nz(0.045,0.04,1500,'bandpass',1.4);
+}
+function sndHurt(){ sfx(170,0.22,'sawtooth',0.09,55); nz(0.13,0.06,300,'lowpass'); }
+function sndHitMob(){ nz(0.07,0.10,480,'lowpass'); sfx(150,0.07,'triangle',0.05); }
+function sndPickup(){ sfx(660,0.06,'sine',0.05); setTimeout(function(){ sfx(990,0.09,'sine',0.05); },55); }
+function sndEat(){
+  nz(0.07,0.10,430,'lowpass'); 
+  setTimeout(function(){ nz(0.07,0.10,380,'lowpass'); },110);
+  setTimeout(function(){ nz(0.06,0.08,460,'lowpass'); sfx(300,0.09,'sine',0.03,180); },230);
+}
+function sndToolBreak(){ sfx(330,0.28,'square',0.055,65); nz(0.12,0.06,2500,'highpass'); }
+function sndZombieDie(){ sfx(135,0.42,'sawtooth',0.07,42); nz(0.2,0.04,350,'lowpass'); }
+function sndPigDie(){ sfx(480,0.3,'square',0.045,940); setTimeout(function(){ sfx(700,0.16,'square',0.03,380); },120); }
+function sndRoar(){ sfx(64,0.75,'sawtooth',0.12,38); nz(0.55,0.08,210,'lowpass'); setTimeout(function(){ sfx(82,0.5,'sawtooth',0.07,45); },180); }
+function sndFanfare(){ sfx(523,0.14,'sine',0.06); setTimeout(function(){ sfx(659,0.14,'sine',0.06); },110); setTimeout(function(){ sfx(784,0.26,'sine',0.07); },220); }
+/* ---------- Ambience ---------- */
+var ambT=0;
+function sndBird(){ var f=2300+Math.random()*1000; sfx(f,0.09,'sine',0.016,f*1.3); setTimeout(function(){ sfx(f*1.08,0.07,'sine',0.012,f*0.9); },115); }
+function sndCricket(){ sfx(4300,0.045,'sine',0.009); setTimeout(function(){ sfx(4300,0.045,'sine',0.009); },75); setTimeout(function(){ sfx(4300,0.06,'sine',0.008); },150); }
+function sndDrip(){ sfx(1250,0.1,'sine',0.02,300); setTimeout(function(){ sfx(1250,0.09,'sine',0.008,300); },210); }
+function updateAmbience(dt){
+  if(!AC) return;
+  if(windGain){
+    var target=0;
+    if(settings.sound && playing && !player.dead)
+      target = player.pos.y>13 ? 0.011+Math.sin(performance.now()*0.00021)*0.005+Math.sin(performance.now()*0.0013)*0.002 : 0.0035;
+    try{ windGain.gain.setTargetAtTime(target*settings.vol, AC.currentTime, 0.7); }catch(e){}
+  }
+  if(!settings.sound || !playing || paused || player.dead) return;
+  ambT-=dt; if(ambT>0) return; ambT=0.45;
+  var r=Math.random();
+  if(player.pos.y<=12){ if(r<0.07) sndDrip(); }              /* deep in the mines: water drips */
+  else if(isNight()){ if(r<0.11) sndCricket(); }             /* night: crickets */
+  else if(r<0.08) sndBird();                                 /* day: the odd bird */
 }
 function toast(msg,ms){
   var t=$('toast'); t.textContent=msg; t.style.display='block';
@@ -1579,7 +1739,7 @@ function wearTool(n){
   var it=ITEMS[s.type]; if(!it || !it.tool) return;
   if(s.dur===undefined) s.dur=it.dur;
   s.dur-=n;
-  if(s.dur<=0){ slots[sel]=null; sfx(200,0.2,'sawtooth',0.07); toast('🔨 Tu '+it.name.toLowerCase()+' se rompió.'); }
+  if(s.dur<=0){ slots[sel]=null; sndToolBreak(); toast('🔨 Tu '+it.name.toLowerCase()+' se rompió.'); }
   updateCounts();
 }
 function tryAttackMob(){
@@ -1599,7 +1759,7 @@ function tryAttackMob(){
     var dmg = (hitIt && hitIt.kind==='sword') ? hitIt.dmg : 2;   /* the sword must be in your hand, like Minecraft */
     wearTool(1);
     best.hp-=dmg; best.flash=0.15; best.knock=dir.clone().multiplyScalar(best.boss?0.7:4);
-    sfx(180,0.08,'square',0.06);
+    sndHitMob();
     if(best.hp<=0) killMob(best);
     return true;
   }
@@ -1617,7 +1777,7 @@ function updateMining(dt){
   mining.prog += mineSpeed(hit.type)*dt;
   $('mineWrap').style.display='block';
   $('mineBar').style.width=Math.min(100,mining.prog*100)+'%';
-  if(Math.random()<dt*6) sfx(120+Math.random()*60,0.04,'square',0.03);
+  if(Math.random()<dt*7) sndDig(hit.type);
   if(mining.prog>=1){
     var drop=def.drop;
     var heldIt=ITEMS[heldType()];
@@ -1633,9 +1793,7 @@ function updateMining(dt){
        Minecraft — walk over it to pick it up. */
     if(hit.type===LEAVES && Math.random()<0.16){ spawnDrop(APPLE,1, hit.x+0.5, hit.y+0.7, hit.z+0.5, (Math.random()-0.5)*2, 3.4, (Math.random()-0.5)*2); toast('¡Una manzana cayó de las hojas! 🍎'); }
     else if(drop){ spawnDrop(drop,1, hit.x+0.5, hit.y+0.7, hit.z+0.5, (Math.random()-0.5)*2, 3.4, (Math.random()-0.5)*2); }
-    if(hit.type===GRASS||hit.type===DIRT) sfx(90,0.1,'triangle',0.07);
-    else if(hit.type===STONE) sfx(70,0.12,'triangle',0.08);
-    else sfx(140,0.08,'triangle',0.06);
+    sndBreak(hit.type);
     mining=null; $('mineWrap').style.display='none';
     updateCounts(); checkObjective();
   }
@@ -1667,7 +1825,7 @@ function placeBlock(){
   }
   consumeSelected(1); rebuildChunksNearBlock(x,z);
   startArmSwing();
-  sfx(220,0.05,'square',0.05);
+  sndPlace();
 }
 function useItem(){
   var s=slots[sel]; if(!s) return;
@@ -1675,7 +1833,7 @@ function useItem(){
   if(ITEMS[t] && ITEMS[t].food){
     if(player.hunger>=20){ toast('Ya estás lleno.'); return; }
     consumeSelected(1); player.hunger=Math.min(20,player.hunger+ITEMS[t].food);
-    sfx(500,0.12,'sine',0.07); setTimeout(function(){ sfx(650,0.1,'sine',0.06); },110);
+    sndEat();
     renderMeters(); checkObjective();
   }
 }
@@ -1813,6 +1971,7 @@ function spawnMob(kind){
   genChunk(chunkOf(x),chunkOf(z));
   var y=groundY(x,z);
   var mesh=makeMobMesh(kind); scene.add(mesh);
+  mesh.traverse(function(o){ if(o.isMesh) o.castShadow=true; });
   mobs.push({ kind:kind, mesh:mesh, pos:{x:x+0.5,y:y,z:z+0.5}, hp:kind==='zombie'?12:8, dead:false, dying:false, deathT:0, tipDir:1, atkT:0, flash:0, knock:null, wander:Math.random()*7, wy:0, animOff:Math.random()*10 });
 }
 /* Death is an animation now, not a vanishing act: killMob only STARTS
@@ -1841,13 +2000,13 @@ function killMob(m){
       spawnDrop(APPLE,2, m.pos.x, m.pos.y+0.7, m.pos.z, (Math.random()-0.5)*2, 3.4, (Math.random()-0.5)*2);
       toast('🧹 ¡Bruja de la Niebla derrotada! El pantano respira de nuevo.');
     }
-    sfx(520,0.3,'sine',0.08);
+    sndFanfare();
   }
   else if(m.kind==='pig'){
     spawnDrop(MEAT, Math.random()<0.35?2:1, m.pos.x, m.pos.y+0.6, m.pos.z, (Math.random()-0.5)*2, 3.2, (Math.random()-0.5)*2);
-    toast('El cerdo soltó carne 🍖'); sfx(300,0.15,'sine',0.06);
+    toast('El cerdo soltó carne 🍖'); sndPigDie();
   }
-  else { toast('¡Zombi derrotado!'); sfx(120,0.2,'sawtooth',0.05); }
+  else { toast('¡Zombi derrotado!'); sndZombieDie(); }
 }
 function clearMobs(){
   for(var i=0;i<mobs.length;i++) scene.remove(mobs[i].mesh); mobs=[];
@@ -1872,7 +2031,7 @@ function dropMaterial(t){
   if(!dropItemMats[t]){
     var c=document.createElement('canvas'); c.width=c.height=16;
     drawItemIcon(c.getContext('2d'), t);
-    var tex=new THREE.CanvasTexture(c); tex.magFilter=THREE.NearestFilter; tex.minFilter=THREE.NearestFilter;
+    var tex=new THREE.CanvasTexture(c); tex.magFilter=THREE.NearestFilter; tex.minFilter=THREE.NearestFilter; if(THREE.SRGBColorSpace) tex.colorSpace=THREE.SRGBColorSpace;
     /* The icon canvas is mostly transparent (only the apple/meat/etc.
        drawing is painted). Without transparent + alphaTest the box
        rendered that transparency as solid black — a black box with
@@ -1930,7 +2089,7 @@ function updateDrops(dt){
     var dist=Math.sqrt(dx*dx+dy*dy+dz*dz);
     if(d.t>0.4 && dist<0.85 && !player.dead){
       var left=pickupDrop(d);
-      if(left<=0){ scene.remove(d.mesh); drops.splice(i,1); sfx(760,0.07,'sine',0.06); updateCounts(); checkObjective(); continue; }
+      if(left<=0){ scene.remove(d.mesh); drops.splice(i,1); sndPickup(); updateCounts(); checkObjective(); continue; }
       d.count=left; toast('¡Inventario lleno!');
     }
     var inWater = getB(Math.floor(d.pos.x), Math.floor(d.pos.y), Math.floor(d.pos.z))===WATER;
@@ -1989,7 +2148,7 @@ function damagePlayer(dmg){
   hurtT=0.4; setPlayerFlash(true);   /* the model flinches and flashes red in third person */
   $('dmgFlash').style.opacity='1';
   setTimeout(function(){ $('dmgFlash').style.opacity='0'; },140);
-  sfx(90,0.15,'sawtooth',0.07);
+  sndHurt();
   renderMeters();
   if(player.hp<=0) die();
 }
@@ -2411,10 +2570,11 @@ function spawnBoss(kind){
     pos={x:wx+0.5, y:groundY(wx,wz), z:wz+0.5};
   }
   var mesh=makeBossMesh(kind); scene.add(mesh);
+  mesh.traverse(function(o){ if(o.isMesh) o.castShadow=true; });
   var hp = kind==='golem'?80 : kind==='king'?55 : 38;
   mobs.push({ kind:kind, boss:true, mesh:mesh, pos:pos, hp:hp, maxHp:hp, dead:false, dying:false, deathT:0, tipDir:1, atkT:0, flash:0, knock:null, wander:2, wy:0, animOff:Math.random()*10, castT:1.5, summonT:6 });
   toast(BOSS_NAMES[kind]+(kind==='golem'?' despierta en su cámara…':kind==='king'?' se levanta de su trono…':' aparece entre la niebla…'), 3400);
-  sfx(70,0.5,'sawtooth',0.09);
+  sndRoar();
   showBossBar(kind);
 }
 var bossCheckT=0;
@@ -2915,7 +3075,7 @@ var CAMERA_MODES=['Primera persona','Tercera persona (detrás)','Tercera persona
 var skinImg=null, skinScaleF=1, skinNameCurrent='Steve';
 var playerGroup=null, headGroup=null, armRGroup=null, armLGroup=null, legRGroup=null, legLGroup=null;
 var fpGroup=null, heldMesh3=null, heldMeshFP=null, heldShown=-1;
-var walkPhase=0, animMove=0;
+var walkPhase=0, animMove=0, lastStepIdx=0;
 var SKPX=1.8/32;   /* one skin pixel in blocks: the model is exactly 1.8 tall */
 var SKIN_REG={
   head:{top:[8,0,8,8],bottom:[16,0,8,8],right:[0,8,8,8],front:[8,8,8,8],left:[16,8,8,8],back:[24,8,8,8]},
@@ -2937,7 +3097,7 @@ function skinTex(reg){
   c.width=Math.max(1,Math.round(reg[2]*s)); c.height=Math.max(1,Math.round(reg[3]*s));
   var g=c.getContext('2d'); g.imageSmoothingEnabled=false;
   g.drawImage(skinImg, reg[0]*s, reg[1]*s, reg[2]*s, reg[3]*s, 0, 0, c.width, c.height);
-  var t=new THREE.CanvasTexture(c); t.magFilter=THREE.NearestFilter; t.minFilter=THREE.NearestFilter;
+  var t=new THREE.CanvasTexture(c); t.magFilter=THREE.NearestFilter; t.minFilter=THREE.NearestFilter; if(THREE.SRGBColorSpace) t.colorSpace=THREE.SRGBColorSpace;
   return t;
 }
 /* BoxGeometry material order is [+x,-x,+y,-y,+z,-z]; with the front
@@ -2989,6 +3149,7 @@ function buildPlayerMesh(){
   heldMesh3.userData.plainGeo=heldMesh3.geometry; heldMesh3.userData.atlasGeo=atlasBoxGeo(0.17); heldMesh3.userData.furnaceGeo=furnaceBoxGeo(0.17);
   heldMesh3.position.set(0,-12*SKPX-0.02,3*SKPX); heldMesh3.visible=false; armRGroup.add(heldMesh3);
   playerGroup.visible=false;
+  playerGroup.traverse(function(o){ if(o.isMesh) o.castShadow=true; });   /* your body casts a shadow in third person */
   scene.add(playerGroup);
   /* First-person arm: your own skinned right arm, bottom-right */
   fpGroup=new THREE.Group();
@@ -3145,6 +3306,11 @@ function updateCameraAndPlayer(dt){
   if(hurtT>0){ hurtT-=dt; if(hurtT<=0) setPlayerFlash(false); }
   var speedF = Math.min(1, moveSpeed/4.4);                    /* 0 still · ~0.7 walking · 1 sprinting */
   if(active && moveSpeed>0.25) walkPhase += dt*(2.6+moveSpeed*1.5);
+  /* Footsteps: one soft tap per half-stride, voiced by the block
+     under your feet (grass crunches, stone clicks, sand scuffs). */
+  var stepIdx=Math.floor(walkPhase/Math.PI);
+  if(active && player.onGround && moveSpeed>0.25){ if(stepIdx!==lastStepIdx) sndStep(); }
+  lastStepIdx=stepIdx;
   var sw = Math.sin(walkPhase)*(0.25+0.6*speedF);             /* the stride itself grows with speed */
   var breathe = Math.sin(tNow*1.8)*0.045;
   var striking = mineBtnHeld && active;
@@ -3268,6 +3434,7 @@ function loop(ts){
     clockT+=dt; if(clockT>0.25){ clockT=0; updateClock(); updateLockHint(); }
   }
   updateCameraAndPlayer(dt);
+  updateAmbience(dt);
   updateSky();
   renderer.render(scene,camera);
 }
@@ -3279,11 +3446,38 @@ function initThree(){
   scene.fog=new THREE.Fog(0x87ceeb, 26, 60);
   camera=new THREE.PerspectiveCamera(75, window.innerWidth/window.innerHeight, 0.1, 300);
   scene.add(camera);   /* so the first-person arm attached to the camera renders */
-  renderer=new THREE.WebGLRenderer({ antialias:false, powerPreference:'high-performance' });
+  renderer=new THREE.WebGLRenderer({ antialias:true, powerPreference:'high-performance' });
   renderer.setSize(window.innerWidth,window.innerHeight);
   renderer.setPixelRatio(Math.min(2,window.devicePixelRatio||1));
+  /* Colour pipeline: canvas textures are sRGB artwork — declare them
+     as such (block/skin/mob textures do) and let an ACES filmic curve
+     grade the frame, so colours read rich instead of washed-out and
+     highlights roll off instead of clipping to white. */
+  if('outputColorSpace' in renderer && THREE.SRGBColorSpace) renderer.outputColorSpace=THREE.SRGBColorSpace;
+  renderer.toneMapping=THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure=1.12;
+  /* Real-time shadows from the sun/moon light: a tight orthographic
+     frustum rides on the player (updateSky already parks the light
+     relative to them), so trees, cliffs, mobs and the player cast
+     soft shadows across the terrain. Software renderers (SwiftShader
+     and friends) can't afford the extra scene pass, so on those the
+     shadow pass switches itself off and the rest of the new colour
+     pipeline still applies. */
+  var glCtx=renderer.getContext();
+  var dbgInfo=glCtx.getExtension('WEBGL_debug_renderer_info');
+  var gpuName=dbgInfo?String(glCtx.getParameter(dbgInfo.UNMASKED_RENDERER_WEBGL)):'';
+  var softwareGL=/swiftshader|llvmpipe/i.test(gpuName);
+  renderer.shadowMap.enabled=!softwareGL;
+  renderer.shadowMap.type=THREE.PCFSoftShadowMap;
   $('game').appendChild(renderer.domElement);
   sunLight=new THREE.DirectionalLight(0xffffff,1.1); scene.add(sunLight); scene.add(sunLight.target);
+  sunLight.castShadow=!softwareGL;
+  sunLight.shadow.mapSize.set(1024,1024);
+  sunLight.shadow.camera.left=-46; sunLight.shadow.camera.right=46;
+  sunLight.shadow.camera.top=46; sunLight.shadow.camera.bottom=-46;
+  sunLight.shadow.camera.near=1; sunLight.shadow.camera.far=200;
+  sunLight.shadow.camera.updateProjectionMatrix();
+  sunLight.shadow.bias=-0.0004; sunLight.shadow.normalBias=0.6;
   ambLight=new THREE.AmbientLight(0xffffff,0.55); scene.add(ambLight);
   hemiLight=new THREE.HemisphereLight(0xbfd9ff,0x54503a,0.6); scene.add(hemiLight);
   buildMaterials(); buildClouds(); buildSkyBodies(); makeHighlight();
