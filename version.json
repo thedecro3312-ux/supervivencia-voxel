@@ -4,9 +4,9 @@
   "appVersionCode": 2,
   "windowsVersionCode": 2,
   "windowsVersion": "1.1.0",
-  "gameVersion": "1.3.4",
+  "gameVersion": "1.3.5",
   "gameUrl": "https://thedecro3312-ux.github.io/supervivencia-voxel/",
   "apkUrl": "https://thedecro3312-ux.github.io/supervivencia-voxel/SUPERVIVENCIA-VOXEL-v1.1.0.apk",
   "setupUrl": "https://thedecro3312-ux.github.io/supervivencia-voxel/SUPERVIVENCIA-VOXEL-Setup-v1.1.0.exe",
-  "notes": "v1.3.4 del juego: código de guardado para recuperar mundos en la app de Windows, guardado al cerrar mejorado, y crafteo estilo Minecraft 3x3 con 27 recetas."
+  "notes": "v1.3.5 del juego: arena y grava con gravedad, agua que fluye y se seca, antorchas y horno con luz real, y texturas pulidas."
 }
