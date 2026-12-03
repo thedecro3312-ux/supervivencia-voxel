@@ -25,7 +25,7 @@
    responde (sin conexión), las llamadas fallan y el juego sigue en
    modo "solo esta sesión", como ya hacía la versión con servidor. */
 var firebaseConfig = {
-  apiKey: "AIzaSyB8IrL86A9IyDhBQcPpqYVUWMKhDwZ3jMo",
+  apiKey: "AIzaSyBKbc_r74_4WgUfaSpkA8T03-owE-Nhu8U",
   authDomain: "duelo-neural.firebaseapp.com",
   databaseURL: "https://duelo-neural-default-rtdb.firebaseio.com",
   projectId: "duelo-neural",
@@ -36,7 +36,7 @@ var firebaseConfig = {
 var FBDB = null, fbUid = null, fbReadyP = null, fbProfileCode = null;
 function fbReady(){
   if(fbReadyP) return fbReadyP;
-  fbReadyP = new Promise(function(resolve, reject){
+  var p = new Promise(function(resolve, reject){
     if(typeof firebase === 'undefined'){ reject(new Error('firebase no cargó')); return; }
     try{
       if(!firebase.apps.length) firebase.initializeApp(firebaseConfig);
@@ -49,7 +49,15 @@ function fbReady(){
       setTimeout(function(){ if(!done){ done = true; reject(new Error('firebase tardó demasiado')); } }, 15000);
     }catch(e){ reject(e); }
   });
-  return fbReadyP;
+  fbReadyP = p;
+  /* A rejected attempt must NOT be cached: the old code kept the
+     failed promise forever, so after a single auth/network failure
+     every retry (the world list, the save code, «🌐 Sala») failed
+     instantly with the same stale error until the page was
+     reloaded. Clearing the cache on rejection lets the next call
+     try the sign-in again for real. */
+  p.catch(function(){ if(fbReadyP === p) fbReadyP = null; });
+  return p;
 }
 function fbWorldsRef(){ return FBDB.ref('voxelSaves/' + fbUid + '/worlds'); }
 function fbProfileRef(){ return FBDB.ref('voxelSaves/' + fbUid + '/profile'); }
