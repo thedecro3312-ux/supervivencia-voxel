@@ -418,7 +418,7 @@ var api = {
 <p>Un mundo de bloques <b>infinito</b>, como en Minecraft: el terreno se va creando por trozos (chunks) conforme avanzas, así que puedes caminar en cualquier dirección sin llegar nunca a un borde. <b>Pica</b> árboles y piedra, <b>craftea</b> herramientas, <b>construye</b> tu refugio y <b>sobrevive</b> la noche: cuando oscurece salen los zombis.</p>
     <p>Lo que picas y lo que sueltan los animales <b>cae al suelo como objetos</b>: flotan, giran y se te acercan cuando pasas cerca — camina sobre ellos para recogerlos. Los prados tienen flores, hierba alta y parches de grava.</p>
     <p>Come manzanas y carne de cerdo para no morir de hambre. Cada día que amanece vivo, cuenta.</p>
-    <p><b>⛏ Cuevas y minerales:</b> el mundo es profundo. Baja picando y encontrarás cuevas con <b>carbón</b> (pico de madera), <b>hierro</b> (hace falta pico de piedra) y <b>diamantes</b> en lo más hondo (hace falta pico de hierro). Las herramientas <b>se gastan</b>: madera 59 usos, piedra 131, hierro 250. Craftea un <b>horno</b> con 8 piedras, colócalo, ábrelo con clic derecho y funde el hierro en bruto con carbón.</p>
+    <p><b>⛏ Cuevas y minerales:</b> el mundo es profundo. Baja picando y encontrarás cuevas con <b>carbón</b> (pico de madera), <b>hierro</b> (hace falta pico de piedra) y <b>diamantes</b> en lo más hondo (hace falta pico de hierro). Las cuevas ahora son <b>más grandes</b>: túneles más anchos y altos, y de vez en cuando <b>cavernas enormes</b>, salas subterráneas de decenas de bloques donde cabes de pie y hasta puedes construir. Las herramientas <b>se gastan</b>: madera 59 usos, piedra 131, hierro 250. Craftea un <b>horno</b> con 8 piedras, colócalo, ábrelo con clic derecho y funde el hierro en bruto con carbón.</p>
     <p><b>🏖 Física de verdad:</b> la <b>arena</b> y la <b>grava tienen gravedad</b> — quita el bloque que las sostiene y caen (y se hunden despacio si caen al agua). El <b>agua fluye como agua</b>: si picas la orilla de un lago, el agua se derrama cuesta abajo, se extiende perdiendo fuerza y, si tapas su origen, lo derramado <b>se seca</b>.</p>
     <p><b>🔦 Luz de verdad:</b> las <b>antorchas</b> (carbón sobre un palo, ×4) alumbran el mundo a su alrededor, también llevadas en la mano, y un <b>horno encendido</b> baña lo que le rodea en luz de fuego mientras funde. De noche y en las cuevas se nota muchísimo.</p>
     <p><b>👑 Los tres jefes:</b> no salen de noche; cada uno guarda su zona. El <b>Rey Zombi</b> espera en un cementerio de ruinas abandonadas, la <b>Bruja de la Niebla</b> en el pantano de niebla, y el <b>Golem de Obsidiana</b> en una cámara de obsidiana en las cuevas más profundas. Las tres zonas están lejos del punto de inicio: explora para encontrarlas. Si derrotas a un jefe, no vuelve jamás a ese mundo.</p>
@@ -436,7 +436,7 @@ var api = {
       <b>🎨 Skin</b><span>Botón «Skin»: elige una skin incluida o sube la tuya de Minecraft (PNG 64×64 o clásica 64×32). Tu personaje se ve en tercera persona y tu brazo en primera</span>
       <b>⛏ Picos</b><span>Madera → piedra → hierro: cada nivel pica más rápido, dura más y desbloquea un mineral nuevo (carbón → hierro → diamante y obsidiana)</span>
       <b>🔥 Horno</b><span>Clic derecho sobre un horno colocado para abrirlo: hierro en bruto arriba, combustible (carbón, troncos, tablas, palos) abajo, lingotes a la derecha. Mientras arde, el horno alumbra a su alrededor</span>
-      <b>🔦 Antorcha</b><span>Se craftea con carbón sobre un palo (salen 4). Colócala como un bloque para alumbrar tu refugio y las cuevas; si la llevas elegida en la barra, alumbra a tu alrededor mientras caminas</span>
+      <b>🔦 Antorcha</b><span>Se craftea con carbón sobre un palo (salen 4). Es un poste 3D sólido con su llama, con volumen de verdad: se ve como objeto desde todos los ángulos, no es un dibujo plano. Ocupa solo el centro de su casilla, así que no tapa el paso ni vuelve invisible el muro de detrás. Colócala para alumbrar tu refugio y las cuevas; si la llevas elegida en la barra, alumbra a tu alrededor mientras caminas</span>
       <b>💧 Agua y arena</b><span>El agua fluye: cae, se extiende hasta 7 bloques perdiendo nivel y se seca si le cortas el origen. La arena y la grava caen si les quitas el apoyo</span>
       <b>C</b><span>Abrir el crafteo: cuadrícula 3×3 como en Minecraft — coloca los materiales con la forma del objeto (el libro de recetas te enseña cada forma y el botón «Poner» los coloca por ti). Hay palas, herramientas de diamante, bloques de carbón, hierro y diamante, ladrillos de piedra y una mesa de crafteo colocable que abre esta misma pantalla</span>
       <b>En celular</b><span>Joystick para moverte, arrastra para mirar y usa los botones PICAR / PONER / SALTAR / USAR</span>
@@ -765,8 +765,17 @@ function oreAt(x,y,z,h){
 }
 /* 3D value noise for cave carving: trilinear-interpolated hash cells,
    stretched vertically so tunnels run longer than they are tall. */
-function caveNoise(x,y,z){
-  var s=0.13, sy=0.21;
+function caveNoise(x,y,z){ return caveNoiseS(x,y,z,0.105,0.16); }
+function cavernNoise(x,y,z){ return caveNoiseS(x,y,z,0.04,0.06); }
+/* A cell is cave when EITHER field carves it:
+   - the tunnel field (wider and taller than before: its cells grew
+     from ~8×5 blocks to ~10×6, and the threshold dropped, so the
+     winding tunnels are roomy instead of worm-holes), or
+   - the cavern field, a much lower frequency, which opens up huge
+     chambers tens of blocks wide and several blocks tall wherever
+     its value peaks — the big caves you can stand in and build in. */
+function isCaveCell(x,y,z){ return caveNoise(x,y,z)>0.70 || cavernNoise(x,y,z)>0.79; }
+function caveNoiseS(x,y,z,s,sy){
   var xi=Math.floor(x*s), yi=Math.floor(y*sy), zi=Math.floor(z*s);
   var xf=x*s-xi, yf=y*sy-yi, zf=z*s-zi;
   var u=xf*xf*(3-2*xf), v=yf*yf*(3-2*yf), w=zf*zf*(3-2*zf);
@@ -798,19 +807,21 @@ function genChunk(cx,cz){
     setGen(x,h,z, beach ? SAND : (gravelPatch ? GRAVEL : GRASS));
     if(h<WATER_Y){ for(y=h+1;y<=WATER_Y;y++) setGen(x,y,z,WATER); }
   }
-  /* Caves: 3D value noise carves winding tunnels and caverns out of
-     the stone — never through bedrock, never breaching the surface or
-     a lake bed (the top 4 stone layers always stay). Ores follow the
-     SAME carve rule as stone: an ore whose own cell sits inside the
-     cave volume is removed along with the rock around it, while one
-     embedded in the cave wall (noise below the threshold at its own
-     cell) stays put and glitters. Before, only stone was carved, so
-     ores deep inside a cavern were left floating in mid-air. */
+  /* Caves: two 3D noise fields carve the underground — winding
+     tunnels (now wider and taller) plus huge caverns where the
+     low-frequency field peaks — never through bedrock, never
+     breaching the surface or a lake bed (the top 4 stone layers
+     always stay). Ores follow the SAME carve rule as stone: an ore
+     whose own cell sits inside the cave volume is removed along
+     with the rock around it, while one embedded in the cave wall
+     (noise below the threshold at its own cell) stays put and
+     glitters. Before, only stone was carved, so ores deep inside a
+     cavern were left floating in mid-air. */
   for(x=x0;x<x0+CHUNK;x++) for(z=z0;z<z0+CHUNK;z++){
     h = heights[(x-x0)*CHUNK+(z-z0)];
     for(y=2;y<h-4;y++){
       var cb=getB(x,y,z);
-      if((cb===STONE||cb===COAL_ORE||cb===IRON_ORE||cb===DIAMOND_ORE) && caveNoise(x,y,z)>0.72) world.delete(key(x,y,z));
+      if((cb===STONE||cb===COAL_ORE||cb===IRON_ORE||cb===DIAMOND_ORE) && isCaveCell(x,y,z)) world.delete(key(x,y,z));
     }
   }
   /* Support sweep, chunk-interior cells only (so all six neighbours
@@ -1148,10 +1159,12 @@ function paintWaterTex(g,ox,r){
   tSpeck(g,ox,r,'#dcefff',3);   /* the brightest glints */
   tSpeck(g,ox,r,'#2a5aa0',5);
 }
-/* Torch: mostly transparent (the material's alphaTest cuts it out,
-   like leaves) — a slim wooden stick in the middle columns with bark
-   shading, a wrapped head and a bright teardrop flame on top. The
-   emissive map makes the flame end glow even before its light lands. */
+/* Torch painting: a slim wooden stick in the middle columns with bark
+   shading, a wrapped head and a bright teardrop flame on top. This
+   canvas is the inventory icon AND the colour source of the solid 3D
+   torch: its boxes sample these texels (stick strip, wrap band, flame
+   colours — see torchSolidGeo), and as the emissive map it makes the
+   flame end glow even before its light lands. */
 function paintTorch(g,ox,r){
   g.clearRect(ox,0,16,16);
   var y;
@@ -1360,12 +1373,86 @@ function furnaceBoxGeo(size){
   return geo;
 }
 var atlasUnitGeo=null, dropAtlasGeo=null, furnaceUnitGeo=null, dropFurnaceGeo=null, torchUnitGeo=null;
+/* Merges several BufferGeometries (position/normal/uv + index) into
+   one, so a multi-plane shape can still be drawn by a single
+   InstancedMesh. */
+function mergePlaneGeos(geos){
+  var pos=[], nor=[], uvA=[], idx=[], off=0, gi, i;
+  for(gi=0;gi<geos.length;gi++){
+    var g=geos[gi], p=g.attributes.position, n=g.attributes.normal, u=g.attributes.uv, ix=g.index;
+    for(i=0;i<p.count;i++){ pos.push(p.getX(i),p.getY(i),p.getZ(i)); nor.push(n.getX(i),n.getY(i),n.getZ(i)); uvA.push(u.getX(i),u.getY(i)); }
+    for(i=0;i<ix.count;i++) idx.push(ix.getX(i)+off);
+    off+=p.count;
+  }
+  var geo=new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.Float32BufferAttribute(pos,3));
+  geo.setAttribute('normal', new THREE.Float32BufferAttribute(nor,3));
+  geo.setAttribute('uv', new THREE.Float32BufferAttribute(uvA,2));
+  geo.setIndex(idx);
+  return geo;
+}
+/* The torch is a REAL 3D object with volume, not a picture: a slim
+   wooden post, a slightly wider wrapped head and a stepped flame
+   built from three nested boxes (orange shell, gold body, white-hot
+   core), merged into one geometry. It reads as a solid object from
+   every angle — front, back, sides and above — because it IS one.
+   It still is not a full block: it occupies only the middle of its
+   cell, never collides (see isSolid) and never counts as cover for
+   the block behind it (see cellCovers), so the wall stays visible.
+   Each box samples its colours from the painted torch texture: the
+   post's sides read the stick strip (bark shading and knots), the
+   head reads the wrap band, and each flame box takes one solid flame
+   texel. UV space below is the 16x16 canvas: u = col/16, and v grows
+   upward from the canvas bottom (CanvasTexture flipY), so canvas row
+   r occupies v in [1-(r+1)/16, 1-r/16]. Rects are inset a fraction of
+   a texel so a face never bleeds into a neighbour texel. */
+function torchUvRect(c0,rTop,c1,rBot){
+  var inset=0.15;
+  return [ (c0+inset)/16, 1-(rBot+1-inset)/16, (c1+1-inset)/16, 1-(rTop+inset)/16 ];
+}
+function torchTexelRect(col,row){ return torchUvRect(col,row,col,row); }
+/* One box of the torch: side faces sample `side`, top face `top`,
+   bottom face `bot` (BoxGeometry face order [+x,-x,+y,-y,+z,-z]),
+   then the box is centred at height cy in cell-local space. */
+function torchBox(w,h,d,cy,side,top,bot){
+  var geo=new THREE.BoxGeometry(w,h,d);
+  var uv=geo.attributes.uv, rects=[side,side,top,bot,side,side], f, i;
+  for(f=0;f<6;f++) for(i=0;i<4;i++){
+    var k=f*4+i, rc=rects[f];
+    uv.setXY(k, rc[0]+uv.getX(k)*(rc[2]-rc[0]), rc[1]+uv.getY(k)*(rc[3]-rc[1]));
+  }
+  uv.needsUpdate=true;
+  geo.translate(0,cy,0);
+  return geo;
+}
+function torchSolidGeo(){
+  var parts=[
+    /* Post: the painted stick, cols 7-8, rows 7-15 of the texture */
+    torchBox(0.13,0.56,0.13, -0.22, torchUvRect(7,7,8,15), torchTexelRect(8,7), torchTexelRect(8,15)),
+    /* Wrapped head: the darker band, cols 6-9, rows 5-7 */
+    torchBox(0.20,0.15,0.20,  0.135, torchUvRect(6,5,9,7), torchTexelRect(7,5), torchTexelRect(7,7)),
+    /* Flame, three stepped boxes: orange shell, gold body, hot core */
+    torchBox(0.16,0.17,0.16,  0.295, torchTexelRect(6,3), torchTexelRect(6,3), torchTexelRect(6,3)),
+    torchBox(0.105,0.14,0.105, 0.41, torchTexelRect(7,2), torchTexelRect(7,2), torchTexelRect(7,2)),
+    torchBox(0.055,0.09,0.055, 0.445, torchTexelRect(7,4), torchTexelRect(7,4), torchTexelRect(7,4))
+  ];
+  return mergePlaneGeos(parts);
+}
+/* Scaled copies of the same solid torch for the dropped item and for
+   the in-hand model, so the torch looks like the same 3D object
+   everywhere: placed, dropped and held. */
+var dropTorchGeo=null, heldTorchGeo=null;
+function torchDropGeo(){
+  if(!dropTorchGeo){ dropTorchGeo=torchSolidGeo(); dropTorchGeo.scale(0.55,0.55,0.55); dropTorchGeo.translate(0,0.10,0); }
+  return dropTorchGeo;
+}
+function torchHeldGeo(){
+  if(!heldTorchGeo){ heldTorchGeo=torchSolidGeo(); heldTorchGeo.scale(0.36,0.36,0.36); }
+  return heldTorchGeo;
+}
 function blockGeo(t){
   if(t===TORCH){
-    /* A slim post, not a full cube: the painted texture's transparent
-       margins are cut away by alphaTest, leaving stick + flame. It
-       stands 0.78 tall, planted on the cell's floor. */
-    if(!torchUnitGeo){ torchUnitGeo = new THREE.BoxGeometry(0.55,0.78,0.55); torchUnitGeo.translate(0,-0.11,0); }
+    if(!torchUnitGeo) torchUnitGeo = torchSolidGeo();
     return torchUnitGeo;
   }
   if(BLOCKS[t] && BLOCKS[t].atlas4){
@@ -1401,11 +1488,14 @@ function buildMaterials(){
   [GRASS,DIRT,STONE,LOG,LEAVES,SAND,PLANKS,BEDROCK,GRAVEL,COAL_ORE,IRON_ORE,DIAMOND_ORE,FURNACE,OBSIDIAN,CRAFT_TABLE,COAL_BLOCK,IRON_BLOCK,DIAMOND_BLOCK,STONE_BRICKS].forEach(function(t){
     materials[t] = new THREE.MeshLambertMaterial({ map:makeTexture(t) });
   });
-  /* Torch: cutout silhouette (alphaTest, like leaves) whose own
-     texture doubles as the emissive map, so the flame end glows
-     warm even in full dark; its real light comes from the dynamic
-     light pool (see updateDynamicLights). */
-  materials[TORCH] = new THREE.MeshLambertMaterial({ map:makeTexture(TORCH), alphaTest:0.5, emissive:0xff8a2a, emissiveMap:null });
+  /* Torch: a solid 3D post (see torchSolidGeo) whose boxes sample
+     this texture's texels; the texture doubles as the emissive map,
+     so the bright flame texels glow warm even in full dark while the
+     wooden post barely does. Its real light comes from the dynamic
+     light pool (see updateDynamicLights). No alphaTest, no DoubleSide:
+     there are no flat image planes left to cut out or read from
+     behind — the geometry is closed boxes. */
+  materials[TORCH] = new THREE.MeshLambertMaterial({ map:makeTexture(TORCH), emissive:0xff8a2a, emissiveMap:null });
   materials[TORCH].emissiveMap = materials[TORCH].map;
   materials[WATER] = new THREE.MeshLambertMaterial({ map:makeTexture(WATER), transparent:true, opacity:0.62 });
   /* Leaves are a cutout now: the painted gaps are truly transparent */
@@ -1418,8 +1508,8 @@ function exposed(x,y,z){
 }
 /* Does a neighbouring cell hide the face of the block next to it?
    Only a full opaque cube does. AIR and WATER never do, and neither
-   does a TORCH: a torch is a slim post with cutout margins, so the
-   wall face behind it is genuinely visible. (Counting the torch as
+   does a TORCH: a torch is a slim post that leaves most of its cell
+   open, so the wall face behind it is genuinely visible. (Counting the torch as
    cover was the see-through-wall bug: place a torch against a wall
    inside a mine and the wall block was culled whole, leaving a hole
    you could see through.) */
@@ -1514,7 +1604,7 @@ function buildChunkMesh(cx,cz){
     }
     dummy.rotation.y = 0;
     mesh.instanceMatrix.needsUpdate = true;
-    mesh.castShadow = (+tt!==WATER);   /* water doesn't cast, everything else does */
+    mesh.castShadow = (+tt!==WATER);   /* water doesn't cast; the torch is a slim solid post now, so it casts its thin shadow like any small object */
     mesh.receiveShadow = true;
     scene.add(mesh); meshes.push(mesh);
   });
@@ -1833,7 +1923,7 @@ function updateDynamicLights(dt){
     var R=12, px=Math.floor(player.pos.x), py=Math.floor(player.pos.y), pz=Math.floor(player.pos.z), x,y,z,t;
     for(x=px-R;x<=px+R;x++) for(z=pz-R;z<=pz+R;z++) for(y=Math.max(0,py-R);y<=Math.min(MAXY-1,py+R);y++){
       t=getB(x,y,z);
-      if(t===TORCH) lightSources.push({ x:x+0.5, y:y+0.72, z:z+0.5, kind:'torch' });
+      if(t===TORCH) lightSources.push({ x:x+0.5, y:y+0.80, z:z+0.5, kind:'torch' });   /* y at the solid flame's centre, near the top of the post */
       else if(t===FURNACE){ var f=furnaces[key(x,y,z)]; if(f && f.burn>0) lightSources.push({ x:x+0.5, y:y+0.5, z:z+0.5, kind:'furnace' }); }
     }
     if(heldType()===TORCH) lightSources.push({ x:player.pos.x, y:player.pos.y+1.35, z:player.pos.z, kind:'held' });
@@ -2524,7 +2614,7 @@ function spawnDrop(t,n,x,y,z,vx,vy,vz,dur){
        (grass, log) need the atlas-UV cube so their faces line up */
     if(!dropAtlasGeo) dropAtlasGeo = atlasBoxGeo(0.34);
     if(!dropFurnaceGeo) dropFurnaceGeo = furnaceBoxGeo(0.34);
-    mesh=new THREE.Mesh(BLOCKS[t].atlas4 ? dropFurnaceGeo : (BLOCKS[t].atlas ? dropAtlasGeo : dropGeo), dropMaterial(t));
+    mesh=new THREE.Mesh(t===TORCH ? torchDropGeo() : (BLOCKS[t].atlas4 ? dropFurnaceGeo : (BLOCKS[t].atlas ? dropAtlasGeo : dropGeo)), dropMaterial(t));
   } else {
     /* Food / sticks / tools are flat 2D drawings in Minecraft, not
        cubes: two crossed transparent planes so the drawing is
@@ -3858,7 +3948,7 @@ function refreshHeldMeshes(){
     if(!m) return;
     if(!t){ m.visible=false; return; }
     m.visible=true;
-    if(BLOCKS[t]){ m.material=materials[t]; m.userData.sharedMat=true; m.geometry = BLOCKS[t].atlas4 ? m.userData.furnaceGeo : (BLOCKS[t].atlas ? m.userData.atlasGeo : m.userData.plainGeo); }   /* global block material: never dispose it with the model */
+    if(BLOCKS[t]){ m.material=materials[t]; m.userData.sharedMat=true; m.geometry = t===TORCH ? torchHeldGeo() : (BLOCKS[t].atlas4 ? m.userData.furnaceGeo : (BLOCKS[t].atlas ? m.userData.atlasGeo : m.userData.plainGeo)); }   /* global block material: never dispose it with the model */
     else if(ITEMS[t]){ m.material=new THREE.MeshLambertMaterial({ color:new THREE.Color(ITEMS[t].color) }); m.userData.sharedMat=false; m.geometry=m.userData.plainGeo; }
     else m.visible=false;
   });
@@ -4848,7 +4938,7 @@ function mpUpdateAvatarHeld(rp){
   rp.heldShown=t;
   if(!t){ m.visible=false; return; }
   m.visible=true;
-  if(BLOCKS[t]){ m.material=materials[t]; m.userData.sharedMat=true; m.geometry=BLOCKS[t].atlas4?m.userData.furnaceGeo:(BLOCKS[t].atlas?m.userData.atlasGeo:m.userData.plainGeo); }
+  if(BLOCKS[t]){ m.material=materials[t]; m.userData.sharedMat=true; m.geometry=t===TORCH?torchHeldGeo():(BLOCKS[t].atlas4?m.userData.furnaceGeo:(BLOCKS[t].atlas?m.userData.atlasGeo:m.userData.plainGeo)); }
   else if(ITEMS[t]){ m.material=new THREE.MeshLambertMaterial({ color:new THREE.Color(ITEMS[t].color) }); m.userData.sharedMat=false; m.geometry=m.userData.plainGeo; }
   else m.visible=false;
 }
@@ -5145,28 +5235,88 @@ function mpLeaveRoom(){
   }
   mpDetachRoom();
 }
+/* ---------- Crear sala (anfitrión) ----------
+   The old flow was a dead button in practice: the click gave NO
+   feedback at all, then silently waited on fbReady() plus a
+   meta.once('value') read before doing anything visible — and its
+   only error channel was the in-game toast, which sits UNDER the
+   menu overlay (z-index 7 vs 20), so a failure on the menu was
+   literally invisible and the button looked broken. Now:
+   - the code is generated and SHOWN in the menu the instant the
+     button is pressed, with the button switching to «Creando…»;
+   - the code is claimed with a transaction on meta (no pre-read
+     that can hang or fail the whole flow; a collision just retries
+     with a fresh code);
+   - every step is time-boxed, and success AND failure are reported
+     in the menu's own message line (mpMsg), which is always visible
+     where the button lives;
+   - the world is only entered once the room really exists in
+     Firebase, and the active room + code stay on screen in the
+     in-game HUD (mpState) and the pause panel. */
+var mpHosting=false;
+function mpSetHostButtons(busy, label){
+  var bs=document.querySelectorAll('.wHost');
+  for(var i=0;i<bs.length;i++){ bs[i].disabled=busy; if(label) bs[i].textContent=label; }
+}
+function mpWithTimeout(p, ms){
+  return Promise.race([p, new Promise(function(res, rej){ setTimeout(function(){ rej(new Error('tardó demasiado (¿sin conexión?)')); }, ms); })]);
+}
 function mpHostWorld(w){
-  if(mpRole){ toast('Ya estás en una sala: sal desde el menú de pausa antes de abrir otra.'); return; }
+  if(mpRole){ mpMsg('Ya estás en una sala ('+mpCode+'): sal desde el menú de pausa antes de abrir otra.'); toast('Ya estás en una sala: sal desde el menú de pausa antes de abrir otra.'); return; }
+  if(mpHosting) return;
+  mpHosting=true;
   mpNameVal=mpReadName();
-  fbReady().then(function(){
-    var code=mpNewCode();
+  var code=mpNewCode();
+  mpSetHostButtons(true, '⏳ Creando…');
+  mpMsg('🌐 Creando tu sala… tu código es '+code+': compártelo ya, la sala se está abriendo…');
+  var attempts=0;
+  function tryClaim(){
+    attempts++;
     var ref=FBDB.ref('voxelRooms/'+code);
-    return ref.child('meta').once('value').then(function(snap){
-      if(snap.val()){ code=mpNewCode(); ref=FBDB.ref('voxelRooms/'+code); }   /* code collision: just take another */
-      enterWorld(w);
-      return ref.child('meta').set({ name:w.name, seedNum:w.seedNum, seedLabel:w.seedLabel, hostUid:fbUid, hostName:mpNameVal, createdAt:Date.now() }).then(function(){
-        mpRole='host'; mpCode=code; mpUid=fbUid; mpRoomRef=ref;
-        ref.child('state').set({ json:buildSaveJson(), t:Date.now() }).catch(function(){});
-        try{ ref.child('players/'+fbUid).onDisconnect().remove(); }catch(e){}
-        try{ ref.child('meta').onDisconnect().update({ closed:true }); }catch(e){}
-        mpAttachCommon();
-        mpPublishSelf();
-        mpRefreshHud();
-        toast('🌐 Sala '+code+' abierta en «'+w.name+'». Dile el código a tus amigos (también sale en la pausa).', 5000);
-      });
+    var meta={ name:w.name, seedNum:w.seedNum, seedLabel:w.seedLabel, hostUid:fbUid, hostName:mpNameVal, createdAt:Date.now() };
+    /* Callback form of transaction(): settles on every compat SDK
+       version, whether or not it also returns a promise. */
+    var claim=new Promise(function(resolve, reject){
+      try{
+        ref.child('meta').transaction(
+          function(cur){ if(cur) return; return meta; },
+          function(err, committed){ if(err) reject(err); else resolve({ committed:committed }); },
+          false
+        );
+      }catch(e){ reject(e); }
     });
-  }).catch(function(){
-    toast('No se pudo crear la sala (¿sin conexión?). Sigues jugando en solitario, sin perder nada.');
+    return claim.then(function(res){
+      if(res && res.committed) return ref;
+      if(attempts>=4) throw new Error('no se encontró un código libre, inténtalo otra vez');
+      code=mpNewCode();
+      mpMsg('🌐 Ese código estaba ocupado; tu código nuevo es '+code+'…');
+      return tryClaim();
+    });
+  }
+  mpWithTimeout(fbReady(), 12000).then(function(){
+    return mpWithTimeout(tryClaim(), 15000);
+  }).then(function(ref){
+    mpRole='host'; mpCode=code; mpUid=fbUid; mpRoomRef=ref;
+    enterWorld(w);
+    return ref.child('state').set({ json:buildSaveJson(), t:Date.now() }).catch(function(){}).then(function(){
+      try{ ref.child('players/'+fbUid).onDisconnect().remove(); }catch(e){}
+      try{ ref.child('meta').onDisconnect().update({ closed:true }); }catch(e){}
+      mpAttachCommon();
+      mpPublishSelf();
+      mpRefreshHud();
+      mpHosting=false;
+      mpMsg('🌐 Sala '+code+' activa en «'+w.name+'». Tus amigos se unen con ese código.');
+      toast('🌐 Sala '+code+' abierta en «'+w.name+'». Dile el código a tus amigos (sale arriba, junto al reloj, y en la pausa).', 6000);
+    });
+  }).catch(function(e){
+    var failedRef=(mpRole==='host') ? mpRoomRef : null;
+    mpHosting=false;
+    mpRole=null; mpCode=null; mpRoomRef=null; mpUid=null;
+    if(failedRef){ try{ failedRef.remove(); }catch(err){} }
+    mpMsg('⚠ No se pudo crear la sala: '+((e && e.message) ? e.message : 'sin conexión')+'. Tu mundo no se tocó: revisa tu internet y pulsa «🌐 Sala» otra vez.');
+    mpRefreshHud();
+    renderWorldList();   /* fresh, enabled host buttons */
+    if(playing) toast('⚠ La sala no se pudo crear; sigues en solitario, sin perder nada.');
   });
 }
 function mpJoinRoom(codeRaw){
