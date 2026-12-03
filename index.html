@@ -281,6 +281,15 @@ var api = {
   .furnCol{ display:flex; flex-direction:column; gap:4px; align-items:center; }
   .furnGrid{ grid-template-columns:repeat(1,52px); }
   .furnArrow{ font-size:26px; padding-top:22px; }
+  /* The furnace card sits on the dark game theme (not the light
+     Minecraft inventory card), so its labels and tip need light ink,
+     and the card must fit the player's whole inventory below the
+     furnace slots: wider, and scrollable on short screens. */
+  .furnaceCard{ max-width:460px; width:100%; max-height:92vh; overflow-y:auto; }
+  .furnaceCard .invLabel{ color:var(--ink-dim); text-shadow:none; }
+  .furnaceCard .invSub{ color:var(--ink-dim); }
+  .furnaceCard .invSub b{ color:var(--ink); }
+  #furnTip{ min-height:20px; font-size:14px; font-weight:700; color:var(--ink); margin-top:10px; }
   .craftHint{ font-size:13px; color:var(--ink-dim); }
   #saveState{ margin-left:2px; }
   /* The artifact shell sets a dark text colour on the root; the game's
@@ -442,7 +451,7 @@ var api = {
 <div class="overlay hidden" id="furnaceScreen">
   <div class="card furnaceCard">
     <h2>🔥 Horno</h2>
-    <p class="invSub">Pon <b>hierro en bruto</b> arriba y <b>combustible</b> abajo (el carbón es el mejor; también valen troncos, tablas y palos). El lingote aparece a la derecha. Funciona igual que el inventario: <b>clic</b> agarra y suelta, <b>clic derecho</b> agarra la mitad o pone de uno en uno.</p>
+    <p class="invSub">Pon <b>hierro en bruto</b> arriba y <b>combustible</b> abajo (el carbón es el mejor; también valen troncos, tablas y palos). El lingote aparece a la derecha. Abajo tienes <b>tu inventario</b>: <b>clic</b> en un objeto para agarrarlo y <b>clic</b> en la casilla del horno para soltarlo ahí; <b>clic derecho</b> agarra la mitad o pone de uno en uno.</p>
     <div class="furnRow">
       <div class="furnCol"><div class="invLabel">A fundir</div><div class="invGrid furnGrid" id="furnIn"></div></div>
       <div class="furnArrow" id="furnProg">➜</div>
@@ -451,6 +460,11 @@ var api = {
     <div class="furnRow">
       <div class="furnCol"><div class="invLabel">Combustible <span id="furnBurn"></span></div><div class="invGrid furnGrid" id="furnFuel"></div></div>
     </div>
+    <div class="invLabel">Tu inventario</div>
+    <div class="invGrid" id="furnInvMain"></div>
+    <div class="invLabel">Barra rápida</div>
+    <div class="invGrid" id="furnInvHot"></div>
+    <div id="furnTip">Pasa el ratón sobre una casilla…</div>
     <div class="invBtns">
       <button id="furnClose">Volver al juego</button>
     </div>
@@ -506,7 +520,7 @@ BLOCKS[GRAVEL] = { name:'Grava',   hard:0.5,  drop:GRAVEL, colors:['#8a8378','#7
 BLOCKS[COAL_ORE] = { name:'Mineral de carbón', hard:1.8, drop:COAL, colors:['#8d8d8d','#7a7a7a','#9c9c9c','#6e6e6e'], stone:true, needTier:0 };
 BLOCKS[IRON_ORE] = { name:'Mineral de hierro', hard:2.6, drop:RAW_IRON, colors:['#8d8d8d','#7a7a7a','#9c9c9c','#6e6e6e'], stone:true, needTier:1 };
 BLOCKS[DIAMOND_ORE] = { name:'Mineral de diamante', hard:3.4, drop:DIAMOND, colors:['#8d8d8d','#7a7a7a','#9c9c9c','#6e6e6e'], stone:true, needTier:2 };
-BLOCKS[FURNACE] = { name:'Horno', hard:2.2, drop:FURNACE, colors:['#8d8d8d','#7a7a7a','#9c9c9c','#6e6e6e'], stone:true };
+BLOCKS[FURNACE] = { name:'Horno', hard:2.2, drop:FURNACE, colors:['#8d8d8d','#7a7a7a','#9c9c9c','#6e6e6e'], stone:true, atlas4:true };
 BLOCKS[OBSIDIAN] = { name:'Obsidiana', hard:7, drop:OBSIDIAN, colors:['#17102a','#120b21','#1f1638'], stone:true, needTier:2 };
 BLOCKS[WATER]  = { name:'Agua', hard:Infinity, drop:0, colors:['#3d7bd6'], water:true };
 var ITEMS = {};
@@ -561,7 +575,7 @@ function removeItemCount(t, n){
 /* Draws any item (block texture, food, stick, tool) into a 16×16 canvas. */
 function drawItemIcon(g, t){
   g.clearRect(0,0,16,16);
-  if(BLOCKS[t]){ var tex=materials[t] && materials[t].map; if(tex && tex.image){ if(BLOCKS[t].atlas) g.drawImage(tex.image,16,0,16,16,0,0,16,16); else g.drawImage(tex.image,0,0); return; } g.fillStyle='#888'; g.fillRect(1,1,14,14); return; }
+  if(BLOCKS[t]){ var tex=materials[t] && materials[t].map; if(tex && tex.image){ if(BLOCKS[t].atlas4) g.drawImage(tex.image,0,0,16,16,0,0,16,16); else if(BLOCKS[t].atlas) g.drawImage(tex.image,16,0,16,16,0,0,16,16); else g.drawImage(tex.image,0,0); return; } g.fillStyle='#888'; g.fillRect(1,1,14,14); return; }
   var def=ITEMS[t]; if(!def) return;
   g.fillStyle=def.color;
   if(t===APPLE){ g.beginPath(); g.arc(8,9,5.5,0,7); g.fill(); g.fillStyle='#5d3f20'; g.fillRect(7,1,2,3); g.fillStyle='#3f7d26'; g.fillRect(9,2,3,2); }
@@ -1004,6 +1018,50 @@ function paintWaterTex(g,ox,r){
   tSpeck(g,ox,r,'#a8cdf5',5);   /* sparkle flecks on the surface */
   tSpeck(g,ox,r,'#2a5aa0',6);
 }
+/* ---------- Furnace faces ----------
+   The furnace used to paint its firebox texture on all six sides.
+   Now each face is its own drawing in a 64x16 atlas
+   [front | side | top | bottom]: front = arched firebox with grate
+   and embers, sides = plain cobble brick with an iron band, top =
+   slab with the dark chimney hole, bottom = dark plain stone. */
+function paintFurnaceFront(g,ox,r){
+  paintStone(g,ox,r);
+  var bx, by2;
+  for(by2=3;by2<16;by2+=4){ for(bx=0;bx<16;bx++) if(r()<0.8) tPx(g,ox,bx,by2,'#6e6e6e'); }
+  for(bx=4;bx<16;bx+=8){ for(by2=0;by2<3;by2++) tPx(g,ox,bx,by2,'#6e6e6e'); for(by2=8;by2<11;by2++) tPx(g,ox,bx,by2,'#6e6e6e'); }
+  g.fillStyle='#2e2e34'; g.fillRect(ox+1,1,14,2);
+  g.fillStyle='#54545c'; g.fillRect(ox+1,1,14,1);
+  g.fillStyle='#1c1c20'; g.fillRect(ox+3,6,10,8);
+  g.fillStyle='#0c0c0e'; g.fillRect(ox+4,7,8,6);
+  g.fillStyle='#3f3f46'; g.fillRect(ox+6,7,1,6); g.fillRect(ox+9,7,1,6);
+  g.fillStyle='#e07b2a'; g.fillRect(ox+5,11,6,2);
+  g.fillStyle='#f5c542'; g.fillRect(ox+6,11,2,1); g.fillRect(ox+9,12,1,1);
+  g.fillStyle='#8d8d8d'; g.fillRect(ox+3,5,10,1);
+}
+function paintFurnaceSide(g,ox,r){
+  /* Cobble brick courses and an iron band near the top — clearly a
+     side wall, no firebox. */
+  paintStone(g,ox,r);
+  var bx, by2;
+  for(by2=4;by2<16;by2+=4){ for(bx=0;bx<16;bx++) if(r()<0.8) tPx(g,ox,bx,by2,'#6e6e6e'); }
+  for(bx=4;bx<16;bx+=8){ for(by2=5;by2<8;by2++) tPx(g,ox,bx,by2,'#6e6e6e'); for(by2=13;by2<16;by2++) tPx(g,ox,bx,by2,'#6e6e6e'); }
+  g.fillStyle='#3a3a41'; g.fillRect(ox,2,16,2);
+  g.fillStyle='#55555e'; g.fillRect(ox,2,16,1);
+  g.fillStyle='#222228'; g.fillRect(ox+2,2,1,2); g.fillRect(ox+13,2,1,2);
+  g.fillStyle='#6e6e6e'; g.fillRect(ox,15,16,1);
+}
+function paintFurnaceTop(g,ox,r){
+  /* Stone slab rim around the dark chimney hole. */
+  paintStone(g,ox,r);
+  g.fillStyle='#6e6e6e'; g.fillRect(ox,0,16,1); g.fillRect(ox,15,16,1); g.fillRect(ox,0,1,16); g.fillRect(ox+15,0,1,16);
+  g.fillStyle='#9c9c9c'; g.fillRect(ox+1,1,14,1); g.fillRect(ox+1,1,1,14);
+  g.fillStyle='#1c1c20'; g.fillRect(ox+5,5,6,6);
+  g.fillStyle='#0c0c0e'; g.fillRect(ox+6,6,4,4);
+  g.fillStyle='#3a3a41'; g.fillRect(ox+5,5,6,1);
+}
+function paintFurnaceBottom(g,ox,r){
+  tFill(g,ox,'#4a4a4a'); tSpeck(g,ox,r,'#3a3a3a',22); tSpeck(g,ox,r,'#5a5a5a',14); tSpeck(g,ox,r,'#2e2e2e',8);
+}
 function paintFace(g,ox,type,face,r){
   if(type===GRASS){ if(face==='top') paintGrassTop(g,ox,r); else if(face==='bottom') paintDirt(g,ox,r); else paintGrassSide(g,ox,r); }
   else if(type===LOG){ if(face==='side') paintLogSide(g,ox,r); else paintLogTop(g,ox,r); }
@@ -1025,26 +1083,26 @@ function paintFace(g,ox,type,face,r){
     tSpeck(g,ox,r,'#8a63d8',3);
   }
   else if(type===FURNACE){
-    /* Cobble brick courses first, then the firebox: arched mouth,
-       iron grate bars and a warm ember glow at the bottom. */
-    paintStone(g,ox,r);
-    var bx, by2;
-    for(by2=3;by2<16;by2+=4){ for(bx=0;bx<16;bx++) if(r()<0.8) tPx(g,ox,bx,by2,'#6e6e6e'); }
-    for(bx=4;bx<16;bx+=8){ for(by2=0;by2<3;by2++) tPx(g,ox,bx,by2,'#6e6e6e'); for(by2=8;by2<11;by2++) tPx(g,ox,bx,by2,'#6e6e6e'); }
-    g.fillStyle='#2e2e34'; g.fillRect(ox+1,1,14,2);                       /* top rim / chimney lip */
-    g.fillStyle='#54545c'; g.fillRect(ox+1,1,14,1);
-    g.fillStyle='#1c1c20'; g.fillRect(ox+3,6,10,8);                      /* firebox */
-    g.fillStyle='#0c0c0e'; g.fillRect(ox+4,7,8,6);
-    g.fillStyle='#3f3f46'; g.fillRect(ox+6,7,1,6); g.fillRect(ox+9,7,1,6); /* grate bars */
-    g.fillStyle='#e07b2a'; g.fillRect(ox+5,11,6,2);                      /* embers */
-    g.fillStyle='#f5c542'; g.fillRect(ox+6,11,2,1); g.fillRect(ox+9,12,1,1);
-    g.fillStyle='#8d8d8d'; g.fillRect(ox+3,5,10,1);                      /* lintel highlight */
+    /* Directional faces (atlas4: front | side | top | bottom): the
+       firebox mouth only exists on the front; the block is rotated
+       when placed so the front looks at the player. */
+    if(face==='front') paintFurnaceFront(g,ox,r);
+    else if(face==='top') paintFurnaceTop(g,ox,r);
+    else if(face==='bottom') paintFurnaceBottom(g,ox,r);
+    else paintFurnaceSide(g,ox,r);
   }
   else if(type===WATER) paintWaterTex(g,ox,r);
 }
 function makeTexture(type){
   var def = BLOCKS[type], c = document.createElement('canvas'), g;
-  if(def.atlas){
+  if(def.atlas4){
+    /* 64x16 atlas: [front | side | top | bottom] */
+    c.width=64; c.height=16; g = c.getContext('2d');
+    paintFace(g,0,type,'front',texRng(5000+type*131));
+    paintFace(g,16,type,'side',texRng(6000+type*131));
+    paintFace(g,32,type,'top',texRng(7000+type*131));
+    paintFace(g,48,type,'bottom',texRng(8000+type*131));
+  } else if(def.atlas){
     c.width=48; c.height=16; g = c.getContext('2d');
     paintFace(g,0,type,'top',texRng(5000+type*131));
     paintFace(g,16,type,'side',texRng(6000+type*131));
@@ -1071,8 +1129,27 @@ function atlasBoxGeo(size){
   uv.needsUpdate = true;
   return geo;
 }
-var atlasUnitGeo=null, dropAtlasGeo=null;
+/* Same UV remap for the 4-tile furnace atlas: face order
+   [+x,-x,+y,-y,+z,-z] → [side, side, top, bottom, front, side], so
+   only the +z face shows the firebox. Placed furnaces are rotated
+   (furnaceRot) so that face looks at whoever placed the block. */
+function furnaceBoxGeo(size){
+  var geo = new THREE.BoxGeometry(size,size,size);
+  var uv = geo.attributes.uv, region = [1,1,2,3,0,1], f, v;
+  for(f=0;f<6;f++) for(v=0;v<4;v++){
+    var i=f*4+v;
+    var u=(0.5+uv.getX(i)*15)/16, w=(0.5+uv.getY(i)*15)/16;
+    uv.setXY(i, (region[f]+u)/4, w);
+  }
+  uv.needsUpdate = true;
+  return geo;
+}
+var atlasUnitGeo=null, dropAtlasGeo=null, furnaceUnitGeo=null, dropFurnaceGeo=null;
 function blockGeo(t){
+  if(BLOCKS[t] && BLOCKS[t].atlas4){
+    if(!furnaceUnitGeo) furnaceUnitGeo = furnaceBoxGeo(1);
+    return furnaceUnitGeo;
+  }
   if(BLOCKS[t] && BLOCKS[t].atlas){
     if(!atlasUnitGeo) atlasUnitGeo = atlasBoxGeo(1);
     return atlasUnitGeo;
@@ -1180,9 +1257,11 @@ function buildChunkMesh(cx,cz){
     var mesh = new THREE.InstancedMesh(blockGeo(tt), materials[tt], count);
     for(var i=0;i<count;i++){
       dummy.position.set(arr[i*3]+0.5, arr[i*3+1]+0.5, arr[i*3+2]+0.5);
+      dummy.rotation.y = (+tt===FURNACE) ? (furnaceRot[key(arr[i*3],arr[i*3+1],arr[i*3+2])]||0) : 0;
       dummy.updateMatrix();
       mesh.setMatrixAt(i, dummy.matrix);
     }
+    dummy.rotation.y = 0;
     mesh.instanceMatrix.needsUpdate = true;
     scene.add(mesh); meshes.push(mesh);
   });
@@ -1389,7 +1468,7 @@ function renderHotbar(){
   }
   updateSelName();
 }
-function updateCounts(){ renderHotbar(); if(invOpen) renderInvGrid(); markDirty(); }
+function updateCounts(){ renderHotbar(); if(invOpen) renderInvGrid(); if(furnaceOpen) renderFurnInvGrid(); markDirty(); }
 function updateSelName(){
   var s=slots[sel];
   $('selName').textContent = s ? itemName(s.type) : '';
@@ -1546,7 +1625,7 @@ function updateMining(dt){
       drop=0;
       var hint=needTierHint(def.needTier); if(hint) toast(hint);
     }
-    if(hit.type===FURNACE) emptyFurnaceInto(hit.x,hit.y,hit.z);
+    if(hit.type===FURNACE){ emptyFurnaceInto(hit.x,hit.y,hit.z); delete furnaceRot[k]; }
     wearTool(1);
     setB(hit.x,hit.y,hit.z,AIR); rebuildChunksNearBlock(hit.x,hit.z);
     spawnPoof(hit.x+0.5, hit.y+0.5, hit.z+0.5, 5);
@@ -1579,7 +1658,14 @@ function placeBlock(){
   var px=player.pos.x, py=player.pos.y, pz=player.pos.z;
   if(x+1>px-PW&&x<px+PW&&z+1>pz-PW&&z<pz+PW&&y+1>py&&y<py+PH) return;
   if(getB(x,y,z)!==AIR && getB(x,y,z)!==WATER) return;
-  setB(x,y,z,t); consumeSelected(1); rebuildChunksNearBlock(x,z);
+  setB(x,y,z,t);
+  if(t===FURNACE){
+    /* The front (firebox face, +z in the atlas) turns to face the
+       player who placed the block, like in Minecraft. */
+    var fdx=player.pos.x-(x+0.5), fdz=player.pos.z-(z+0.5);
+    furnaceRot[key(x,y,z)] = Math.abs(fdx)>Math.abs(fdz) ? (fdx>0?Math.PI/2:-Math.PI/2) : (fdz>0?0:Math.PI);
+  }
+  consumeSelected(1); rebuildChunksNearBlock(x,z);
   startArmSwing();
   sfx(220,0.05,'square',0.05);
 }
@@ -1817,7 +1903,8 @@ function spawnDrop(t,n,x,y,z,vx,vy,vz,dur){
     /* Blocks drop as little cubes, like Minecraft — atlas blocks
        (grass, log) need the atlas-UV cube so their faces line up */
     if(!dropAtlasGeo) dropAtlasGeo = atlasBoxGeo(0.34);
-    mesh=new THREE.Mesh(BLOCKS[t].atlas ? dropAtlasGeo : dropGeo, dropMaterial(t));
+    if(!dropFurnaceGeo) dropFurnaceGeo = furnaceBoxGeo(0.34);
+    mesh=new THREE.Mesh(BLOCKS[t].atlas4 ? dropFurnaceGeo : (BLOCKS[t].atlas ? dropAtlasGeo : dropGeo), dropMaterial(t));
   } else {
     /* Food / sticks / tools are flat 2D drawings in Minecraft, not
        cubes: two crossed transparent planes so the drawing is
@@ -2029,6 +2116,7 @@ function die(){
    position in `furnaces` and saved with the world. Raw iron + fuel
    (coal is best; logs, planks and sticks also burn) -> iron ingots. */
 var furnaces={};
+var furnaceRot={};   /* "x,y,z" -> rotation Y recorded when the furnace was placed, so its front (firebox) faces the player who placed it; saved with the world */
 var furnaceOpen=false, furnacePos=null, furnaceSig='';
 var SMELT_TIME=6;
 function fuelTime(t){ if(t===COAL) return 48; if(t===LOG||t===PLANKS) return 9; if(t===STICK) return 4; return 0; }
@@ -2112,10 +2200,25 @@ function renderFurnace(){
   $('furnBurn').textContent = f.burn>0 ? '· 🔥 ardiendo '+Math.ceil(f.burn)+' s' : '';
   $('furnProg').textContent = f.prog>0 ? '🔥' : '➜';
 }
+/* The furnace screen also renders the player's own inventory
+   (backpack + hotbar) underneath the furnace slots. Without it the
+   furnace was unusable: the screen only showed its 3 own slots, the
+   cursor starts empty there, and the only place to pick an item up
+   was the separate inventory screen — whose close handler returns
+   the held stack, so raw iron and fuel could never be carried into
+   the furnace at all. The slots reuse makeInvSlot, so clicks behave
+   exactly like in the inventory screen. */
+function renderFurnInvGrid(){
+  var main=$('furnInvMain'), hot=$('furnInvHot');
+  if(!main || !hot) return;
+  main.innerHTML=''; hot.innerHTML='';
+  for(var i=9;i<SLOTS_N;i++) main.appendChild(makeInvSlot(i));
+  for(var j=0;j<9;j++) hot.appendChild(makeInvSlot(j));
+}
 function openFurnace(x,y,z){
   furnacePos={x:x,y:y,z:z}; furnaceOpen=true; paused=true;
   document.exitPointerLock&&document.exitPointerLock();
-  furnaceAt(x,y,z); furnaceSig=''; renderFurnace(); renderCursor();
+  furnaceAt(x,y,z); furnaceSig=''; renderFurnace(); renderFurnInvGrid(); renderCursor();
   $('furnaceScreen').classList.remove('hidden');
   updateLockHint();
 }
@@ -2433,7 +2536,8 @@ function makeInvSlot(idx){
   addDurBar(b, s);
   b.addEventListener('mouseenter',function(){
     hoverSlot=idx;
-    $('invTip').textContent = slots[idx] ? itemName(slots[idx].type)+(slots[idx].count>1?' × '+slots[idx].count:'') : (cursorStack?'Suelta aquí con un clic':'Casilla vacía');
+    var tipEl = (furnaceOpen && $('furnTip')) ? $('furnTip') : $('invTip');
+    if(tipEl) tipEl.textContent = slots[idx] ? itemName(slots[idx].type)+(slots[idx].count>1?' × '+slots[idx].count:'') : (cursorStack?'Suelta aquí con un clic':'Casilla vacía');
     /* Drag-painting while a stack is held: place one per slot entered */
     if(dragMode===2 && cursorStack && dragButton===2){
       var t=slots[idx], placed=false;
@@ -2472,7 +2576,7 @@ function renderInvGrid(){
   for(var i=9;i<SLOTS_N;i++) main.appendChild(makeInvSlot(i));
   for(var j=0;j<9;j++) hot.appendChild(makeInvSlot(j));
 }
-function afterInvChange(){ renderInvGrid(); renderCursor(); renderHotbar(); }
+function afterInvChange(){ renderInvGrid(); if(furnaceOpen) renderFurnInvGrid(); renderCursor(); renderHotbar(); }
 function distributeDrag(){
   /* Left-drag: split the held stack evenly over the slots touched
      (only empty slots or stacks of the same item), like Minecraft. */
@@ -2882,7 +2986,7 @@ function buildPlayerMesh(){
   playerGroup.add(headGroup);
   /* Whatever you hold shows in your hand in third person */
   heldMesh3=new THREE.Mesh(new THREE.BoxGeometry(0.17,0.17,0.17), new THREE.MeshLambertMaterial({color:0xffffff}));
-  heldMesh3.userData.plainGeo=heldMesh3.geometry; heldMesh3.userData.atlasGeo=atlasBoxGeo(0.17);
+  heldMesh3.userData.plainGeo=heldMesh3.geometry; heldMesh3.userData.atlasGeo=atlasBoxGeo(0.17); heldMesh3.userData.furnaceGeo=furnaceBoxGeo(0.17);
   heldMesh3.position.set(0,-12*SKPX-0.02,3*SKPX); heldMesh3.visible=false; armRGroup.add(heldMesh3);
   playerGroup.visible=false;
   scene.add(playerGroup);
@@ -2892,7 +2996,7 @@ function buildPlayerMesh(){
   fpArm.position.set(0,-4*SKPX,0); fpGroup.add(fpArm);
   if(modern){ var fpOv=skinBox(4*SKPX+0.02,12*SKPX,4*SKPX+0.02,SKIN_REG.armRov,true); fpOv.position.copy(fpArm.position); fpGroup.add(fpOv); }
   heldMeshFP=new THREE.Mesh(new THREE.BoxGeometry(0.16,0.16,0.16), new THREE.MeshLambertMaterial({color:0xffffff}));
-  heldMeshFP.userData.plainGeo=heldMeshFP.geometry; heldMeshFP.userData.atlasGeo=atlasBoxGeo(0.16);
+  heldMeshFP.userData.plainGeo=heldMeshFP.geometry; heldMeshFP.userData.atlasGeo=atlasBoxGeo(0.16); heldMeshFP.userData.furnaceGeo=furnaceBoxGeo(0.16);
   heldMeshFP.position.set(-0.03,-0.52,-0.10); heldMeshFP.visible=false; fpGroup.add(heldMeshFP);
   fpGroup.position.set(0.55,-0.42,-0.72);
   fpGroup.rotation.set(0.35,-0.12,0.08);
@@ -2907,7 +3011,7 @@ function refreshHeldMeshes(){
     if(!m) return;
     if(!t){ m.visible=false; return; }
     m.visible=true;
-    if(BLOCKS[t]){ m.material=materials[t]; m.userData.sharedMat=true; m.geometry = BLOCKS[t].atlas ? m.userData.atlasGeo : m.userData.plainGeo; }   /* global block material: never dispose it with the model */
+    if(BLOCKS[t]){ m.material=materials[t]; m.userData.sharedMat=true; m.geometry = BLOCKS[t].atlas4 ? m.userData.furnaceGeo : (BLOCKS[t].atlas ? m.userData.atlasGeo : m.userData.plainGeo); }   /* global block material: never dispose it with the model */
     else if(ITEMS[t]){ m.material=new THREE.MeshLambertMaterial({ color:new THREE.Color(ITEMS[t].color) }); m.userData.sharedMat=false; m.geometry=m.userData.plainGeo; }
     else m.visible=false;
   });
@@ -3224,7 +3328,7 @@ function captureState(){
     hp:player.dead?20:player.hp, hunger:player.dead?20:player.hunger,
     dayTime:dayTime, dayCount:dayCount, daysSurvived:daysSurvived,
     objectiveStage:objectiveStage, objectiveHTML:$('objective').innerHTML, cameraMode:cameraMode,
-    edits:edits, furnaces:furnaces, bosses:bossesDefeated
+    edits:edits, furnaces:furnaces, furnaceRot:furnaceRot, bosses:bossesDefeated
   };
 }
 function applyState(st){
@@ -3236,7 +3340,7 @@ function applyState(st){
   dayTime=st.dayTime; dayCount=st.dayCount; daysSurvived=st.daysSurvived;
   objectiveStage=st.objectiveStage; $('objective').innerHTML=st.objectiveHTML;
   cameraMode=st.cameraMode;
-  edits=st.edits||new Map(); furnaces=st.furnaces||{};
+  edits=st.edits||new Map(); furnaces=st.furnaces||{}; furnaceRot=st.furnaceRot||{};
   bossesDefeated=st.bosses||{golem:false,king:false,witch:false};
 }
 function clearWorldScene(){
@@ -3268,7 +3372,7 @@ function enterWorld(entry){
     ensureChunksImmediate(chunkOf(player.pos.x), chunkOf(player.pos.z));
   } else {
     resetWorldData(entry.seedNum);
-    edits=new Map(); furnaces={}; bossesDefeated={golem:false,king:false,witch:false};
+    edits=new Map(); furnaces={}; furnaceRot={}; bossesDefeated={golem:false,king:false,witch:false};
     slots=freshSlots(); sel=0;
     dayTime=0.10; dayCount=1; daysSurvived=0; objectiveStage=0; cameraMode=0;
     $('objective').innerHTML='<b>Objetivo:</b> pica un árbol, craftea tablas y un pico, y construye un refugio antes de que caiga la noche. ¡Cuidado con los zombis!';
@@ -3505,7 +3609,7 @@ function buildSaveJson(){
     hp:player.dead?20:player.hp, hunger:player.dead?20:player.hunger,
     dayTime:dayTime, dayCount:dayCount, daysSurvived:daysSurvived,
     objectiveStage:objectiveStage, objectiveHTML:$('objective').innerHTML, cameraMode:cameraMode,
-    furnaces:furnaces, bosses:bossesDefeated
+    furnaces:furnaces, furnaceRot:furnaceRot, bosses:bossesDefeated
   });
 }
 function doSave(){
@@ -3525,7 +3629,7 @@ function restoreFromSave(json){
   try{ sv=JSON.parse(json); }catch(e){ sv=null; }
   if(!sv){
     resetWorldData(currentWorld.seedNum);
-    edits=new Map(); furnaces={}; bossesDefeated={golem:false,king:false,witch:false};
+    edits=new Map(); furnaces={}; furnaceRot={}; bossesDefeated={golem:false,king:false,witch:false};
     slots=freshSlots(); sel=0; dayTime=0.10; dayCount=1; daysSurvived=0; objectiveStage=0; cameraMode=0;
     ensureChunksImmediate(chunkOf(spawnPoint.x), chunkOf(spawnPoint.z));
     resetPlayer();
@@ -3533,7 +3637,7 @@ function restoreFromSave(json){
   }
   resetWorldData(sv.seedNum||currentWorld.seedNum);
   edits=new Map(sv.edits||[]);
-  furnaces=sv.furnaces||{};
+  furnaces=sv.furnaces||{}; furnaceRot=sv.furnaceRot||{};
   bossesDefeated=sv.bosses||{golem:false,king:false,witch:false};
   slots=sv.slots||freshSlots(); sel=sv.sel||0;
   dayTime=sv.dayTime; dayCount=sv.dayCount; daysSurvived=sv.daysSurvived;
