@@ -270,10 +270,13 @@ var api = {
   .slot,.invSlot{ position:relative; }
   .durBar{ position:absolute; left:5px; right:5px; bottom:4px; height:4px; background:rgba(0,0,0,.6); overflow:hidden; }
   .durBar i{ display:block; height:100%; }
-  #bossBar{ position:fixed; top:54px; left:50%; transform:translateX(-50%); width:min(520px,86vw); z-index:30; text-align:center; pointer-events:none; }
-  #bossName{ font-family:ui-monospace,Menlo,Consolas,monospace; font-weight:700; color:#fff; text-shadow:0 2px 0 #000, 0 0 8px rgba(0,0,0,.6); margin-bottom:4px; font-size:15px; }
-  #bossTrack{ height:12px; background:rgba(0,0,0,.65); border:2px solid #000; }
-  #bossFill{ height:100%; width:100%; background:#b03030; transition:width .18s; }
+  #bossBar{ position:fixed; top:54px; left:50%; transform:translateX(-50%); width:min(540px,86vw); z-index:30; text-align:center; pointer-events:none; }
+  #bossName{ font-weight:800; letter-spacing:.06em; color:#fff; text-shadow:0 2px 0 #000, 0 0 10px rgba(0,0,0,.75); margin-bottom:5px; font-size:16px; }
+  #bossTrack{ height:13px; background:rgba(0,0,0,.7); border:2px solid #000; box-shadow:0 0 0 1px rgba(245,197,66,.55), 0 4px 14px rgba(0,0,0,.5); overflow:hidden; }
+  #bossFill{ height:100%; width:100%; background:linear-gradient(180deg,#e05555,#8f1d1d); transition:width .18s; }
+  #bossBar[data-kind="golem"] #bossFill{ background:linear-gradient(180deg,#b46bff,#5b21a8 55%,#ff7a1e); }
+  #bossBar[data-kind="king"] #bossFill{ background:linear-gradient(180deg,#f5c542,#b03030 60%,#7e1f1f); }
+  #bossBar[data-kind="witch"] #bossFill{ background:linear-gradient(180deg,#c77dff,#5a3d8a 60%,#2c7a4b); }
   .furnRow{ display:flex; gap:18px; align-items:flex-start; justify-content:center; margin:10px 0; }
   .furnCol{ display:flex; flex-direction:column; gap:4px; align-items:center; }
   .furnGrid{ grid-template-columns:repeat(1,52px); }
@@ -832,6 +835,16 @@ function tBlob(g,ox,r,cx,cy,s,col){
     tPx(g,ox,x,y,col);
   }
 }
+/* Clustered ore vein: a chunky 2×2 heart with ragged satellite pixels
+   and a bright facet — reads as a real mineral pocket, not confetti. */
+function tVein(g,ox,r,cx,cy,colDark,colMain,colLight){
+  tBlob(g,ox,r,cx,cy,3,colDark);
+  tPx(g,ox,cx,cy,colMain); tPx(g,ox,cx+1,cy,colMain); tPx(g,ox,cx,cy+1,colMain); tPx(g,ox,cx+1,cy+1,colDark);
+  tPx(g,ox,cx,cy,colLight);
+  if(r()<0.7) tPx(g,ox,cx+2,cy+1,colMain);
+  if(r()<0.7) tPx(g,ox,cx+1,cy+2,colMain);
+  if(r()<0.5) tPx(g,ox,cx-1,cy,colDark);
+}
 function paintDirt(g,ox,r){
   tFill(g,ox,'#8a5a2b');
   var i;
@@ -839,15 +852,21 @@ function paintDirt(g,ox,r){
   for(i=0;i<4;i++) tBlob(g,ox,r,(r()*13)|0,(r()*13)|0,3,'#96682f');
   tSpeck(g,ox,r,'#6e4525',16);
   tSpeck(g,ox,r,'#a87c46',9);
-  for(i=0;i<2;i++){ var x=2+((r()*12)|0), y=2+((r()*12)|0); tPx(g,ox,x,y,'#8d8577'); tPx(g,ox,x,y+1,'#6f6a5e'); }  /* tiny embedded stones */
+  /* Embedded pebbles with a lit top and a shadowed bottom edge */
+  for(i=0;i<3;i++){ var x=2+((r()*12)|0), y=2+((r()*12)|0); tPx(g,ox,x,y,'#9a9284'); tPx(g,ox,x+1,y,'#8d8577'); tPx(g,ox,x,y+1,'#6f6a5e'); tPx(g,ox,x+1,y+1,'#5f5a50'); }
+  /* Fine root hairs snaking down through the soil */
+  for(i=0;i<2;i++){ var rx=2+((r()*12)|0), ry=1+((r()*8)|0), rl=3+((r()*3)|0), s; for(s=0;s<rl&&ry+s<16;s++){ tPx(g,ox,rx,ry+s,'#6e4525'); if(r()<0.4) rx=Math.max(0,Math.min(15,rx+(r()<0.5?-1:1))); } }
 }
 function paintGrassTop(g,ox,r){
   var greens=['#6abe30','#6abe30','#63b52e','#57a639','#6fc53a'], x, y, i;
   for(y=0;y<16;y++) for(x=0;x<16;x++) tPx(g,ox,x,y,tPick(r,greens));
   for(i=0;i<4;i++) tBlob(g,ox,r,(r()*13)|0,(r()*13)|0,3,'#7ed34a');
   for(i=0;i<3;i++) tBlob(g,ox,r,(r()*13)|0,(r()*13)|0,3,'#4c9430');
+  for(i=0;i<2;i++) tBlob(g,ox,r,(r()*12)|0,(r()*12)|0,4,'#549431');   /* broad sun/shade patches so tiles don't look flat */
   for(i=0;i<10;i++){ x=(r()*16)|0; y=(r()*15)|0; tPx(g,ox,x,y,'#86dd55'); tPx(g,ox,x,y+1,'#7ed34a'); }  /* blades catching the light */
+  for(i=0;i<5;i++){ x=(r()*16)|0; y=(r()*16)|0; tPx(g,ox,x,y,'#a5e873'); }  /* tiny clover-bright flecks */
   tSpeck(g,ox,r,'#8a5a2b',2);   /* a couple of worn bare flecks */
+  tSpeck(g,ox,r,'#f2e38a',2);   /* two dandelion-yellow specks */
 }
 function paintGrassSide(g,ox,r){
   paintDirt(g,ox,r);
@@ -869,11 +888,14 @@ function paintStone(g,ox,r){
   for(y=0;y<16;y++) for(x=0;x<16;x++){ var v=r(); if(v<0.20) tPx(g,ox,x,y,'#858585'); else if(v<0.32) tPx(g,ox,x,y,'#959595'); }
   for(i=0;i<4;i++) tBlob(g,ox,r,(r()*12)|0,(r()*12)|0,4,'#7d7d7d');
   for(i=0;i<3;i++) tBlob(g,ox,r,(r()*13)|0,(r()*13)|0,3,'#9c9c9c');
-  for(i=0;i<2;i++){   /* short cracks stepping down the face */
+  for(i=0;i<2;i++){   /* short cracks stepping down the face — dark core with a lit lip */
     var cx=(r()*12)|0, cy=(r()*10)|0, len=4+((r()*3)|0), s;
-    for(s=0;s<len;s++){ tPx(g,ox,cx,cy,'#5f5f5f'); if(r()<0.6) cx++; cy++; if(cx>15||cy>15) break; }
+    for(s=0;s<len;s++){ tPx(g,ox,cx,cy,'#5f5f5f'); if(cx+1<16) tPx(g,ox,cx+1,cy,'#a3a3a3'); if(r()<0.6) cx++; cy++; if(cx>15||cy>15) break; }
   }
+  /* Faint sedimentary band across the lower third */
+  var by=10+((r()*3)|0); for(x=0;x<16;x++){ if(r()<0.75) tPx(g,ox,x,by,'#7d7d7d'); if(r()<0.4) tPx(g,ox,x,by+1,'#969696'); }
   tSpeck(g,ox,r,'#6e6e6e',8);
+  tSpeck(g,ox,r,'#ababab',5);
 }
 function paintLogSide(g,ox,r){
   var shades=['#6b4a26','#5d3f20','#77603a','#654626'], col=shades[1], x, y;
@@ -907,18 +929,25 @@ function paintLeaves(g,ox,r){
   for(i=0;i<5;i++) tBlob(g,ox,r,(r()*12)|0,(r()*12)|0,4,'#2c5c18');
   for(i=0;i<3;i++) tBlob(g,ox,r,(r()*13)|0,(r()*13)|0,3,'#274f14');
   tSpeck(g,ox,r,'#5da33a',16);
+  tSpeck(g,ox,r,'#6cb844',8);   /* sunlit leaf tips */
   tSpeck(g,ox,r,'#1e4211',10);
+  /* A few tiny apples hiding in the canopy */
+  for(i=0;i<2;i++){ var ax=(r()*14)|0, ay=(r()*14)|0; tPx(g,ox,ax,ay,'#d63a2f'); tPx(g,ox,ax+1,ay,'#b82e26'); tPx(g,ox,ax,ay-1,'#5d3f20'); }
   /* Real gaps you can see through — cut out and honoured by alphaTest */
   for(i=0;i<11;i++) g.clearRect(ox+((r()*16)|0), (r()*16)|0, 1, 1);
   for(i=0;i<3;i++) g.clearRect(ox+((r()*15)|0), (r()*16)|0, 2, 1);
 }
 function paintSand(g,ox,r){
   tFill(g,ox,'#dcd29b');
-  var x, y;
+  var x, y, i;
   for(y=0;y<16;y++) for(x=0;x<16;x++){ var v=r(); if(v<0.25) tPx(g,ox,x,y,'#d0c184'); else if(v<0.40) tPx(g,ox,x,y,'#e6daa8'); }
   tSpeck(g,ox,r,'#c2b078',13);
   tSpeck(g,ox,r,'#efe3b0',9);
   tSpeck(g,ox,r,'#b0a58c',3);
+  /* Soft wind ripples: two wavy darker lines with a lit crest */
+  for(i=0;i<2;i++){ var ry=3+i*7+((r()*3)|0), ph=(r()*4)|0; for(x=0;x<16;x++){ var yy=ry+(((x+ph)%6)<3?0:1); if(yy<16){ tPx(g,ox,x,yy,'#cbbd85'); if(yy+1<16) tPx(g,ox,x,yy+1,'#eee0ac'); } } }
+  /* One tiny shell fragment */
+  var sx=(r()*13)|0, sy=(r()*13)|0; tPx(g,ox,sx,sy,'#f6efe0'); tPx(g,ox,sx+1,sy,'#e8dcc2'); tPx(g,ox,sx,sy+1,'#d9cba6');
 }
 function paintPlanks(g,ox,r){
   var shades=['#b08b4f','#a37e42','#bd9a5e','#ab8748'], joints=[3,11,6,13], b;
@@ -933,39 +962,47 @@ function paintPlanks(g,ox,r){
     for(y=y0;y<y0+3;y++) tPx(g,ox,joints[b],y,'#8a6a38');                        /* butt joint between boards */
     for(x=0;x<16;x++) tPx(g,ox,x,y0+3, r()<0.25 ? '#75582e' : '#8a6a38');        /* seam under the board */
     tPx(g,ox,1,y0+1,'#6e5327'); tPx(g,ox,14,y0+1,'#6e5327');                     /* nails */
+    tPx(g,ox,1,y0,'#d8d0b8'); tPx(g,ox,14,y0,'#d8d0b8');                         /* nail heads catching light */
   }
+  /* One knot swirling in a random board */
+  var kb=(r()*4)|0, kx2=3+((r()*9)|0), ky2=kb*4+1; tPx(g,ox,kx2,ky2,'#75582e'); tPx(g,ox,kx2+1,ky2,'#8a6a38'); tPx(g,ox,kx2,ky2+1,'#8a6a38'); tPx(g,ox,kx2+1,ky2+1,'#96753d');
 }
 function paintBedrock(g,ox,r){
   tFill(g,ox,'#3a3a3a');
   var i;
   for(i=0;i<5;i++) tBlob(g,ox,r,(r()*12)|0,(r()*12)|0,4,'#2b2b2b');
   for(i=0;i<4;i++) tBlob(g,ox,r,(r()*12)|0,(r()*12)|0,4,'#4a4a4a');
-  for(i=0;i<3;i++) tBlob(g,ox,r,(r()*13)|0,(r()*13)|0,3,'#232323');
+  for(i=0;i<3;i++) tBlob(g,ox,r,(r()*13)|0,(r()*13)|0,3,'#1a1a1a');
   for(i=0;i<2;i++) tBlob(g,ox,r,(r()*13)|0,(r()*13)|0,3,'#565656');
-  tSpeck(g,ox,r,'#1e1e1e',10);
-  tSpeck(g,ox,r,'#5f5f5f',6);
+  tSpeck(g,ox,r,'#101010',10);
+  tSpeck(g,ox,r,'#6a6a6a',6);
+  /* Hard angular shards: light facet above, black facet below */
+  for(i=0;i<3;i++){ var sx=(r()*12)|0, sy=(r()*12)|0; tPx(g,ox,sx,sy,'#5f5f5f'); tPx(g,ox,sx+1,sy,'#4a4a4a'); tPx(g,ox,sx,sy+1,'#232323'); tPx(g,ox,sx+1,sy+1,'#171717'); }
 }
 function paintGravel(g,ox,r){
   tFill(g,ox,'#6e685c');   /* dark mortar showing between the stones */
   var cols=['#8a8378','#9a9284','#7a7468','#a39a8a','#87755f','#8d8577'], i;
   for(i=0;i<26;i++){
-    var cx=(r()*14)|0, cy=(r()*14)|0, w=2+((r()*2)|0), col=tPick(r,cols), xx, yy;
-    for(yy=0;yy<2;yy++) for(xx=0;xx<w;xx++){
+    var cx=(r()*14)|0, cy=(r()*14)|0, w=2+((r()*2)|0), hgt=r()<0.25?3:2, col=tPick(r,cols), xx, yy;
+    for(yy=0;yy<hgt;yy++) for(xx=0;xx<w;xx++){
       if(xx===w-1&&yy===0&&r()<0.5) continue;   /* one rounded corner */
-      tPx(g,ox,cx+xx,cy+yy,col);
+      if(cx+xx<16&&cy+yy<16) tPx(g,ox,cx+xx,cy+yy,col);
     }
-    tPx(g,ox,cx,cy,'#b5ac9c');                    /* pebble highlight */
-    if(cy+2<16) tPx(g,ox,cx,cy+2,'#5c564c');      /* pebble shadow */
+    tPx(g,ox,cx,cy,'#c2b9a8');                    /* pebble highlight */
+    if(cy+hgt<16) tPx(g,ox,cx,cy+hgt,'#5c564c');  /* pebble shadow */
   }
+  tSpeck(g,ox,r,'#d8d0bc',4);   /* quartz flecks */
 }
 function paintWaterTex(g,ox,r){
   tFill(g,ox,'#3d7bd6');
-  var i, k, k2;
+  var i, k;
   for(i=0;i<6;i++){ var y=(r()*16)|0, x=(r()*10)|0, len=3+((r()*4)|0);
     for(k=0;k<len&&x+k<16;k++) tPx(g,ox,x+k,y,'#5b97e8'); }
   for(i=0;i<5;i++){ var y2=(r()*16)|0, x2=(r()*10)|0, len2=3+((r()*4)|0);
-    for(k=0;k<len2&&x2+k2<16;k2++) tPx(g,ox,x2+k2,y2,'#2f66b8'); }
+    for(k=0;k<len2&&x2+k<16;k++) tPx(g,ox,x2+k,y2,'#2f66b8'); }
   tSpeck(g,ox,r,'#6fa8ec',10);
+  tSpeck(g,ox,r,'#a8cdf5',5);   /* sparkle flecks on the surface */
+  tSpeck(g,ox,r,'#2a5aa0',6);
 }
 function paintFace(g,ox,type,face,r){
   if(type===GRASS){ if(face==='top') paintGrassTop(g,ox,r); else if(face==='bottom') paintDirt(g,ox,r); else paintGrassSide(g,ox,r); }
@@ -977,11 +1014,32 @@ function paintFace(g,ox,type,face,r){
   else if(type===PLANKS) paintPlanks(g,ox,r);
   else if(type===BEDROCK) paintBedrock(g,ox,r);
   else if(type===GRAVEL) paintGravel(g,ox,r);
-  else if(type===COAL_ORE){ paintStone(g,ox,r); tSpeck(g,ox,r,'#17171c',26); tSpeck(g,ox,r,'#2c2c33',10); }
-  else if(type===IRON_ORE){ paintStone(g,ox,r); tSpeck(g,ox,r,'#d8a583',18); tSpeck(g,ox,r,'#b57f56',8); }
-  else if(type===DIAMOND_ORE){ paintStone(g,ox,r); tSpeck(g,ox,r,'#4fe3d0',14); tSpeck(g,ox,r,'#b8fff4',6); }
-  else if(type===OBSIDIAN){ tFill(g,ox,'#17102a'); tSpeck(g,ox,r,'#241745',30); tSpeck(g,ox,r,'#0d0819',24); tSpeck(g,ox,r,'#3b2566',8); }
-  else if(type===FURNACE){ paintStone(g,ox,r); g.fillStyle='#3a3a40'; g.fillRect(ox+2,2,12,2); g.fillStyle='#1c1c20'; g.fillRect(ox+3,7,10,7); g.fillStyle='#0c0c0e'; g.fillRect(ox+4,8,8,5); g.fillStyle='#e07b2a'; g.fillRect(ox+7,11,2,2); }
+  else if(type===COAL_ORE){ paintStone(g,ox,r); tVein(g,ox,r,2,2,'#101014','#23232b','#3a3a46'); tVein(g,ox,r,10,8,'#101014','#23232b','#3a3a46'); tVein(g,ox,r,5,11,'#101014','#23232b','#3a3a46'); tSpeck(g,ox,r,'#17171c',5); }
+  else if(type===IRON_ORE){ paintStone(g,ox,r); tVein(g,ox,r,3,3,'#a06a42','#d8a583','#f0c9a6'); tVein(g,ox,r,10,9,'#a06a42','#d8a583','#f0c9a6'); tVein(g,ox,r,6,12,'#a06a42','#c98f66','#f0c9a6'); tSpeck(g,ox,r,'#b57f56',4); }
+  else if(type===DIAMOND_ORE){ paintStone(g,ox,r); tVein(g,ox,r,3,4,'#2bb8a3','#4fe3d0','#d9fff8'); tVein(g,ox,r,10,10,'#2bb8a3','#4fe3d0','#d9fff8'); tVein(g,ox,r,9,2,'#2bb8a3','#5ee8d2','#d9fff8'); tSpeck(g,ox,r,'#b8fff4',4); }
+  else if(type===OBSIDIAN){
+    tFill(g,ox,'#17102a'); tSpeck(g,ox,r,'#241745',26); tSpeck(g,ox,r,'#0d0819',20); tSpeck(g,ox,r,'#3b2566',7);
+    /* Glassy purple crystal veins running diagonally, with a bright edge */
+    var vx, vy, vs;
+    for(vx=0;vx<2;vx++){ var sx2=2+((r()*9)|0), sy2=(r()*5)|0, sl=6+((r()*5)|0); for(vs=0;vs<sl&&sx2+vs<16&&sy2+vs<16;vs++){ tPx(g,ox,sx2+vs,sy2+vs,'#4a2d82'); if(sy2+vs+1<16) tPx(g,ox,sx2+vs,sy2+vs+1,'#2a1850'); if(r()<0.35&&sx2+vs+1<16) tPx(g,ox,sx2+vs+1,sy2+vs,'#6a45b0'); } }
+    tSpeck(g,ox,r,'#8a63d8',3);
+  }
+  else if(type===FURNACE){
+    /* Cobble brick courses first, then the firebox: arched mouth,
+       iron grate bars and a warm ember glow at the bottom. */
+    paintStone(g,ox,r);
+    var bx, by2;
+    for(by2=3;by2<16;by2+=4){ for(bx=0;bx<16;bx++) if(r()<0.8) tPx(g,ox,bx,by2,'#6e6e6e'); }
+    for(bx=4;bx<16;bx+=8){ for(by2=0;by2<3;by2++) tPx(g,ox,bx,by2,'#6e6e6e'); for(by2=8;by2<11;by2++) tPx(g,ox,bx,by2,'#6e6e6e'); }
+    g.fillStyle='#2e2e34'; g.fillRect(ox+1,1,14,2);                       /* top rim / chimney lip */
+    g.fillStyle='#54545c'; g.fillRect(ox+1,1,14,1);
+    g.fillStyle='#1c1c20'; g.fillRect(ox+3,6,10,8);                      /* firebox */
+    g.fillStyle='#0c0c0e'; g.fillRect(ox+4,7,8,6);
+    g.fillStyle='#3f3f46'; g.fillRect(ox+6,7,1,6); g.fillRect(ox+9,7,1,6); /* grate bars */
+    g.fillStyle='#e07b2a'; g.fillRect(ox+5,11,6,2);                      /* embers */
+    g.fillStyle='#f5c542'; g.fillRect(ox+6,11,2,1); g.fillRect(ox+9,12,1,1);
+    g.fillStyle='#8d8d8d'; g.fillRect(ox+3,5,10,1);                      /* lintel highlight */
+  }
   else if(type===WATER) paintWaterTex(g,ox,r);
 }
 function makeTexture(type){
@@ -1030,6 +1088,10 @@ function mobMat(base, dark, light, seed, patchCol, patches){
   g.fillStyle=base; g.fillRect(0,0,16,16);
   for(y=0;y<16;y++) for(x=0;x<16;x++){ var v=r(); if(v<0.16) tPx(g,0,x,y,dark); else if(v<0.28) tPx(g,0,x,y,light); }
   if(patchCol) for(i=0;i<(patches||3);i++) tBlob(g,0,r,(r()*12)|0,(r()*12)|0,3,patchCol);
+  /* Soft vertical shading: lit crown, grounded shadow at the hem —
+     parts read round and worn instead of flat-painted. */
+  for(x=0;x<16;x++){ if(r()<0.6) tPx(g,0,x,0,light); if(r()<0.8) tPx(g,0,x,15,dark); if(r()<0.5) tPx(g,0,x,14,dark); }
+  tSpeck(g,0,r,light,4);
   var tex=new THREE.CanvasTexture(c);
   tex.magFilter=THREE.NearestFilter; tex.minFilter=THREE.NearestFilter;
   return new THREE.MeshLambertMaterial({ map:tex });
@@ -1928,6 +1990,12 @@ function updateMobs(dt){
     }
     if(m.kind==='zombie') m.mesh.position.y += Math.abs(Math.sin(wt*0.5))*0.03;
     if(m.kind==='witch') m.mesh.position.y += 0.25+Math.sin(performance.now()*0.003+m.animOff)*0.08;   /* she floats over the swamp */
+    /* Boss life signs: the golem's lava core breathes, the witch's
+       broom sways as she hovers, the king's cape-side scepter bobs
+       with his stride (it rides on his arm limb, so it follows free). */
+    if(m.kind==='golem' && ud.core){ var pulse=1+Math.sin(performance.now()*0.004+m.animOff)*0.16; ud.core.scale.set(pulse, pulse, 1); }
+    if(m.kind==='witch' && ud.broom){ ud.broom.rotation.z = 0.18+Math.sin(performance.now()*0.003+m.animOff)*0.07; }
+    if(m.boss && Math.random()<dt*1.6) spawnPoof(m.pos.x+(Math.random()-0.5)*1.2, m.pos.y+0.4, m.pos.z+(Math.random()-0.5)*1.2, 1);  /* dust / mist kicked up around a boss */
     /* Only touch the mesh tree when the damage flash CHANGES state —
        traversing every mob's meshes every frame was wasted work. */
     if(m.flash>0){ m.flash-=dt; if(!m._flashOn){ m._flashOn=true; m.mesh.traverse(function(o){ if(o.isMesh&&o.material.emissive) o.material.emissive.setHex(0x771111); }); } }
@@ -2066,46 +2134,150 @@ $('furnClose').addEventListener('click',function(){ closeFurnace(); });
 var bossesDefeated={golem:false,king:false,witch:false};
 var bolts=[];
 var bossMats={
-  obsidian:mobMat('#17102a','#0d0819','#241745',301,'#3b2566',5),
+  obsidian:mobMat('#1d1436','#120b21','#2c1e52',301,'#3b2566',5),
   obsidianDark:mobMat('#120b21','#0a0614','#1a1130',302),
-  gold:new THREE.MeshLambertMaterial({color:0xf5c542}),
+  obsidianLight:mobMat('#2c1e52','#1d1436','#3f2c73',308,'#241745',3),
+  gold:new THREE.MeshLambertMaterial({color:0xf5c542, emissive:0x332200}),
+  goldDark:new THREE.MeshLambertMaterial({color:0xc9962e}),
+  lava:new THREE.MeshBasicMaterial({color:0xff7a1e}),
+  lavaBright:new THREE.MeshBasicMaterial({color:0xffc94d}),
+  gemRed:new THREE.MeshBasicMaterial({color:0xff3b4e}),
+  gemCyan:new THREE.MeshBasicMaterial({color:0x4fe3d0}),
+  gemPurple:new THREE.MeshBasicMaterial({color:0xc77dff}),
   robe:mobMat('#3a2358','#2c1a44','#4a2f73',303,'#241739',3),
   robeDark:mobMat('#2c1a44','#201231','#382257',304),
+  robeTrim:mobMat('#5a3d8a','#4a2f73','#6d4fa3',309),
   witchSkin:mobMat('#7fae56','#6d9a49','#92c065',305),
+  witchHair:mobMat('#c9c9bd','#a8a89c','#e2e2d6',310),
   hat:mobMat('#241739','#180e29','#2f1e4d',306),
   kingCape:mobMat('#7e1f1f','#671818','#962828',307),
+  kingCapeDark:mobMat('#5e1616','#4a1010','#732020',311),
+  kingShirt:mobMat('#24304f','#1a243c','#303f63',312,'#141c30',3),
+  broomWood:new THREE.MeshLambertMaterial({color:0x6b4a26}),
+  broomStraw:mobMat('#c9a84c','#a8893a','#dec26a',313),
+  potion:new THREE.MeshBasicMaterial({color:0x7dff6a}),
   bolt:new THREE.MeshBasicMaterial({color:0xc77dff})
 };
 function makeBossMesh(kind){
   var g=new THREE.Group(); var legs=[], arms=[];
   if(kind==='golem'){
-    [-0.28,0.28].forEach(function(lx){ var leg=mobLimb(0.42,0.8,0.46,bossMats.obsidianDark,lx,0.8,0,false); legs.push(leg); g.add(leg); });
-    var torso=mobPart(1.15,1.05,0.62,bossMats.obsidian,0,1.32,0); g.add(torso);
-    [-0.78,0.78].forEach(function(ax){ var arm=mobLimb(0.34,1.15,0.38,bossMats.obsidian,ax,1.78,0,false); arms.push(arm); g.add(arm); });
-    var head=mobPart(0.62,0.58,0.58,bossMats.obsidian,0,2.12,0); g.add(head);
-    var eyeM=new THREE.MeshBasicMaterial({color:0xb46bff});
-    [-0.14,0.14].forEach(function(ex){ g.add(mobPart(0.09,0.09,0.03,eyeM,ex,2.16,0.30)); });
-    g.userData.body=torso; g.userData.head=head;
+    /* GOLEM DE OBSIDIANA — massive stone brute: slab feet, knee plates,
+       a cracked torso with a glowing lava core, shoulder boulders,
+       huge fists, back spikes and a lava-lit face under a heavy brow. */
+    [-0.30,0.30].forEach(function(lx){
+      var leg=mobLimb(0.44,0.82,0.48,bossMats.obsidianDark,lx,0.82,0,false);
+      var foot=mobPart(0.50,0.16,0.62,bossMats.obsidian,0,-0.78,0.06); leg.add(foot);
+      var knee=mobPart(0.46,0.22,0.06,bossMats.obsidianLight,0,-0.38,0.25); leg.add(knee);
+      legs.push(leg); g.add(leg);
+    });
+    var torso=mobPart(1.22,1.08,0.66,bossMats.obsidian,0,1.36,0); g.add(torso);
+    g.add(mobPart(1.26,0.16,0.70,bossMats.obsidianDark,0,0.86,0));            /* waist band */
+    g.add(mobPart(1.26,0.14,0.70,bossMats.obsidianLight,0,1.86,0));           /* chest rim */
+    /* Lava cracks + burning core in the chest */
+    var core=mobPart(0.34,0.40,0.05,bossMats.lava,0,1.42,0.34); g.add(core);
+    g.add(mobPart(0.18,0.22,0.06,bossMats.lavaBright,0,1.42,0.34));
+    g.add(mobPart(0.05,0.30,0.05,bossMats.lava,-0.38,1.30,0.34));
+    g.add(mobPart(0.26,0.05,0.05,bossMats.lava,0.34,1.62,0.34));
+    g.add(mobPart(0.05,0.20,0.05,bossMats.lava,0.52,1.10,0.34));
+    /* Shoulder boulders + arms ending in slab fists */
+    [-0.82,0.82].forEach(function(ax){
+      g.add(mobPart(0.52,0.34,0.52,bossMats.obsidianLight,ax,1.94,0));
+      var arm=mobLimb(0.36,1.18,0.40,bossMats.obsidian,ax,1.80,0,false);
+      var fist=mobPart(0.48,0.42,0.48,bossMats.obsidianDark,0,-1.22,0); arm.add(fist);
+      var knuckle=mobPart(0.50,0.10,0.50,bossMats.lava,0,-1.02,0); arm.add(knuckle);
+      arms.push(arm); g.add(arm);
+    });
+    /* Back spikes */
+    [-0.34,0,0.34].forEach(function(sx){ var sp=mobPart(0.18,0.42,0.18,bossMats.obsidianLight,sx,1.98,-0.30); sp.rotation.x=-0.35; g.add(sp); });
+    var head=mobPart(0.64,0.58,0.60,bossMats.obsidian,0,2.20,0); g.add(head);
+    g.add(mobPart(0.68,0.14,0.62,bossMats.obsidianDark,0,2.44,0));            /* heavy brow */
+    g.add(mobPart(0.50,0.16,0.10,bossMats.obsidianDark,0,1.96,0.28));         /* jaw */
+    [-0.15,0.15].forEach(function(ex){ g.add(mobPart(0.11,0.09,0.03,bossMats.lavaBright,ex,2.24,0.31)); });
+    g.add(mobPart(0.30,0.05,0.03,bossMats.lava,0,2.04,0.31));                 /* glowing mouth crack */
+    [-0.20,0,0.20].forEach(function(cx2){ var spike=mobPart(0.13,0.26,0.13,bossMats.obsidianLight,cx2,2.60,0); g.add(spike); }); /* crown spikes */
+    g.userData.body=torso; g.userData.head=head; g.userData.core=core;
   } else if(kind==='king'){
-    [-0.17,0.17].forEach(function(lx){ var leg=mobLimb(0.27,0.82,0.30,mobMats.zombiePants,lx,0.88,0,false); legs.push(leg); g.add(leg); });
-    var torso2=mobPart(0.70,0.80,0.38,mobMats.zombieShirt,0,1.28,0); g.add(torso2);
-    g.add(mobPart(0.72,1.15,0.08,bossMats.kingCape,0,1.25,-0.26));
-    [-0.46,0.46].forEach(function(ax){ var arm=mobLimb(0.23,0.23,0.76,mobMats.zombieSkin,ax,1.52,0.16,true); arms.push(arm); g.add(arm); });
-    var head2=mobPart(0.56,0.56,0.56,mobMats.zombieSkin,0,1.95,0); g.add(head2);
-    [-0.12,0.12].forEach(function(ex){ g.add(mobPart(0.09,0.09,0.03,mobMats.zombieEye,ex,2.0,0.29)); });
-    g.add(mobPart(0.58,0.12,0.58,bossMats.gold,0,2.28,0));
-    [-0.22,0,0.22].forEach(function(cx2){ g.add(mobPart(0.10,0.16,0.10,bossMats.gold,cx2,2.4,0)); });
+    /* REY ZOMBI — rotting royalty: royal-blue torn torso with gold belt
+       and chest gem, gold epaulettes, a two-tone cape with gold hem,
+       a jeweled crown, a beard of rot and a golden scepter. */
+    [-0.17,0.17].forEach(function(lx){
+      var leg=mobLimb(0.27,0.84,0.30,mobMats.zombiePants,lx,0.90,0,false);
+      var boot=mobPart(0.29,0.13,0.38,bossMats.goldDark,0,-0.80,0.04); leg.add(boot);
+      legs.push(leg); g.add(leg);
+    });
+    var torso2=mobPart(0.72,0.82,0.40,bossMats.kingShirt,0,1.30,0); g.add(torso2);
+    g.add(mobPart(0.74,0.13,0.42,bossMats.goldDark,0,0.94,0));                /* belt */
+    g.add(mobPart(0.16,0.16,0.04,bossMats.gemRed,0,1.48,0.21));               /* chest gem */
+    g.add(mobPart(0.74,0.10,0.42,bossMats.robeTrim,0,1.66,0));                /* collar trim */
+    /* Cape: dark inner + red outer + gold hem, flaring behind */
+    var cape=mobPart(0.78,1.22,0.08,bossMats.kingCape,0,1.24,-0.28); cape.rotation.x=0.10; g.add(cape);
+    var capeIn=mobPart(0.70,1.10,0.04,bossMats.kingCapeDark,0,1.26,-0.22); capeIn.rotation.x=0.10; g.add(capeIn);
+    g.add(mobPart(0.80,0.10,0.09,bossMats.gold,0,0.66,-0.34));
+    [-0.48,0.48].forEach(function(ax){ g.add(mobPart(0.30,0.12,0.34,bossMats.gold,ax,1.70,0)); }); /* epaulettes */
+    [-0.47,0.47].forEach(function(ax){
+      var arm=mobLimb(0.23,0.23,0.78,mobMats.zombieSkin,ax,1.54,0.16,true);
+      var cuff=mobPart(0.25,0.25,0.16,bossMats.goldDark,0,0,0.08); arm.add(cuff);
+      arms.push(arm); g.add(arm);
+    });
+    /* Scepter hanging from the right (front-stretched) arm */
+    if(arms[1]){
+      var staff=mobPart(0.07,0.07,0.62,bossMats.goldDark,0,0,-0.10); staff.position.set(0,-0.16,0.62); arms[1].add(staff);
+      var orb=mobPart(0.17,0.17,0.17,bossMats.gold,0,0,0); orb.position.set(0,-0.16,0.94); arms[1].add(orb);
+      var orbGem=mobPart(0.09,0.09,0.09,bossMats.gemCyan,0,0,0); orbGem.position.set(0,-0.16,1.04); arms[1].add(orbGem);
+    }
+    var head2=mobPart(0.56,0.56,0.56,mobMats.zombieSkin,0,1.99,0); g.add(head2);
+    g.add(mobPart(0.58,0.12,0.58,mobMats.zombieHair,0,2.24,0));               /* hair under the crown */
+    g.add(mobPart(0.40,0.18,0.06,mobMat('#4c7d36','#40682d','#5c8f42',314),0,1.78,0.27)); /* rotting beard */
+    [-0.12,0.12].forEach(function(ex){ g.add(mobPart(0.10,0.08,0.03,mobMats.zombieEye,ex,2.05,0.29)); });
+    g.add(mobPart(0.20,0.06,0.03,mobMats.zombieMouth,0,1.86,0.29));
+    /* Jeweled crown: band, four spikes, red front gem + cyan side gems */
+    g.add(mobPart(0.60,0.13,0.60,bossMats.gold,0,2.33,0));
+    [-0.24,-0.08,0.08,0.24].forEach(function(cx2){ g.add(mobPart(0.10,0.18,0.10,bossMats.gold,cx2,2.48,0)); });
+    g.add(mobPart(0.11,0.11,0.04,bossMats.gemRed,0,2.33,0.31));
+    [-0.31,0.31].forEach(function(gx){ g.add(mobPart(0.04,0.09,0.09,bossMats.gemCyan,gx,2.33,0)); });
     g.userData.body=torso2; g.userData.head=head2;
   } else {
-    g.add(mobPart(0.82,0.78,0.55,bossMats.robeDark,0,0.39,0));
-    var torso3=mobPart(0.56,0.62,0.36,bossMats.robe,0,1.08,0); g.add(torso3);
-    [-0.38,0.38].forEach(function(ax){ var arm=mobLimb(0.18,0.62,0.20,bossMats.robe,ax,1.32,0,false); arms.push(arm); g.add(arm); });
-    var head3=mobPart(0.48,0.5,0.48,bossMats.witchSkin,0,1.62,0); g.add(head3);
-    g.add(mobPart(0.10,0.10,0.14,bossMats.witchSkin,0,1.56,0.30));
-    [-0.11,0.11].forEach(function(ex){ g.add(mobPart(0.07,0.07,0.03,mobMats.zombieEye,ex,1.68,0.25)); });
-    g.add(mobPart(0.78,0.07,0.78,bossMats.hat,0,1.90,0));
-    g.add(mobPart(0.5,0.3,0.5,bossMats.hat,0,2.08,0));
-    var tip=mobPart(0.28,0.3,0.28,bossMats.hat,0.05,2.36,0); tip.rotation.z=0.25; g.add(tip);
+    /* BRUJA DE LA NIEBLA — layered robe with trim and belt, grey hair,
+       a long hooked nose with a wart, a banded pointed hat, a bubbling
+       potion at her belt and the broom she rides at her side. */
+    g.add(mobPart(0.86,0.42,0.58,bossMats.robeDark,0,0.21,0));               /* skirt, lower tier */
+    g.add(mobPart(0.72,0.42,0.50,bossMats.robe,0,0.58,0));                   /* skirt, upper tier */
+    g.add(mobPart(0.74,0.07,0.52,bossMats.robeTrim,0,0.40,0));               /* skirt trim */
+    var torso3=mobPart(0.56,0.62,0.36,bossMats.robe,0,1.10,0); g.add(torso3);
+    g.add(mobPart(0.58,0.10,0.38,bossMats.goldDark,0,0.84,0));               /* belt */
+    g.add(mobPart(0.12,0.12,0.04,bossMats.gemPurple,0,1.10,0.19));           /* robe gem clasp */
+    /* Potion bottle swinging at the belt */
+    g.add(mobPart(0.13,0.17,0.13,bossMats.potion,0.34,0.70,0.16));
+    g.add(mobPart(0.07,0.07,0.07,bossMats.broomWood,0.34,0.82,0.16));
+    [-0.38,0.38].forEach(function(ax){
+      var arm=mobLimb(0.18,0.64,0.20,bossMats.robe,ax,1.34,0,false);
+      var hand=mobPart(0.16,0.14,0.18,bossMats.witchSkin,0,-0.66,0); arm.add(hand);
+      var cuff2=mobPart(0.22,0.12,0.24,bossMats.robeTrim,0,-0.52,0); arm.add(cuff2);
+      arms.push(arm); g.add(arm);
+    });
+    var head3=mobPart(0.48,0.50,0.48,bossMats.witchSkin,0,1.66,0); g.add(head3);
+    /* Grey hair spilling out under the hat */
+    [-0.26,0.26].forEach(function(hx){ g.add(mobPart(0.08,0.42,0.44,bossMats.witchHair,hx,1.52,0)); });
+    g.add(mobPart(0.48,0.10,0.48,bossMats.witchHair,0,1.88,-0.04));
+    /* Long hooked nose + wart + chin */
+    g.add(mobPart(0.11,0.11,0.20,bossMats.witchSkin,0,1.60,0.32));
+    g.add(mobPart(0.06,0.06,0.06,bossMats.robeDark,0.07,1.56,0.40));
+    g.add(mobPart(0.16,0.08,0.06,bossMats.witchSkin,0,1.44,0.24));
+    [-0.11,0.11].forEach(function(ex){ g.add(mobPart(0.08,0.06,0.03,new THREE.MeshBasicMaterial({color:0xffe95e}),ex,1.74,0.25)); }); /* yellow eyes */
+    [-0.11,0.11].forEach(function(ex){ g.add(mobPart(0.10,0.04,0.03,bossMats.hat,ex,1.82,0.25)); }); /* stern brows */
+    /* Pointed hat: wide brim, gold band with a purple gem, bent tip */
+    g.add(mobPart(0.82,0.07,0.82,bossMats.hat,0,1.94,0));
+    g.add(mobPart(0.52,0.34,0.52,bossMats.hat,0,2.14,0));
+    g.add(mobPart(0.54,0.09,0.54,bossMats.goldDark,0,1.99,0));
+    g.add(mobPart(0.09,0.09,0.04,bossMats.gemPurple,0,1.99,0.28));
+    var tip=mobPart(0.28,0.34,0.28,bossMats.hat,0.06,2.44,0); tip.rotation.z=0.30; g.add(tip);
+    /* Her broom, riding at her left side: handle + straw tail */
+    var broom=new THREE.Group(); broom.position.set(-0.52,0.62,-0.10); broom.rotation.z=0.18; broom.rotation.x=-0.12;
+    var handle=mobPart(0.07,1.55,0.07,bossMats.broomWood,0,0.30,0); broom.add(handle);
+    var straw=mobPart(0.30,0.52,0.30,bossMats.broomStraw,0,-0.62,0); broom.add(straw);
+    var strawTip=mobPart(0.20,0.22,0.20,bossMats.broomStraw,0,-0.98,0); broom.add(strawTip);
+    broom.add(mobPart(0.32,0.07,0.32,bossMats.goldDark,0,-0.38,0));
+    g.add(broom); g.userData.broom=broom;
     g.userData.body=torso3; g.userData.head=head3;
   }
   g.userData.legs=legs; g.userData.arms=arms;
@@ -2113,7 +2285,7 @@ function makeBossMesh(kind){
 }
 var BOSS_NAMES={golem:'🗿 Golem de Obsidiana', king:'👑 Rey Zombi', witch:'🧹 Bruja de la Niebla'};
 var bossBarKind=null;
-function showBossBar(kind){ bossBarKind=kind; $('bossName').textContent=BOSS_NAMES[kind]; $('bossBar').classList.remove('hidden'); }
+function showBossBar(kind){ bossBarKind=kind; $('bossName').textContent=BOSS_NAMES[kind]; var bb=$('bossBar'); bb.dataset.kind=kind; bb.classList.remove('hidden'); }
 function hideBossBar(){ bossBarKind=null; var bb=$('bossBar'); if(bb) bb.classList.add('hidden'); }
 function updateBossBar(){
   if(!bossBarKind) return;
