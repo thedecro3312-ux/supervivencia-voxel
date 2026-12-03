@@ -131,6 +131,27 @@
   .fileBtn{ display:block; width:100%; text-align:center; background:#7a5c1e; color:#fff; border:3px solid #2e230a;
     font-size:15px; font-weight:700; padding:12px; cursor:pointer; min-height:44px; }
   .fileBtn:active{ background:#96742a; }
+  /* ---------- Main menu: world list, create form, settings ---------- */
+  .menuCard .bigBtn{ margin-top:10px; }
+  .menuLabel{ font-weight:700; font-size:14px; color:var(--gold); margin:20px 0 6px; }
+  .menuNote{ font-size:12.5px; margin-top:16px; }
+  .worldRow{ display:flex; align-items:center; gap:10px; background:#262b23; border:2px solid #12140f; padding:10px 12px; margin:8px 0; }
+  .worldRow.current{ border-color:var(--accent-dark); box-shadow:inset 0 0 0 1px var(--accent-dark); }
+  .worldRow .wInfo{ flex:1; min-width:0; }
+  .worldRow .wName{ font-weight:700; font-size:16px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .worldRow .wMeta{ color:var(--ink-dim); font-size:12.5px; margin-top:2px; }
+  .worldRow .wPlay{ background:var(--accent-dark); color:#fff; border:2px solid #20331a; font-weight:700; padding:9px 16px; font-size:14px; white-space:nowrap; }
+  .worldRow .wPlay:active{ background:#598c39; }
+  .worldRow .wDel{ background:#3a2b2b; color:#e8b4b4; border:2px solid #14160f; padding:9px 11px; font-size:13px; font-weight:700; white-space:nowrap; }
+  .menuCard input[type=text]{ width:100%; background:#171a15; color:var(--ink); border:2px solid #3a4034;
+    padding:11px 12px; font-size:15px; font-family:inherit; margin:0 0 8px; }
+  .menuCard input[type=text]:focus{ border-color:var(--accent); outline:none; }
+  .setRow{ display:flex; align-items:center; gap:12px; margin:14px 0; }
+  .setRow label{ flex:0 0 40%; font-size:14.5px; font-weight:600; }
+  .setRow input[type=range]{ flex:1; accent-color:var(--accent); min-height:32px; }
+  .setRow select{ flex:1; background:#171a15; color:var(--ink); border:2px solid #3a4034; padding:9px 10px;
+    font-size:14.5px; font-family:inherit; min-height:44px; }
+  .setVal{ flex:0 0 46px; text-align:right; font-weight:700; font-size:14px; color:var(--gold); }
   /* Touch controls */
   #touchUI{ position:fixed; inset:0; z-index:9; pointer-events:none; display:none; }
   body.touch #touchUI{ display:block; }
@@ -164,6 +185,7 @@
     <button class="hudBtn" id="viewBtnTop">Vista (F5)</button>
     <button class="hudBtn" id="skinBtnTop">🎨 Skin</button>
     <button class="hudBtn" id="helpBtnTop">Ayuda</button>
+    <button class="hudBtn" id="menuBtnTop">☰ Menú</button>
   </div>
 </div>
 <div id="objective" class="hidden"><b>Objetivo:</b> pica un árbol, craftea tablas y un pico, y construye un refugio antes de que caiga la noche. ¡Cuidado con los zombis!</div>
@@ -186,9 +208,26 @@
 </div>
 
 <div class="overlay" id="startScreen">
-  <div class="card">
+  <div class="card menuCard">
     <h1>Supervivencia <span class="vox">Voxel</span></h1>
-    <p>Un mundo de bloques <b>infinito</b>, como en Minecraft: el terreno se va creando por trozos (chunks) conforme avanzas, así que puedes caminar en cualquier dirección sin llegar nunca a un borde. <b>Pica</b> árboles y piedra, <b>craftea</b> herramientas, <b>construye</b> tu refugio y <b>sobrevive</b> la noche: cuando oscurece salen los zombis.</p>
+    <p>Un mundo de bloques <b>infinito</b> que se va creando conforme avanzas. Pica, craftea, construye tu refugio y sobrevive la noche.</p>
+    <div class="menuLabel">Tus mundos</div>
+    <div id="worldList"></div>
+    <div class="menuLabel">Crear un mundo nuevo</div>
+    <input id="nwName" type="text" maxlength="24" placeholder="Nombre del mundo (ej. Mi refugio)" autocomplete="off" />
+    <input id="nwSeed" type="text" maxlength="24" placeholder="Semilla (opcional: un número o una palabra)" autocomplete="off" />
+    <button class="bigBtn" id="createWorldBtn">+ CREAR Y JUGAR</button>
+    <button class="ghostBtn" id="settingsBtnStart">⚙ Ajustes</button>
+    <button class="ghostBtn" id="skinBtnStart">🎨 Cambiar mi skin (compatible con Minecraft)</button>
+    <button class="ghostBtn" id="helpBtnStart">? Cómo jugar</button>
+    <p class="menuNote">Puedes tener varios mundos y cambiar de uno a otro cuando quieras: cada uno guarda su terreno, tu inventario y el día en el que vas. Los mundos viven mientras la página esté abierta; al recargarla se empieza de cero.</p>
+  </div>
+</div>
+
+<div class="overlay hidden" id="helpScreen">
+  <div class="card">
+    <h2>Cómo jugar</h2>
+<p>Un mundo de bloques <b>infinito</b>, como en Minecraft: el terreno se va creando por trozos (chunks) conforme avanzas, así que puedes caminar en cualquier dirección sin llegar nunca a un borde. <b>Pica</b> árboles y piedra, <b>craftea</b> herramientas, <b>construye</b> tu refugio y <b>sobrevive</b> la noche: cuando oscurece salen los zombis.</p>
     <p>Lo que picas y lo que sueltan los animales <b>cae al suelo como objetos</b>: flotan, giran y se te acercan cuando pasas cerca — camina sobre ellos para recogerlos. Los prados tienen flores, hierba alta y parches de grava.</p>
     <p>Come manzanas y carne de cerdo para no morir de hambre. Cada día que amanece vivo, cuenta.</p>
     <div class="controlsGrid">
@@ -205,8 +244,7 @@
       <b>C</b><span>Abrir el crafteo</span>
       <b>En celular</b><span>Joystick para moverte, arrastra para mirar y usa los botones PICAR / PONER / SALTAR / USAR</span>
     </div>
-    <button class="bigBtn" id="playBtn">▶ JUGAR</button>
-    <button class="ghostBtn" id="skinBtnStart">🎨 Cambiar mi skin (compatible con Minecraft)</button>
+    <button class="bigBtn" id="helpClose">Entendido</button>
   </div>
 </div>
 
@@ -261,11 +299,26 @@
   </div>
 </div>
 
+<div class="overlay hidden" id="settingsScreen">
+  <div class="card">
+    <h2>⚙ Ajustes</h2>
+    <div class="setRow"><label for="setSens">Sensibilidad del ratón</label><input type="range" id="setSens" min="30" max="200" step="5" /><span class="setVal" id="setSensVal"></span></div>
+    <div class="setRow"><label for="setFov">Campo de visión (FOV)</label><input type="range" id="setFov" min="60" max="100" step="1" /><span class="setVal" id="setFovVal"></span></div>
+    <div class="setRow"><label for="setView">Distancia de vista</label><select id="setView"><option value="1">Corta (3×3 trozos)</option><option value="2">Normal (5×5 trozos)</option><option value="3">Lejos (7×7 trozos)</option></select></div>
+    <div class="setRow"><label for="setDay">Duración del día</label><select id="setDay"><option value="300">Corto</option><option value="600">Normal</option><option value="900">Largo</option></select></div>
+    <div class="setRow"><label for="setSound">Sonido</label><select id="setSound"><option value="1">Activado</option><option value="0">Desactivado</option></select></div>
+    <div class="setRow"><label for="setVol">Volumen</label><input type="range" id="setVol" min="0" max="100" step="5" /><span class="setVal" id="setVolVal"></span></div>
+    <div class="setRow"><label for="setInvY">Invertir eje Y</label><select id="setInvY"><option value="0">No</option><option value="1">Sí</option></select></div>
+    <button class="bigBtn" id="settingsClose">Listo</button>
+  </div>
+</div>
+
 <div class="overlay hidden" id="deathScreen">
   <div class="card">
     <h2>💀 Te han derrotado</h2>
     <p id="deathInfo"></p>
     <button class="bigBtn" id="respawnBtn">Reaparecer</button>
+    <button class="ghostBtn" id="menuBtnDeath">🏠 Menú principal</button>
   </div>
 </div>
 
@@ -274,7 +327,8 @@
     <h2>Pausa</h2>
     <p>El mundo te espera. Sobreviviste <b id="pauseDays">1</b> día(s).</p>
     <button class="bigBtn" id="resumeBtn">Seguir jugando</button>
-    <button class="ghostBtn" id="newWorldBtn">Generar un mundo nuevo</button>
+    <button class="ghostBtn" id="settingsBtnPause">⚙ Ajustes</button>
+    <button class="ghostBtn" id="menuBtnPause">🏠 Guardar y salir al menú principal</button>
   </div>
 </div>
 
@@ -418,10 +472,10 @@ function genChunk(cx,cz){
     }
   }
 }
-function resetWorldData(){
-  world.clear();
+function resetWorldData(seedNum){
+  world = new Map();   /* a fresh Map, not clear(): the old one may be kept as another world's saved state */
   generatedChunks = {};
-  seedOffset = Math.random()*1000;
+  seedOffset = (typeof seedNum==='number') ? Math.abs(seedNum)%10000 : Math.random()*1000;
   var sh = heightAt(0,0);
   spawnPoint = { x:0.5, y:sh+2, z:0.5 };
 }
@@ -914,13 +968,16 @@ var mining = null, mineBtnHeld=false, placeCooldown=0;
 var hungerTimer=0, regenTimer=0, starveTimer=0, attackCooldown=0;
 var mobs = [];
 var AC = null;
+/* ---------- Settings (main menu → Ajustes) ---------- */
+var settings = { sens:1, fov:75, view:2, dayLen:600, sound:true, vol:0.8, invY:false };
 function sfx(freq,dur,type,vol){
+  if(!settings.sound) return;
   try{
     if(!AC) AC = new (window.AudioContext||window.webkitAudioContext)();
     if(AC.state==='suspended') AC.resume();
     var o=AC.createOscillator(), g=AC.createGain();
     o.type=type||'square'; o.frequency.value=freq;
-    g.gain.setValueAtTime(vol||0.05, AC.currentTime);
+    g.gain.setValueAtTime((vol||0.05)*settings.vol, AC.currentTime);
     g.gain.exponentialRampToValueAtTime(0.001, AC.currentTime+dur);
     o.connect(g); g.connect(AC.destination); o.start(); o.stop(AC.currentTime+dur);
   }catch(e){}
@@ -1109,6 +1166,7 @@ function placeBlock(){
   if(x+1>px-PW&&x<px+PW&&z+1>pz-PW&&z<pz+PW&&y+1>py&&y<py+PH) return;
   if(getB(x,y,z)!==AIR && getB(x,y,z)!==WATER) return;
   setB(x,y,z,t); consumeSelected(1); rebuildChunksNearBlock(x,z);
+  startArmSwing();
   sfx(220,0.05,'square',0.05);
 }
 function useItem(){
@@ -1386,6 +1444,7 @@ function clearParticles(){ for(var i=0;i<particles.length;i++) scene.remove(part
 function damagePlayer(dmg){
   if(player.dead) return;
   player.hp-=dmg;
+  hurtT=0.4; setPlayerFlash(true);   /* the model flinches and flashes red in third person */
   $('dmgFlash').style.opacity='1';
   setTimeout(function(){ $('dmgFlash').style.opacity='0'; },140);
   sfx(90,0.15,'sawtooth',0.07);
@@ -1690,7 +1749,8 @@ document.addEventListener('pointerlockchange',function(){
      If the lock was never granted, do NOT pop the pause screen:
      the player is in drag-look mode and is still playing. */
   if(!isTouch && playing && everLocked && !craftOpen && !invOpen && !skinOpen && !player.dead
-     && $('startScreen').classList.contains('hidden') && $('deathScreen').classList.contains('hidden')){
+     && $('startScreen').classList.contains('hidden') && $('deathScreen').classList.contains('hidden')
+     && $('helpScreen').classList.contains('hidden') && $('settingsScreen').classList.contains('hidden')){
     paused=true; $('pauseDays').textContent=dayCount; $('pauseScreen').classList.remove('hidden');
     updateLockHint();
   }
@@ -1698,12 +1758,12 @@ document.addEventListener('pointerlockchange',function(){
 document.addEventListener('mousemove',function(e){
   if(!playing||paused||craftOpen||player.dead) return;
   if(isLocked()){
-    player.yaw -= e.movementX*0.0023;
-    player.pitch -= e.movementY*0.0023;
+    player.yaw -= e.movementX*0.0023*settings.sens;
+    player.pitch -= e.movementY*0.0023*settings.sens*(settings.invY?-1:1);
     player.pitch=Math.max(-1.55,Math.min(1.55,player.pitch));
   } else if(dragLooking){
-    player.yaw -= (e.clientX-dragLastX)*0.005;
-    player.pitch -= (e.clientY-dragLastY)*0.005;
+    player.yaw -= (e.clientX-dragLastX)*0.005*settings.sens;
+    player.pitch -= (e.clientY-dragLastY)*0.005*settings.sens*(settings.invY?-1:1);
     player.pitch=Math.max(-1.55,Math.min(1.55,player.pitch));
     dragLastX=e.clientX; dragLastY=e.clientY;
   }
@@ -1715,7 +1775,7 @@ document.addEventListener('mousedown',function(e){
      starts a drag-look so the camera turns even if capture is refused. */
   if(!isLocked()) lockPointer();
   dragLooking=true; dragLastX=e.clientX; dragLastY=e.clientY;
-  if(e.button===0){ if(attackCooldown<=0 && tryAttackMob()){ attackCooldown=0.28; } mineBtnHeld=true; }
+  if(e.button===0){ startArmSwing(); if(attackCooldown<=0 && tryAttackMob()){ attackCooldown=0.28; } mineBtnHeld=true; }
   if(e.button===2){ placeBlock(); }
 });
 document.addEventListener('mouseup',function(e){ if(e.button===0) mineBtnHeld=false; dragLooking=false; });
@@ -1730,6 +1790,8 @@ document.addEventListener('keydown',function(e){
     return;
   }
   if(skinOpen){ if(e.code==='Escape') closeSkin(); return; }
+  if(!$('settingsScreen').classList.contains('hidden')){ if(e.code==='Escape') closeSettings(); return; }
+  if(!$('helpScreen').classList.contains('hidden')){ if(e.code==='Escape') closeHelp(); return; }
   if(!playing) return;
   if(e.code>='Digit1'&&e.code<='Digit9'){
     var n=+e.code.slice(-1)-1;
@@ -1774,8 +1836,8 @@ document.addEventListener('touchmove',function(e){
     var t=e.changedTouches[i];
     if(t.identifier===joyId) moveJoy(t);
     if(t.identifier===lookId && playing && !paused){
-      player.yaw -= (t.clientX-lookLast.x)*0.005;
-      player.pitch -= (t.clientY-lookLast.y)*0.005;
+      player.yaw -= (t.clientX-lookLast.x)*0.005*settings.sens;
+      player.pitch -= (t.clientY-lookLast.y)*0.005*settings.sens*(settings.invY?-1:1);
       player.pitch=Math.max(-1.55,Math.min(1.55,player.pitch));
       lookLast={x:t.clientX,y:t.clientY};
     }
@@ -1796,7 +1858,7 @@ function bindHold(id,down,up){
   el.addEventListener('mouseup',function(){ if(up) up(); });
 }
 var touchJump=false;
-bindHold('tMine',function(){ if(playing&&!paused){ if(attackCooldown<=0&&tryAttackMob()) attackCooldown=0.28; mineBtnHeld=true; } },function(){ mineBtnHeld=false; });
+bindHold('tMine',function(){ if(playing&&!paused){ startArmSwing(); if(attackCooldown<=0&&tryAttackMob()) attackCooldown=0.28; mineBtnHeld=true; } },function(){ mineBtnHeld=false; });
 bindHold('tPlace',function(){ if(playing&&!paused) placeBlock(); });
 bindHold('tJump',function(){ touchJump=true; },function(){ touchJump=false; });
 bindHold('tUse',function(){ if(playing&&!paused){ var t=heldType(); if(ITEMS[t] && ITEMS[t].food) useItem(); else placeBlock(); } });
@@ -2091,41 +2153,96 @@ function closeSkin(){
   if(playing && !player.dead && $('startScreen').classList.contains('hidden')){ paused=false; lockPointer(); }
 }
 /* Per-frame: place the camera for the current perspective, pose the
-   player model and animate its walk / mining swing. */
+   player model and animate it. The animation is a small state machine
+   now, not one sine wave: the walk cycle's stride and pace follow the
+   REAL horizontal speed, arms counter-swing against their same-side
+   leg, standing still breathes, airborne tucks the legs and spreads
+   the arms for balance, swimming flutters the legs, paddles the arms
+   and leans the body forward, landings dip the knees, taking damage
+   flinches and flashes the model red, and mining/attacking plays a
+   proper strike arc (quick raise, fast chop) in both third person
+   and the first-person arm. Every limb eases toward its target pose,
+   so transitions never snap. */
+var moveSpeed=0, airBlend=0, waterBlend=0, landDip=0, hurtT=0, playerFlashOn=false, camBob=0;
+var swingArmT=1, strikePhase=0;
+function startArmSwing(){ if(swingArmT>=1) swingArmT=0; }
+function easeOutCubic(x){ return 1-Math.pow(1-x,3); }
+function limbLerp(obj, target, dt, rate){ if(obj) obj.rotation.x += (target-obj.rotation.x)*Math.min(1,dt*(rate||14)); }
+function setPlayerFlash(on){
+  if(!playerGroup || playerFlashOn===on) return;
+  playerFlashOn=on;
+  playerGroup.traverse(function(o){
+    if(!o.isMesh || o.userData.sharedMat) return;   /* never tint the shared block material in the hand */
+    var ms=Array.isArray(o.material)?o.material:[o.material];
+    for(var i=0;i<ms.length;i++) if(ms[i].emissive) ms[i].emissive.setHex(on?0x8f1d1d:0x000000);
+  });
+}
+/* Strike curve over one cycle: raise during the first 35%, chop down fast. */
+function strikeCurve(p){
+  if(p<0.35) return easeOutCubic(p/0.35);
+  return 1-easeOutCubic((p-0.35)/0.65)*0.92;
+}
 function updateCameraAndPlayer(dt){
   refreshHeldMeshes();
-  var moving = animMove>0.05 && playing && !paused;
-  if(moving) walkPhase += dt*(keys['ShiftLeft']||keys['ShiftRight']?11:8.5);
-  var swing = moving ? Math.sin(walkPhase)*0.75 : 0;
-  if(!moving){ /* ease limbs back to rest */
-    if(legRGroup) legRGroup.rotation.x *= Math.max(0,1-dt*10);
-    if(legLGroup) legLGroup.rotation.x *= Math.max(0,1-dt*10);
-    if(armLGroup) armLGroup.rotation.x *= Math.max(0,1-dt*10);
-  }
+  var tNow=performance.now()*0.001;
+  var active = playing && !paused && !player.dead;
+  /* --- animation state --- */
+  var inWaterNow = player.inWater && active;
+  waterBlend += ((inWaterNow?1:0)-waterBlend)*Math.min(1,dt*7);
+  var airborne = active && !player.onGround && waterBlend<0.4;
+  airBlend += ((airborne?1:0)-airBlend)*Math.min(1,dt*9);
+  landDip *= Math.max(0,1-dt*6.5);
+  if(hurtT>0){ hurtT-=dt; if(hurtT<=0) setPlayerFlash(false); }
+  var speedF = Math.min(1, moveSpeed/4.4);                    /* 0 still · ~0.7 walking · 1 sprinting */
+  if(active && moveSpeed>0.25) walkPhase += dt*(2.6+moveSpeed*1.5);
+  var sw = Math.sin(walkPhase)*(0.25+0.6*speedF);             /* the stride itself grows with speed */
+  var breathe = Math.sin(tNow*1.8)*0.045;
+  var striking = mineBtnHeld && active;
+  if(striking) strikePhase=(strikePhase+dt/0.36)%1;
+  if(swingArmT<1) swingArmT=Math.min(1, swingArmT+dt/0.26);
+  var strike = striking ? strikeCurve(strikePhase) : (swingArmT<1 ? Math.sin(swingArmT*Math.PI) : 0);
+  camBob = active ? Math.sin(walkPhase*2)*0.035*speedF : 0;
   if(playerGroup){
+    /* Limb targets: legs swing, arms counter-swing (left arm follows
+       the right leg and vice versa, like a real walk). */
+    var legRt=sw, legLt=-sw, armLt=sw, armRt=-sw;
+    if(waterBlend>0.03){   /* swimming: flutter kick + alternating paddle arms */
+      var fl=Math.sin(tNow*11);
+      legRt=legRt*(1-waterBlend)+fl*0.38*waterBlend;
+      legLt=legLt*(1-waterBlend)-fl*0.38*waterBlend;
+      armLt=armLt*(1-waterBlend)+(Math.sin(tNow*5.2)*0.85-0.55)*waterBlend;
+      armRt=armRt*(1-waterBlend)+(Math.sin(tNow*5.2+Math.PI)*0.85-0.55)*waterBlend;
+    }
+    if(airBlend>0.03){     /* airborne: front leg tucked, back leg trailing, arms out */
+      legRt=legRt*(1-airBlend)+0.55*airBlend;
+      legLt=legLt*(1-airBlend)-0.35*airBlend;
+      armLt=armLt*(1-airBlend)-0.25*airBlend;
+      armRt=armRt*(1-airBlend)-0.25*airBlend;
+    }
+    if(moveSpeed<=0.25 && airBlend<0.1 && waterBlend<0.1){ armLt+=breathe; armRt-=breathe*0.7; }  /* idle breathing */
+    if(strike>0) armRt=-0.35-1.75*strike;                    /* the chop overrides the right arm */
+    limbLerp(legRGroup, legRt, dt); limbLerp(legLGroup, legLt, dt);
+    limbLerp(armLGroup, armLt, dt); limbLerp(armRGroup, armRt, dt);
+    if(armLGroup) armLGroup.rotation.z = 0.06+airBlend*0.35;   /* arms rest slightly out, spread in the air */
+    if(armRGroup) armRGroup.rotation.z = -0.06-airBlend*0.35-strike*0.1;
     playerGroup.position.set(player.pos.x, player.pos.y, player.pos.z);
     playerGroup.rotation.y = player.yaw+Math.PI;
-    if(headGroup) headGroup.rotation.x = -player.pitch;
-    if(moving){
-      if(legRGroup) legRGroup.rotation.x = swing;
-      if(legLGroup) legLGroup.rotation.x = -swing;
-      if(armLGroup) armLGroup.rotation.x = swing;
-    }
-    if(armRGroup){
-      if(mineBtnHeld && playing && !paused) armRGroup.rotation.x = -1.9+Math.sin(performance.now()*0.03)*0.55;  /* mining / hitting swing */
-      else if(moving) armRGroup.rotation.x = -swing;
-      else armRGroup.rotation.x *= Math.max(0,1-dt*10);
-    }
-    playerGroup.position.y += moving ? Math.abs(Math.sin(walkPhase))*0.035 : 0;
+    playerGroup.rotation.x = waterBlend*0.38 + airBlend*0.05;   /* lean into the swim, slight lean in a fall */
+    playerGroup.rotation.z = hurtT>0 ? Math.sin(hurtT*26)*hurtT*0.22 : 0;   /* hurt flinch */
+    if(headGroup) headGroup.rotation.x = -player.pitch*(1-waterBlend*0.5);
+    var bob = active ? Math.abs(Math.sin(walkPhase))*0.055*speedF : 0;
+    playerGroup.position.y += bob - landDip + Math.sin(tNow*2.1)*0.03*waterBlend;
   }
   if(fpGroup){
-    if(mineBtnHeld && playing && !paused) fpGroup.rotation.x = 0.35+Math.sin(performance.now()*0.03)*0.30;
-    else fpGroup.rotation.x += (0.35-fpGroup.rotation.x)*Math.min(1,dt*12);
+    var fpTargetX = 0.35 - strike*0.55;   /* the first-person arm chops with the same strike */
+    fpGroup.rotation.x += (fpTargetX-fpGroup.rotation.x)*Math.min(1,dt*16);
+    fpGroup.position.y = -0.42 + (active ? Math.sin(walkPhase*2)*0.028*speedF : Math.sin(tNow*1.8)*0.008) - landDip*0.4;
+    fpGroup.position.x = 0.55 + (active ? Math.cos(walkPhase)*0.014*speedF : 0);
   }
   var eye=new THREE.Vector3(player.pos.x, player.pos.y+EYE, player.pos.z);
   var ch=$('crosshair');
   if(cameraMode===0){
-    camera.position.copy(eye);
+    camera.position.copy(eye); camera.position.y += camBob;   /* gentle view bob while walking, like Minecraft */
     camera.rotation.order='YXZ'; camera.rotation.y=player.yaw; camera.rotation.x=player.pitch; camera.rotation.z=0;
     if(playerGroup) playerGroup.visible=false;
     if(fpGroup) fpGroup.visible = playing && !player.dead;
@@ -2165,6 +2282,7 @@ function loop(ts){
     var mx=(-sin*f + cos*r), mz=(-cos*f - sin*r);
     var ml=Math.hypot(mx,mz); if(ml>1){ mx/=ml; mz/=ml; }
     animMove = Math.min(1, Math.hypot(mx,mz));   /* drives the player model's walk cycle */
+    moveSpeed = speed*Math.min(1,ml);            /* real horizontal speed: sets the stride length & pace */
     var wasFalling=player.vel.y;
     player.vel.y -= (player.inWater?7:26)*dt;
     if(player.vel.y< (player.inWater?-3:-46)) player.vel.y= player.inWater?-3:-46;
@@ -2177,6 +2295,7 @@ function loop(ts){
     var prevY=player.pos.y;
     player.onGround=false;
     moveAxis('y', player.vel.y*dt);
+    if(player.onGround && wasFalling<-9) landDip=Math.min(0.2,(-wasFalling-9)*0.013);   /* knees bend on landing */
     if(player.onGround && wasFalling<-16){ damagePlayer(Math.floor((-wasFalling-16)/3)); toast('¡Ay! Caída dura.'); }
     if(player.pos.y<-4){ player.pos.x=spawnPoint.x; player.pos.z=spawnPoint.z; player.pos.y=surfaceY(Math.floor(spawnPoint.x),Math.floor(spawnPoint.z))+1; player.vel.y=0; damagePlayer(2); }
     /* hunger */
@@ -2226,42 +2345,216 @@ function resetPlayer(){
   player.hp=20; player.hunger=20; player.dead=false;
   renderMeters();
 }
-function startGame(newWorld){
-  if(newWorld){ resetWorldData();
-    Object.keys(chunkMeshes).forEach(function(k){ var p=k.split(','); removeChunkMesh(+p[0],+p[1]); });
-    chunkQueue=[]; chunkQueued={}; rebuildQueue=[]; rebuildQueued={};
-    lastChunkX=null; lastChunkZ=null;
-    clearMobs(); clearDrops(); clearParticles(); dayTime=0.10; dayCount=1; daysSurvived=0; objectiveStage=0;
-    $('objective').innerHTML='<b>Objetivo:</b> pica un árbol, craftea tablas y un pico, y construye un refugio antes de que caiga la noche. ¡Cuidado con los zombis!'; }
-  ensureChunksImmediate(chunkOf(spawnPoint.x), chunkOf(spawnPoint.z));  /* terrain first, then the player on top of it */
-  resetPlayer();
-  lastChunkX=chunkOf(player.pos.x); lastChunkZ=chunkOf(player.pos.z);
-  buildHotbar(); updateClock();
-  $('startScreen').classList.add('hidden');
-  $('deathScreen').classList.add('hidden');
-  $('pauseScreen').classList.add('hidden');
+/* ---------- Main menu: multiple worlds ----------
+   The menu can hold several worlds. Each world is a seed plus, once
+   played, a full snapshot of its state (block map, generated chunks,
+   inventory, player, clock) captured by reference — switching worlds
+   stashes the current snapshot and restores the target's, so every
+   world keeps exactly the terrain you mined and built in it. Worlds
+   live in memory for the session, like the uploaded skin does. */
+var worldList=[], currentWorld=null, worldSeq=0, startedOnce=false;
+function seedNumFromText(txt){
+  txt=(txt||'').trim();
+  if(!txt) return Math.floor(100000+Math.random()*900000);
+  if(/^-?\d+$/.test(txt)) return Math.abs(parseInt(txt,10))%900000+1;
+  var h=2166136261;
+  for(var i=0;i<txt.length;i++){ h^=txt.charCodeAt(i); h=Math.imul(h,16777619); }
+  return (h>>>0)%900000+100000;
+}
+function makeWorld(name, seedText){
+  var id=++worldSeq;
+  var num=seedNumFromText(seedText);
+  return { id:id, name:(name||'').trim()||('Mundo '+id), seedLabel:(seedText||'').trim()||String(num), seedNum:num, state:null };
+}
+function captureState(){
+  return {
+    world:world, generatedChunks:generatedChunks, seedOffset:seedOffset,
+    spawnPoint:spawnPoint, slots:slots, sel:sel,
+    pos:{x:player.pos.x,y:player.pos.y,z:player.pos.z}, yaw:player.yaw, pitch:player.pitch,
+    hp:player.dead?20:player.hp, hunger:player.dead?20:player.hunger,
+    dayTime:dayTime, dayCount:dayCount, daysSurvived:daysSurvived,
+    objectiveStage:objectiveStage, objectiveHTML:$('objective').innerHTML, cameraMode:cameraMode
+  };
+}
+function applyState(st){
+  world=st.world; generatedChunks=st.generatedChunks; seedOffset=st.seedOffset;
+  spawnPoint=st.spawnPoint; slots=st.slots; sel=st.sel;
+  player.pos.x=st.pos.x; player.pos.y=st.pos.y; player.pos.z=st.pos.z;
+  player.yaw=st.yaw; player.pitch=st.pitch; player.vel={x:0,y:0,z:0};
+  player.hp=st.hp; player.hunger=st.hunger;
+  dayTime=st.dayTime; dayCount=st.dayCount; daysSurvived=st.daysSurvived;
+  objectiveStage=st.objectiveStage; $('objective').innerHTML=st.objectiveHTML;
+  cameraMode=st.cameraMode;
+}
+function clearWorldScene(){
+  Object.keys(chunkMeshes).forEach(function(k){ var p=k.split(','); removeChunkMesh(+p[0],+p[1]); });
+  chunkQueue=[]; chunkQueued={}; rebuildQueue=[]; rebuildQueued={};
+  lastChunkX=null; lastChunkZ=null;
+  clearMobs(); clearDrops(); clearParticles();
+}
+function hideAllOverlays(){
+  ['startScreen','deathScreen','pauseScreen','invScreen','craftScreen','skinScreen','settingsScreen','helpScreen'].forEach(function(id){ $(id).classList.add('hidden'); });
+  invOpen=false; craftOpen=false; skinOpen=false;
+}
+function showHud(){
   $('topbar').classList.remove('hidden');
   $('bottomHud').classList.remove('hidden');
   $('crosshair').classList.remove('hidden');
   $('objective').classList.remove('hidden');
+}
+function enterWorld(entry){
+  if(currentWorld && currentWorld!==entry) currentWorld.state=captureState();
+  currentWorld=entry;
+  clearWorldScene();
+  cursorStack=null;
+  if(entry.state){
+    applyState(entry.state);
+    ensureChunksImmediate(chunkOf(player.pos.x), chunkOf(player.pos.z));
+  } else {
+    resetWorldData(entry.seedNum);
+    slots=freshSlots(); sel=0;
+    dayTime=0.10; dayCount=1; daysSurvived=0; objectiveStage=0; cameraMode=0;
+    $('objective').innerHTML='<b>Objetivo:</b> pica un árbol, craftea tablas y un pico, y construye un refugio antes de que caiga la noche. ¡Cuidado con los zombis!';
+    ensureChunksImmediate(chunkOf(spawnPoint.x), chunkOf(spawnPoint.z));  /* terrain first, then the player on top of it */
+    resetPlayer();
+  }
+  player.dead=false;
+  lastChunkX=chunkOf(player.pos.x); lastChunkZ=chunkOf(player.pos.z);
+  buildHotbar(); renderMeters(); updateClock();
+  hideAllOverlays(); showHud();
+  playing=true; paused=false; startedOnce=true;
+  lockPointer();
+  toast('🌍 '+entry.name+' · Semilla '+entry.seedLabel, 3200);
+}
+function respawn(){
+  player.dead=false;
+  ensureChunksImmediate(chunkOf(spawnPoint.x), chunkOf(spawnPoint.z));
+  resetPlayer();
+  lastChunkX=chunkOf(player.pos.x); lastChunkZ=chunkOf(player.pos.z);
+  buildHotbar(); updateClock();
+  hideAllOverlays(); showHud();
   playing=true; paused=false;
   lockPointer();
-  toast('Día 1: consigue madera antes de que anochezca 🌳', 3600);
 }
-var startedOnce=false;
-$('playBtn').addEventListener('click',function(){
+function exitToMenu(){
+  returnCursor();
+  if(currentWorld) currentWorld.state=captureState();
+  playing=false; paused=false; player.dead=false;
+  document.exitPointerLock&&document.exitPointerLock();
+  hideAllOverlays();
+  $('topbar').classList.add('hidden');
+  $('bottomHud').classList.add('hidden');
+  $('crosshair').classList.add('hidden');
+  $('objective').classList.add('hidden');
+  $('startScreen').classList.remove('hidden');
+  renderWorldList();
+  updateLockHint();
+}
+function deleteWorld(w){
+  worldList=worldList.filter(function(x){ return x!==w; });
+  if(currentWorld===w){ currentWorld=null; clearWorldScene(); }
+  renderWorldList();
+}
+function renderWorldList(){
+  var box=$('worldList'); if(!box) return;
+  box.innerHTML='';
+  if(!worldList.length){
+    var p=document.createElement('p'); p.style.margin='4px 0'; p.textContent='Todavía no tienes mundos: crea el primero aquí abajo.';
+    box.appendChild(p); return;
+  }
+  worldList.forEach(function(w){
+    var row=document.createElement('div'); row.className='worldRow'+(w===currentWorld?' current':'');
+    var info=document.createElement('div'); info.className='wInfo';
+    var nm=document.createElement('div'); nm.className='wName'; nm.textContent=w.name;
+    var meta=document.createElement('div'); meta.className='wMeta';
+    meta.textContent='Semilla '+w.seedLabel+' · '+(w.state?('Día '+w.state.dayCount):'Sin empezar');
+    info.appendChild(nm); info.appendChild(meta);
+    var play=document.createElement('button'); play.className='wPlay'; play.textContent='▶ Jugar';
+    play.addEventListener('click',function(){ sfx(700,0.08,'sine',0.05); enterWorld(w); });
+    var del=document.createElement('button'); del.className='wDel'; del.textContent='🗑'; del.setAttribute('aria-label','Borrar el mundo '+w.name);
+    del.addEventListener('click',function(){
+      if(del.getAttribute('data-confirm')){ deleteWorld(w); }
+      else {
+        del.setAttribute('data-confirm','1'); del.textContent='¿Seguro?';
+        setTimeout(function(){ del.removeAttribute('data-confirm'); del.textContent='🗑'; },2600);
+      }
+    });
+    row.appendChild(info); row.appendChild(play); row.appendChild(del);
+    box.appendChild(row);
+  });
+}
+/* ---------- Settings screen ---------- */
+var settingsReturn='menu';
+function syncSettingsUI(){
+  $('setSens').value=Math.round(settings.sens*100); $('setSensVal').textContent=Math.round(settings.sens*100)+'%';
+  $('setFov').value=settings.fov; $('setFovVal').textContent=settings.fov+'°';
+  $('setView').value=String(settings.view);
+  $('setDay').value=String(settings.dayLen);
+  $('setSound').value=settings.sound?'1':'0';
+  $('setVol').value=Math.round(settings.vol*100); $('setVolVal').textContent=Math.round(settings.vol*100)+'%';
+  $('setInvY').value=settings.invY?'1':'0';
+}
+function openSettings(from){
+  settingsReturn=from||'menu';
+  if(settingsReturn==='pause') $('pauseScreen').classList.add('hidden');
+  if(playing){ paused=true; document.exitPointerLock&&document.exitPointerLock(); }
+  syncSettingsUI();
+  $('settingsScreen').classList.remove('hidden');
+  updateLockHint();
+}
+function closeSettings(){
+  $('settingsScreen').classList.add('hidden');
+  if(settingsReturn==='pause' && playing && !player.dead) $('pauseScreen').classList.remove('hidden');
+  updateLockHint();
+}
+function initSettingsUI(){
+  $('setSens').addEventListener('input',function(){ settings.sens=+this.value/100; $('setSensVal').textContent=this.value+'%'; });
+  $('setFov').addEventListener('input',function(){ settings.fov=+this.value; $('setFovVal').textContent=this.value+'°'; if(camera){ camera.fov=settings.fov; camera.updateProjectionMatrix(); } });
+  $('setView').addEventListener('change',function(){ settings.view=+this.value; VIEW_CHUNKS=settings.view; lastChunkX=null; lastChunkZ=null; });
+  $('setDay').addEventListener('change',function(){ settings.dayLen=+this.value; DAY_LEN=settings.dayLen; });
+  $('setSound').addEventListener('change',function(){ settings.sound=this.value==='1'; });
+  $('setVol').addEventListener('input',function(){ settings.vol=+this.value/100; $('setVolVal').textContent=this.value+'%'; });
+  $('setInvY').addEventListener('change',function(){ settings.invY=this.value==='1'; });
+}
+/* ---------- Help screen ---------- */
+var helpFromGame=false;
+function openHelp(fromGame){
+  helpFromGame=!!fromGame;
+  if(fromGame){ paused=true; document.exitPointerLock&&document.exitPointerLock(); $('pauseScreen').classList.add('hidden'); }
+  $('helpScreen').classList.remove('hidden');
+  updateLockHint();
+}
+function closeHelp(){
+  $('helpScreen').classList.add('hidden');
+  if(helpFromGame && playing && !player.dead){ paused=false; lockPointer(); }
+  helpFromGame=false;
+}
+$('createWorldBtn').addEventListener('click',function(){
+  var w=makeWorld($('nwName').value, $('nwSeed').value);
+  worldList.push(w);
+  $('nwName').value=''; $('nwSeed').value='';
   sfx(700,0.08,'sine',0.05);
-  if(startedOnce && !player.dead){ $('startScreen').classList.add('hidden'); paused=false; lockPointer(); return; }
-  startedOnce=true; startGame(false);
+  enterWorld(w);
 });
-$('respawnBtn').addEventListener('click',function(){ startGame(false); });
+$('respawnBtn').addEventListener('click',function(){ respawn(); });
 $('resumeBtn').addEventListener('click',function(){ $('pauseScreen').classList.add('hidden'); paused=false; lockPointer(); });
-$('newWorldBtn').addEventListener('click',function(){ slots=freshSlots(); cursorStack=null; sel=0; startGame(true); });
+$('menuBtnPause').addEventListener('click',function(){ exitToMenu(); });
+$('menuBtnDeath').addEventListener('click',function(){ exitToMenu(); });
+$('menuBtnTop').addEventListener('click',function(){
+  if(!playing || player.dead) return;
+  paused=true; document.exitPointerLock&&document.exitPointerLock();
+  $('pauseDays').textContent=dayCount; $('pauseScreen').classList.remove('hidden');
+});
+$('settingsBtnStart').addEventListener('click',function(){ openSettings('menu'); });
+$('settingsBtnPause').addEventListener('click',function(){ openSettings('pause'); });
+$('settingsClose').addEventListener('click',function(){ closeSettings(); });
+$('helpBtnStart').addEventListener('click',function(){ openHelp(false); });
+$('helpClose').addEventListener('click',function(){ closeHelp(); });
 $('craftBtnTop').addEventListener('click',function(){ if(playing) openCraft(); });
 $('invBtnTop').addEventListener('click',function(){ if(playing) openInventory(); });
 $('invClose').addEventListener('click',function(){ closeInventory(); });
 $('invCraftBtn').addEventListener('click',function(){ closeInventory(); openCraft(); });
-$('helpBtnTop').addEventListener('click',function(){ paused=true; document.exitPointerLock&&document.exitPointerLock(); $('pauseScreen').classList.add('hidden'); $('startScreen').classList.remove('hidden'); $('playBtn').textContent='▶ SEGUIR JUGANDO'; });
+$('helpBtnTop').addEventListener('click',function(){ if(playing) openHelp(true); });
 $('craftClose').addEventListener('click',closeCraft);
 $('skinBtnStart').addEventListener('click',function(){ openSkin(); });
 $('viewBtnTop').addEventListener('click',function(){ if(playing && !player.dead) cyclePerspective(); });
@@ -2303,7 +2596,9 @@ $('skinFile').addEventListener('change',function(){
   img.src=url;
 });
 
-resetWorldData();
+var firstWorld=makeWorld('Mi mundo','');
+worldList.push(firstWorld); currentWorld=firstWorld;
+resetWorldData(firstWorld.seedNum);
 initThree();
 applySkinSource(makePresetSkin('steve'), 'Steve');
 ensureChunksImmediate(chunkOf(spawnPoint.x), chunkOf(spawnPoint.z));
@@ -2311,6 +2606,8 @@ resetPlayer();
 lastChunkX=chunkOf(player.pos.x); lastChunkZ=chunkOf(player.pos.z);
 buildHotbar();
 renderMeters();
+renderWorldList();
+initSettingsUI();
 requestAnimationFrame(loop);
 </script>
 </body>

@@ -4,9 +4,9 @@
   "appVersionCode": 2,
   "windowsVersionCode": 2,
   "windowsVersion": "1.1.0",
-  "gameVersion": "1.1.0",
+  "gameVersion": "1.2.0",
   "gameUrl": "https://thedecro3312-ux.github.io/supervivencia-voxel/",
   "apkUrl": "https://thedecro3312-ux.github.io/supervivencia-voxel/SUPERVIVENCIA-VOXEL-v1.1.0.apk",
   "setupUrl": "https://thedecro3312-ux.github.io/supervivencia-voxel/SUPERVIVENCIA-VOXEL-Setup-v1.1.0.exe",
-  "notes": "v1.1.0: texturas pulidas. Las apps buscan actualizaciones cada vez que se abren: cargan el juego en vivo y consultan este manifiesto para avisar de una app nueva."
+  "notes": "v1.2.0 del juego: menú principal con ajustes y varios mundos, y animaciones del personaje mejoradas. Las apps buscan actualizaciones cada vez que se abren: cargan el juego en vivo y consultan este manifiesto para avisar de una app nueva."
 }
