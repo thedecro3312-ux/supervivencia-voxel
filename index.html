@@ -269,6 +269,8 @@ var api = {
   .worldRow .wMeta{ color:var(--ink-dim); font-size:12.5px; margin-top:2px; }
   .worldRow .wPlay{ background:var(--accent-dark); color:#fff; border:2px solid #20331a; font-weight:700; padding:9px 16px; font-size:14px; white-space:nowrap; }
   .worldRow .wPlay:active{ background:#598c39; }
+  .worldRow .wHost{ background:#1f4d6b; color:#dff2ff; border:2px solid #0d2436; font-weight:700; padding:9px 12px; font-size:14px; white-space:nowrap; }
+  .worldRow .wHost:active{ background:#2a648c; }
   .worldRow .wDel{ background:#3a2b2b; color:#e8b4b4; border:2px solid #14160f; padding:9px 11px; font-size:13px; font-weight:700; white-space:nowrap; }
   .menuCard input[type=text]{ width:100%; background:#171a15; color:var(--ink); border:2px solid #3a4034;
     padding:11px 12px; font-size:15px; font-family:inherit; margin:0 0 8px; }
@@ -352,7 +354,7 @@ var api = {
 <div id="crosshair" class="hidden"></div>
 <div id="mineWrap"><div id="mineBar"></div></div>
 <div id="topbar" class="hidden">
-  <div id="clockBox"><span id="dayLabel">Día 1</span><span id="phaseLabel">☀ Mañana</span><span class="dim" id="posLabel"></span><span class="dim" id="saveState"></span></div>
+  <div id="clockBox"><span id="dayLabel">Día 1</span><span id="phaseLabel">☀ Mañana</span><span class="dim" id="posLabel"></span><span class="dim" id="saveState"></span><span class="dim" id="mpState"></span></div>
   <div id="topBtns">
     <button class="hudBtn" id="invBtnTop">Inventario (E)</button>
     <button class="hudBtn" id="craftBtnTop">Crafteo</button>
@@ -391,6 +393,12 @@ var api = {
     <input id="nwName" type="text" maxlength="24" placeholder="Nombre del mundo (ej. Mi refugio)" autocomplete="off" />
     <input id="nwSeed" type="text" maxlength="24" placeholder="Semilla (opcional: un número o una palabra)" autocomplete="off" />
     <button class="bigBtn" id="createWorldBtn">+ CREAR Y JUGAR</button>
+    <div class="menuLabel">🌐 Multijugador</div>
+    <p class="menuNote" style="margin-top:0">Juega en el <b>mismo mundo</b> con hasta 3 amigos (4 en total). El <b>anfitrión</b> abre uno de sus mundos con el botón <b>«🌐 Sala»</b> de su fila y comparte el <b>código de 4 letras</b>; los demás escriben su nombre y el código aquí abajo para unirse. El mundo, el día y la noche y los monstruos los manda el anfitrión; <b>cada quien conserva su propio inventario</b>. Sin PvP: los monstruos sí pueden pegar a cualquiera. Si nadie se une, o se cae la conexión, tu partida sigue en solitario sin perder nada.</p>
+    <input id="mpName" type="text" maxlength="16" placeholder="Tu nombre en el juego (ej. Decro)" autocomplete="off" />
+    <input id="mpCode" type="text" maxlength="4" placeholder="Código de sala (4 letras)" autocomplete="off" style="text-transform:uppercase" />
+    <button class="ghostBtn" id="mpJoinBtn">🌐 Unirse a una sala con código</button>
+    <p class="menuNote" id="mpMsg" style="margin-top:6px"></p>
     <button class="ghostBtn" id="settingsBtnStart">⚙ Ajustes</button>
     <button class="ghostBtn" id="skinBtnStart">🎨 Cambiar mi skin (compatible con Minecraft)</button>
     <button class="ghostBtn" id="helpBtnStart">? Cómo jugar</button>
@@ -414,6 +422,7 @@ var api = {
     <p><b>🏖 Física de verdad:</b> la <b>arena</b> y la <b>grava tienen gravedad</b> — quita el bloque que las sostiene y caen (y se hunden despacio si caen al agua). El <b>agua fluye como agua</b>: si picas la orilla de un lago, el agua se derrama cuesta abajo, se extiende perdiendo fuerza y, si tapas su origen, lo derramado <b>se seca</b>.</p>
     <p><b>🔦 Luz de verdad:</b> las <b>antorchas</b> (carbón sobre un palo, ×4) alumbran el mundo a su alrededor, también llevadas en la mano, y un <b>horno encendido</b> baña lo que le rodea en luz de fuego mientras funde. De noche y en las cuevas se nota muchísimo.</p>
     <p><b>👑 Los tres jefes:</b> no salen de noche; cada uno guarda su zona. El <b>Rey Zombi</b> espera en un cementerio de ruinas abandonadas, la <b>Bruja de la Niebla</b> en el pantano de niebla, y el <b>Golem de Obsidiana</b> en una cámara de obsidiana en las cuevas más profundas. Las tres zonas están lejos del punto de inicio: explora para encontrarlas. Si derrotas a un jefe, no vuelve jamás a ese mundo.</p>
+    <p><b>🌐 Multijugador:</b> desde el menú principal, el anfitrión abre uno de sus mundos con el botón <b>«🌐 Sala»</b> y pasa el <b>código de 4 letras</b>; los demás se unen con ese código. Entran hasta <b>4 jugadores</b>: se ven con su <b>skin y su nombre</b>, lo que pica o coloca uno lo ven todos, y los monstruos y jefes persiguen al jugador que tengan más cerca. Cada quien guarda <b>su propio inventario</b> y no hay daño entre jugadores. El mundo se sigue guardando en la cuenta del anfitrión; si el anfitrión sale, la sala se cierra y cada invitado sigue jugando en su copia del mundo.</p>
     <div class="controlsGrid">
       <b>W A S D</b><span>Moverte (Shift: correr)</span>
       <b>Ratón</b><span>Al entrar, el juego captura el ratón y giras la cámara moviéndolo. Si no gira: haz clic en el mundo, o mantén el clic presionado y arrastra para mirar</span>
@@ -552,7 +561,9 @@ var api = {
   <div class="card">
     <h2>Pausa</h2>
     <p>El mundo te espera. Sobreviviste <b id="pauseDays">1</b> día(s).</p>
+    <p id="pauseMpInfo"></p>
     <button class="bigBtn" id="resumeBtn">Seguir jugando</button>
+    <button class="ghostBtn hidden" id="leaveRoomBtn">🌐 Salir de la sala</button>
     <button class="ghostBtn" id="settingsBtnPause">⚙ Ajustes</button>
     <button class="ghostBtn" id="menuBtnPause">🏠 Guardar y salir al menú principal</button>
   </div>
@@ -1402,9 +1413,17 @@ function buildMaterials(){
 }
 function exposed(x,y,z){
   var dirs=[[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]], i, t;
-  for(i=0;i<6;i++){ t=getB(x+dirs[i][0],y+dirs[i][1],z+dirs[i][2]); if(t===AIR||t===WATER) return true; }
+  for(i=0;i<6;i++){ t=getB(x+dirs[i][0],y+dirs[i][1],z+dirs[i][2]); if(t===AIR||t===WATER||t===TORCH) return true; }
   return false;
 }
+/* Does a neighbouring cell hide the face of the block next to it?
+   Only a full opaque cube does. AIR and WATER never do, and neither
+   does a TORCH: a torch is a slim post with cutout margins, so the
+   wall face behind it is genuinely visible. (Counting the torch as
+   cover was the see-through-wall bug: place a torch against a wall
+   inside a mine and the wall block was culled whole, leaving a hole
+   you could see through.) */
+function cellCovers(t){ return t!==AIR && t!==WATER && t!==TORCH; }
 var dummy = null;
 /* ---------- Map dressing: flowers & grass tufts ----------
    Pure decoration instanced with the chunk mesh (not blocks, so no
@@ -1458,13 +1477,17 @@ function buildChunkMesh(cx,cz){
     t=meshGrid[gridIdx(x+1,y,z+1)];
     if(t===AIR) continue;
     if(t!==WATER && t!==TORCH){
+      /* Hidden only when ALL six neighbours are full opaque cubes
+         (see cellCovers): a TORCH neighbour must NOT hide the block,
+         or the wall behind a placed torch turns invisible. The cells
+         above/below the world edges count as covered, as before. */
       var hidden =
-        meshGrid[gridIdx(x,y,z+1)]!==AIR && meshGrid[gridIdx(x,y,z+1)]!==WATER &&
-        meshGrid[gridIdx(x+2,y,z+1)]!==AIR && meshGrid[gridIdx(x+2,y,z+1)]!==WATER &&
-        meshGrid[gridIdx(x+1,y,z)]!==AIR && meshGrid[gridIdx(x+1,y,z)]!==WATER &&
-        meshGrid[gridIdx(x+1,y,z+2)]!==AIR && meshGrid[gridIdx(x+1,y,z+2)]!==WATER &&
-        (y===0 || (meshGrid[gridIdx(x+1,y-1,z+1)]!==AIR && meshGrid[gridIdx(x+1,y-1,z+1)]!==WATER)) &&
-        (y<MAXY-1 && meshGrid[gridIdx(x+1,y+1,z+1)]!==AIR && meshGrid[gridIdx(x+1,y+1,z+1)]!==WATER);
+        cellCovers(meshGrid[gridIdx(x,y,z+1)]) &&
+        cellCovers(meshGrid[gridIdx(x+2,y,z+1)]) &&
+        cellCovers(meshGrid[gridIdx(x+1,y,z)]) &&
+        cellCovers(meshGrid[gridIdx(x+1,y,z+2)]) &&
+        (y===0 || cellCovers(meshGrid[gridIdx(x+1,y-1,z+1)])) &&
+        (y>=MAXY-1 || cellCovers(meshGrid[gridIdx(x+1,y+1,z+1)]));
       if(hidden) continue;
     }
     if(!byType[t]) byType[t]=[];
@@ -1865,6 +1888,7 @@ var keys = {};
 var mining = null, mineBtnHeld=false, placeCooldown=0;
 var hungerTimer=0, regenTimer=0, starveTimer=0, attackCooldown=0;
 var mobs = [];
+var mobSeq = 0;   /* stable id per mob, so multiplayer guests can aim hits at the host's mobs */
 var AC = null;
 /* ---------- Settings (main menu → Ajustes) ---------- */
 var settings = { sens:1, fov:75, view:2, dayLen:600, sound:true, vol:0.8, invY:false };
@@ -2166,6 +2190,27 @@ function tryAttackMob(){
     var perp=c.clone().sub(eye.clone().add(dir.clone().multiplyScalar(proj))).length();
     if(perp<0.85){ best=m; bestD=proj; }
   }
+  if(!best && mpRole==='guest'){
+    /* Guests have no local mobs: they aim at the host's mob proxies
+       and send the hit to the host, who applies it for real. */
+    var bp=null, bpD=3.4;
+    for(i=0;i<mpProxyList.length;i++){
+      var pm=mpProxyList[i]; if(pm.dying) continue;
+      c=new THREE.Vector3(pm.pos.x,pm.pos.y+0.9,pm.pos.z);
+      d=c.clone().sub(eye); proj=d.dot(dir);
+      if(proj<0||proj>bpD) continue;
+      var perp2=c.clone().sub(eye.clone().add(dir.clone().multiplyScalar(proj))).length();
+      if(perp2<0.85){ bp=pm; bpD=proj; }
+    }
+    if(bp){
+      var hitIt2=ITEMS[heldType()];
+      var dmg2=(hitIt2 && hitIt2.kind==='sword') ? hitIt2.dmg : 2;   /* same rule: the sword must be in your hand */
+      wearTool(1);
+      mpSendHit(bp, dmg2, dir);
+      sndHitMob();
+      return true;
+    }
+  }
   if(best){
     var hitIt=ITEMS[heldType()];
     var dmg = (hitIt && hitIt.kind==='sword') ? hitIt.dmg : 2;   /* the sword must be in your hand, like Minecraft */
@@ -2200,6 +2245,7 @@ function updateMining(dt){
     if(hit.type===FURNACE){ emptyFurnaceInto(hit.x,hit.y,hit.z); delete furnaceRot[k]; }
     wearTool(1);
     setB(hit.x,hit.y,hit.z,AIR); rebuildChunksNearBlock(hit.x,hit.z);
+    mpBroadcastEdit(hit.x,hit.y,hit.z,AIR,0);   /* the room sees the block break too */
     spawnPoof(hit.x+0.5, hit.y+0.5, hit.z+0.5, 5);
     /* The block pops out as a dropped item on the ground, like
        Minecraft — walk over it to pick it up. */
@@ -2237,6 +2283,7 @@ function placeBlock(){
     var fdx=player.pos.x-(x+0.5), fdz=player.pos.z-(z+0.5);
     furnaceRot[key(x,y,z)] = Math.abs(fdx)>Math.abs(fdz) ? (fdx>0?Math.PI/2:-Math.PI/2) : (fdz>0?0:Math.PI);
   }
+  mpBroadcastEdit(x,y,z,t, furnaceRot[key(x,y,z)]||0);   /* the room sees the block appear too */
   consumeSelected(1); rebuildChunksNearBlock(x,z);
   startArmSwing();
   sndPlace();
@@ -2386,7 +2433,7 @@ function spawnMob(kind){
   var y=groundY(x,z);
   var mesh=makeMobMesh(kind); scene.add(mesh);
   mesh.traverse(function(o){ if(o.isMesh) o.castShadow=true; });
-  mobs.push({ kind:kind, mesh:mesh, pos:{x:x+0.5,y:y,z:z+0.5}, hp:kind==='zombie'?12:8, dead:false, dying:false, deathT:0, tipDir:1, atkT:0, flash:0, knock:null, wander:Math.random()*7, wy:0, animOff:Math.random()*10 });
+  mobs.push({ id:++mobSeq, kind:kind, mesh:mesh, pos:{x:x+0.5,y:y,z:z+0.5}, hp:kind==='zombie'?12:8, dead:false, dying:false, deathT:0, tipDir:1, atkT:0, flash:0, knock:null, wander:Math.random()*7, wy:0, animOff:Math.random()*10 });
 }
 /* Death is an animation now, not a vanishing act: killMob only STARTS
    it (red flash, poof of particles, loot pops out as dropped items).
@@ -2590,7 +2637,10 @@ function updateMobs(dt){
       }
       continue;
     }
-    var dx=player.pos.x-m.pos.x, dz=player.pos.z-m.pos.z;
+    /* Multiplayer: a mob chases (and hits) the NEAREST player — the
+       local one or a remote guest of the room — not just the host. */
+    var tp=mpMobTarget(m);
+    var dx=tp.x-m.pos.x, dz=tp.z-m.pos.z;
     var dist=Math.hypot(dx,dz);
     /* Vertical gap between the mob's feet and the player's feet.
        Melee below must respect it: a hit only lands if the player's
@@ -2598,7 +2648,7 @@ function updateMobs(dt){
        over it on the map (a zombie on a treetop — or under the tree
        the player climbed — used to hit through several blocks of
        air because only the horizontal distance was checked). */
-    var dy=player.pos.y-m.pos.y;
+    var dy=tp.y-m.pos.y;
     if(dist>64 && !m.boss){ scene.remove(m.mesh); mobs.splice(i,1); continue; }  /* left behind in the endless world: despawn (bosses never despawn) */
     var speed=0, mx=0, mz=0;
     if(m.kind==='zombie'){
@@ -2662,15 +2712,15 @@ function updateMobs(dt){
     else if(m._flashOn){ m._flashOn=false; m.mesh.traverse(function(o){ if(o.isMesh&&o.material.emissive) o.material.emissive.setHex(0x000000); }); }
     if(m.kind==='zombie' && dist<1.4 && Math.abs(dy)<1.9){
       m.atkT-=dt;
-      if(m.atkT<=0){ m.atkT=1.0; damagePlayer(2); }
+      if(m.atkT<=0){ m.atkT=1.0; mpMeleeHit(m,2); }
     }
     if(m.kind==='king' && dist<1.9 && Math.abs(dy)<2.2){
       m.atkT-=dt;
-      if(m.atkT<=0){ m.atkT=1.1; damagePlayer(4); }
+      if(m.atkT<=0){ m.atkT=1.1; mpMeleeHit(m,4); }
     }
     if(m.kind==='golem' && dist<2.3 && Math.abs(dy)<2.4){
       m.atkT-=dt;
-      if(m.atkT<=0){ m.atkT=1.4; damagePlayer(6); }
+      if(m.atkT<=0){ m.atkT=1.4; mpMeleeHit(m,6); }
     }
   }
 }
@@ -2971,7 +3021,7 @@ function updateBossBar(){
   }
   hideBossBar();
 }
-function spawnBoss(kind){
+function spawnBoss(kind, anchor){
   var Z=zones(), pos;
   if(kind==='golem'){
     pos={x:Z.chamber.x+0.5, y:Z.chamber.y-2, z:Z.chamber.z+0.5};
@@ -2979,14 +3029,14 @@ function spawnBoss(kind){
     var gy=heightAt(Z.cemetery.x,Z.cemetery.z);
     pos={x:Z.cemetery.x+0.5, y:gy+1, z:Z.cemetery.z+0.5};
   } else {
-    var wx=Math.floor(player.pos.x)+5, wz=Math.floor(player.pos.z)+5;
+    var wx=Math.floor(anchor?anchor.x:player.pos.x)+5, wz=Math.floor(anchor?anchor.z:player.pos.z)+5;
     genChunk(chunkOf(wx),chunkOf(wz));
     pos={x:wx+0.5, y:groundY(wx,wz), z:wz+0.5};
   }
   var mesh=makeBossMesh(kind); scene.add(mesh);
   mesh.traverse(function(o){ if(o.isMesh) o.castShadow=true; });
   var hp = kind==='golem'?80 : kind==='king'?55 : 38;
-  mobs.push({ kind:kind, boss:true, mesh:mesh, pos:pos, hp:hp, maxHp:hp, dead:false, dying:false, deathT:0, tipDir:1, atkT:0, flash:0, knock:null, wander:2, wy:0, animOff:Math.random()*10, castT:1.5, summonT:6 });
+  mobs.push({ id:++mobSeq, kind:kind, boss:true, mesh:mesh, pos:pos, hp:hp, maxHp:hp, dead:false, dying:false, deathT:0, tipDir:1, atkT:0, flash:0, knock:null, wander:2, wy:0, animOff:Math.random()*10, castT:1.5, summonT:6 });
   toast(BOSS_NAMES[kind]+(kind==='golem'?' despierta en su cámara…':kind==='king'?' se levanta de su trono…':' aparece entre la niebla…'), 3400);
   sndRoar();
   showBossBar(kind);
@@ -2997,21 +3047,30 @@ function updateBossZones(dt){
   if(!playing || player.dead || paused) return;
   var Z=zones();
   var hasBoss=function(k){ for(var i=0;i<mobs.length;i++) if(mobs[i].kind===k && !mobs[i].dying) return true; return false; };
+  /* Any player in the room can wake a boss, not only the host. */
+  var plist=[player.pos], puid;
+  for(puid in mpRemotes){ var rp=mpRemotes[puid]; if(rp.data && !rp.data.dead) plist.push({x:rp.data.x, y:rp.data.y, z:rp.data.z}); }
+  var pi, pp;
   if(!bossesDefeated.golem && !hasBoss('golem')){
     var G=Z.chamber;
-    if(Math.abs(player.pos.x-G.x)<7 && Math.abs(player.pos.z-G.z)<7 && Math.abs(player.pos.y-G.y)<6) spawnBoss('golem');
+    for(pi=0;pi<plist.length;pi++){ pp=plist[pi]; if(Math.abs(pp.x-G.x)<7 && Math.abs(pp.z-G.z)<7 && Math.abs(pp.y-G.y)<6){ spawnBoss('golem'); break; } }
   }
   if(!bossesDefeated.king && !hasBoss('king')){
     var C=Z.cemetery;
-    if(Math.hypot(player.pos.x-C.x, player.pos.z-C.z)<13) spawnBoss('king');
+    for(pi=0;pi<plist.length;pi++){ pp=plist[pi]; if(Math.hypot(pp.x-C.x, pp.z-C.z)<13){ spawnBoss('king'); break; } }
   }
   if(!bossesDefeated.witch && !hasBoss('witch')){
-    if(swampFactor(Math.floor(player.pos.x),Math.floor(player.pos.z))>0.64 && Math.hypot(player.pos.x-spawnPoint.x, player.pos.z-spawnPoint.z)>25) spawnBoss('witch');
+    for(pi=0;pi<plist.length;pi++){ pp=plist[pi]; if(swampFactor(Math.floor(pp.x),Math.floor(pp.z))>0.64 && Math.hypot(pp.x-spawnPoint.x, pp.z-spawnPoint.z)>25){ spawnBoss('witch', pp); break; } }
   }
 }
 function castBolt(m){
   var from=new THREE.Vector3(m.pos.x, m.pos.y+1.5, m.pos.z);
-  var to=new THREE.Vector3(player.pos.x, player.pos.y+1.1, player.pos.z);
+  var tp=m._tp||player.pos;
+  var to=new THREE.Vector3(tp.x, tp.y+1.1, tp.z);
+  /* A guest has no local bolt flying at them (bolts are simulated on
+     the host), so when the witch aims at a guest the spell simply
+     lands on them through the room's damage channel. */
+  if(m._tpUid) mpSendDamage(m._tpUid, 3, 'witch');
   var dir=to.sub(from).normalize();
   var mesh=new THREE.Mesh(new THREE.BoxGeometry(0.22,0.22,0.22), bossMats.bolt);
   mesh.position.copy(from); scene.add(mesh);
@@ -4013,8 +4072,10 @@ function loop(ts){
   var dt=Math.min(0.05,(ts-lastT)/1000||0.016); lastT=ts;
   processChunkQueue(5);   /* stream queued chunks a few ms per frame, even behind the menus, so entering a new chunk never freezes the game */
   if(playing && !paused && !player.dead){
-    dayTime += dt/DAY_LEN;
-    if(dayTime>=1){ dayTime-=1; dayCount++; daysSurvived++; toast('☀ Amanece el día '+dayCount+'. ¡Sobreviviste otra noche!'); }
+    if(mpRole!=='guest'){   /* in a room, the host's clock rules: guests take day/night from the host */
+      dayTime += dt/DAY_LEN;
+      if(dayTime>=1){ dayTime-=1; dayCount++; daysSurvived++; toast('☀ Amanece el día '+dayCount+'. ¡Sobreviviste otra noche!'); }
+    }
     /* movement */
     var f=(keys['KeyW']?1:0)-(keys['KeyS']?1:0) + (-joyVec.y);
     var r=(keys['KeyD']?1:0)-(keys['KeyA']?1:0) + (joyVec.x);
@@ -4050,15 +4111,14 @@ function loop(ts){
     placeCooldown=Math.max(0,placeCooldown-dt);
     updateChunks();   /* queue the terrain ahead as the player advances (built gradually by processChunkQueue) */
     updateMining(dt);
-    updateMobs(dt);
-    updateBossZones(dt);
-    updateBolts(dt);
-    updateBossBar();
+    if(mpRole==='guest'){ mpUpdateProxies(dt); }   /* guests render the host's mobs; they never spawn their own */
+    else { updateMobs(dt); updateBossZones(dt); updateBolts(dt); updateBossBar(); }
     updateDrops(dt);
     updateFurnaces(dt);
     updatePhysics(dt);   /* falling sand/gravel + flowing water, meshed in batches */
     updateParticles(dt);
     checkObjective();
+    mpTick(dt);
     clockT+=dt; if(clockT>0.25){ clockT=0; updateClock(); updateLockHint(); }
   }
   if(playing) updateDynamicLights(dt);   /* also while a menu is open over the world, so an open furnace still glows */
@@ -4231,6 +4291,7 @@ function respawn(){
 }
 function exitToMenu(){
   returnCursor();
+  if(mpRole) mpLeaveRoom();   /* leaving to the menu leaves (or, as host, closes) the room */
   if(currentWorld) currentWorld.state=captureState();
   doSave();
   playing=false; paused=false; player.dead=false;
@@ -4275,6 +4336,9 @@ function renderWorldList(){
     info.appendChild(nm); info.appendChild(meta);
     var play=document.createElement('button'); play.className='wPlay'; play.textContent='▶ Jugar';
     play.addEventListener('click',function(){ sfx(700,0.08,'sine',0.05); enterWorld(w); });
+    var hostB=document.createElement('button'); hostB.className='wHost'; hostB.textContent='🌐 Sala';
+    hostB.setAttribute('aria-label','Abrir el mundo '+w.name+' como sala multijugador');
+    hostB.addEventListener('click',function(){ mpHostWorld(w); });
     var del=document.createElement('button'); del.className='wDel'; del.textContent='🗑'; del.setAttribute('aria-label','Borrar el mundo '+w.name);
     del.addEventListener('click',function(){
       if(del.getAttribute('data-confirm')){ deleteWorld(w); }
@@ -4283,7 +4347,7 @@ function renderWorldList(){
         setTimeout(function(){ del.removeAttribute('data-confirm'); del.textContent='🗑'; },2600);
       }
     });
-    row.appendChild(info); row.appendChild(play); row.appendChild(del);
+    row.appendChild(info); row.appendChild(play); row.appendChild(hostB); row.appendChild(del);
     box.appendChild(row);
   });
 }
@@ -4351,7 +4415,7 @@ $('menuBtnDeath').addEventListener('click',function(){ exitToMenu(); });
 $('menuBtnTop').addEventListener('click',function(){
   if(!playing || player.dead) return;
   paused=true; document.exitPointerLock&&document.exitPointerLock();
-  $('pauseDays').textContent=dayCount; $('pauseScreen').classList.remove('hidden');
+  $('pauseDays').textContent=dayCount; mpRefreshHud(); $('pauseScreen').classList.remove('hidden');
 });
 $('settingsBtnStart').addEventListener('click',function(){ openSettings('menu'); });
 $('settingsBtnPause').addEventListener('click',function(){ openSettings('pause'); });
@@ -4677,6 +4741,524 @@ function recoverWorldsByCode(code, silent){
 }
 $('recoverBtn').addEventListener('click',function(){
   recoverWorldsByCode($('recoverCode').value, false);
+});
+
+/* ================= MULTIJUGADOR (salas por Firebase) =================
+   Rooms live in the same Firebase project as the saves, under
+   /voxelRooms/<CODE> (4 letters), like DUELO NEURAL's online rooms:
+   - The HOST owns the world: its seed + edit snapshot (the same JSON
+     the cloud save uses), the day/night clock, the mobs and bosses.
+   - GUESTS join with the code, generate the world from the seed,
+     apply the host's snapshot, and then trade only small events:
+     presence (position, yaw, held item, skin, name) ~8×/s, block
+     edits (mine/place) as they happen, mob hits guest→host, and mob
+     damage host→guest. The host re-publishes a full snapshot every
+     20 s so late joiners and drift heal themselves.
+   - Each player keeps their OWN inventory and health; there is no
+     PvP. Mobs chase the nearest player, host or guest.
+   - Solo play is untouched: with no room, every mp* hook is a no-op,
+     and if the network dies mid-room the game simply carries on. */
+var mpRole=null;            /* null | 'host' | 'guest' */
+var mpCode=null, mpRoomRef=null, mpUid=null;
+var mpRemotes={};           /* uid -> remote player record (avatar) */
+var mpProxyList=[];         /* guest-side stand-ins for the host's mobs */
+var mpListeners=[];
+var mpPubT=0, mpMobT=0, mpClockT=0, mpSnapT=15;
+var mpJoining=false;
+var mpNameVal='Jugador';
+
+function mpMsg(txt){ var el=$('mpMsg'); if(el) el.textContent=txt; }
+function mpReadName(){
+  var v=($('mpName').value||'').trim().slice(0,16);
+  return v || skinNameCurrent || 'Jugador';
+}
+function mpNewCode(){
+  var chars='ABCDEFGHJKMNPQRSTUVWXYZ23456789', code='';
+  for(var i=0;i<4;i++) code+=chars.charAt(Math.floor(Math.random()*chars.length));
+  return code;
+}
+function mpListen(ref, ev, cb){ ref.on(ev, cb); mpListeners.push({ref:ref, ev:ev, cb:cb}); }
+
+/* ---------- Presence & avatars ---------- */
+function mpPublishSelf(){
+  if(!mpRoomRef || !mpUid) return;
+  var d={ name:mpNameVal, x:+player.pos.x.toFixed(2), y:+player.pos.y.toFixed(2), z:+player.pos.z.toFixed(2),
+    yaw:+player.yaw.toFixed(3), pitch:+player.pitch.toFixed(3), held:heldType(), hp:player.hp, dead:player.dead?1:0,
+    skinKind:skinPersist.kind, skinName:skinPersist.name, t:Date.now() };
+  if(skinPersist.kind==='upload' && skinPersist.data && skinPersist.data.length<=45000) d.skinData=skinPersist.data;
+  mpRoomRef.child('players/'+mpUid).set(d).catch(function(){});
+}
+function mpMakeNameTag(name){
+  var c=document.createElement('canvas'); c.width=256; c.height=56;
+  var g=c.getContext('2d');
+  g.fillStyle='rgba(0,0,0,0.45)'; g.fillRect(28,8,200,40);
+  g.font='bold 26px sans-serif'; g.textAlign='center'; g.textBaseline='middle';
+  g.fillStyle='#ffffff'; g.fillText(name||'Jugador',128,29,196);
+  var tex=new THREE.CanvasTexture(c);
+  var sp=new THREE.Sprite(new THREE.SpriteMaterial({ map:tex, transparent:true, depthWrite:false }));
+  sp.scale.set(2.3,0.5,1); sp.position.y=2.12;
+  return sp;
+}
+/* Builds a remote player's body from THEIR skin, reusing the local
+   model's part builders: the global skin source is swapped for the
+   duration of the build and restored right after, so the local
+   player mesh is never touched. */
+function mpBuildAvatar(rp){
+  var src=rp._skinImg; if(!src) return;
+  if(rp.group){
+    if(rp.nameSprite && rp.nameSprite.material){ if(rp.nameSprite.material.map) rp.nameSprite.material.map.dispose(); rp.nameSprite.material.dispose(); rp.nameSprite=null; }
+    scene.remove(rp.group); disposeGroup(rp.group); rp.group=null;
+  }
+  var prevImg=skinImg, prevScale=skinScaleF;
+  skinImg=src; skinScaleF=src.width/64;
+  var modern=skinIs64();
+  var legLReg=modern?SKIN_REG.legL:SKIN_REG.legR, armLReg=modern?SKIN_REG.armL:SKIN_REG.armR;
+  var grp=new THREE.Group();
+  var legR=skinLimb(4*SKPX,12*SKPX,4*SKPX,SKIN_REG.legR,modern?SKIN_REG.legRov:null,0.02);
+  legR.position.set(-2*SKPX,12*SKPX,0); grp.add(legR);
+  var legL=skinLimb(4*SKPX,12*SKPX,4*SKPX,legLReg,modern?SKIN_REG.legLov:null,0.02);
+  legL.position.set(2*SKPX,12*SKPX,0); grp.add(legL);
+  var torso=skinBox(8*SKPX,12*SKPX,4*SKPX,SKIN_REG.torso,false); torso.position.y=18*SKPX; grp.add(torso);
+  if(modern){ var jk=skinBox(8*SKPX+0.03,12*SKPX+0.02,4*SKPX+0.03,SKIN_REG.jacket,true); jk.position.y=18*SKPX; grp.add(jk); }
+  var armR=skinLimb(4*SKPX,12*SKPX,4*SKPX,SKIN_REG.armR,modern?SKIN_REG.armRov:null,0.02);
+  armR.position.set(-6*SKPX,24*SKPX,0); grp.add(armR);
+  var armL=skinLimb(4*SKPX,12*SKPX,4*SKPX,armLReg,modern?SKIN_REG.armLov:null,0.02);
+  armL.position.set(6*SKPX,24*SKPX,0); grp.add(armL);
+  var headG=new THREE.Group(); headG.position.y=24*SKPX;
+  var head=skinBox(8*SKPX,8*SKPX,8*SKPX,SKIN_REG.head,false); head.position.y=4*SKPX; headG.add(head);
+  var hat=skinBox(8*SKPX+0.035,8*SKPX+0.035,8*SKPX+0.035,SKIN_REG.hat,true); hat.position.y=4*SKPX; headG.add(hat);
+  grp.add(headG);
+  var hm=new THREE.Mesh(new THREE.BoxGeometry(0.17,0.17,0.17), new THREE.MeshLambertMaterial({color:0xffffff}));
+  hm.userData.plainGeo=hm.geometry; hm.userData.atlasGeo=atlasBoxGeo(0.17); hm.userData.furnaceGeo=furnaceBoxGeo(0.17);
+  hm.position.set(0,-12*SKPX-0.02,3*SKPX); hm.visible=false; armR.add(hm);
+  skinImg=prevImg; skinScaleF=prevScale;
+  grp.traverse(function(o){ if(o.isMesh) o.castShadow=true; });
+  grp.position.set(rp.tp.x, rp.tp.y, rp.tp.z);
+  scene.add(grp);
+  rp.group=grp; rp.legR=legR; rp.legL=legL; rp.armR=armR; rp.armL=armL; rp.headG=headG;
+  rp.heldMesh=hm; rp.heldShown=-1;
+  rp.nameSprite=mpMakeNameTag(rp.data.name); rp._nameShown=rp.data.name;
+  grp.add(rp.nameSprite);
+  mpUpdateAvatarHeld(rp);
+}
+function mpUpdateAvatarHeld(rp){
+  var m=rp.heldMesh; if(!m || !rp.data) return;
+  var t=rp.data.held||0;
+  if(t===rp.heldShown) return;
+  rp.heldShown=t;
+  if(!t){ m.visible=false; return; }
+  m.visible=true;
+  if(BLOCKS[t]){ m.material=materials[t]; m.userData.sharedMat=true; m.geometry=BLOCKS[t].atlas4?m.userData.furnaceGeo:(BLOCKS[t].atlas?m.userData.atlasGeo:m.userData.plainGeo); }
+  else if(ITEMS[t]){ m.material=new THREE.MeshLambertMaterial({ color:new THREE.Color(ITEMS[t].color) }); m.userData.sharedMat=false; m.geometry=m.userData.plainGeo; }
+  else m.visible=false;
+}
+function mpResolveSkin(rp){
+  var d=rp.data;
+  var key=(d.skinKind==='upload' && d.skinData) ? ('u:'+d.skinData.length+':'+d.skinData.slice(-16)) : ('p:'+(d.skinName||'Steve'));
+  if(rp._skinKey===key) return;
+  rp._skinKey=key;
+  if(d.skinKind==='upload' && d.skinData){
+    var img=new Image();
+    img.onload=function(){ rp._skinImg=img; mpBuildAvatar(rp); };
+    img.onerror=function(){ rp._skinImg=makePresetSkin('steve'); mpBuildAvatar(rp); };
+    img.src=d.skinData;
+  } else {
+    var pk='steve';
+    for(var k in SKIN_PRESETS) if(SKIN_PRESETS[k].label===d.skinName) pk=k;
+    rp._skinImg=makePresetSkin(pk);
+    mpBuildAvatar(rp);
+  }
+}
+function mpUpsertRemote(uid, data){
+  var rp=mpRemotes[uid], isNew=!rp;
+  if(!rp){
+    rp={ uid:uid, data:data, group:null, tp:{x:data.x,y:data.y,z:data.z,yaw:data.yaw||0}, walk:Math.random()*7, _lastTp:null };
+    mpRemotes[uid]=rp;
+  }
+  rp.data=data;
+  rp.tp.x=data.x; rp.tp.y=data.y; rp.tp.z=data.z; rp.tp.yaw=data.yaw||0;
+  mpResolveSkin(rp);
+  if(rp.group && rp._nameShown!==data.name){
+    if(rp.nameSprite){ rp.group.remove(rp.nameSprite); if(rp.nameSprite.material.map) rp.nameSprite.material.map.dispose(); rp.nameSprite.material.dispose(); }
+    rp.nameSprite=mpMakeNameTag(data.name); rp._nameShown=data.name;
+    rp.group.add(rp.nameSprite);
+  }
+  mpUpdateAvatarHeld(rp);
+  if(isNew && playing) toast('🌐 '+(data.name||'Un jugador')+' se unió a la sala.');
+}
+function mpRemoveRemote(uid){
+  var rp=mpRemotes[uid]; if(!rp) return;
+  if(rp.group){ scene.remove(rp.group); disposeGroup(rp.group); }
+  if(rp.nameSprite && rp.nameSprite.material){ if(rp.nameSprite.material.map) rp.nameSprite.material.map.dispose(); rp.nameSprite.material.dispose(); }
+  delete mpRemotes[uid];
+}
+function mpUpdateRemoteAvatars(dt){
+  for(var uid in mpRemotes){
+    var rp=mpRemotes[uid];
+    if(!rp.group) continue;
+    var g=rp.group, k=1-Math.exp(-dt*11);
+    g.position.x+=(rp.tp.x-g.position.x)*k;
+    g.position.y+=(rp.tp.y-g.position.y)*k;
+    g.position.z+=(rp.tp.z-g.position.z)*k;
+    g.rotation.y=rp.tp.yaw+Math.PI;
+    if(rp.headG) rp.headG.rotation.x=-(rp.data.pitch||0);
+    var sp=0;
+    if(rp._lastTp) sp=Math.hypot(rp.tp.x-rp._lastTp.x, rp.tp.z-rp._lastTp.z)/Math.max(dt,0.001);
+    rp._lastTp={x:rp.tp.x, z:rp.tp.z};
+    if(sp>0.4) rp.walk+=dt*(3+sp*1.7);
+    var sw=Math.sin(rp.walk)*Math.min(0.65, 0.15+sp*0.1)*(sp>0.4?1:0);
+    if(rp.legR) rp.legR.rotation.x=sw;
+    if(rp.legL) rp.legL.rotation.x=-sw;
+    if(rp.armL) rp.armL.rotation.x=sw*0.8;
+    if(rp.armR) rp.armR.rotation.x=-sw*0.8;
+  }
+}
+
+/* ---------- Block edits ---------- */
+function mpBroadcastEdit(x,y,z,t,rot){
+  if(!mpRoomRef || !mpUid) return;
+  mpRoomRef.child('edits').push({ x:x, y:y, z:z, t:t, rot:rot||0, by:mpUid, ts:Date.now() }).catch(function(){});
+}
+function mpApplyRemoteEdit(e){
+  var x=e.x|0, y=e.y|0, z=e.z|0, t=e.t|0, k=key(x,y,z);
+  if(t===FURNACE && e.rot) furnaceRot[k]=e.rot;
+  if(getB(x,y,z)===t) return;
+  if(t===AIR && furnaces[k]) emptyFurnaceInto(x,y,z);   /* a furnace mined by someone else spills its contents here too */
+  if(t!==FURNACE) delete furnaceRot[k];
+  setB(x,y,z,t);
+  /* Only remesh a chunk that is already generated AND on screen: for
+     a chunk nobody has visited, the edits map alone guarantees the
+     block is right when the chunk is generated later. */
+  var ck=chunkOf(x)+','+chunkOf(z);
+  if(generatedChunks[ck] && chunkMeshes[ck]) rebuildChunksNearBlock(x,z);
+}
+/* Guest-side merge of a host snapshot: only the WORLD parts (edits,
+   furnaces, defeated bosses) — never the guest's position, health or
+   inventory. */
+function mpApplyWorldDiff(json){
+  var sv=null;
+  try{ sv=JSON.parse(json); }catch(e){ return; }
+  if(!sv) return;
+  var dirty={};
+  (sv.edits||[]).forEach(function(pair){
+    var p=String(pair[0]).split(','), x=+p[0], y=+p[1], z=+p[2], t=pair[1];
+    if(getB(x,y,z)!==t){ setB(x,y,z,t); dirty[chunkOf(x)+','+chunkOf(z)]=true; }
+  });
+  for(var ck in dirty){ var pp=ck.split(','); if(generatedChunks[ck] && chunkMeshes[ck]) buildChunkMesh(+pp[0],+pp[1]); }
+  if(sv.furnaces) furnaces=sv.furnaces;
+  if(sv.furnaceRot) furnaceRot=sv.furnaceRot;
+  if(sv.bosses){ for(var bk in sv.bosses) if(sv.bosses[bk]) bossesDefeated[bk]=true; }
+}
+
+/* ---------- Mobs: host authority, guest proxies ---------- */
+function mpMobTarget(m){
+  var best={ x:player.pos.x, y:player.pos.y, z:player.pos.z, uid:null };
+  var bd=player.dead ? 1e12 : Math.hypot(player.pos.x-m.pos.x, player.pos.z-m.pos.z);
+  for(var uid in mpRemotes){
+    var rp=mpRemotes[uid];
+    if(!rp.data || rp.data.dead) continue;
+    var d=Math.hypot(rp.data.x-m.pos.x, rp.data.z-m.pos.z);
+    if(d<bd){ bd=d; best={ x:rp.data.x, y:rp.data.y, z:rp.data.z, uid:uid }; }
+  }
+  m._tp=best; m._tpUid=best.uid;
+  return best;
+}
+function mpMeleeHit(m, amt){
+  if(m._tpUid) mpSendDamage(m._tpUid, amt, m.kind);
+  else damagePlayer(amt);
+}
+function mpSendDamage(uid, amt, kind){
+  if(!mpRoomRef) return;
+  mpRoomRef.child('dmg/'+uid).push({ amt:amt, kind:kind||'', t:Date.now() }).catch(function(){});
+}
+function mpSendHit(p, dmg, dir){
+  if(!mpRoomRef) return;
+  p.hp-=dmg;   /* optimistic: the host's next mob broadcast corrects it */
+  mpRoomRef.child('hits').push({ mid:p.id, dmg:dmg, kx:+(dir.x*4).toFixed(2), kz:+(dir.z*4).toFixed(2), by:mpUid }).catch(function(){});
+}
+function mpProcessHit(h){
+  for(var i=0;i<mobs.length;i++){
+    var m=mobs[i];
+    if(m.id===h.mid && !m.dying && !m.dead){
+      m.hp-=h.dmg||1; m.flash=0.15;
+      m.knock=new THREE.Vector3(h.kx||0, 0, h.kz||0);
+      sndHitMob();
+      if(m.hp<=0) killMob(m);
+      mpWriteMobs();
+      break;
+    }
+  }
+}
+function mpWriteMobs(){
+  if(!mpRoomRef) return;
+  var arr=[];
+  for(var i=0;i<mobs.length;i++){
+    var m=mobs[i]; if(m.dead) continue;
+    arr.push({ i:m.id, k:m.kind, b:m.boss?1:0, x:+m.pos.x.toFixed(2), y:+m.pos.y.toFixed(2), z:+m.pos.z.toFixed(2),
+      ry:+m.mesh.rotation.y.toFixed(2), hp:Math.ceil(m.hp), mh:m.maxHp||m.hp, d:m.dying?1:0 });
+  }
+  mpRoomRef.child('mobs').set(arr).catch(function(){});
+}
+function mpWriteClock(){
+  if(!mpRoomRef) return;
+  mpRoomRef.child('clock').set({ dt:+dayTime.toFixed(4), dc:dayCount }).catch(function(){});
+}
+function mpWriteSnapshot(){
+  if(!mpRoomRef || !currentWorld) return;
+  var ref=mpRoomRef;
+  ref.child('state').set({ json:buildSaveJson(), t:Date.now() }).then(function(){
+    ref.child('edits').remove().catch(function(){});   /* the snapshot now contains them all */
+  }).catch(function(){});
+}
+function mpFindProxy(id){ for(var i=0;i<mpProxyList.length;i++) if(mpProxyList[i].id===id) return mpProxyList[i]; return null; }
+function mpSyncProxies(val){
+  var arr=Array.isArray(val)?val:[], seen={}, i;
+  for(i=0;i<arr.length;i++){
+    var e=arr[i]; seen[e.i]=true;
+    var p=mpFindProxy(e.i);
+    if(!p){
+      var mesh=e.b ? makeBossMesh(e.k) : makeMobMesh(e.k);
+      scene.add(mesh);
+      mesh.traverse(function(o){ if(o.isMesh) o.castShadow=true; });
+      mesh.position.set(e.x, e.y, e.z);
+      p={ id:e.i, kind:e.k, boss:!!e.b, mesh:mesh, pos:{x:e.x,y:e.y,z:e.z}, tp:{x:e.x,y:e.y,z:e.z,ry:e.ry||0}, hp:e.hp, maxHp:e.mh||e.hp, dying:false, animOff:Math.random()*10 };
+      mpProxyList.push(p);
+    }
+    p.tp.x=e.x; p.tp.y=e.y; p.tp.z=e.z; p.tp.ry=e.ry||0;
+    p.hp=e.hp; p.maxHp=e.mh||p.maxHp; p.dying=!!e.d;
+  }
+  for(i=mpProxyList.length-1;i>=0;i--){
+    if(!seen[mpProxyList[i].id]){
+      spawnPoof(mpProxyList[i].pos.x, mpProxyList[i].pos.y+0.8, mpProxyList[i].pos.z, 6);
+      scene.remove(mpProxyList[i].mesh);
+      mpProxyList.splice(i,1);
+    }
+  }
+  mpUpdateGuestBossBar();
+}
+function mpUpdateGuestBossBar(){
+  var bp=null, i;
+  for(i=0;i<mpProxyList.length;i++) if(mpProxyList[i].boss && !mpProxyList[i].dying){ bp=mpProxyList[i]; break; }
+  if(bp){
+    if(bossBarKind!==bp.kind) showBossBar(bp.kind);
+    $('bossFill').style.width=Math.max(0,Math.round(bp.hp/Math.max(1,bp.maxHp)*100))+'%';
+  } else if(bossBarKind) hideBossBar();
+}
+function mpUpdateProxies(dt){
+  var k=1-Math.exp(-dt*10), i, p;
+  for(i=0;i<mpProxyList.length;i++){
+    p=mpProxyList[i];
+    p.pos.x+=(p.tp.x-p.pos.x)*k;
+    p.pos.y+=(p.tp.y-p.pos.y)*k;
+    p.pos.z+=(p.tp.z-p.pos.z)*k;
+    p.mesh.position.set(p.pos.x, p.pos.y + (p.kind==='witch' ? 0.25+Math.sin(performance.now()*0.003+p.animOff)*0.08 : 0), p.pos.z);
+    p.mesh.rotation.y=p.tp.ry;
+    if(p.dying) p.mesh.rotation.z=-Math.PI/2*0.9;
+    var ud=p.mesh.userData, wt=performance.now()*0.011+p.animOff*7;
+    var moving=Math.hypot(p.tp.x-p.pos.x, p.tp.z-p.pos.z)>0.08;
+    var swing=moving?Math.sin(wt)*(p.kind==='zombie'?0.55:0.45):0;
+    if(ud.legs) for(var li=0;li<ud.legs.length;li++){
+      var pair=(p.kind==='pig') ? ((li===0||li===3)?1:-1) : (li===0?1:-1);
+      ud.legs[li].rotation.x += (swing*pair-ud.legs[li].rotation.x)*Math.min(1,dt*14);
+    }
+    if(p.kind==='golem' && ud.core){ var pulse=1+Math.sin(performance.now()*0.004+p.animOff)*0.16; ud.core.scale.set(pulse,pulse,1); }
+    if(p.kind==='witch' && ud.broom) ud.broom.rotation.z=0.18+Math.sin(performance.now()*0.003+p.animOff)*0.07;
+  }
+}
+
+/* ---------- Room lifecycle ---------- */
+function mpAttachCommon(){
+  mpListen(mpRoomRef.child('players'), 'value', function(snap){
+    var val=snap.val()||{}, uid;
+    for(uid in mpRemotes){
+      if(!val[uid]){ toast('🌐 '+((mpRemotes[uid].data&&mpRemotes[uid].data.name)||'Un jugador')+' salió de la sala.'); mpRemoveRemote(uid); }
+    }
+    for(uid in val){
+      if(uid===mpUid) continue;
+      if(Date.now()-(val[uid].t||0)>25000){ if(mpRemotes[uid]) mpRemoveRemote(uid); continue; }   /* a frozen player fades out */
+      mpUpsertRemote(uid, val[uid]);
+    }
+    mpRefreshHud();
+  });
+  mpListen(mpRoomRef.child('edits'), 'child_added', function(snap){
+    var e=snap.val();
+    if(!e || e.by===mpUid) return;
+    mpApplyRemoteEdit(e);
+  });
+  if(mpRole==='host'){
+    mpListen(mpRoomRef.child('hits'), 'child_added', function(snap){
+      var h=snap.val();
+      if(h) mpProcessHit(h);
+      snap.ref.remove();
+    });
+    mpListen(mpRoomRef.child('snapReq'), 'value', function(snap){ if(snap.val()) mpWriteSnapshot(); });
+  } else if(mpRole==='guest'){
+    mpListen(mpRoomRef.child('mobs'), 'value', function(snap){ mpSyncProxies(snap.val()); });
+    mpListen(mpRoomRef.child('clock'), 'value', function(snap){
+      var c=snap.val();
+      if(c){ dayTime=c.dt; dayCount=c.dc; }
+    });
+    mpListen(mpRoomRef.child('dmg/'+mpUid), 'child_added', function(snap){
+      var d=snap.val();
+      if(d && !player.dead){
+        damagePlayer(d.amt||1);
+        if(d.kind==='witch') toast('🧹 ¡La bruja te acertó con un hechizo!');
+      }
+      snap.ref.remove();
+    });
+    mpListen(mpRoomRef.child('state'), 'value', function(snap){
+      var s=snap.val();
+      if(s && s.json) mpApplyWorldDiff(s.json);
+    });
+    mpListen(mpRoomRef.child('meta'), 'value', function(snap){
+      var m=snap.val();
+      if(m && m.closed && mpRole==='guest'){
+        toast('🌐 El anfitrión cerró la sala. Sigues jugando en tu copia del mundo, en solitario.', 4200);
+        mpDetachRoom();
+      }
+    });
+  }
+}
+function mpDetachRoom(){
+  for(var i=0;i<mpListeners.length;i++){ try{ mpListeners[i].ref.off(mpListeners[i].ev, mpListeners[i].cb); }catch(e){} }
+  mpListeners=[];
+  for(var uid in mpRemotes) mpRemoveRemote(uid);
+  mpRemotes={};
+  for(var j=0;j<mpProxyList.length;j++) scene.remove(mpProxyList[j].mesh);
+  mpProxyList=[];
+  if(mpRole==='guest') hideBossBar();
+  mpRole=null; mpCode=null; mpRoomRef=null; mpUid=null;
+  mpRefreshHud();
+}
+function mpLeaveRoom(){
+  if(!mpRole || !mpRoomRef){ mpDetachRoom(); return; }
+  var ref=mpRoomRef, uid=mpUid, wasHost=(mpRole==='host');
+  try{ ref.child('players/'+uid).onDisconnect().cancel(); }catch(e){}
+  ref.child('players/'+uid).remove().catch(function(){});
+  if(wasHost){
+    try{ ref.child('meta').onDisconnect().cancel(); }catch(e){}
+    ref.child('meta').update({ closed:true }).catch(function(){});
+    setTimeout(function(){ ref.remove().catch(function(){}); }, 4000);   /* guests get the "closed" event, then the room is gone */
+    toast('🌐 Sala cerrada. Tu mundo se sigue guardando como siempre.');
+  } else {
+    toast('🌐 Saliste de la sala. Sigues jugando en tu copia del mundo.');
+  }
+  mpDetachRoom();
+}
+function mpHostWorld(w){
+  if(mpRole){ toast('Ya estás en una sala: sal desde el menú de pausa antes de abrir otra.'); return; }
+  mpNameVal=mpReadName();
+  fbReady().then(function(){
+    var code=mpNewCode();
+    var ref=FBDB.ref('voxelRooms/'+code);
+    return ref.child('meta').once('value').then(function(snap){
+      if(snap.val()){ code=mpNewCode(); ref=FBDB.ref('voxelRooms/'+code); }   /* code collision: just take another */
+      enterWorld(w);
+      return ref.child('meta').set({ name:w.name, seedNum:w.seedNum, seedLabel:w.seedLabel, hostUid:fbUid, hostName:mpNameVal, createdAt:Date.now() }).then(function(){
+        mpRole='host'; mpCode=code; mpUid=fbUid; mpRoomRef=ref;
+        ref.child('state').set({ json:buildSaveJson(), t:Date.now() }).catch(function(){});
+        try{ ref.child('players/'+fbUid).onDisconnect().remove(); }catch(e){}
+        try{ ref.child('meta').onDisconnect().update({ closed:true }); }catch(e){}
+        mpAttachCommon();
+        mpPublishSelf();
+        mpRefreshHud();
+        toast('🌐 Sala '+code+' abierta en «'+w.name+'». Dile el código a tus amigos (también sale en la pausa).', 5000);
+      });
+    });
+  }).catch(function(){
+    toast('No se pudo crear la sala (¿sin conexión?). Sigues jugando en solitario, sin perder nada.');
+  });
+}
+function mpJoinRoom(codeRaw){
+  if(mpRole){ toast('Ya estás en una sala: sal desde el menú de pausa antes de unirte a otra.'); return; }
+  var code=(codeRaw||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
+  if(code.length!==4){ mpMsg('Escribe el código de 4 letras que te pasó el anfitrión.'); return; }
+  if(mpJoining) return;
+  mpJoining=true; mpMsg('Buscando la sala '+code+'…');
+  mpNameVal=mpReadName();
+  fbReady().then(function(){
+    var ref=FBDB.ref('voxelRooms/'+code);
+    return ref.child('meta').once('value').then(function(snap){
+      var meta=snap.val();
+      if(!meta) throw new Error('esa sala no existe; revisa el código');
+      if(meta.closed) throw new Error('esa sala ya se cerró');
+      return ref.child('players').once('value').then(function(ps){
+        var n=ps.val()?Object.keys(ps.val()).length:0;
+        if(n>=4) throw new Error('la sala está llena (máx. 4 jugadores)');
+        return ref.child('state').once('value').then(function(st){
+          return { meta:meta, state:(st.val() && st.val().json) || null, ref:ref };
+        });
+      });
+    });
+  }).then(function(res){
+    mpJoining=false; mpMsg('');
+    var mySlots=slots, mySel=sel;   /* the guest keeps their own inventory */
+    var entry={ id:++worldSeq, name:res.meta.name||'Mundo en sala', seedLabel:res.meta.seedLabel||'', seedNum:res.meta.seedNum||1, state:null, dbId:0, savedJson:res.state, savedDay:0 };
+    mpRole='guest'; mpCode=code; mpUid=fbUid; mpRoomRef=res.ref;
+    enterWorld(entry);
+    slots=mySlots; sel=mySel;
+    player.hp=20; player.hunger=20; player.dead=false;
+    /* Appear next to where the host stood when the snapshot was
+       taken, nudged up out of any block we landed inside. */
+    player.pos.x+=1.5; player.pos.z+=1.5;
+    var tries=0;
+    while(collides(player.pos.x,player.pos.y,player.pos.z) && tries<4){ player.pos.y+=1; tries++; }
+    player.vel={x:0,y:0,z:0};
+    ensureChunksImmediate(chunkOf(player.pos.x), chunkOf(player.pos.z));
+    buildHotbar(); renderMeters(); updateClock();
+    try{ res.ref.child('players/'+fbUid).onDisconnect().remove(); }catch(e){}
+    mpAttachCommon();
+    res.ref.child('snapReq').set(Date.now()).catch(function(){});   /* ask the host for a fresh snapshot */
+    mpPublishSelf();
+    mpRefreshHud();
+    toast('🌐 Te uniste a la sala '+code+' · «'+entry.name+'» de '+(res.meta.hostName||'el anfitrión')+'. ¡A sobrevivir juntos!', 4600);
+  }).catch(function(e){
+    mpJoining=false;
+    mpMsg('No se pudo unir: '+((e && e.message) ? e.message : 'sin conexión')+'.');
+  });
+}
+function mpRefreshHud(){
+  var st=$('mpState');
+  var names=[], uid;
+  for(uid in mpRemotes) if(mpRemotes[uid].data) names.push(mpRemotes[uid].data.name||'Jugador');
+  var total=1+names.length;
+  if(st) st.textContent = mpRole ? ('· 🌐 Sala '+mpCode+' · '+total+'/4') : '';
+  var info=$('pauseMpInfo');
+  if(info){
+    info.textContent='';
+    if(mpRole){
+      var b=document.createElement('b'); b.textContent='🌐 Sala '+mpCode;
+      info.appendChild(b);
+      info.appendChild(document.createTextNode(mpRole==='host' ? ' — eres el anfitrión: dile el código a tus amigos para que se unan a este mundo.' : ' — estás de invitado en el mundo del anfitrión; tu inventario es el tuyo.'));
+      info.appendChild(document.createElement('br'));
+      info.appendChild(document.createTextNode('Jugadores ('+total+'/4): '+(mpNameVal||'Tú')+(names.length ? ', '+names.join(', ') : '')));
+    }
+  }
+  var lb=$('leaveRoomBtn');
+  if(lb) lb.classList.toggle('hidden', !mpRole);
+}
+function mpTick(dt){
+  if(!mpRole) return;
+  mpPubT-=dt;
+  if(mpPubT<=0){ mpPubT=0.12; mpPublishSelf(); }
+  mpUpdateRemoteAvatars(dt);
+  if(mpRole==='host'){
+    mpMobT-=dt;
+    if(mpMobT<=0){ mpMobT=0.25; mpWriteMobs(); }
+    mpClockT-=dt;
+    if(mpClockT<=0){ mpClockT=2; mpWriteClock(); }
+    mpSnapT-=dt;
+    if(mpSnapT<=0){ mpSnapT=20; mpWriteSnapshot(); }
+  }
+}
+$('mpJoinBtn').addEventListener('click',function(){ mpJoinRoom($('mpCode').value); });
+$('leaveRoomBtn').addEventListener('click',function(){
+  mpLeaveRoom();
+  $('pauseScreen').classList.add('hidden');
+  if(playing && !player.dead){ paused=false; lockPointer(); }
+});
+window.addEventListener('pagehide',function(){
+  if(mpRoomRef && mpUid){ try{ mpRoomRef.child('players/'+mpUid).remove(); }catch(e){} }
 });
 
 </script>
