@@ -33,7 +33,7 @@ var firebaseConfig = {
   messagingSenderId: "1039278674418",
   appId: "1:1039278674418:web:a37f6bb6c6144e9b641b6b"
 };
-var FBDB = null, fbUid = null, fbReadyP = null;
+var FBDB = null, fbUid = null, fbReadyP = null, fbProfileCode = null;
 function fbReady(){
   if(fbReadyP) return fbReadyP;
   fbReadyP = new Promise(function(resolve, reject){
@@ -90,13 +90,46 @@ var api = {
     }).then(function(snap){
       var p = snap.val();
       if(!p) return { profile: null };
-      return { profile: { skinKind:p.skinKind || 'preset', skinName:p.skinName || 'Steve', skinData:p.skinData || null, settingsJson:p.settingsJson || null } };
+      if(p.code) fbProfileCode = p.code;
+      return { profile: { skinKind:p.skinKind || 'preset', skinName:p.skinName || 'Steve', skinData:p.skinData || null, settingsJson:p.settingsJson || null, code:p.code || null } };
     });
   },
   saveProfile: function(args){
+    if(args.code) fbProfileCode = args.code;
     return fbReady().then(function(){
-      return fbProfileRef().set({ skinKind:args.skinKind, skinName:args.skinName, skinData:args.skinData || null, settingsJson:args.settingsJson, updatedAt:Date.now() });
+      return fbProfileRef().set({ skinKind:args.skinKind, skinName:args.skinName, skinData:args.skinData || null, settingsJson:args.settingsJson, code:fbProfileCode || null, updatedAt:Date.now() });
     }).then(function(){ return {}; });
+  },
+  /* ---------- Código de guardado ----------
+     En la app de Windows (WebView2) el juego a veces carga la copia
+     local y a veces la versión en vivo: son orígenes distintos, y el
+     Auth anónimo de Firebase guarda su sesión por origen, así que al
+     cambiar de origen se crea un UID nuevo y los mundos del UID
+     anterior "desaparecen" aunque siguen en la base de datos. Para
+     poder encontrarlos, cada jugador tiene un código corto: el índice
+     /voxelCodes/<código> apunta al UID dueño de los mundos, y con el
+     código se pueden copiar esos mundos a la cuenta actual. */
+  lookupCode: function(code){
+    return fbReady().then(function(){
+      return FBDB.ref('voxelCodes/' + code).once('value');
+    }).then(function(snap){ return { entry: snap.val() }; });
+  },
+  claimCode: function(code){
+    return fbReady().then(function(){
+      return FBDB.ref('voxelCodes/' + code).set({ uid: fbUid, updatedAt: Date.now() });
+    }).then(function(){ return {}; });
+  },
+  readSaveOf: function(uid){
+    return fbReady().then(function(){
+      return FBDB.ref('voxelSaves/' + uid).once('value');
+    }).then(function(snap){ return { data: snap.val() }; });
+  },
+  importWorld: function(w){
+    return fbReady().then(function(){
+      var ref = fbWorldsRef().push();
+      return ref.set({ name:w.name, seedLabel:w.seedLabel, seedNum:w.seedNum, stateJson:w.stateJson || null, createdAt:Date.now(), importedAt:Date.now() })
+        .then(function(){ return { id: ref.key }; });
+    });
   }
 };
 </script>
@@ -292,6 +325,19 @@ var api = {
   #furnTip{ min-height:20px; font-size:14px; font-weight:700; color:var(--ink); margin-top:10px; }
   .craftHint{ font-size:13px; color:var(--ink-dim); }
   #saveState{ margin-left:2px; }
+  /* ---------- Crafting grid (Minecraft-style 3×3) & save code ---------- */
+  .craftCard{ max-width:520px; width:100%; max-height:92vh; overflow-y:auto; }
+  .craftCard .invLabel{ color:var(--ink-dim); text-shadow:none; }
+  .craftCard .invSub{ color:var(--ink-dim); }
+  .craftCard .invSub b{ color:var(--ink); }
+  .craftFlex{ display:flex; align-items:center; justify-content:center; gap:16px; margin:12px 0 2px; }
+  .craftGrid{ grid-template-columns:repeat(3,52px); }
+  .craftArrow{ font-size:26px; color:var(--ink-dim); }
+  #craftOut .invSlot{ width:56px; height:56px; }
+  #craftOut .invSlot:disabled{ opacity:.55; cursor:default; }
+  #craftTip{ min-height:20px; font-size:14px; font-weight:700; color:var(--ink); margin:8px 0 2px; text-align:center; }
+  .codeBox{ font-size:27px; font-weight:800; letter-spacing:.22em; text-align:center; color:var(--gold);
+    background:#171a15; border:2px dashed #7a5c1e; padding:12px 8px; margin:4px 0 2px; user-select:all; }
   /* The artifact shell sets a dark text colour on the root; the game's
      panels are dark, so headings and recipe names inside cards must
      take the game's own light ink instead of inheriting the shell's. */
@@ -348,6 +394,12 @@ var api = {
     <button class="ghostBtn" id="settingsBtnStart">⚙ Ajustes</button>
     <button class="ghostBtn" id="skinBtnStart">🎨 Cambiar mi skin (compatible con Minecraft)</button>
     <button class="ghostBtn" id="helpBtnStart">? Cómo jugar</button>
+    <div class="menuLabel">🔑 Tu código de guardado</div>
+    <p class="menuNote" style="margin-top:0">Tus mundos se guardan en la nube (Firebase) bajo tu cuenta. En la <b>app de Windows</b>, al cambiar entre la copia local y la versión en vivo, la app puede crear una cuenta nueva y tu lista sale vacía aunque tus mundos siguen guardados. Este código es la llave para encontrarlos: <b>apúntalo</b>.</p>
+    <div class="codeBox" id="myCodeBox">Cargando…</div>
+    <input id="recoverCode" type="text" maxlength="11" placeholder="¿Tus mundos no aparecen? Escribe aquí tu código" autocomplete="off" style="margin-top:10px" />
+    <button class="ghostBtn" id="recoverBtn">↩ Recuperar mis mundos con mi código</button>
+    <p class="menuNote" id="recoverMsg" style="margin-top:6px"></p>
     <p class="menuNote">Puedes tener varios mundos y cambiar de uno a otro cuando quieras: cada uno guarda su terreno, tu inventario, tu skin y el día en el que vas. <b>El guardado es de verdad:</b> tus mundos se quedan guardados en la nube (Firebase) aunque cierres o recargues la página.</p>
   </div>
 </div>
@@ -373,7 +425,7 @@ var api = {
       <b>🎨 Skin</b><span>Botón «Skin»: elige una skin incluida o sube la tuya de Minecraft (PNG 64×64 o clásica 64×32). Tu personaje se ve en tercera persona y tu brazo en primera</span>
       <b>⛏ Picos</b><span>Madera → piedra → hierro: cada nivel pica más rápido, dura más y desbloquea un mineral nuevo (carbón → hierro → diamante y obsidiana)</span>
       <b>🔥 Horno</b><span>Clic derecho sobre un horno colocado para abrirlo: hierro en bruto arriba, combustible (carbón, troncos, tablas, palos) abajo, lingotes a la derecha</span>
-      <b>C</b><span>Abrir el crafteo</span>
+      <b>C</b><span>Abrir el crafteo: cuadrícula 3×3 como en Minecraft — coloca los materiales con la forma del objeto (el libro de recetas te enseña cada forma y el botón «Poner» los coloca por ti). Hay palas, herramientas de diamante, bloques de carbón, hierro y diamante, ladrillos de piedra y una mesa de crafteo colocable que abre esta misma pantalla</span>
       <b>En celular</b><span>Joystick para moverte, arrastra para mirar y usa los botones PICAR / PONER / SALTAR / USAR</span>
     </div>
     <button class="bigBtn" id="helpClose">Entendido</button>
@@ -398,11 +450,23 @@ var api = {
 <div id="cursorItem"><canvas width="16" height="16"></canvas><span class="cnt"></span></div>
 
 <div class="overlay hidden" id="craftScreen">
-  <div class="card">
-    <h2>Crafteo</h2>
+  <div class="card craftCard">
+    <h2>⛏ Crafteo</h2>
+    <p class="invSub">Como en Minecraft: pon los materiales en la <b>cuadrícula 3×3</b> con la <b>forma</b> de lo que quieres crear y recoge el resultado de la derecha. <b>Clic</b> agarra o suelta una pila, <b>clic derecho</b> pone de uno en uno o agarra la mitad, <b>Shift + clic</b> en el resultado crea todos los que puedas, y en el libro de recetas el botón <b>«Poner»</b> coloca los materiales por ti. Al cerrar, lo que quede en la cuadrícula vuelve a tu inventario.</p>
+    <div class="craftFlex">
+      <div class="invGrid craftGrid" id="craftGrid"></div>
+      <div class="craftArrow">➜</div>
+      <div id="craftOut"></div>
+    </div>
+    <div id="craftTip">Coloca materiales en la cuadrícula…</div>
+    <div class="invLabel">Tu inventario</div>
+    <div class="invGrid" id="craftInvMain"></div>
+    <div class="invLabel">Barra rápida</div>
+    <div class="invGrid" id="craftInvHot"></div>
+    <div class="menuLabel">Libro de recetas</div>
     <p id="craftInv"></p>
     <div id="recipes"></div>
-    <p class="craftHint">🔥 El horno se craftea con 8 piedras, se coloca como un bloque y se abre mirándolo con clic derecho (o el botón USAR).</p>
+    <p class="craftHint">🔥 El horno se crea con 8 piedras en anillo, se coloca como un bloque y se abre mirándolo con clic derecho (o el botón USAR). En el horno también puedes fundir troncos para hacer <b>carbón vegetal</b>. La <b>mesa de crafteo</b> se crea con 4 tablas y abre esta misma pantalla al usarla.</p>
     <button class="ghostBtn" id="craftClose">Volver al juego (C)</button>
   </div>
 </div>
@@ -451,7 +515,7 @@ var api = {
 <div class="overlay hidden" id="furnaceScreen">
   <div class="card furnaceCard">
     <h2>🔥 Horno</h2>
-    <p class="invSub">Pon <b>hierro en bruto</b> arriba y <b>combustible</b> abajo (el carbón es el mejor; también valen troncos, tablas y palos). El lingote aparece a la derecha. Abajo tienes <b>tu inventario</b>: <b>clic</b> en un objeto para agarrarlo y <b>clic</b> en la casilla del horno para soltarlo ahí; <b>clic derecho</b> agarra la mitad o pone de uno en uno.</p>
+    <p class="invSub">Pon <b>hierro en bruto</b> arriba y <b>combustible</b> abajo (el carbón es el mejor; también valen troncos, tablas y palos). El lingote aparece a la derecha. Y si fundes <b>troncos</b>, obtienes <b>carbón vegetal</b>. Abajo tienes <b>tu inventario</b>: <b>clic</b> en un objeto para agarrarlo y <b>clic</b> en la casilla del horno para soltarlo ahí; <b>clic derecho</b> agarra la mitad o pone de uno en uno.</p>
     <div class="furnRow">
       <div class="furnCol"><div class="invLabel">A fundir</div><div class="invGrid furnGrid" id="furnIn"></div></div>
       <div class="furnArrow" id="furnProg">➜</div>
@@ -506,7 +570,7 @@ if(!booted){ booted = true; }
 var $ = function(id){ return document.getElementById(id); };
 
 /* ---------- Block types ---------- */
-var AIR=0, GRASS=1, DIRT=2, STONE=3, LOG=4, LEAVES=5, SAND=6, PLANKS=7, WATER=8, BEDROCK=9, GRAVEL=10, COAL_ORE=11, IRON_ORE=12, DIAMOND_ORE=13, FURNACE=14, OBSIDIAN=15, APPLE=100, MEAT=101, STICK=102, WOOD_PICK=103, WOOD_SWORD=104, COAL=105, RAW_IRON=106, IRON_INGOT=107, DIAMOND=108, STONE_PICK=109, IRON_PICK=110, STONE_SWORD=111, IRON_SWORD=112, STONE_AXE=113, IRON_AXE=114, WOOD_AXE=115;
+var AIR=0, GRASS=1, DIRT=2, STONE=3, LOG=4, LEAVES=5, SAND=6, PLANKS=7, WATER=8, BEDROCK=9, GRAVEL=10, COAL_ORE=11, IRON_ORE=12, DIAMOND_ORE=13, FURNACE=14, OBSIDIAN=15, CRAFT_TABLE=16, COAL_BLOCK=17, IRON_BLOCK=18, DIAMOND_BLOCK=19, STONE_BRICKS=20, APPLE=100, MEAT=101, STICK=102, WOOD_PICK=103, WOOD_SWORD=104, COAL=105, RAW_IRON=106, IRON_INGOT=107, DIAMOND=108, STONE_PICK=109, IRON_PICK=110, STONE_SWORD=111, IRON_SWORD=112, STONE_AXE=113, IRON_AXE=114, WOOD_AXE=115, DIAMOND_PICK=116, DIAMOND_AXE=117, DIAMOND_SWORD=118, WOOD_SHOVEL=119, STONE_SHOVEL=120, IRON_SHOVEL=121, DIAMOND_SHOVEL=122;
 var BLOCKS = {};
 BLOCKS[GRASS]  = { name:'Hierba',  hard:0.45, drop:DIRT,  colors:['#6abe30','#57a639','#7ed34a'], side:['#8a5a2b','#79501f','#96682f','#6abe30'], atlas:true };
 BLOCKS[DIRT]   = { name:'Tierra',  hard:0.4,  drop:DIRT,  colors:['#8a5a2b','#79501f','#96682f'] };
@@ -523,6 +587,11 @@ BLOCKS[DIAMOND_ORE] = { name:'Mineral de diamante', hard:3.4, drop:DIAMOND, colo
 BLOCKS[FURNACE] = { name:'Horno', hard:2.2, drop:FURNACE, colors:['#8d8d8d','#7a7a7a','#9c9c9c','#6e6e6e'], stone:true, atlas4:true };
 BLOCKS[OBSIDIAN] = { name:'Obsidiana', hard:7, drop:OBSIDIAN, colors:['#17102a','#120b21','#1f1638'], stone:true, needTier:2 };
 BLOCKS[WATER]  = { name:'Agua', hard:Infinity, drop:0, colors:['#3d7bd6'], water:true };
+BLOCKS[CRAFT_TABLE] = { name:'Mesa de crafteo', hard:0.8, drop:CRAFT_TABLE, colors:['#b08b4f','#a37e42','#bd9a5e'], atlas:true };
+BLOCKS[COAL_BLOCK]  = { name:'Bloque de carbón', hard:2.2, drop:COAL_BLOCK, colors:['#26262b','#17171c','#3a3a46'], stone:true };
+BLOCKS[IRON_BLOCK]  = { name:'Bloque de hierro', hard:3.0, drop:IRON_BLOCK, colors:['#d8d8d8','#c2c2c2','#ececec'], stone:true };
+BLOCKS[DIAMOND_BLOCK] = { name:'Bloque de diamante', hard:3.0, drop:DIAMOND_BLOCK, colors:['#4fe3d0','#2bb8a3','#8ff5e6'], stone:true };
+BLOCKS[STONE_BRICKS]  = { name:'Ladrillos de piedra', hard:1.6, drop:STONE_BRICKS, colors:['#8d8d8d','#7a7a7a','#9c9c9c','#6e6e6e'], stone:true };
 var ITEMS = {};
 ITEMS[APPLE] = { name:'Manzana', food:4, color:'#d63a2f' };
 ITEMS[MEAT]  = { name:'Carne',   food:7, color:'#b85c50' };
@@ -540,6 +609,13 @@ ITEMS[DIAMOND]    = { name:'Diamante', color:'#4fe3d0' };
 ITEMS[WOOD_SWORD] = { name:'Espada de madera', color:'#c9a35f', tool:true, kind:'sword', tier:0, dur:59, dmg:5 };
 ITEMS[STONE_SWORD] = { name:'Espada de piedra', color:'#9a9a9a', tool:true, kind:'sword', tier:1, dur:131, dmg:7 };
 ITEMS[IRON_SWORD]  = { name:'Espada de hierro', color:'#e8e8e8', tool:true, kind:'sword', tier:2, dur:250, dmg:9 };
+ITEMS[DIAMOND_PICK]  = { name:'Pico de diamante', color:'#4fe3d0', tool:true, kind:'pick', tier:3, dur:1000 };
+ITEMS[DIAMOND_AXE]   = { name:'Hacha de diamante', color:'#4fe3d0', tool:true, kind:'axe', tier:3, dur:1000 };
+ITEMS[DIAMOND_SWORD] = { name:'Espada de diamante', color:'#5ee8d2', tool:true, kind:'sword', tier:3, dur:1000, dmg:12 };
+ITEMS[WOOD_SHOVEL]    = { name:'Pala de madera', color:'#b08b4f', tool:true, kind:'shovel', tier:0, dur:59 };
+ITEMS[STONE_SHOVEL]   = { name:'Pala de piedra', color:'#8d8d8d', tool:true, kind:'shovel', tier:1, dur:131 };
+ITEMS[IRON_SHOVEL]    = { name:'Pala de hierro', color:'#d8d8d8', tool:true, kind:'shovel', tier:2, dur:250 };
+ITEMS[DIAMOND_SHOVEL] = { name:'Pala de diamante', color:'#4fe3d0', tool:true, kind:'shovel', tier:3, dur:1000 };
 function itemName(t){ return BLOCKS[t] ? BLOCKS[t].name : (ITEMS[t] ? ITEMS[t].name : ''); }
 function stackMax(t){ return ITEMS[t] && ITEMS[t].tool ? 1 : 64; }
 function addDurBar(b, s){
@@ -586,6 +662,7 @@ function drawItemIcon(g, t){
   else if(def.tool && def.kind==='pick'){ g.save(); g.translate(8,8); g.rotate(-0.7); g.fillStyle='#8a6a38'; g.fillRect(-1.2,-2,2.4,9); g.restore(); g.fillStyle=def.color; g.fillRect(2,2,12,3); g.fillRect(3,5,2,2); g.fillRect(11,5,2,2); }
   else if(def.tool && def.kind==='sword'){ g.save(); g.translate(8,8); g.rotate(-0.7); g.fillRect(-1,-8,2.4,10); g.fillStyle='#6b4a26'; g.fillRect(-3.4,2,7,2); g.fillRect(-1,4,2.2,3.4); g.restore(); }
   else if(def.tool && def.kind==='axe'){ g.save(); g.translate(8,8); g.rotate(-0.7); g.fillStyle='#8a6a38'; g.fillRect(-1.2,-7,2.4,14); g.restore(); g.fillStyle=def.color; g.fillRect(2,0,7,5); g.fillRect(3,5,5,2); }
+  else if(def.tool && def.kind==='shovel'){ g.save(); g.translate(8,8); g.rotate(-0.7); g.fillStyle='#8a6a38'; g.fillRect(-1.2,-1,2.4,8); g.restore(); g.fillStyle=def.color; g.fillRect(3,1,7,4); g.fillRect(4,5,5,2); g.fillRect(5,7,3,1); g.fillStyle='rgba(255,255,255,.35)'; g.fillRect(4,1,2,4); }
   else if(t===COAL){ g.beginPath(); g.arc(6,9,4.2,0,7); g.fill(); g.beginPath(); g.arc(10.5,6.5,3.2,0,7); g.fill(); g.fillStyle='rgba(255,255,255,.28)'; g.fillRect(5,5,2,2); }
   else if(t===RAW_IRON){ g.beginPath(); g.arc(8,9,5,0,7); g.fill(); g.fillStyle='#b57f56'; g.beginPath(); g.arc(6,7,2.2,0,7); g.fill(); }
   else if(t===IRON_INGOT){ g.fillRect(3,6,10,4); g.fillRect(4,4,8,2); g.fillRect(4,10,8,2); g.fillStyle='rgba(255,255,255,.4)'; g.fillRect(4,6,8,1); }
@@ -1085,6 +1162,67 @@ function paintFurnaceTop(g,ox,r){
 function paintFurnaceBottom(g,ox,r){
   tFill(g,ox,'#4a4a4a'); tSpeck(g,ox,r,'#3a3a3a',22); tSpeck(g,ox,r,'#5a5a5a',14); tSpeck(g,ox,r,'#2e2e2e',8);
 }
+/* ---------- Crafting table & storage-block faces ---------- */
+function paintCraftTop(g,ox,r){
+  paintPlanks(g,ox,r);
+  /* The 3×3 crafting grid etched into the tabletop, with a pale border */
+  var i;
+  g.fillStyle='#6e5327'; g.fillRect(ox,0,16,1); g.fillRect(ox,15,16,1); g.fillRect(ox,0,1,16); g.fillRect(ox+15,0,1,16);
+  g.fillStyle='#d8c491'; g.fillRect(ox+1,1,14,1); g.fillRect(ox+1,1,1,14);
+  g.fillStyle='#75582e';
+  for(i=1;i<3;i++){ g.fillRect(ox+2+i*4,2,1,12); g.fillRect(ox+2,2+i*4,12,1); }
+  g.fillStyle='#c49e5f';
+  for(i=1;i<3;i++){ g.fillRect(ox+3+i*4,2,1,12); g.fillRect(ox+2,3+i*4,12,1); }
+}
+function paintCraftSide(g,ox,r){
+  paintPlanks(g,ox,r);
+  /* Dark frame and the silhouette of tools hanging on the side */
+  var i;
+  g.fillStyle='#5d4423'; g.fillRect(ox,0,16,2); g.fillRect(ox,14,16,2); g.fillRect(ox,0,2,16); g.fillRect(ox+14,0,2,16);
+  g.fillStyle='#8a6a38'; g.fillRect(ox+4,4,2,7); g.fillRect(ox+3,3,4,2);          /* little saw block */
+  g.fillStyle='#3f3f46'; g.fillRect(ox+10,3,3,3); g.fillRect(ox+11,6,1,5);        /* hammer head + handle */
+  g.fillStyle='#6e5327'; g.fillRect(ox+11,6,1,5);
+  for(i=0;i<3;i++) tPx(g,ox,2+i*6,13,'#d8d0b8');
+}
+function paintCoalBlock(g,ox,r){
+  tFill(g,ox,'#26262b');
+  var i;
+  for(i=0;i<5;i++) tBlob(g,ox,r,(r()*12)|0,(r()*12)|0,4,'#17171c');
+  for(i=0;i<3;i++) tBlob(g,ox,r,(r()*13)|0,(r()*13)|0,3,'#32323c');
+  tSpeck(g,ox,r,'#3a3a46',10); tSpeck(g,ox,r,'#0d0d10',8);
+  for(i=0;i<3;i++){ var x=2+((r()*11)|0), y=2+((r()*11)|0); tPx(g,ox,x,y,'#4a4a58'); tPx(g,ox,x+1,y,'#3a3a46'); }
+}
+function paintIronBlock(g,ox,r){
+  tFill(g,ox,'#d8d8d8');
+  var x, y, i;
+  for(y=0;y<16;y++) for(x=0;x<16;x++){ var v=r(); if(v<0.14) tPx(g,ox,x,y,'#c9c9c9'); else if(v<0.24) tPx(g,ox,x,y,'#e6e6e6'); }
+  g.fillStyle='#9a9a9a'; g.fillRect(ox,0,16,1); g.fillRect(ox,15,16,1); g.fillRect(ox,0,1,16); g.fillRect(ox+15,0,1,16);
+  g.fillStyle='#f4f4f4'; g.fillRect(ox+1,1,14,1); g.fillRect(ox+1,1,1,14);
+  g.fillStyle='#a8a8a8'; g.fillRect(ox+7,1,2,14); g.fillRect(ox+1,7,14,2);
+  [[2,2],[13,2],[2,13],[13,13]].forEach(function(p){ tPx(g,ox,p[0],p[1],'#8a8a8a'); tPx(g,ox,p[0],p[1]-1,'#ffffff'); });
+  tSpeck(g,ox,r,'#bdbdbd',5);
+}
+function paintDiamondBlock(g,ox,r){
+  tFill(g,ox,'#4fe3d0');
+  var i;
+  for(i=0;i<4;i++) tBlob(g,ox,r,(r()*12)|0,(r()*12)|0,4,'#3fd4bf');
+  for(i=0;i<3;i++) tBlob(g,ox,r,(r()*13)|0,(r()*13)|0,3,'#6ff0dd');
+  g.fillStyle='#2bb8a3'; g.fillRect(ox,0,16,1); g.fillRect(ox,15,16,1); g.fillRect(ox,0,1,16); g.fillRect(ox+15,0,1,16);
+  g.fillStyle='#d9fff8'; g.fillRect(ox+1,1,14,1); g.fillRect(ox+1,1,1,14);
+  /* Facet cuts crossing the face */
+  g.fillStyle='rgba(43,184,163,.55)';
+  for(i=0;i<16;i++){ if(i<15) tPx(g,ox,i,i+1,'#2bb8a3'); if(i>0) tPx(g,ox,i,16-i,'#2bb8a3'); }
+  tSpeck(g,ox,r,'#ffffff',5); tSpeck(g,ox,r,'#25a892',5);
+}
+function paintStoneBricks(g,ox,r){
+  paintStone(g,ox,r);
+  /* Brick courses over the stone: mortar rows with offset joints */
+  var bx, by2;
+  for(by2=3;by2<16;by2+=4){ for(bx=0;bx<16;bx++) if(r()<0.85) tPx(g,ox,bx,by2,'#5f5f5f'); }
+  for(bx=4;bx<16;bx+=8){ for(by2=0;by2<3;by2++) tPx(g,ox,bx,by2,'#5f5f5f'); for(by2=8;by2<11;by2++) tPx(g,ox,bx,by2,'#5f5f5f'); }
+  for(bx=0;bx<16;bx+=8){ for(by2=4;by2<7;by2++) tPx(g,ox,bx,by2,'#5f5f5f'); for(by2=12;by2<15;by2++) tPx(g,ox,bx,by2,'#5f5f5f'); }
+  g.fillStyle='#a3a3a3'; g.fillRect(ox,0,16,1);
+}
 function paintFace(g,ox,type,face,r){
   if(type===GRASS){ if(face==='top') paintGrassTop(g,ox,r); else if(face==='bottom') paintDirt(g,ox,r); else paintGrassSide(g,ox,r); }
   else if(type===LOG){ if(face==='side') paintLogSide(g,ox,r); else paintLogTop(g,ox,r); }
@@ -1115,6 +1253,11 @@ function paintFace(g,ox,type,face,r){
     else paintFurnaceSide(g,ox,r);
   }
   else if(type===WATER) paintWaterTex(g,ox,r);
+  else if(type===CRAFT_TABLE){ if(face==='top') paintCraftTop(g,ox,r); else if(face==='bottom') paintPlanks(g,ox,r); else paintCraftSide(g,ox,r); }
+  else if(type===COAL_BLOCK) paintCoalBlock(g,ox,r);
+  else if(type===IRON_BLOCK) paintIronBlock(g,ox,r);
+  else if(type===DIAMOND_BLOCK) paintDiamondBlock(g,ox,r);
+  else if(type===STONE_BRICKS) paintStoneBricks(g,ox,r);
 }
 function makeTexture(type){
   var def = BLOCKS[type], c = document.createElement('canvas'), g;
@@ -1200,7 +1343,7 @@ function mobMat(base, dark, light, seed, patchCol, patches){
 }
 var materials = {};
 function buildMaterials(){
-  [GRASS,DIRT,STONE,LOG,LEAVES,SAND,PLANKS,BEDROCK,GRAVEL,COAL_ORE,IRON_ORE,DIAMOND_ORE,FURNACE,OBSIDIAN].forEach(function(t){
+  [GRASS,DIRT,STONE,LOG,LEAVES,SAND,PLANKS,BEDROCK,GRAVEL,COAL_ORE,IRON_ORE,DIAMOND_ORE,FURNACE,OBSIDIAN,CRAFT_TABLE,COAL_BLOCK,IRON_BLOCK,DIAMOND_BLOCK,STONE_BRICKS].forEach(function(t){
     materials[t] = new THREE.MeshLambertMaterial({ map:makeTexture(t) });
   });
   materials[WATER] = new THREE.MeshLambertMaterial({ map:makeTexture(WATER), transparent:true, opacity:0.62 });
@@ -1628,7 +1771,7 @@ function renderHotbar(){
   }
   updateSelName();
 }
-function updateCounts(){ renderHotbar(); if(invOpen) renderInvGrid(); if(furnaceOpen) renderFurnInvGrid(); markDirty(); }
+function updateCounts(){ renderHotbar(); if(invOpen) renderInvGrid(); if(furnaceOpen) renderFurnInvGrid(); if(craftOpen) renderCraftInvGrid(); markDirty(); }
 function updateSelName(){
   var s=slots[sel];
   $('selName').textContent = s ? itemName(s.type) : '';
@@ -1720,8 +1863,9 @@ function mineSpeed(type){
   if(it && it.tool){
     /* Tiered tools: stone beats wood, iron beats stone — and they last
        much longer (see ITEMS dur: 59 / 131 / 250 uses). */
-    if(it.kind==='pick' && def.stone) s*=[3.2,4.6,6.5][it.tier];
-    else if(it.kind==='axe' && (type===LOG||type===PLANKS)) s*=[3,4.2,6][it.tier];
+    if(it.kind==='pick' && def.stone) s*=[3.2,4.6,6.5,9.5][it.tier];
+    else if(it.kind==='axe' && (type===LOG||type===PLANKS||type===CRAFT_TABLE)) s*=[3,4.2,6,8.5][it.tier];
+    else if(it.kind==='shovel' && (type===DIRT||type===GRASS||type===SAND||type===GRAVEL)) s*=[3,4.2,6,8.5][it.tier];
     else if(it.kind==='sword') s*=0.4;   /* swords dig badly, like Minecraft */
   }
   /* An ore whose tier you don't have: it still breaks, slowly, but
@@ -1806,6 +1950,7 @@ function consumeSelected(n){
 function placeBlock(){
   var hitF=raycastVoxel(6);
   if(hitF && hitF.type===FURNACE){ openFurnace(hitF.x,hitF.y,hitF.z); return; }
+  if(hitF && hitF.type===CRAFT_TABLE){ openCraft(); return; }
   var s=slots[sel];
   if(!s){ return; }
   var t=s.type;
@@ -2278,8 +2423,8 @@ var furnaces={};
 var furnaceRot={};   /* "x,y,z" -> rotation Y recorded when the furnace was placed, so its front (firebox) faces the player who placed it; saved with the world */
 var furnaceOpen=false, furnacePos=null, furnaceSig='';
 var SMELT_TIME=6;
-function fuelTime(t){ if(t===COAL) return 48; if(t===LOG||t===PLANKS) return 9; if(t===STICK) return 4; return 0; }
-function smeltResult(t){ if(t===RAW_IRON) return IRON_INGOT; return 0; }
+function fuelTime(t){ if(t===COAL_BLOCK) return 432; if(t===COAL) return 48; if(t===LOG||t===PLANKS) return 9; if(t===STICK) return 4; return 0; }
+function smeltResult(t){ if(t===RAW_IRON) return IRON_INGOT; if(t===LOG) return COAL; return 0; }   /* logs smelt into charcoal, like Minecraft */
 function furnaceAt(x,y,z){ var k=key(x,y,z); if(!furnaces[k]) furnaces[k]={inp:null,fuel:null,out:null,burn:0,prog:0}; return furnaces[k]; }
 function emptyFurnaceInto(x,y,z){
   var k=key(x,y,z), f=furnaces[k]; if(!f) return;
@@ -2620,39 +2765,251 @@ function updateBolts(dt){
   }
 }
 
-/* ---------- Crafting ---------- */
+/* ---------- Crafting: Minecraft-style 3×3 grid ----------
+   Recipes are SHAPES, like Minecraft: a pattern of materials laid
+   out in the 3×3 grid. Matching trims the empty border, so a shape
+   works anywhere in the grid, exactly like Minecraft. Shapeless
+   recipes just need their items somewhere in the grid. The result
+   appears in the output slot: click crafts once, Shift+click crafts
+   as many as the grid allows. The recipe book's «Poner» button lays
+   the materials out for you, and whatever is left in the grid goes
+   back to the inventory when the screen closes — nothing is lost. */
+var craftGrid=[null,null,null,null,null,null,null,null,null];
 var RECIPES=[
-  { id:'planks', name:'Tablas ×4', desc:'1 Tronco → 4 Tablas', can:function(){return countItem(LOG)>=1;}, do:function(){ removeItemCount(LOG,1); addItem(PLANKS,4); } },
-  { id:'stick', name:'Palos ×4', desc:'2 Tablas → 4 Palos', can:function(){return countItem(PLANKS)>=2;}, do:function(){ removeItemCount(PLANKS,2); addItem(STICK,4); } },
-  { id:'pick', name:'Pico de madera', desc:'3 Tablas + 2 Palos · para picar piedra y carbón · dura 59 usos', can:function(){return countItem(PLANKS)>=3&&countItem(STICK)>=2;}, do:function(){ removeItemCount(PLANKS,3); removeItemCount(STICK,2); addItem(WOOD_PICK,1); } },
-  { id:'wood_axe', name:'Hacha de madera', desc:'3 Tablas + 2 Palos · tala troncos mucho más rápido · dura 59 usos', can:function(){return countItem(PLANKS)>=3&&countItem(STICK)>=2;}, do:function(){ removeItemCount(PLANKS,3); removeItemCount(STICK,2); addItem(WOOD_AXE,1); } },
-  { id:'sword', name:'Espada de madera', desc:'2 Tablas + 1 Palo · tenla en la mano para hacer más daño · dura 59 usos', can:function(){return countItem(PLANKS)>=2&&countItem(STICK)>=1;}, do:function(){ removeItemCount(PLANKS,2); removeItemCount(STICK,1); addItem(WOOD_SWORD,1); } },
-  { id:'stone_pick', name:'Pico de piedra', desc:'3 Piedra + 2 Palos · saca el hierro de su mineral · dura 131 usos', can:function(){return countItem(STONE)>=3&&countItem(STICK)>=2;}, do:function(){ removeItemCount(STONE,3); removeItemCount(STICK,2); addItem(STONE_PICK,1); } },
-  { id:'stone_axe', name:'Hacha de piedra', desc:'3 Piedra + 2 Palos · tala más rápido y dura 131 usos', can:function(){return countItem(STONE)>=3&&countItem(STICK)>=2;}, do:function(){ removeItemCount(STONE,3); removeItemCount(STICK,2); addItem(STONE_AXE,1); } },
-  { id:'stone_sword', name:'Espada de piedra', desc:'2 Piedra + 1 Palo · más daño que la de madera · dura 131 usos', can:function(){return countItem(STONE)>=2&&countItem(STICK)>=1;}, do:function(){ removeItemCount(STONE,2); removeItemCount(STICK,1); addItem(STONE_SWORD,1); } },
-  { id:'furnace', name:'Horno', desc:'8 Piedra · colócalo y ábrelo con clic derecho: hierro en bruto + combustible → lingotes', can:function(){return countItem(STONE)>=8;}, do:function(){ removeItemCount(STONE,8); addItem(FURNACE,1); } },
-  { id:'iron_pick', name:'Pico de hierro', desc:'3 Lingotes de hierro + 2 Palos · saca diamantes y obsidiana · dura 250 usos', can:function(){return countItem(IRON_INGOT)>=3&&countItem(STICK)>=2;}, do:function(){ removeItemCount(IRON_INGOT,3); removeItemCount(STICK,2); addItem(IRON_PICK,1); } },
-  { id:'iron_axe', name:'Hacha de hierro', desc:'3 Lingotes de hierro + 2 Palos · tala rapidísimo · dura 250 usos', can:function(){return countItem(IRON_INGOT)>=3&&countItem(STICK)>=2;}, do:function(){ removeItemCount(IRON_INGOT,3); removeItemCount(STICK,2); addItem(IRON_AXE,1); } },
-  { id:'iron_sword', name:'Espada de hierro', desc:'2 Lingotes de hierro + 1 Palo · la mejor contra los jefes · dura 250 usos', can:function(){return countItem(IRON_INGOT)>=2&&countItem(STICK)>=1;}, do:function(){ removeItemCount(IRON_INGOT,2); removeItemCount(STICK,1); addItem(IRON_SWORD,1); } }
+  { out:PLANKS, outN:4, name:'Tablas', desc:'1 Tronco, en cualquier casilla de la cuadrícula', shapeless:[LOG] },
+  { out:STICK, outN:4, name:'Palos', desc:'2 Tablas, una sobre otra', pat:['P','P'], key:{P:PLANKS} },
+  { out:CRAFT_TABLE, outN:1, name:'Mesa de crafteo', desc:'4 Tablas en cuadrado · colócala y úsala (clic derecho) para abrir el crafteo', pat:['PP','PP'], key:{P:PLANKS} },
+  { out:WOOD_PICK, outN:1, name:'Pico de madera', desc:'3 Tablas en la fila de arriba + 2 Palos en el centro · pica piedra y carbón · 59 usos', pat:['MMM',' S ',' S '], key:{M:PLANKS,S:STICK} },
+  { out:WOOD_AXE, outN:1, name:'Hacha de madera', desc:'3 Tablas en esquina + 2 Palos · tala troncos mucho más rápido · 59 usos', pat:['MM','MS',' S'], key:{M:PLANKS,S:STICK} },
+  { out:WOOD_SWORD, outN:1, name:'Espada de madera', desc:'2 Tablas + 1 Palo, en vertical · tenla en la mano para hacer más daño · 59 usos', pat:['M','M','S'], key:{M:PLANKS,S:STICK} },
+  { out:WOOD_SHOVEL, outN:1, name:'Pala de madera', desc:'1 Tabla + 2 Palos, en vertical · excava tierra, arena y grava rapidísimo · 59 usos', pat:['M','S','S'], key:{M:PLANKS,S:STICK} },
+  { out:STONE_PICK, outN:1, name:'Pico de piedra', desc:'3 Piedras arriba + 2 Palos en el centro · saca el hierro de su mineral · 131 usos', pat:['MMM',' S ',' S '], key:{M:STONE,S:STICK} },
+  { out:STONE_AXE, outN:1, name:'Hacha de piedra', desc:'3 Piedras en esquina + 2 Palos · tala más rápido · 131 usos', pat:['MM','MS',' S'], key:{M:STONE,S:STICK} },
+  { out:STONE_SWORD, outN:1, name:'Espada de piedra', desc:'2 Piedras + 1 Palo, en vertical · más daño que la de madera · 131 usos', pat:['M','M','S'], key:{M:STONE,S:STICK} },
+  { out:STONE_SHOVEL, outN:1, name:'Pala de piedra', desc:'1 Piedra + 2 Palos, en vertical · para excavar sin cansarte · 131 usos', pat:['M','S','S'], key:{M:STONE,S:STICK} },
+  { out:FURNACE, outN:1, name:'Horno', desc:'8 Piedras en anillo, con el centro vacío · funde hierro y hace carbón vegetal con troncos', pat:['MMM','M M','MMM'], key:{M:STONE} },
+  { out:STONE_BRICKS, outN:4, name:'Ladrillos de piedra', desc:'4 Piedras en cuadrado · un bloque bonito para construir', pat:['MM','MM'], key:{M:STONE} },
+  { out:IRON_PICK, outN:1, name:'Pico de hierro', desc:'3 Lingotes arriba + 2 Palos en el centro · saca diamantes y obsidiana · 250 usos', pat:['MMM',' S ',' S '], key:{M:IRON_INGOT,S:STICK} },
+  { out:IRON_AXE, outN:1, name:'Hacha de hierro', desc:'3 Lingotes en esquina + 2 Palos · tala rapidísimo · 250 usos', pat:['MM','MS',' S'], key:{M:IRON_INGOT,S:STICK} },
+  { out:IRON_SWORD, outN:1, name:'Espada de hierro', desc:'2 Lingotes + 1 Palo, en vertical · muy buena contra los jefes · 250 usos', pat:['M','M','S'], key:{M:IRON_INGOT,S:STICK} },
+  { out:IRON_SHOVEL, outN:1, name:'Pala de hierro', desc:'1 Lingote + 2 Palos, en vertical · excava como una máquina · 250 usos', pat:['M','S','S'], key:{M:IRON_INGOT,S:STICK} },
+  { out:DIAMOND_PICK, outN:1, name:'Pico de diamante', desc:'3 Diamantes arriba + 2 Palos en el centro · el más rápido, pica todo · 1000 usos', pat:['MMM',' S ',' S '], key:{M:DIAMOND,S:STICK} },
+  { out:DIAMOND_AXE, outN:1, name:'Hacha de diamante', desc:'3 Diamantes en esquina + 2 Palos · los árboles caen solos · 1000 usos', pat:['MM','MS',' S'], key:{M:DIAMOND,S:STICK} },
+  { out:DIAMOND_SWORD, outN:1, name:'Espada de diamante', desc:'2 Diamantes + 1 Palo, en vertical · la mejor contra los jefes · 1000 usos', pat:['M','M','S'], key:{M:DIAMOND,S:STICK} },
+  { out:DIAMOND_SHOVEL, outN:1, name:'Pala de diamante', desc:'1 Diamante + 2 Palos, en vertical · la tierra ni se entera · 1000 usos', pat:['M','S','S'], key:{M:DIAMOND,S:STICK} },
+  { out:COAL_BLOCK, outN:1, name:'Bloque de carbón', desc:'9 Carbones llenando la cuadrícula · guarda mucho y en el horno arde como 9 carbones', pat:['MMM','MMM','MMM'], key:{M:COAL} },
+  { out:COAL, outN:9, name:'Carbón', desc:'1 Bloque de carbón, en cualquier casilla · lo deshaces en sus 9 carbones', shapeless:[COAL_BLOCK] },
+  { out:IRON_BLOCK, outN:1, name:'Bloque de hierro', desc:'9 Lingotes llenando la cuadrícula · para guardar hierro o construir en brillante', pat:['MMM','MMM','MMM'], key:{M:IRON_INGOT} },
+  { out:IRON_INGOT, outN:9, name:'Lingote de hierro', desc:'1 Bloque de hierro, en cualquier casilla · lo deshaces en sus 9 lingotes', shapeless:[IRON_BLOCK] },
+  { out:DIAMOND_BLOCK, outN:1, name:'Bloque de diamante', desc:'9 Diamantes llenando la cuadrícula · el bloque más lujoso del juego', pat:['MMM','MMM','MMM'], key:{M:DIAMOND} },
+  { out:DIAMOND, outN:9, name:'Diamante', desc:'1 Bloque de diamante, en cualquier casilla · lo deshaces en sus 9 diamantes', shapeless:[DIAMOND_BLOCK] }
 ];
-function renderCraft(){
-  $('craftInv').innerHTML='Tienes: <b>'+countItem(LOG)+'</b> troncos · <b>'+countItem(PLANKS)+'</b> tablas · <b>'+countItem(STICK)+'</b> palos · <b>'+countItem(STONE)+'</b> piedra · <b>'+countItem(COAL)+'</b> carbón · <b>'+countItem(RAW_IRON)+'</b> hierro en bruto · <b>'+countItem(IRON_INGOT)+'</b> lingotes · <b>'+countItem(DIAMOND)+'</b> diamantes';
-  var box=$('recipes'); box.innerHTML='';
+function trimMatrix(m){
+  var rows=m.filter(function(r){ return r.some(function(v){ return v!==0; }); });
+  if(!rows.length) return null;
+  var w=rows[0].length, minC=w, maxC=-1;
+  rows.forEach(function(r){ for(var i=0;i<w;i++) if(r[i]!==0){ if(i<minC) minC=i; if(i>maxC) maxC=i; } });
+  return rows.map(function(r){ return r.slice(minC, maxC+1); });
+}
+function gridMatrix(){
+  var m=[], i, j;
+  for(i=0;i<3;i++){ var row=[]; for(j=0;j<3;j++){ var s=craftGrid[i*3+j]; row.push(s?s.type:0); } m.push(row); }
+  return m;
+}
+function patternMatrix(r){
+  return r.pat.map(function(row){ return row.split('').map(function(ch){ return (ch===' '||ch==='.') ? 0 : r.key[ch]; }); });
+}
+function recipeNeeds(r){
+  var need={};
+  if(r.shapeless){ r.shapeless.forEach(function(t){ need[t]=(need[t]||0)+1; }); return need; }
+  r.pat.forEach(function(row){ row.split('').forEach(function(ch){ if(ch!==' '&&ch!=='.'){ var t=r.key[ch]; need[t]=(need[t]||0)+1; } }); });
+  return need;
+}
+function gridCountOf(t){ var n=0; for(var i=0;i<9;i++) if(craftGrid[i] && craftGrid[i].type===t) n+=craftGrid[i].count; return n; }
+function findRecipe(){
+  var gm=trimMatrix(gridMatrix()), i, k;
+  for(i=0;i<RECIPES.length;i++){
+    var r=RECIPES[i];
+    if(r.shapeless){
+      var need=recipeNeeds(r), have={}, ok=true, cells=0;
+      craftGrid.forEach(function(s){ if(s){ have[s.type]=(have[s.type]||0)+1; cells++; } });
+      var nk=Object.keys(need);
+      if(nk.length!==Object.keys(have).length || cells===0) continue;
+      for(k=0;k<nk.length;k++){ if(have[nk[k]]!==need[nk[k]]){ ok=false; break; } }
+      if(ok) return r;
+      continue;
+    }
+    if(!gm) continue;
+    var pm=trimMatrix(patternMatrix(r));
+    if(!pm || pm.length!==gm.length || pm[0].length!==gm[0].length) continue;
+    var match=true, x, y;
+    for(y=0;y<gm.length&&match;y++) for(x=0;x<gm[0].length;x++) if(gm[y][x]!==pm[y][x]){ match=false; break; }
+    if(match) return r;
+  }
+  return null;
+}
+function canFitItem(t, n){
+  var max=stackMax(t), cap=0, i, s;
+  for(i=0;i<SLOTS_N;i++){ s=slots[i]; if(!s) cap+=max; else if(s.type===t) cap+=max-s.count; if(cap>=n) return true; }
+  return cap>=n;
+}
+function craftOnce(){
+  var r=findRecipe(); if(!r) return false;
+  if(!canFitItem(r.out, r.outN)){ toast('🎒 No te cabe en el inventario'); return false; }
+  addItem(r.out, r.outN);
+  for(var i=0;i<9;i++){ if(craftGrid[i]){ craftGrid[i].count--; if(craftGrid[i].count<=0) craftGrid[i]=null; } }
+  sfx(600,0.09,'sine',0.06);
+  updateCounts(); renderCraftGrid(); checkObjective();
+  return true;
+}
+function refreshCraftSlotEl(b, i){
+  var s=craftGrid[i];
+  b.innerHTML='';
+  var sw=document.createElement('canvas'); sw.width=sw.height=16; sw.className='swatch';
+  if(s) drawItemIcon(sw.getContext('2d'), s.type);
+  b.appendChild(sw);
+  if(s && s.count>1){ var c=document.createElement('span'); c.className='cnt'; c.textContent=s.count; b.appendChild(c); }
+  addDurBar(b, s);
+}
+function returnCraftCell(i){
+  var s=craftGrid[i]; if(!s) return;
+  if(s.dur!==undefined){
+    for(var j=0;j<SLOTS_N;j++){ if(!slots[j]){ slots[j]=s; craftGrid[i]=null; updateCounts(); return; } }
+    return;   /* no room: the tool stays in the grid */
+  }
+  var left=addItem(s.type, s.count);
+  craftGrid[i] = left>0 ? {type:s.type, count:left} : null;
+}
+function handleCraftClick(i, button){
+  var s=craftGrid[i];
+  if(button===0){                                   /* left click */
+    if(!cursorStack && s){ cursorStack=s; craftGrid[i]=null; }
+    else if(cursorStack && !s){ craftGrid[i]=cursorStack; cursorStack=null; }
+    else if(cursorStack && s){
+      if(s.type===cursorStack.type && s.dur===undefined && cursorStack.dur===undefined && s.count<stackMax(s.type)){
+        var move=Math.min(stackMax(s.type)-s.count, cursorStack.count);
+        s.count+=move; cursorStack.count-=move;
+        if(cursorStack.count<=0) cursorStack=null;
+      } else { var tmp=craftGrid[i]; craftGrid[i]=cursorStack; cursorStack=tmp; }
+    }
+  } else {                                          /* right click */
+    if(!cursorStack && s){
+      var take=Math.ceil(s.count/2);
+      cursorStack={type:s.type, count:take};
+      if(s.dur!==undefined) cursorStack.dur=s.dur;
+      s.count-=take; if(s.count<=0) craftGrid[i]=null;
+    }
+    else if(cursorStack && !s){ craftGrid[i]={type:cursorStack.type, count:1}; if(cursorStack.dur!==undefined) craftGrid[i].dur=cursorStack.dur; cursorStack.count--; if(cursorStack.count<=0) cursorStack=null; }
+    else if(cursorStack && s && s.type===cursorStack.type && s.count<stackMax(s.type)){ s.count++; cursorStack.count--; if(cursorStack.count<=0) cursorStack=null; }
+  }
+  markDirty(); renderCraftGrid(); renderCursor();
+}
+function makeCraftSlot(i){
+  var b=document.createElement('button'); b.className='invSlot'; b.type='button';
+  refreshCraftSlotEl(b, i);
+  b.setAttribute('aria-label', craftGrid[i] ? itemName(craftGrid[i].type) : 'Casilla de crafteo vacía');
+  b.addEventListener('mouseenter',function(){
+    var s=craftGrid[i];
+    $('craftTip').textContent = s ? itemName(s.type)+(s.count>1?' × '+s.count:'') : (cursorStack?'Suelta aquí con un clic':'Casilla vacía');
+  });
+  b.addEventListener('mousedown',function(e){
+    e.preventDefault();
+    if(e.shiftKey){ returnCraftCell(i); markDirty(); renderCraftGrid(); renderCraftInvGrid(); renderCursor(); return; }
+    handleCraftClick(i, e.button===2?1:0);
+  });
+  b.addEventListener('click',function(e){ e.preventDefault(); });
+  b.addEventListener('contextmenu',function(e){ e.preventDefault(); });
+  return b;
+}
+function renderCraftInvGrid(){
+  var main=$('craftInvMain'), hot=$('craftInvHot');
+  if(!main || !hot) return;
+  main.innerHTML=''; hot.innerHTML='';
+  for(var i=9;i<SLOTS_N;i++) main.appendChild(makeInvSlot(i));
+  for(var j=0;j<9;j++) hot.appendChild(makeInvSlot(j));
+}
+function renderCraftGrid(){
+  var g=$('craftGrid'); if(!g) return;
+  g.innerHTML='';
+  for(var i=0;i<9;i++) g.appendChild(makeCraftSlot(i));
+  var out=$('craftOut'); out.innerHTML='';
+  var r=findRecipe();
+  var b=document.createElement('button'); b.className='invSlot'; b.type='button';
+  if(r){
+    var sw=document.createElement('canvas'); sw.width=sw.height=16; sw.className='swatch';
+    drawItemIcon(sw.getContext('2d'), r.out);
+    b.appendChild(sw);
+    if(r.outN>1){ var c=document.createElement('span'); c.className='cnt'; c.textContent=r.outN; b.appendChild(c); }
+    b.setAttribute('aria-label','Crear '+itemName(r.out));
+  } else { b.disabled=true; b.setAttribute('aria-label','Sin receta'); }
+  b.addEventListener('mousedown',function(e){
+    e.preventDefault();
+    if(!findRecipe()) return;
+    if(e.shiftKey){ var guard=0; while(craftOnce() && ++guard<64){} }
+    else craftOnce();
+    renderCraftGrid();
+  });
+  b.addEventListener('click',function(e){ e.preventDefault(); });
+  b.addEventListener('contextmenu',function(e){ e.preventDefault(); });
+  out.appendChild(b);
+  var tip=$('craftTip');
+  if(tip && !cursorStack) tip.textContent = r ? ('Puedes crear: '+itemName(r.out)+(r.outN>1?' × '+r.outN:'')) : 'Coloca materiales en la cuadrícula…';
+  renderRecipeBook();
+}
+function renderRecipeBook(){
+  var countsEl=$('craftInv');
+  if(countsEl) countsEl.innerHTML='Tienes: <b>'+countItem(LOG)+'</b> troncos · <b>'+countItem(PLANKS)+'</b> tablas · <b>'+countItem(STICK)+'</b> palos · <b>'+countItem(STONE)+'</b> piedra · <b>'+countItem(COAL)+'</b> carbón · <b>'+countItem(RAW_IRON)+'</b> hierro en bruto · <b>'+countItem(IRON_INGOT)+'</b> lingotes · <b>'+countItem(DIAMOND)+'</b> diamantes';
+  var box=$('recipes'); if(!box) return;
+  box.innerHTML='';
   RECIPES.forEach(function(r){
+    var need=recipeNeeds(r), haveAll=true;
+    Object.keys(need).forEach(function(t){ if(countItem(+t)+gridCountOf(+t)<need[t]) haveAll=false; });
     var div=document.createElement('div'); div.className='recipe';
     var left=document.createElement('div');
     left.innerHTML='<div class="rname"></div><div class="rcost"></div>';
-    left.querySelector('.rname').textContent=r.name;
+    left.querySelector('.rname').textContent=r.name+(r.outN>1?' ×'+r.outN:'');
     left.querySelector('.rcost').textContent=r.desc;
     div.appendChild(left);
-    var b=document.createElement('button'); b.textContent='Crear'; b.disabled=!r.can();
-    b.addEventListener('click',function(){ if(r.can()){ r.do(); sfx(600,0.09,'sine',0.06); updateCounts(); renderCraft(); checkObjective(); } });
+    var b=document.createElement('button'); b.textContent='Poner'; b.disabled=!haveAll;
+    b.setAttribute('aria-label','Poner los materiales de '+r.name);
+    b.addEventListener('click',function(){ autoFillRecipe(r); });
     div.appendChild(b);
     box.appendChild(div);
   });
 }
-function openCraft(){ craftOpen=true; paused=true; document.exitPointerLock&&document.exitPointerLock(); renderCraft(); $('craftScreen').classList.remove('hidden'); }
-function closeCraft(){ craftOpen=false; $('craftScreen').classList.add('hidden'); if(!player.dead){ paused=false; lockPointer(); } }
+function autoFillRecipe(r){
+  returnCraftGrid();
+  var need=recipeNeeds(r), types=Object.keys(need), k;
+  for(k=0;k<types.length;k++){ if(countItem(+types[k])<need[types[k]]){ toast('Te faltan materiales para esa receta'); renderCraftGrid(); return; } }
+  types.forEach(function(t){ removeItemCount(+t, need[t]); });
+  if(r.shapeless){
+    var idx=0;
+    r.shapeless.forEach(function(t){ craftGrid[idx++]={type:t, count:1}; });
+  } else {
+    var pm=trimMatrix(patternMatrix(r));
+    for(var y=0;y<pm.length;y++) for(var x=0;x<pm[0].length;x++){ if(pm[y][x]) craftGrid[y*3+x]={type:pm[y][x], count:1}; }
+  }
+  sfx(500,0.07,'sine',0.05);
+  updateCounts(); renderCraftGrid(); renderCursor();
+}
+function returnCraftGrid(){
+  for(var i=0;i<9;i++){
+    var s=craftGrid[i]; if(!s) continue;
+    if(s.dur!==undefined){
+      var placed=false;
+      for(var j=0;j<SLOTS_N;j++){ if(!slots[j]){ slots[j]=s; craftGrid[i]=null; placed=true; break; } }
+      if(!placed && playing){ spawnDrop(s.type, 1, player.pos.x, player.pos.y+1.2, player.pos.z, 0, 2.5, 0, s.dur); craftGrid[i]=null; }
+    } else {
+      var left=addItem(s.type, s.count);
+      if(left>0 && playing) spawnDrop(s.type, left, player.pos.x, player.pos.y+1.2, player.pos.z, 0, 2.5, 0);
+      craftGrid[i]=null;
+    }
+  }
+  updateCounts();
+}
+function renderCraft(){ renderCraftGrid(); renderCraftInvGrid(); renderCursor(); }
+function openCraft(){ craftOpen=true; paused=true; document.exitPointerLock&&document.exitPointerLock(); renderCraft(); $('craftScreen').classList.remove('hidden'); updateLockHint(); }
+function closeCraft(){ returnCursor(); returnCraftGrid(); craftOpen=false; $('craftScreen').classList.add('hidden'); if(!player.dead){ paused=false; lockPointer(); } }
 
 /* ---------- Inventory screen (Minecraft interactions) ----------
    cursorStack is the stack "held" by the mouse, like Minecraft.
@@ -2696,7 +3053,7 @@ function makeInvSlot(idx){
   addDurBar(b, s);
   b.addEventListener('mouseenter',function(){
     hoverSlot=idx;
-    var tipEl = (furnaceOpen && $('furnTip')) ? $('furnTip') : $('invTip');
+    var tipEl = (furnaceOpen && $('furnTip')) ? $('furnTip') : (craftOpen && $('craftTip')) ? $('craftTip') : $('invTip');
     if(tipEl) tipEl.textContent = slots[idx] ? itemName(slots[idx].type)+(slots[idx].count>1?' × '+slots[idx].count:'') : (cursorStack?'Suelta aquí con un clic':'Casilla vacía');
     /* Drag-painting while a stack is held: place one per slot entered */
     if(dragMode===2 && cursorStack && dragButton===2){
@@ -2736,7 +3093,7 @@ function renderInvGrid(){
   for(var i=9;i<SLOTS_N;i++) main.appendChild(makeInvSlot(i));
   for(var j=0;j<9;j++) hot.appendChild(makeInvSlot(j));
 }
-function afterInvChange(){ renderInvGrid(); if(furnaceOpen) renderFurnInvGrid(); renderCursor(); renderHotbar(); }
+function afterInvChange(){ renderInvGrid(); if(furnaceOpen) renderFurnInvGrid(); if(craftOpen){ renderCraftInvGrid(); renderCraftGrid(); } renderCursor(); renderHotbar(); }
 function distributeDrag(){
   /* Left-drag: split the held stack evenly over the slots touched
      (only empty slots or stacks of the same item), like Minecraft. */
@@ -3579,6 +3936,10 @@ function enterWorld(entry){
   hideAllOverlays(); showHud();
   playing=true; paused=false; startedOnce=true;
   entry.state=captureState();
+  /* Save right away, so even a brand-new world has its state in the
+     cloud from the first minute: if the app is closed before the
+     first autosave tick, the world still reopens where it was. */
+  markDirty(); setTimeout(function(){ doSave(); }, 700);
   lockPointer();
   toast('🌍 '+entry.name+' · Semilla '+entry.seedLabel, 3200);
 }
@@ -3617,7 +3978,16 @@ function renderWorldList(){
   var box=$('worldList'); if(!box) return;
   box.innerHTML='';
   if(!worldList.length){
-    var p=document.createElement('p'); p.style.margin='4px 0'; p.textContent='Todavía no tienes mundos: crea el primero aquí abajo.';
+    var p=document.createElement('p'); p.style.margin='4px 0';
+    if(worldsLoadState==='loading'){ p.textContent='Cargando tus mundos…'; box.appendChild(p); return; }
+    if(worldsLoadState==='error'){
+      p.textContent='⚠ No se pudieron cargar tus mundos (¿sin conexión?). No se ha borrado nada: siguen guardados en la nube. Si la lista sale vacía en la app, recupera tus mundos con tu código de guardado, más abajo.';
+      box.appendChild(p);
+      var rb=document.createElement('button'); rb.className='ghostBtn'; rb.textContent='↻ Reintentar';
+      rb.addEventListener('click',function(){ worldsRetryUsed=false; loadFromServer(); });
+      box.appendChild(rb); return;
+    }
+    p.textContent='Todavía no tienes mundos: crea el primero aquí abajo.';
     box.appendChild(p); return;
   }
   worldList.forEach(function(w){
@@ -3777,7 +4147,9 @@ loadFromServer();
 setInterval(function(){
   if(playing && currentWorld && currentWorld.dbId && (saveDirtyFlag || performance.now()-lastSaveT>20000)) doSave();
 }, 5000);
-document.addEventListener('visibilitychange',function(){ if(document.hidden && playing && currentWorld) doSave(); });
+document.addEventListener('visibilitychange',function(){ if(document.hidden) flushSaveOnHide(); });
+window.addEventListener('pagehide',function(){ flushSaveOnHide(); });
+window.addEventListener('online',function(){ refreshIdToken(); if(worldsLoadState==='error' && !playing){ worldsRetryUsed=false; loadFromServer(); } });
 requestAnimationFrame(loop);
 
 /* ---------- Server persistence ----------
@@ -3788,7 +4160,7 @@ requestAnimationFrame(loop);
      clock + furnaces + defeated bosses) every few seconds while
      playing, on exit to the menu, and when the page is hidden;
    - skin and settings save to the profile on every change. */
-var saveDirtyFlag=false, saveInFlight=false, lastSaveT=0;
+var saveDirtyFlag=false, saveInFlight=false, savePending=false, lastSaveT=0;
 function markDirty(){ saveDirtyFlag=true; }
 function setSaveIndicator(state){
   var el=$('saveState'); if(!el) return;
@@ -3807,7 +4179,12 @@ function buildSaveJson(){
   });
 }
 function doSave(){
-  if(!currentWorld || !currentWorld.dbId || saveInFlight) return;
+  if(!currentWorld || !currentWorld.dbId) return;
+  /* A save requested while another is in flight used to be silently
+     dropped — and that dropped save was usually the important one
+     (exiting to the menu, or the page hiding as the app closes).
+     Now it is queued and runs as soon as the in-flight save lands. */
+  if(saveInFlight){ savePending=true; return; }
   saveInFlight=true; setSaveIndicator('saving');
   var id=currentWorld.dbId, json=buildSaveJson(), dc=dayCount;
   saveDirtyFlag=false; lastSaveT=performance.now();
@@ -3816,7 +4193,37 @@ function doSave(){
     if(currentWorld && currentWorld.dbId===id) currentWorld.savedDay=dc;
   }).catch(function(){
     saveDirtyFlag=true; setSaveIndicator('error');
-  }).finally(function(){ saveInFlight=false; });
+  }).finally(function(){
+    saveInFlight=false;
+    if(savePending){ savePending=false; doSave(); }
+  });
+}
+/* ---------- Flush on close ----------
+   In the Windows app (WebView2), closing the window can kill the
+   page before the Firebase SDK's queued write lands, so the last
+   stretch of play never reached the cloud and the world reopened
+   stale — or, for a world whose first save was still queued,
+   looking wiped. On hide/pagehide we therefore ALSO push the save
+   with a keepalive REST request, which the browser/WebView finishes
+   even while the page is being torn down. */
+var fbIdToken=null;
+function refreshIdToken(){
+  try{
+    if(typeof firebase==='undefined' || !firebase.auth) return;
+    var u=firebase.auth().currentUser;
+    if(u) u.getIdToken(false).then(function(t){ fbIdToken=t; }).catch(function(){});
+  }catch(e){}
+}
+setInterval(refreshIdToken, 20*60*1000);
+function flushSaveOnHide(){
+  if(!playing || !currentWorld || !currentWorld.dbId) return;
+  if(craftOpen) returnCraftGrid();   /* grid items are not in the inventory yet: put them back before serialising */
+  doSave();
+  try{
+    if(!fbUid || !fbIdToken || typeof fetch==='undefined') return;
+    var url=firebaseConfig.databaseURL+'/voxelSaves/'+fbUid+'/worlds/'+currentWorld.dbId+'.json?auth='+encodeURIComponent(fbIdToken);
+    fetch(url, { method:'PATCH', headers:{'Content-Type':'application/json'}, body:JSON.stringify({ stateJson:buildSaveJson(), updatedAt:Date.now() }), keepalive:true }).catch(function(){});
+  }catch(e){}
 }
 function restoreFromSave(json){
   var sv=null;
@@ -3849,16 +4256,34 @@ function saveProfileSoon(){
     api.saveProfile({ skinKind:skinPersist.kind, skinName:skinPersist.name, skinData:skinPersist.data, settingsJson:JSON.stringify(settings) }).catch(function(){});
   }, 700);
 }
+var worldsLoadState='loading', worldsRetryUsed=false;
+function applyServerWorlds(res){
+  /* Rebuild the server-owned part of the list (session-only worlds,
+     created while offline, are kept), so a retry never duplicates. */
+  worldList=worldList.filter(function(w){ return !w.dbId; });
+  res.worlds.forEach(function(rw){
+    var w=makeWorld(rw.name, rw.seedLabel);
+    w.seedNum=rw.seedNum; w.dbId=rw.id; w.savedJson=rw.stateJson;
+    if(rw.stateJson){ try{ w.savedDay=JSON.parse(rw.stateJson).dayCount||0; }catch(e){} }
+    worldList.push(w);
+  });
+  worldsLoadState='ok';
+  renderWorldList();
+}
+function refreshWorldsFromServer(){
+  return api.listWorlds({}).then(function(res){ applyServerWorlds(res); return res.worlds.length; }).catch(function(){ return -1; });
+}
 function loadFromServer(){
+  worldsLoadState='loading'; renderWorldList();
+  fbReady().then(function(){ refreshIdToken(); }).catch(function(){});
   api.listWorlds({}).then(function(res){
-    res.worlds.forEach(function(rw){
-      var w=makeWorld(rw.name, rw.seedLabel);
-      w.seedNum=rw.seedNum; w.dbId=rw.id; w.savedJson=rw.stateJson;
-      if(rw.stateJson){ try{ w.savedDay=JSON.parse(rw.stateJson).dayCount||0; }catch(e){} }
-      worldList.push(w);
-    });
-    renderWorldList();
-  }).catch(function(){ renderWorldList(); });
+    applyServerWorlds(res);
+    bootSaveCode(res.worlds.length);
+  }).catch(function(){
+    worldsLoadState='error'; renderWorldList();
+    if(!worldsRetryUsed){ worldsRetryUsed=true; setTimeout(function(){ if(worldsLoadState==='error' && !playing) loadFromServer(); }, 5000); }
+    bootSaveCode(-1);
+  });
   api.getProfile({}).then(function(res){
     if(!res.profile) return;
     var p=res.profile;
@@ -3885,8 +4310,94 @@ function loadFromServer(){
         }
       }
     }
-  }).catch(function(){});
+  }).catch(function(){}).then(function(){ profileLoadedFlag=true; });
 }
+
+/* ---------- Código de guardado: recovering worlds across accounts ----------
+   The Windows app (WebView2) sometimes loads the bundled local copy
+   and sometimes the live page — different origins. Firebase Auth
+   keeps the anonymous session per origin, so switching origin signs
+   the player in as a brand-new UID and the world list comes back
+   empty even though the worlds are still in the database under the
+   old UID. The save code is the bridge: /voxelCodes/<code> points at
+   the UID that owns the worlds, and recovering copies them into the
+   current account. The code also lives in the player's profile and
+   is shown in the menu, so it can be typed on any device. */
+var mySaveCode=null, profileLoadedFlag=false, codeBootDone=false;
+function newSaveCode(){
+  var chars='ABCDEFGHJKMNPQRSTUVWXYZ23456789', code='';
+  for(var i=0;i<8;i++) code+=chars.charAt(Math.floor(Math.random()*chars.length));
+  return code;
+}
+function renderMyCode(){
+  var el=$('myCodeBox'); if(!el) return;
+  el.textContent = mySaveCode ? (mySaveCode.slice(0,4)+'-'+mySaveCode.slice(4)) : 'Sin conexión todavía…';
+}
+function adoptSaveCode(code, publish){
+  mySaveCode=code;
+  try{ localStorage.setItem('voxelSaveCode', code); }catch(e){}
+  renderMyCode();
+  if(publish){
+    api.claimCode(code).catch(function(){});
+    api.saveProfile({ skinKind:skinPersist.kind, skinName:skinPersist.name, skinData:skinPersist.data, settingsJson:JSON.stringify(settings), code:code }).catch(function(){});
+  }
+}
+function bootSaveCode(worldCount){
+  if(codeBootDone) return;
+  if(!profileLoadedFlag){ setTimeout(function(){ bootSaveCode(worldCount); }, 900); return; }
+  codeBootDone=true;
+  var cached=null;
+  try{ cached=localStorage.getItem('voxelSaveCode'); }catch(e){}
+  if(fbProfileCode){ adoptSaveCode(fbProfileCode, true); return; }
+  if(worldCount===0 && cached){
+    /* Empty list but a known code: the classic fresh-account case.
+       Try to pull the worlds registered under the code BEFORE
+       minting a new one for this account. */
+    recoverWorldsByCode(cached, true).then(function(n){
+      if(n<=0 && !mySaveCode) adoptSaveCode(newSaveCode(), true);
+    });
+    return;
+  }
+  if(cached){ adoptSaveCode(cached, true); return; }
+  adoptSaveCode(newSaveCode(), true);
+}
+function recoverMsg(txt){
+  var el=$('recoverMsg'); if(el) el.textContent=txt;
+}
+function recoverWorldsByCode(code, silent){
+  code=(code||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
+  if(code.length<6){ if(!silent) recoverMsg('Escribe tu código completo (8 letras y números, como K7QX-4M2P).'); return Promise.resolve(0); }
+  if(!silent) recoverMsg('Buscando mundos con ese código…');
+  return api.lookupCode(code).then(function(res){
+    var entry=res.entry;
+    if(!entry || !entry.uid) throw new Error('ese código no existe; revisa que esté bien escrito');
+    if(entry.uid===fbUid){ adoptSaveCode(code, true); return 0; }
+    return api.readSaveOf(entry.uid).then(function(r2){
+      var ws=(r2.data && r2.data.worlds) || {};
+      var list=Object.keys(ws).map(function(k){ return ws[k]; }).filter(function(w){ return w && typeof w==='object' && w.seedNum!==undefined; });
+      if(!list.length) throw new Error('ese código no tiene mundos guardados');
+      return Promise.all(list.map(function(w){
+        return api.importWorld({ name:w.name||'Mundo', seedLabel:w.seedLabel||'', seedNum:w.seedNum||0, stateJson:w.stateJson||null });
+      })).then(function(){ return list.length; });
+    });
+  }).then(function(n){
+    if(n>0){
+      adoptSaveCode(code, true);
+      refreshWorldsFromServer();
+      toast('🎉 ¡Mundos recuperados! Se copiaron '+n+' mundo(s) a esta cuenta.');
+      recoverMsg('¡Listo! Se recuperaron '+n+' mundo(s) y ya aparecen en tu lista de arriba.');
+    } else if(!silent){
+      recoverMsg('Ese código ya es el de esta cuenta: tus mundos de aquí son los de ese código.');
+    }
+    return n;
+  }).catch(function(e){
+    if(!silent) recoverMsg('No se pudieron recuperar: '+((e && e.message) ? e.message : 'sin conexión')+'. Tus mundos no se han borrado; inténtalo de nuevo con conexión.');
+    return 0;
+  });
+}
+$('recoverBtn').addEventListener('click',function(){
+  recoverWorldsByCode($('recoverCode').value, false);
+});
 
 </script>
 </body>
