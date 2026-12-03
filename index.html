@@ -1,0 +1,2317 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no" />
+<meta name="color-scheme" content="dark" />
+<link rel="icon" href="data:," />
+<title>Supervivencia Voxel</title>
+<script src="assets/three.min.js"></script>
+<style>
+  :root{
+    color-scheme: dark;
+    --panel: rgba(12,14,12,.82);
+    --panel-line: rgba(255,255,255,.22);
+    --ink:#f2f2ea;
+    --ink-dim:#c9c9bd;
+    --accent:#7ac74f;
+    --accent-dark:#4a7c2f;
+    --danger:#e5484d;
+    --gold:#f5c542;
+  }
+  *{ box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html,body{ margin:0; padding:0; height:100%; overflow:hidden; background:#0b0e12;
+    font-family:"Segoe UI", system-ui, -apple-system, Roboto, sans-serif; color:var(--ink);
+    touch-action:none; overscroll-behavior:none; }
+  button{ min-height:44px; min-width:44px; font-family:inherit; cursor:pointer; }
+  #game{ position:fixed; inset:0; }
+  #game canvas{ display:block; width:100%; height:100%; }
+  #crosshair{ position:fixed; left:50%; top:50%; width:22px; height:22px; transform:translate(-50%,-50%);
+    pointer-events:none; z-index:5; mix-blend-mode:difference; }
+  #crosshair::before,#crosshair::after{ content:""; position:absolute; background:#fff; }
+  #crosshair::before{ left:50%; top:0; width:2px; height:100%; transform:translateX(-50%); }
+  #crosshair::after{ top:50%; left:0; height:2px; width:100%; transform:translateY(-50%); }
+  #mineWrap{ position:fixed; left:50%; top:calc(50% + 26px); transform:translateX(-50%); width:120px; height:8px;
+    background:rgba(0,0,0,.55); border:1px solid rgba(255,255,255,.35); display:none; z-index:5; pointer-events:none; }
+  #mineBar{ height:100%; width:0%; background:var(--accent); }
+  #topbar{ position:fixed; top:0; left:0; right:0; display:flex; justify-content:space-between; align-items:flex-start;
+    padding:10px; gap:8px; z-index:6; pointer-events:none; }
+  #clockBox{ background:var(--panel); border:2px solid var(--panel-line); padding:6px 12px; font-size:15px;
+    font-weight:600; display:flex; gap:10px; align-items:center; }
+  #clockBox .dim{ color:var(--ink-dim); font-weight:400; font-size:13px; }
+  #topBtns{ display:flex; gap:8px; pointer-events:auto; flex-wrap:wrap; justify-content:flex-end; }
+  .hudBtn{ background:var(--panel); color:var(--ink); border:2px solid var(--panel-line); font-size:14px;
+    font-weight:600; padding:8px 14px; }
+  .hudBtn:active{ background:#22261f; }
+  #toast{ position:fixed; top:64px; left:50%; transform:translateX(-50%); background:var(--panel);
+    border:2px solid var(--panel-line); padding:10px 18px; font-size:15px; font-weight:600; z-index:7;
+    display:none; text-align:center; max-width:min(92vw,520px); }
+  #lockHint{ position:fixed; top:118px; left:50%; transform:translateX(-50%); background:var(--panel);
+    border:2px solid var(--gold); color:var(--ink); padding:9px 16px; font-size:14.5px; font-weight:600; z-index:7;
+    display:none; text-align:center; max-width:min(92vw,520px); pointer-events:none; }
+  #objective{ position:fixed; top:64px; left:10px; background:rgba(12,14,12,.6); border-left:4px solid var(--gold);
+    padding:8px 12px; font-size:13.5px; z-index:4; max-width:min(70vw,320px); line-height:1.45; }
+  #objective b{ color:var(--gold); }
+  #bottomHud{ position:fixed; left:50%; bottom:calc(8px + env(safe-area-inset-bottom)); transform:translateX(-50%);
+    z-index:6; display:flex; flex-direction:column; align-items:center; gap:4px; pointer-events:none; width:max-content; max-width:100vw; }
+  #meters{ display:flex; justify-content:space-between; width:100%; padding:0 2px; }
+  .meter{ display:flex; gap:1px; font-size:17px; line-height:1; text-shadow:0 2px 2px rgba(0,0,0,.7); }
+  .heart{ color:var(--danger); } .heart.off{ color:#3d3d3d; }
+  .foodI{ color:#d98a3d; } .foodI.off{ color:#3d3d3d; }
+  #hotbar{ display:flex; gap:3px; background:rgba(10,10,10,.55); padding:3px; border:2px solid rgba(255,255,255,.25); pointer-events:auto; }
+  .slot{ width:52px; height:52px; background:rgba(139,139,139,.45); border:2px solid #2b2b2b; position:relative;
+    display:flex; align-items:center; justify-content:center; padding:0; }
+  .slot.sel{ border-color:#fff; box-shadow:0 0 0 2px rgba(255,255,255,.55) inset; }
+  .slot .swatch{ width:34px; height:34px; image-rendering:pixelated; border:1px solid rgba(0,0,0,.4); }
+  .slot .cnt{ position:absolute; right:3px; bottom:1px; font-size:13px; font-weight:700; color:#fff;
+    text-shadow:1px 1px 0 #000, -1px 1px 0 #000, 1px -1px 0 #000; }
+  .slot .key{ position:absolute; left:3px; top:1px; font-size:10px; color:#e8e8e8; text-shadow:1px 1px 0 #000; }
+  #selName{ font-size:14px; font-weight:600; text-shadow:0 2px 3px #000; min-height:18px; }
+  #dmgFlash{ position:fixed; inset:0; background:rgba(229,72,77,.35); opacity:0; pointer-events:none; z-index:8; transition:opacity .12s; }
+  .overlay{ position:fixed; inset:0; z-index:20; display:flex; align-items:center; justify-content:center;
+    background:rgba(5,8,5,.72); padding:16px; }
+  .card{ background:#20241e; border:3px solid #0c0e0b; box-shadow:0 0 0 3px #565d50, 0 18px 50px rgba(0,0,0,.6);
+    max-width:560px; width:100%; max-height:92vh; overflow-y:auto; padding:26px; }
+  .card h1{ margin:0 0 4px; font-size:34px; line-height:1.1; }
+  .card h1 .vox{ color:var(--accent); }
+  .card h2{ margin:0 0 10px; font-size:24px; }
+  .card p{ color:var(--ink-dim); line-height:1.55; margin:8px 0; font-size:15px; }
+  .card p b, .card li b{ color:var(--ink); }
+  .bigBtn{ display:block; width:100%; margin-top:16px; background:var(--accent-dark); color:#fff; border:3px solid #20331a;
+    font-size:19px; font-weight:700; padding:14px; letter-spacing:.03em; }
+  .bigBtn:hover{ background:#598c39; }
+  .ghostBtn{ display:block; width:100%; margin-top:10px; background:#33382f; color:var(--ink); border:3px solid #14160f;
+    font-size:15px; font-weight:600; padding:11px; }
+  .controlsGrid{ display:grid; grid-template-columns:auto 1fr; gap:4px 14px; font-size:14px; margin:12px 0; color:var(--ink-dim); }
+  .controlsGrid b{ color:var(--ink); font-weight:600; }
+  .recipe{ display:flex; align-items:center; justify-content:space-between; gap:10px; background:#262b23;
+    border:2px solid #12140f; padding:10px 12px; margin:8px 0; }
+  .recipe .rname{ font-weight:700; font-size:15px; }
+  .recipe .rcost{ color:var(--ink-dim); font-size:13px; margin-top:2px; }
+  .recipe button{ background:var(--accent-dark); color:#fff; border:2px solid #20331a; font-weight:700; padding:8px 14px; font-size:14px; }
+  .recipe button:disabled{ background:#3a3f3a; color:#9a9a8e; border-color:#222; cursor:not-allowed; }
+  .recipe .owned{ color:var(--gold); font-weight:700; font-size:14px; }
+  .hidden{ display:none !important; }
+  /* ---------- Minecraft-style inventory ---------- */
+  #invScreen{ z-index:22; }
+  .invCard{ background:#c6c6c6; border:3px solid #0c0e0b; box-shadow:0 0 0 3px #565d50, inset 2px 2px 0 #ffffff, inset -2px -2px 0 #555555, 0 18px 50px rgba(0,0,0,.6);
+    max-width:430px; width:100%; max-height:92vh; overflow-y:auto; padding:18px 20px 20px; color:#1c1c1c; }
+  .invCard h2{ margin:0 0 2px; font-size:21px; color:#2b2b2b; text-shadow:1px 1px 0 #ffffff88; }
+  .invCard .invSub{ color:#4a4a4a; font-size:13px; margin:0 0 10px; line-height:1.45; }
+  .invGrid{ display:grid; grid-template-columns:repeat(9,1fr); gap:3px; }
+  .invSlot{ aspect-ratio:1/1; min-height:0; min-width:0; background:#8b8b8b; border:0; padding:0; position:relative;
+    box-shadow:inset 2px 2px 0 #373737, inset -2px -2px 0 #ffffff; display:flex; align-items:center; justify-content:center; cursor:pointer; }
+  .invSlot:hover{ background:#a3b18a; }
+  .invSlot .swatch{ width:72%; height:72%; image-rendering:pixelated; pointer-events:none; }
+  .invSlot .cnt{ position:absolute; right:3px; bottom:1px; font-size:13px; font-weight:700; color:#fff; pointer-events:none;
+    text-shadow:1px 1px 0 #000, -1px 1px 0 #000, 1px -1px 0 #000; }
+  .invSep{ height:10px; }
+  .invLabel{ font-size:12px; font-weight:700; color:#4a4a4a; margin:8px 0 4px; text-shadow:1px 1px 0 #ffffff88; }
+  #invTip{ min-height:20px; font-size:14px; font-weight:700; color:#2b2b2b; margin-top:10px; }
+  .invBtns{ display:flex; gap:8px; margin-top:10px; }
+  .invBtns button{ flex:1; background:#6f6f6f; color:#fff; border:2px solid #222; box-shadow:inset 1px 1px 0 #ffffff66, inset -1px -1px 0 #00000055;
+    font-size:14px; font-weight:700; padding:10px; text-shadow:1px 1px 0 #333; }
+  .invBtns button:active{ background:#5a5a5a; }
+  #cursorItem{ position:fixed; z-index:40; width:40px; height:40px; pointer-events:none; display:none;
+    align-items:center; justify-content:center; transform:translate(-50%,-50%); }
+  #cursorItem canvas{ width:34px; height:34px; image-rendering:pixelated; }
+  #cursorItem .cnt{ position:absolute; right:0; bottom:-2px; font-size:13px; font-weight:700; color:#fff;
+    text-shadow:1px 1px 0 #000, -1px 1px 0 #000, 1px -1px 0 #000; }
+  /* ---------- Skin screen ---------- */
+  .skinFlex{ display:flex; gap:18px; flex-wrap:wrap; align-items:flex-start; margin-top:12px; }
+  #skinPreview{ width:176px; height:160px; image-rendering:pixelated; background:#2c312a;
+    background-image:linear-gradient(45deg,#343a31 25%,transparent 25%),linear-gradient(-45deg,#343a31 25%,transparent 25%),linear-gradient(45deg,transparent 75%,#343a31 75%),linear-gradient(-45deg,transparent 75%,#343a31 75%);
+    background-size:16px 16px; background-position:0 0,0 8px,8px -8px,-8px 0; border:2px solid #12140f; }
+  .skinSide{ flex:1; min-width:220px; }
+  .skinPresetRow{ display:flex; flex-wrap:wrap; gap:8px; margin:6px 0 12px; }
+  .skinPreset{ background:#33382f; color:var(--ink); border:2px solid #14160f; font-size:14px; font-weight:700; padding:9px 12px; }
+  .skinPreset.selSkin{ background:var(--accent-dark); border-color:#20331a; color:#fff; }
+  #skinStatus{ font-size:13.5px; color:var(--ink-dim); line-height:1.5; margin:8px 0 0; }
+  #skinStatus b{ color:var(--gold); }
+  .fileBtn{ display:block; width:100%; text-align:center; background:#7a5c1e; color:#fff; border:3px solid #2e230a;
+    font-size:15px; font-weight:700; padding:12px; cursor:pointer; min-height:44px; }
+  .fileBtn:active{ background:#96742a; }
+  /* Touch controls */
+  #touchUI{ position:fixed; inset:0; z-index:9; pointer-events:none; display:none; }
+  body.touch #touchUI{ display:block; }
+  body.touch #objective{ display:none; }
+  #joyBase{ position:absolute; left:18px; bottom:110px; width:124px; height:124px; border-radius:50%;
+    background:rgba(255,255,255,.10); border:2px solid rgba(255,255,255,.3); pointer-events:auto; }
+  #joyKnob{ position:absolute; left:50%; top:50%; width:54px; height:54px; border-radius:50%;
+    background:rgba(255,255,255,.35); border:2px solid rgba(255,255,255,.5); transform:translate(-50%,-50%); }
+  .tBtns{ position:absolute; right:14px; bottom:104px; display:grid; grid-template-columns:64px 64px; gap:10px; pointer-events:auto; }
+  .tBtn{ width:64px; height:64px; border-radius:50%; background:rgba(12,14,12,.6); border:2px solid rgba(255,255,255,.35);
+    color:#fff; font-size:12px; font-weight:700; display:flex; align-items:center; justify-content:center; text-align:center; padding:4px; }
+  .tBtn:active{ background:rgba(122,199,79,.5); }
+  @media (max-width:640px){
+    .slot{ width:36px; height:36px; min-width:36px; min-height:36px; } .slot .swatch{ width:24px; height:24px; }
+    .slot .key{ display:none; } .slot .cnt{ font-size:11px; }
+    .card h1{ font-size:27px; } .card{ padding:20px; }
+    #clockBox{ font-size:13px; padding:5px 9px; } .hudBtn{ font-size:13px; padding:7px 10px; }
+    .meter{ font-size:14px; }
+  }
+</style>
+</head>
+<body>
+<div id="game"></div>
+<div id="crosshair" class="hidden"></div>
+<div id="mineWrap"><div id="mineBar"></div></div>
+<div id="topbar" class="hidden">
+  <div id="clockBox"><span id="dayLabel">Día 1</span><span id="phaseLabel">☀ Mañana</span><span class="dim" id="posLabel"></span></div>
+  <div id="topBtns">
+    <button class="hudBtn" id="invBtnTop">Inventario (E)</button>
+    <button class="hudBtn" id="craftBtnTop">Crafteo</button>
+    <button class="hudBtn" id="viewBtnTop">Vista (F5)</button>
+    <button class="hudBtn" id="skinBtnTop">🎨 Skin</button>
+    <button class="hudBtn" id="helpBtnTop">Ayuda</button>
+  </div>
+</div>
+<div id="objective" class="hidden"><b>Objetivo:</b> pica un árbol, craftea tablas y un pico, y construye un refugio antes de que caiga la noche. ¡Cuidado con los zombis!</div>
+<div id="toast"></div>
+<div id="lockHint">🖱️ Haz clic en el mundo para mover la cámara con el ratón.<br><span style="font-weight:400;font-size:13px">Si tu navegador bloquea la captura del ratón, mantén presionado el clic y arrastra para mirar.</span></div>
+<div id="bottomHud" class="hidden">
+  <div id="selName"></div>
+  <div id="meters"><div class="meter" id="hearts"></div><div class="meter" id="hungerBar"></div></div>
+  <div id="hotbar"></div>
+</div>
+<div id="dmgFlash"></div>
+<div id="touchUI">
+  <div id="joyBase"><div id="joyKnob"></div></div>
+  <div class="tBtns">
+    <button class="tBtn" id="tMine">PICAR</button>
+    <button class="tBtn" id="tPlace">PONER</button>
+    <button class="tBtn" id="tJump">SALTAR</button>
+    <button class="tBtn" id="tUse">USAR</button>
+  </div>
+</div>
+
+<div class="overlay" id="startScreen">
+  <div class="card">
+    <h1>Supervivencia <span class="vox">Voxel</span></h1>
+    <p>Un mundo de bloques <b>infinito</b>, como en Minecraft: el terreno se va creando por trozos (chunks) conforme avanzas, así que puedes caminar en cualquier dirección sin llegar nunca a un borde. <b>Pica</b> árboles y piedra, <b>craftea</b> herramientas, <b>construye</b> tu refugio y <b>sobrevive</b> la noche: cuando oscurece salen los zombis.</p>
+    <p>Lo que picas y lo que sueltan los animales <b>cae al suelo como objetos</b>: flotan, giran y se te acercan cuando pasas cerca — camina sobre ellos para recogerlos. Los prados tienen flores, hierba alta y parches de grava.</p>
+    <p>Come manzanas y carne de cerdo para no morir de hambre. Cada día que amanece vivo, cuenta.</p>
+    <div class="controlsGrid">
+      <b>W A S D</b><span>Moverte (Shift: correr)</span>
+      <b>Ratón</b><span>Al entrar, el juego captura el ratón y giras la cámara moviéndolo. Si no gira: haz clic en el mundo, o mantén el clic presionado y arrastra para mirar</span>
+      <b>Mantener clic izq.</b><span>Picar el bloque que miras / atacar</span>
+      <b>Clic derecho</b><span>Colocar bloque · Comer si tienes comida en la mano</span>
+      <b>Espacio</b><span>Saltar (en el agua: nadar)</span>
+      <b>1 – 9</b><span>Elegir objeto de la barra (la rueda del ratón también cambia)</span>
+      <b>E</b><span>Abrir el inventario: 36 casillas como en Minecraft, pilas de hasta 64, clic para agarrar y soltar, clic derecho para mitad / de uno en uno, Shift+clic para mover entre mochila y barra</span>
+      <b>Q</b><span>Soltar un objeto de la casilla elegida: cae al suelo frente a ti y puedes recogerlo pasando por encima</span>
+      <b>F5 o V</b><span>Cambiar la perspectiva como en Minecraft: primera persona → tercera persona por detrás → tercera persona de frente → primera persona. También con el botón «Vista»</span>
+      <b>🎨 Skin</b><span>Botón «Skin»: elige una skin incluida o sube la tuya de Minecraft (PNG 64×64 o clásica 64×32). Tu personaje se ve en tercera persona y tu brazo en primera</span>
+      <b>C</b><span>Abrir el crafteo</span>
+      <b>En celular</b><span>Joystick para moverte, arrastra para mirar y usa los botones PICAR / PONER / SALTAR / USAR</span>
+    </div>
+    <button class="bigBtn" id="playBtn">▶ JUGAR</button>
+    <button class="ghostBtn" id="skinBtnStart">🎨 Cambiar mi skin (compatible con Minecraft)</button>
+  </div>
+</div>
+
+<div class="overlay hidden" id="invScreen">
+  <div class="invCard">
+    <h2>Inventario</h2>
+    <p class="invSub">Como en Minecraft: <b>clic</b> agarra o suelta una pila, <b>clic derecho</b> agarra la mitad o pone de uno en uno, <b>Shift + clic</b> mueve entre la mochila y la barra, y con un objeto en la mano pasa el ratón sobre una casilla y pulsa <b>1–9</b> para intercambiarla con esa casilla de la barra. Cada casilla guarda hasta <b>64</b>.</p>
+    <div class="invLabel">Mochila</div>
+    <div class="invGrid" id="invMain"></div>
+    <div class="invLabel">Barra rápida</div>
+    <div class="invGrid" id="invHot"></div>
+    <div id="invTip">Pasa el ratón sobre una casilla…</div>
+    <div class="invBtns">
+      <button id="invCraftBtn">Crafteo</button>
+      <button id="invClose">Volver al juego (E)</button>
+    </div>
+  </div>
+</div>
+<div id="cursorItem"><canvas width="16" height="16"></canvas><span class="cnt"></span></div>
+
+<div class="overlay hidden" id="craftScreen">
+  <div class="card">
+    <h2>Crafteo</h2>
+    <p id="craftInv"></p>
+    <div id="recipes"></div>
+    <button class="ghostBtn" id="craftClose">Volver al juego (C)</button>
+  </div>
+</div>
+
+<div class="overlay hidden" id="skinScreen">
+  <div class="card">
+    <h2>🎨 Tu skin</h2>
+    <p>Como en Minecraft: tu personaje lleva una <b>skin</b> y la ves al cambiar a <b>tercera persona (F5 o V)</b>; en primera persona se ve tu brazo con la skin. Es <b>compatible con las skins de Minecraft Java</b>: sube el archivo PNG de tu skin (<b>64×64</b> moderna o <b>64×32</b> clásica) y se coloca sola, parte por parte — cabeza, sombrero, torso, brazos y piernas, con su capa exterior.</p>
+    <div class="skinFlex">
+      <canvas id="skinPreview" width="176" height="160" aria-label="Vista previa de tu skin, de frente y de espaldas"></canvas>
+      <div class="skinSide">
+        <div style="font-weight:700;font-size:14px">Skins incluidas</div>
+        <div class="skinPresetRow" id="skinPresets">
+          <button class="skinPreset" data-preset="steve">Steve</button>
+          <button class="skinPreset" data-preset="alex">Alex</button>
+          <button class="skinPreset" data-preset="zombie">Zombi</button>
+          <button class="skinPreset" data-preset="pirata">Pirata</button>
+        </div>
+        <label class="fileBtn" for="skinFile">⬆ Subir mi skin de Minecraft (.png)</label>
+        <input type="file" id="skinFile" accept="image/png,.png" class="hidden" />
+        <p id="skinStatus">Skin actual: <b>Steve</b></p>
+      </div>
+    </div>
+    <p style="font-size:13px">Nota: las skins de Minecraft con brazos finos (modelo Alex, de 3 píxeles) se muestran con brazos clásicos de 4 píxeles. La skin que subas dura esta sesión de juego; si recargas la página vuelve Steve.</p>
+    <button class="bigBtn" id="skinViewBtn">Cambiar a tercera persona (F5)</button>
+    <button class="ghostBtn" id="skinClose">Volver al juego</button>
+  </div>
+</div>
+
+<div class="overlay hidden" id="deathScreen">
+  <div class="card">
+    <h2>💀 Te han derrotado</h2>
+    <p id="deathInfo"></p>
+    <button class="bigBtn" id="respawnBtn">Reaparecer</button>
+  </div>
+</div>
+
+<div class="overlay hidden" id="pauseScreen">
+  <div class="card">
+    <h2>Pausa</h2>
+    <p>El mundo te espera. Sobreviviste <b id="pauseDays">1</b> día(s).</p>
+    <button class="bigBtn" id="resumeBtn">Seguir jugando</button>
+    <button class="ghostBtn" id="newWorldBtn">Generar un mundo nuevo</button>
+  </div>
+</div>
+
+<script>
+'use strict';
+/* ================= SUPERVIVENCIA VOXEL ================= */
+var $ = function(id){ return document.getElementById(id); };
+
+/* ---------- Block types ---------- */
+var AIR=0, GRASS=1, DIRT=2, STONE=3, LOG=4, LEAVES=5, SAND=6, PLANKS=7, WATER=8, BEDROCK=9, GRAVEL=10, APPLE=100, MEAT=101, STICK=102, WOOD_PICK=103, WOOD_SWORD=104;
+var BLOCKS = {};
+BLOCKS[GRASS]  = { name:'Hierba',  hard:0.45, drop:DIRT,  colors:['#6abe30','#57a639','#7ed34a'], side:['#8a5a2b','#79501f','#96682f','#6abe30'], atlas:true };
+BLOCKS[DIRT]   = { name:'Tierra',  hard:0.4,  drop:DIRT,  colors:['#8a5a2b','#79501f','#96682f'] };
+BLOCKS[STONE]  = { name:'Piedra',  hard:1.6,  drop:STONE, colors:['#8d8d8d','#7a7a7a','#9c9c9c','#6e6e6e'], stone:true };
+BLOCKS[LOG]    = { name:'Tronco',  hard:0.9,  drop:LOG,   colors:['#6b4a26','#5d3f20','#77603a'], rings:true, atlas:true };
+BLOCKS[LEAVES] = { name:'Hojas',   hard:0.12, drop:0,     colors:['#3f7d26','#356b1e','#4c8f2f','#2c5c18'], leaves:true };
+BLOCKS[SAND]   = { name:'Arena',   hard:0.4,  drop:SAND,  colors:['#dcd29b','#d0c184','#e6daa8'] };
+BLOCKS[PLANKS] = { name:'Tablas',  hard:0.8,  drop:PLANKS,colors:['#b08b4f','#a37e42','#bd9a5e'], planks:true };
+BLOCKS[BEDROCK]= { name:'Roca madre', hard:Infinity, drop:0, colors:['#3a3a3a','#2b2b2b','#4a4a4a'] };
+BLOCKS[GRAVEL] = { name:'Grava',   hard:0.5,  drop:GRAVEL, colors:['#8a8378','#7a7468','#9a9284','#6e685c','#857e70'] };
+BLOCKS[WATER]  = { name:'Agua', hard:Infinity, drop:0, colors:['#3d7bd6'], water:true };
+var ITEMS = {};
+ITEMS[APPLE] = { name:'Manzana', food:4, color:'#d63a2f' };
+ITEMS[MEAT]  = { name:'Carne',   food:7, color:'#b85c50' };
+ITEMS[STICK] = { name:'Palo', color:'#a9824f' };
+ITEMS[WOOD_PICK]  = { name:'Pico de madera', color:'#b08b4f', tool:true };
+ITEMS[WOOD_SWORD] = { name:'Espada de madera', color:'#c9a35f', tool:true };
+function itemName(t){ return BLOCKS[t] ? BLOCKS[t].name : (ITEMS[t] ? ITEMS[t].name : ''); }
+function stackMax(t){ return ITEMS[t] && ITEMS[t].tool ? 1 : 64; }
+/* ---------- Minecraft-style inventory: 36 slots ----------
+   slots[0..8] = hotbar, slots[9..35] = main backpack. Each slot is
+   null or {type, count}; stacks hold up to 64 (tools don't stack).
+   Pickups fill existing stacks first, then empty slots, exactly
+   like Minecraft. */
+var SLOTS_N = 36;
+var slots = [];
+function freshSlots(){ var a=[]; for(var i=0;i<SLOTS_N;i++) a.push(null); return a; }
+slots = freshSlots();
+function countItem(t){ var n=0; for(var i=0;i<SLOTS_N;i++) if(slots[i] && slots[i].type===t) n+=slots[i].count; return n; }
+function addItem(t, n){
+  var max=stackMax(t), i, s;
+  for(i=0;i<SLOTS_N && n>0;i++){ s=slots[i]; if(s && s.type===t && s.count<max){ var add=Math.min(max-s.count,n); s.count+=add; n-=add; } }
+  for(i=0;i<SLOTS_N && n>0;i++){ if(!slots[i]){ var put=Math.min(max,n); slots[i]={type:t,count:put}; n-=put; } }
+  updateCounts();
+  return n; /* leftover that didn't fit */
+}
+function removeItemCount(t, n){
+  if(countItem(t)<n) return false;
+  for(var i=0;i<SLOTS_N && n>0;i++){ var s=slots[i]; if(s && s.type===t){ var take=Math.min(s.count,n); s.count-=take; n-=take; if(s.count<=0) slots[i]=null; } }
+  updateCounts();
+  return true;
+}
+/* Draws any item (block texture, food, stick, tool) into a 16×16 canvas. */
+function drawItemIcon(g, t){
+  g.clearRect(0,0,16,16);
+  if(BLOCKS[t]){ var tex=materials[t] && materials[t].map; if(tex && tex.image){ if(BLOCKS[t].atlas) g.drawImage(tex.image,16,0,16,16,0,0,16,16); else g.drawImage(tex.image,0,0); return; } g.fillStyle='#888'; g.fillRect(1,1,14,14); return; }
+  var def=ITEMS[t]; if(!def) return;
+  g.fillStyle=def.color;
+  if(t===APPLE){ g.beginPath(); g.arc(8,9,5.5,0,7); g.fill(); g.fillStyle='#5d3f20'; g.fillRect(7,1,2,3); g.fillStyle='#3f7d26'; g.fillRect(9,2,3,2); }
+  else if(t===MEAT){ g.beginPath(); g.arc(6,10,4.5,0,7); g.fill(); g.beginPath(); g.arc(10,6,3.4,0,7); g.fill(); g.fillStyle='#f3d9c8'; g.fillRect(11,10,3,3); }
+  else if(t===STICK){ g.save(); g.translate(8,8); g.rotate(-0.7); g.fillRect(-1.2,-7,2.4,14); g.restore(); }
+  else if(t===WOOD_PICK){ g.save(); g.translate(8,8); g.rotate(-0.7); g.fillStyle='#8a6a38'; g.fillRect(-1.2,-2,2.4,9); g.restore(); g.fillStyle=def.color; g.fillRect(2,2,12,3); g.fillRect(3,5,2,2); g.fillRect(11,5,2,2); }
+  else if(t===WOOD_SWORD){ g.save(); g.translate(8,8); g.rotate(-0.7); g.fillRect(-1,-8,2.4,10); g.fillStyle='#6b4a26'; g.fillRect(-3.4,2,7,2); g.fillRect(-1,4,2.2,3.4); g.restore(); }
+  else { g.beginPath(); g.arc(8,8,6,0,7); g.fill(); }
+  if(t===APPLE||t===MEAT){ g.fillStyle='rgba(255,255,255,.35)'; g.fillRect(5,4,3,3); }
+}
+
+/* ---------- World data: infinite, chunk-generated like Minecraft ----------
+   The world has no edges. Terrain is a pure function of (x,z) + seed, so
+   any column can be created on demand. The world is split into 16×16
+   chunks; chunks around the player are generated as he advances and far
+   chunks unload their meshes (their block data is kept in the Map, so
+   anything the player mined or built is still there when he comes back). */
+var MAXY=22, WATER_Y=5;
+var CHUNK=16, VIEW_CHUNKS=2;   /* chunks loaded in each direction (5×5) */
+var world = new Map();
+var generatedChunks = {};      /* "cx,cz" -> true */
+function key(x,y,z){ return x+','+y+','+z; }
+function getB(x,y,z){ var v = world.get(key(x,y,z)); return v===undefined?AIR:v; }
+function setB(x,y,z,t){ if(t===AIR) world.delete(key(x,y,z)); else world.set(key(x,y,z),t); }
+function isSolid(x,y,z){ var t=getB(x,y,z); return t!==AIR && t!==WATER; }
+function hash2(x,z){ var n = Math.sin(x*127.1+z*311.7)*43758.5453; return n-Math.floor(n); }
+function smoothNoise(x,z){
+  var xi=Math.floor(x), zi=Math.floor(z), xf=x-xi, zf=z-zi;
+  var u=xf*xf*(3-2*xf), v=zf*zf*(3-2*zf);
+  var a=hash2(xi,zi), b=hash2(xi+1,zi), c=hash2(xi,zi+1), d=hash2(xi+1,zi+1);
+  return a+(b-a)*u+(c-a)*v+(a-b-c+d)*u*v;
+}
+var seedOffset = Math.random()*1000;
+function heightAt(x,z){
+  /* Three noise octaves: broad rolling hills (new), medium relief and
+     fine detail — the land undulates instead of repeating one bump size. */
+  var n = smoothNoise((x+seedOffset)*0.09,(z+seedOffset)*0.09)*5
+        + smoothNoise((x+seedOffset)*0.28,(z+seedOffset)*0.28)*2
+        + smoothNoise((x+seedOffset)*0.021,(z+seedOffset)*0.021)*4;
+  return Math.max(2, Math.min(14, Math.floor(2.6+n)));
+}
+var spawnPoint = { x:0.5, y:16, z:0.5 };
+function chunkOf(v){ return Math.floor(v/CHUNK); }
+/* Generation writes only into AIR, so leaves/trunks that spilled over
+   from a neighbouring chunk's tree are never overwritten by terrain. */
+function setGen(x,y,z,t){ var k=key(x,y,z); if(world.get(k)===undefined) world.set(k,t); }
+function genChunk(cx,cz){
+  var ck=cx+','+cz;
+  if(generatedChunks[ck]) return;
+  generatedChunks[ck]=true;
+  var x0=cx*CHUNK, z0=cz*CHUNK, x,z,y,h;
+  /* Height is computed once per column and reused by the tree pass —
+     heightAt() runs two sine-noise fields, so calling it twice per
+     column across hundreds of columns was part of the chunk hitch. */
+  var heights=new Array(CHUNK*CHUNK);
+  for(x=x0;x<x0+CHUNK;x++) for(z=z0;z<z0+CHUNK;z++){
+    h = heightAt(x,z);
+    heights[(x-x0)*CHUNK+(z-z0)] = h;
+    setGen(x,0,z,BEDROCK);
+    for(y=1;y<h-2;y++) setGen(x,y,z,STONE);
+    /* Beaches stay sand; inland, smooth noise carves gravel patches
+       into the meadows so the ground isn't one flat green carpet. */
+    var beach = h<=WATER_Y+1;
+    var gravelPatch = !beach && smoothNoise((x+seedOffset)*0.16,(z+seedOffset)*0.16)>0.68;
+    for(y=Math.max(1,h-2);y<h;y++) setGen(x,y,z, beach ? SAND : (gravelPatch&&y===h-1 ? GRAVEL : DIRT));
+    setGen(x,h,z, beach ? SAND : (gravelPatch ? GRAVEL : GRASS));
+    if(h<WATER_Y){ for(y=h+1;y<=WATER_Y;y++) setGen(x,y,z,WATER); }
+  }
+  /* Trees whose trunk stands in this chunk; the canopy may spill up to
+     2 blocks into the neighbouring chunks, exactly like Minecraft trees
+     crossing a chunk border. */
+  for(x=x0;x<x0+CHUNK;x++) for(z=z0;z<z0+CHUNK;z++){
+    h = heights[(x-x0)*CHUNK+(z-z0)];
+    if(h>WATER_Y+1 && hash2(x*3.7,z*9.1)>0.965){
+      var th = 4+Math.floor(hash2(x,z*3)*2);
+      for(y=h+1;y<=h+th;y++){ var cur=getB(x,y,z); if(cur===AIR||cur===LEAVES) setB(x,y,z,LOG); }
+      var top=h+th, dx,dy,dz;
+      for(dx=-2;dx<=2;dx++) for(dz=-2;dz<=2;dz++) for(dy=-1;dy<=1;dy++){
+        if(Math.abs(dx)===2&&Math.abs(dz)===2&&hash2(x+dx,z+dz)<0.6) continue;
+        if(dx===0&&dz===0&&dy<1) continue;
+        var lx=x+dx, ly=top+dy, lz=z+dz;
+        if(getB(lx,ly,lz)===AIR) setB(lx,ly,lz,LEAVES);
+      }
+      if(getB(x,top+2,z)===AIR) setB(x,top+2,z,LEAVES);
+    }
+  }
+}
+function resetWorldData(){
+  world.clear();
+  generatedChunks = {};
+  seedOffset = Math.random()*1000;
+  var sh = heightAt(0,0);
+  spawnPoint = { x:0.5, y:sh+2, z:0.5 };
+}
+
+/* ---------- Three.js setup ---------- */
+var scene, camera, renderer, sunLight, ambLight, hemiLight;
+var cloudGroup;
+var boxGeo = new THREE.BoxGeometry(1,1,1);
+
+/* ---------- Texture studio ----------
+   Every block texture is painted pixel by pixel on a 16×16 canvas,
+   like a real Minecraft texture: structured patterns (a jagged grass
+   fringe, vertical bark streaks, plank seams with nails, log rings,
+   pebbles set in gravel) instead of raw per-pixel noise, and a SEEDED
+   generator, so the world looks identical on every visit instead of
+   re-rolling static each load. Grass and logs use a 48×16 atlas —
+   [top | side | bottom] — with per-face UVs (see atlasBoxGeo), so a
+   grass block is green on top and dirt underneath, and a log shows
+   its rings on the cut ends. */
+function texRng(seed){
+  var a = seed>>>0;
+  return function(){
+    a = a+0x6D2B79F5|0;
+    var t = Math.imul(a^a>>>15, 1|a);
+    t = t+Math.imul(t^t>>>7, 61|t)^t;
+    return ((t^t>>>14)>>>0)/4294967296;
+  };
+}
+function tPx(g,ox,x,y,col){ g.fillStyle=col; g.fillRect(ox+x,y,1,1); }
+function tFill(g,ox,col){ g.fillStyle=col; g.fillRect(ox,0,16,16); }
+function tSpeck(g,ox,r,col,n){ for(var i=0;i<n;i++) tPx(g,ox,(r()*16)|0,(r()*16)|0,col); }
+function tPick(r,arr){ return arr[(r()*arr.length)|0]; }
+/* Ragged s×s clump: edges crumble randomly, like hand-drawn pixel art */
+function tBlob(g,ox,r,cx,cy,s,col){
+  for(var yy=0;yy<s;yy++) for(var xx=0;xx<s;xx++){
+    var edge = (xx===0||yy===0||xx===s-1||yy===s-1);
+    if(edge && r()<0.45) continue;
+    var x=cx+xx, y=cy+yy;
+    if(x<0||x>15||y<0||y>15) continue;
+    tPx(g,ox,x,y,col);
+  }
+}
+function paintDirt(g,ox,r){
+  tFill(g,ox,'#8a5a2b');
+  var i;
+  for(i=0;i<5;i++) tBlob(g,ox,r,(r()*13)|0,(r()*13)|0,3,'#79501f');
+  for(i=0;i<4;i++) tBlob(g,ox,r,(r()*13)|0,(r()*13)|0,3,'#96682f');
+  tSpeck(g,ox,r,'#6e4525',16);
+  tSpeck(g,ox,r,'#a87c46',9);
+  for(i=0;i<2;i++){ var x=2+((r()*12)|0), y=2+((r()*12)|0); tPx(g,ox,x,y,'#8d8577'); tPx(g,ox,x,y+1,'#6f6a5e'); }  /* tiny embedded stones */
+}
+function paintGrassTop(g,ox,r){
+  var greens=['#6abe30','#6abe30','#63b52e','#57a639','#6fc53a'], x, y, i;
+  for(y=0;y<16;y++) for(x=0;x<16;x++) tPx(g,ox,x,y,tPick(r,greens));
+  for(i=0;i<4;i++) tBlob(g,ox,r,(r()*13)|0,(r()*13)|0,3,'#7ed34a');
+  for(i=0;i<3;i++) tBlob(g,ox,r,(r()*13)|0,(r()*13)|0,3,'#4c9430');
+  for(i=0;i<10;i++){ x=(r()*16)|0; y=(r()*15)|0; tPx(g,ox,x,y,'#86dd55'); tPx(g,ox,x,y+1,'#7ed34a'); }  /* blades catching the light */
+  tSpeck(g,ox,r,'#8a5a2b',2);   /* a couple of worn bare flecks */
+}
+function paintGrassSide(g,ox,r){
+  paintDirt(g,ox,r);
+  /* Jagged fringe: a random walk per column (2–6 px deep, never
+     jumping more than 2 from its neighbour) so the grass hangs over
+     the dirt unevenly, exactly like Minecraft's grass block side. */
+  var d=4, x, y;
+  for(x=0;x<16;x++){
+    d += ((r()*5)|0)-2;
+    if(d<2) d=2; if(d>6) d=6;
+    for(y=0;y<d;y++)
+      tPx(g,ox,x,y, y===0 ? '#79c93f' : (y===d-1 ? '#57a639' : tPick(r,['#6abe30','#63b52e','#5cb233'])));
+    if(r()<0.35) tPx(g,ox,x,d,'#57a639');   /* one root of grass hanging lower */
+  }
+}
+function paintStone(g,ox,r){
+  tFill(g,ox,'#8d8d8d');
+  var x, y, i;
+  for(y=0;y<16;y++) for(x=0;x<16;x++){ var v=r(); if(v<0.20) tPx(g,ox,x,y,'#858585'); else if(v<0.32) tPx(g,ox,x,y,'#959595'); }
+  for(i=0;i<4;i++) tBlob(g,ox,r,(r()*12)|0,(r()*12)|0,4,'#7d7d7d');
+  for(i=0;i<3;i++) tBlob(g,ox,r,(r()*13)|0,(r()*13)|0,3,'#9c9c9c');
+  for(i=0;i<2;i++){   /* short cracks stepping down the face */
+    var cx=(r()*12)|0, cy=(r()*10)|0, len=4+((r()*3)|0), s;
+    for(s=0;s<len;s++){ tPx(g,ox,cx,cy,'#5f5f5f'); if(r()<0.6) cx++; cy++; if(cx>15||cy>15) break; }
+  }
+  tSpeck(g,ox,r,'#6e6e6e',8);
+}
+function paintLogSide(g,ox,r){
+  var shades=['#6b4a26','#5d3f20','#77603a','#654626'], col=shades[1], x, y;
+  for(x=0;x<16;x++){
+    if(r()<0.55) col=tPick(r,shades);   /* bark streaks run vertically: the shade changes per column, not per pixel */
+    for(y=0;y<16;y++){
+      var v=r();
+      tPx(g,ox,x,y, v<0.12 ? '#4e3319' : (v<0.20 ? '#7d5c33' : col));
+    }
+  }
+  var kx=3+((r()*10)|0), ky=3+((r()*10)|0);   /* a knot in the bark */
+  tBlob(g,ox,r,kx,ky,2,'#3d2812'); tPx(g,ox,kx,ky,'#54401f');
+  var cx=(r()*16)|0;   /* one dark crack running down */
+  for(y=2+((r()*4)|0); y<15 && r()<0.85; y++) tPx(g,ox,cx,y,'#3d2812');
+}
+function paintLogTop(g,ox,r){
+  var x, y;
+  for(y=0;y<16;y++) for(x=0;x<16;x++){
+    var d=Math.min(x,y,15-x,15-y), col;
+    if(d===0) col = r()<0.3 ? '#4e3319' : '#5d3f20';            /* bark rim */
+    else if(d%2===1) col = r()<0.15 ? '#d9b878' : '#c8a15e';    /* light growth ring */
+    else col = r()<0.15 ? '#96733c' : '#a37e42';                /* dark growth ring */
+    tPx(g,ox,x,y,col);
+  }
+}
+function paintLeaves(g,ox,r){
+  tFill(g,ox,'#356b1e');
+  var i;
+  for(i=0;i<6;i++) tBlob(g,ox,r,(r()*12)|0,(r()*12)|0,4,'#3f7d26');
+  for(i=0;i<5;i++) tBlob(g,ox,r,(r()*13)|0,(r()*13)|0,3,'#4c8f2f');
+  for(i=0;i<5;i++) tBlob(g,ox,r,(r()*12)|0,(r()*12)|0,4,'#2c5c18');
+  for(i=0;i<3;i++) tBlob(g,ox,r,(r()*13)|0,(r()*13)|0,3,'#274f14');
+  tSpeck(g,ox,r,'#5da33a',16);
+  tSpeck(g,ox,r,'#1e4211',10);
+  /* Real gaps you can see through — cut out and honoured by alphaTest */
+  for(i=0;i<11;i++) g.clearRect(ox+((r()*16)|0), (r()*16)|0, 1, 1);
+  for(i=0;i<3;i++) g.clearRect(ox+((r()*15)|0), (r()*16)|0, 2, 1);
+}
+function paintSand(g,ox,r){
+  tFill(g,ox,'#dcd29b');
+  var x, y;
+  for(y=0;y<16;y++) for(x=0;x<16;x++){ var v=r(); if(v<0.25) tPx(g,ox,x,y,'#d0c184'); else if(v<0.40) tPx(g,ox,x,y,'#e6daa8'); }
+  tSpeck(g,ox,r,'#c2b078',13);
+  tSpeck(g,ox,r,'#efe3b0',9);
+  tSpeck(g,ox,r,'#b0a58c',3);
+}
+function paintPlanks(g,ox,r){
+  var shades=['#b08b4f','#a37e42','#bd9a5e','#ab8748'], joints=[3,11,6,13], b;
+  for(b=0;b<4;b++){
+    var base=shades[b], y0=b*4, x, y, s, k;
+    for(y=y0;y<y0+3;y++) for(x=0;x<16;x++){
+      var v=r();
+      tPx(g,ox,x,y, v<0.10 ? '#96753d' : (v<0.20 ? '#c49e5f' : base));
+    }
+    for(s=0;s<2;s++){ var gy=y0+((r()*3)|0), gx=(r()*10)|0, len=3+((r()*4)|0);   /* grain streaks along the board */
+      for(k=0;k<len&&gx+k<16;k++) tPx(g,ox,gx+k,gy,'#96753d'); }
+    for(y=y0;y<y0+3;y++) tPx(g,ox,joints[b],y,'#8a6a38');                        /* butt joint between boards */
+    for(x=0;x<16;x++) tPx(g,ox,x,y0+3, r()<0.25 ? '#75582e' : '#8a6a38');        /* seam under the board */
+    tPx(g,ox,1,y0+1,'#6e5327'); tPx(g,ox,14,y0+1,'#6e5327');                     /* nails */
+  }
+}
+function paintBedrock(g,ox,r){
+  tFill(g,ox,'#3a3a3a');
+  var i;
+  for(i=0;i<5;i++) tBlob(g,ox,r,(r()*12)|0,(r()*12)|0,4,'#2b2b2b');
+  for(i=0;i<4;i++) tBlob(g,ox,r,(r()*12)|0,(r()*12)|0,4,'#4a4a4a');
+  for(i=0;i<3;i++) tBlob(g,ox,r,(r()*13)|0,(r()*13)|0,3,'#232323');
+  for(i=0;i<2;i++) tBlob(g,ox,r,(r()*13)|0,(r()*13)|0,3,'#565656');
+  tSpeck(g,ox,r,'#1e1e1e',10);
+  tSpeck(g,ox,r,'#5f5f5f',6);
+}
+function paintGravel(g,ox,r){
+  tFill(g,ox,'#6e685c');   /* dark mortar showing between the stones */
+  var cols=['#8a8378','#9a9284','#7a7468','#a39a8a','#87755f','#8d8577'], i;
+  for(i=0;i<26;i++){
+    var cx=(r()*14)|0, cy=(r()*14)|0, w=2+((r()*2)|0), col=tPick(r,cols), xx, yy;
+    for(yy=0;yy<2;yy++) for(xx=0;xx<w;xx++){
+      if(xx===w-1&&yy===0&&r()<0.5) continue;   /* one rounded corner */
+      tPx(g,ox,cx+xx,cy+yy,col);
+    }
+    tPx(g,ox,cx,cy,'#b5ac9c');                    /* pebble highlight */
+    if(cy+2<16) tPx(g,ox,cx,cy+2,'#5c564c');      /* pebble shadow */
+  }
+}
+function paintWaterTex(g,ox,r){
+  tFill(g,ox,'#3d7bd6');
+  var i, k, k2;
+  for(i=0;i<6;i++){ var y=(r()*16)|0, x=(r()*10)|0, len=3+((r()*4)|0);
+    for(k=0;k<len&&x+k<16;k++) tPx(g,ox,x+k,y,'#5b97e8'); }
+  for(i=0;i<5;i++){ var y2=(r()*16)|0, x2=(r()*10)|0, len2=3+((r()*4)|0);
+    for(k=0;k<len2&&x2+k2<16;k2++) tPx(g,ox,x2+k2,y2,'#2f66b8'); }
+  tSpeck(g,ox,r,'#6fa8ec',10);
+}
+function paintFace(g,ox,type,face,r){
+  if(type===GRASS){ if(face==='top') paintGrassTop(g,ox,r); else if(face==='bottom') paintDirt(g,ox,r); else paintGrassSide(g,ox,r); }
+  else if(type===LOG){ if(face==='side') paintLogSide(g,ox,r); else paintLogTop(g,ox,r); }
+  else if(type===DIRT) paintDirt(g,ox,r);
+  else if(type===STONE) paintStone(g,ox,r);
+  else if(type===LEAVES) paintLeaves(g,ox,r);
+  else if(type===SAND) paintSand(g,ox,r);
+  else if(type===PLANKS) paintPlanks(g,ox,r);
+  else if(type===BEDROCK) paintBedrock(g,ox,r);
+  else if(type===GRAVEL) paintGravel(g,ox,r);
+  else if(type===WATER) paintWaterTex(g,ox,r);
+}
+function makeTexture(type){
+  var def = BLOCKS[type], c = document.createElement('canvas'), g;
+  if(def.atlas){
+    c.width=48; c.height=16; g = c.getContext('2d');
+    paintFace(g,0,type,'top',texRng(5000+type*131));
+    paintFace(g,16,type,'side',texRng(6000+type*131));
+    paintFace(g,32,type,'bottom',texRng(7000+type*131));
+  } else {
+    c.width=c.height=16; g = c.getContext('2d');
+    paintFace(g,0,type,'side',texRng(5000+type*131));
+  }
+  var tex = new THREE.CanvasTexture(c);
+  tex.magFilter = THREE.NearestFilter; tex.minFilter = THREE.NearestFilter;
+  return tex;
+}
+/* BoxGeometry face order is [+x,-x,+y,-y,+z,-z]: remap each face's
+   UVs into its atlas third (sides → middle, +y → top, -y → bottom),
+   inset by half a texel so a face never bleeds into its neighbour. */
+function atlasBoxGeo(size){
+  var geo = new THREE.BoxGeometry(size,size,size);
+  var uv = geo.attributes.uv, region = [1,1,0,2,1,1], f, v;
+  for(f=0;f<6;f++) for(v=0;v<4;v++){
+    var i=f*4+v;
+    var u=(0.5+uv.getX(i)*15)/16, w=(0.5+uv.getY(i)*15)/16;
+    uv.setXY(i, (region[f]+u)/3, w);
+  }
+  uv.needsUpdate = true;
+  return geo;
+}
+var atlasUnitGeo=null, dropAtlasGeo=null;
+function blockGeo(t){
+  if(BLOCKS[t] && BLOCKS[t].atlas){
+    if(!atlasUnitGeo) atlasUnitGeo = atlasBoxGeo(1);
+    return atlasUnitGeo;
+  }
+  return boxGeo;
+}
+/* Mobs used to be dead-flat colour. This paints each part a subtle
+   mottled 16×16 skin — same colour family, just lived-in — so pigs
+   and zombies read as textured creatures, not plastic toys. */
+function mobMat(base, dark, light, seed, patchCol, patches){
+  var c=document.createElement('canvas'); c.width=c.height=16;
+  var g=c.getContext('2d'), r=texRng(seed), x, y, i;
+  g.fillStyle=base; g.fillRect(0,0,16,16);
+  for(y=0;y<16;y++) for(x=0;x<16;x++){ var v=r(); if(v<0.16) tPx(g,0,x,y,dark); else if(v<0.28) tPx(g,0,x,y,light); }
+  if(patchCol) for(i=0;i<(patches||3);i++) tBlob(g,0,r,(r()*12)|0,(r()*12)|0,3,patchCol);
+  var tex=new THREE.CanvasTexture(c);
+  tex.magFilter=THREE.NearestFilter; tex.minFilter=THREE.NearestFilter;
+  return new THREE.MeshLambertMaterial({ map:tex });
+}
+var materials = {};
+function buildMaterials(){
+  [GRASS,DIRT,STONE,LOG,LEAVES,SAND,PLANKS,BEDROCK,GRAVEL].forEach(function(t){
+    materials[t] = new THREE.MeshLambertMaterial({ map:makeTexture(t) });
+  });
+  materials[WATER] = new THREE.MeshLambertMaterial({ map:makeTexture(WATER), transparent:true, opacity:0.62 });
+  /* Leaves are a cutout now: the painted gaps are truly transparent */
+  materials[LEAVES].alphaTest = 0.5;
+}
+function exposed(x,y,z){
+  var dirs=[[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]], i, t;
+  for(i=0;i<6;i++){ t=getB(x+dirs[i][0],y+dirs[i][1],z+dirs[i][2]); if(t===AIR||t===WATER) return true; }
+  return false;
+}
+var dummy = null;
+/* ---------- Map dressing: flowers & grass tufts ----------
+   Pure decoration instanced with the chunk mesh (not blocks, so no
+   collision or mining logic). Positions are a pure hash of the world
+   column: identical on every rebuild, and a flower vanishes on its
+   own when the grass under it is mined because the scan re-runs. */
+var decoGeos=null, decoMats=null;
+function buildDecoAssets(){
+  if(decoGeos) return;
+  decoGeos={ stem:new THREE.BoxGeometry(0.07,0.30,0.07), head:new THREE.BoxGeometry(0.24,0.20,0.24), tuft:new THREE.BoxGeometry(0.30,0.26,0.30) };
+  decoMats={
+    stem:new THREE.MeshLambertMaterial({color:0x3e7d24}),
+    red:new THREE.MeshLambertMaterial({color:0xd63a2f}),
+    yellow:new THREE.MeshLambertMaterial({color:0xf2c230}),
+    tuft:new THREE.MeshLambertMaterial({color:0x4c8f2f})
+  };
+}
+function decoInst(geo, mat, list, yOff, meshes){
+  if(!list.length) return;
+  var im=new THREE.InstancedMesh(geo, mat, list.length);
+  for(var i=0;i<list.length;i++){
+    dummy.position.set(list[i][0], list[i][1]+yOff, list[i][2]);
+    dummy.rotation.set(0, list[i][3], 0);
+    dummy.scale.set(1,1,1);
+    dummy.updateMatrix();
+    im.setMatrixAt(i, dummy.matrix);
+  }
+  im.instanceMatrix.needsUpdate=true;
+  dummy.rotation.set(0,0,0);
+  scene.add(im); meshes.push(im);
+}
+var chunkMeshes = {};   /* "cx,cz" -> array of InstancedMesh */
+/* Meshing used to call getB() — a string-keyed Map lookup — once per
+   block plus six more per block for the exposure test (~39 000 string
+   keys per chunk). Now the chunk plus a 1-block border is copied once
+   into a flat typed array (one lookup per cell) and exposure is read
+   from the array, which makes meshing several times cheaper. */
+var meshGrid = new Uint8Array(18*18*MAXY);
+function gridIdx(lx,y,lz){ return (lx*18+lz)*MAXY+y; }
+function buildChunkMesh(cx,cz){
+  if(!dummy) dummy = new THREE.Object3D();
+  dummy.position.set(0,0,0); dummy.rotation.set(0,0,0); dummy.scale.set(1,1,1);
+  var ck=cx+','+cz;
+  removeChunkMesh(cx,cz);
+  var gx,gy,gz;
+  for(gx=-1;gx<=CHUNK;gx++) for(gz=-1;gz<=CHUNK;gz++) for(gy=0;gy<MAXY;gy++)
+    meshGrid[gridIdx(gx+1,gy,gz+1)] = getB(cx*CHUNK+gx, gy, cz*CHUNK+gz);
+  var byType = {}, x,y,z,t;
+  for(x=0;x<CHUNK;x++) for(z=0;z<CHUNK;z++) for(y=0;y<MAXY;y++){
+    t=meshGrid[gridIdx(x+1,y,z+1)];
+    if(t===AIR) continue;
+    if(t!==WATER){
+      var hidden =
+        meshGrid[gridIdx(x,y,z+1)]!==AIR && meshGrid[gridIdx(x,y,z+1)]!==WATER &&
+        meshGrid[gridIdx(x+2,y,z+1)]!==AIR && meshGrid[gridIdx(x+2,y,z+1)]!==WATER &&
+        meshGrid[gridIdx(x+1,y,z)]!==AIR && meshGrid[gridIdx(x+1,y,z)]!==WATER &&
+        meshGrid[gridIdx(x+1,y,z+2)]!==AIR && meshGrid[gridIdx(x+1,y,z+2)]!==WATER &&
+        (y===0 || (meshGrid[gridIdx(x+1,y-1,z+1)]!==AIR && meshGrid[gridIdx(x+1,y-1,z+1)]!==WATER)) &&
+        (y<MAXY-1 && meshGrid[gridIdx(x+1,y+1,z+1)]!==AIR && meshGrid[gridIdx(x+1,y+1,z+1)]!==WATER);
+      if(hidden) continue;
+    }
+    if(!byType[t]) byType[t]=[];
+    byType[t].push(cx*CHUNK+x, y, cz*CHUNK+z);
+  }
+  var meshes=[];
+  Object.keys(byType).forEach(function(tt){
+    var arr = byType[tt], count = arr.length/3;
+    var mesh = new THREE.InstancedMesh(blockGeo(tt), materials[tt], count);
+    for(var i=0;i<count;i++){
+      dummy.position.set(arr[i*3]+0.5, arr[i*3+1]+0.5, arr[i*3+2]+0.5);
+      dummy.updateMatrix();
+      mesh.setMatrixAt(i, dummy.matrix);
+    }
+    mesh.instanceMatrix.needsUpdate = true;
+    scene.add(mesh); meshes.push(mesh);
+  });
+  /* Flowers (red/yellow, on little stems) and grass tufts scattered
+     over the meadows of this chunk. */
+  buildDecoAssets();
+  var stems=[], reds=[], yels=[], tufts=[];
+  for(x=0;x<CHUNK;x++) for(z=0;z<CHUNK;z++){
+    var topT=AIR, topY=-1, tt2;
+    for(y=MAXY-1;y>=0;y--){ tt2=meshGrid[gridIdx(x+1,y,z+1)]; if(tt2!==AIR&&tt2!==WATER){ topT=tt2; topY=y; break; } }
+    if(topT!==GRASS || topY+1>=MAXY) continue;
+    if(meshGrid[gridIdx(x+1,topY+1,z+1)]!==AIR) continue;
+    var wx=cx*CHUNK+x, wz=cz*CHUNK+z;
+    var hh=hash2(wx*3.71+31.7, wz*9.13+7.3);
+    if(hh<0.055){
+      stems.push([wx+0.5,topY+1,wz+0.5,0]);
+      (hash2(wx*7.77,wz*3.31)<0.5?reds:yels).push([wx+0.5,topY+1,wz+0.5,0]);
+    }
+    else if(hh<0.20){ tufts.push([wx+0.5,topY+1,wz+0.5, hash2(wx*5.3,wz*11.9)*3.14]); }
+  }
+  decoInst(decoGeos.stem, decoMats.stem, stems, 0.15, meshes);
+  decoInst(decoGeos.head, decoMats.red, reds, 0.40, meshes);
+  decoInst(decoGeos.head, decoMats.yellow, yels, 0.40, meshes);
+  decoInst(decoGeos.tuft, decoMats.tuft, tufts, 0.13, meshes);
+  chunkMeshes[ck]=meshes;
+}
+function removeChunkMesh(cx,cz){
+  var ck=cx+','+cz, arr=chunkMeshes[ck];
+  if(!arr) return;
+  for(var i=0;i<arr.length;i++){ scene.remove(arr[i]); arr[i].dispose(); }
+  delete chunkMeshes[ck];
+}
+/* ---------- Chunk streaming without the hitch ----------
+   Before, crossing a chunk border generated AND meshed every new
+   chunk (plus rebuilt all four neighbours of each) in one single
+   frame — that spike is what froze the game for a moment. Now new
+   chunks are only QUEUED, nearest first, and the queue is drained a
+   little each frame under a time budget (~5 ms), so a new chunk
+   costs a few spread-out frames instead of one long freeze. Far
+   meshes unload one ring beyond the view distance so border
+   crossings don't thrash build/remove. Neighbour remeshes (needed
+   when a tree canopy spills over a border) go through a separate
+   low-priority queue, one per frame at most. */
+var chunkQueue=[], chunkQueued={};
+var rebuildQueue=[], rebuildQueued={};
+function enqueueChunk(cx,cz){
+  var ck=cx+','+cz;
+  if(chunkQueued[ck]) return;
+  if(chunkMeshes[ck]) return;
+  chunkQueued[ck]=true;
+  chunkQueue.push({cx:cx,cz:cz});
+}
+function enqueueRebuild(cx,cz){
+  var ck=cx+','+cz;
+  if(!chunkMeshes[ck] || rebuildQueued[ck]) return;
+  rebuildQueued[ck]=true;
+  rebuildQueue.push({cx:cx,cz:cz});
+}
+function sortChunkQueue(ccx,ccz){
+  chunkQueue.sort(function(a,b){
+    var da=Math.max(Math.abs(a.cx-ccx),Math.abs(a.cz-ccz)), db=Math.max(Math.abs(b.cx-ccx),Math.abs(b.cz-ccz));
+    return da-db;
+  });
+}
+function ensureChunksAround(ccx,ccz){
+  var dcx,dcz,cx,cz;
+  for(dcx=-VIEW_CHUNKS;dcx<=VIEW_CHUNKS;dcx++) for(dcz=-VIEW_CHUNKS;dcz<=VIEW_CHUNKS;dcz++){
+    cx=ccx+dcx; cz=ccz+dcz;
+    if(!chunkMeshes[cx+','+cz]) enqueueChunk(cx,cz);
+  }
+  sortChunkQueue(ccx,ccz);
+  Object.keys(chunkMeshes).forEach(function(k){
+    var p=k.split(','); cx=+p[0]; cz=+p[1];
+    if(Math.abs(cx-ccx)>VIEW_CHUNKS+1 || Math.abs(cz-ccz)>VIEW_CHUNKS+1) removeChunkMesh(cx,cz);
+  });
+}
+/* Builds one queued chunk: generate its data if needed, mesh it, and
+   queue a light remesh of any already-meshed neighbours. */
+function buildQueuedChunk(task){
+  var cx=task.cx, cz=task.cz, ck=cx+','+cz;
+  var pcx=chunkOf(player.pos.x), pcz=chunkOf(player.pos.z);
+  if(Math.abs(cx-pcx)>VIEW_CHUNKS+1 || Math.abs(cz-pcz)>VIEW_CHUNKS+1) return;  /* walked away before it loaded */
+  if(!generatedChunks[ck]) genChunk(cx,cz);
+  buildChunkMesh(cx,cz);
+  enqueueRebuild(cx-1,cz); enqueueRebuild(cx+1,cz); enqueueRebuild(cx,cz-1); enqueueRebuild(cx,cz+1);
+}
+function processChunkQueue(budgetMs){
+  var start=performance.now(), guard=0;
+  while(chunkQueue.length && guard<64){
+    guard++;
+    var task=chunkQueue.shift();
+    delete chunkQueued[task.cx+','+task.cz];
+    buildQueuedChunk(task);
+    if(performance.now()-start>=budgetMs) break;   /* spread the work: never burn a whole frame on chunks */
+  }
+  if(!chunkQueue.length && rebuildQueue.length){
+    var rt=rebuildQueue.shift();
+    delete rebuildQueued[rt.cx+','+rt.cz];
+    var pcx=chunkOf(player.pos.x), pcz=chunkOf(player.pos.z);
+    if(Math.abs(rt.cx-pcx)<=VIEW_CHUNKS && Math.abs(rt.cz-pcz)<=VIEW_CHUNKS) buildChunkMesh(rt.cx,rt.cz);
+  }
+}
+/* At spawn (and respawn) the ground under the player must exist NOW:
+   build the 3×3 around the centre synchronously and queue the rest. */
+function ensureChunksImmediate(ccx,ccz){
+  ensureChunksAround(ccx,ccz);
+  var rest=[];
+  while(chunkQueue.length){
+    var task=chunkQueue.shift();
+    delete chunkQueued[task.cx+','+task.cz];
+    if(Math.max(Math.abs(task.cx-ccx),Math.abs(task.cz-ccz))<=1) buildQueuedChunk(task);
+    else rest.push(task);
+  }
+  for(var i=0;i<rest.length;i++){ chunkQueue.push(rest[i]); chunkQueued[rest[i].cx+','+rest[i].cz]=true; }
+}
+var lastChunkX=null, lastChunkZ=null;
+function updateChunks(){
+  var pcx=chunkOf(player.pos.x), pcz=chunkOf(player.pos.z);
+  if(pcx===lastChunkX && pcz===lastChunkZ) return;
+  lastChunkX=pcx; lastChunkZ=pcz;
+  ensureChunksAround(pcx,pcz);   /* only queues work now — no spike */
+}
+/* After a block changes, refresh its chunk (and the neighbour across the
+   border when the block sits on an edge). */
+function rebuildChunksNearBlock(x,z){
+  var cx=chunkOf(x), cz=chunkOf(z);
+  buildChunkMesh(cx,cz);
+  var lx=x-cx*CHUNK, lz=z-cz*CHUNK;
+  if(lx===0) buildChunkMesh(cx-1,cz);
+  if(lx===CHUNK-1) buildChunkMesh(cx+1,cz);
+  if(lz===0) buildChunkMesh(cx,cz-1);
+  if(lz===CHUNK-1) buildChunkMesh(cx,cz+1);
+}
+function rebuildWorldMesh(){
+  Object.keys(chunkMeshes).forEach(function(k){ var p=k.split(','); buildChunkMesh(+p[0],+p[1]); });
+}
+var cloudMat=null;
+function buildClouds(){
+  cloudGroup = new THREE.Group();
+  var mat = new THREE.MeshLambertMaterial({ color:0xffffff, transparent:true, opacity:0.75 });
+  cloudMat = mat;
+  for(var i=0;i<14;i++){
+    var w = 4+Math.random()*8, d = 3+Math.random()*5;
+    var m = new THREE.Mesh(new THREE.BoxGeometry(w,0.6,d), mat);
+    m.position.set(Math.random()*150-75, 19+Math.random()*2, Math.random()*150-75);
+    cloudGroup.add(m);
+  }
+  scene.add(cloudGroup);
+}
+</script>
+
+<script>
+/* ---------- Player & game state ---------- */
+var player = {
+  pos:{x:0,y:16,z:0}, vel:{x:0,y:0,z:0}, yaw:0, pitch:0, onGround:false, inWater:false,
+  hp:20, hunger:20, dead:false
+};
+var sel = 0;
+var playing=false, paused=false, craftOpen=false, invOpen=false;
+var dayTime = 0.10, dayCount = 1, daysSurvived = 0;
+var DAY_LEN = 600;
+var keys = {};
+var mining = null, mineBtnHeld=false, placeCooldown=0;
+var hungerTimer=0, regenTimer=0, starveTimer=0, attackCooldown=0;
+var mobs = [];
+var AC = null;
+function sfx(freq,dur,type,vol){
+  try{
+    if(!AC) AC = new (window.AudioContext||window.webkitAudioContext)();
+    if(AC.state==='suspended') AC.resume();
+    var o=AC.createOscillator(), g=AC.createGain();
+    o.type=type||'square'; o.frequency.value=freq;
+    g.gain.setValueAtTime(vol||0.05, AC.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001, AC.currentTime+dur);
+    o.connect(g); g.connect(AC.destination); o.start(); o.stop(AC.currentTime+dur);
+  }catch(e){}
+}
+function toast(msg,ms){
+  var t=$('toast'); t.textContent=msg; t.style.display='block';
+  clearTimeout(toast._h); toast._h=setTimeout(function(){ t.style.display='none'; }, ms||2600);
+}
+
+/* ---------- HUD ---------- */
+function buildHotbar(){ renderHotbar(); }
+/* The hotbar IS slots[0..8]: it shows whatever the player put there,
+   like Minecraft — it is not a fixed list of block types anymore. */
+function renderHotbar(){
+  var hb=$('hotbar'); hb.innerHTML='';
+  for(var i=0;i<9;i++){
+    (function(i){
+      var s=slots[i];
+      var b=document.createElement('button'); b.className='slot'+(i===sel?' sel':'');
+      b.setAttribute('aria-label', s?itemName(s.type):'Casilla vacía '+(i+1));
+      var sw=document.createElement('canvas'); sw.width=sw.height=16; sw.className='swatch';
+      if(s) drawItemIcon(sw.getContext('2d'), s.type);
+      var k=document.createElement('span'); k.className='key'; k.textContent=(i+1);
+      b.appendChild(sw); b.appendChild(k);
+      if(s && s.count>1){ var c=document.createElement('span'); c.className='cnt'; c.textContent=s.count; b.appendChild(c); }
+      b.addEventListener('click',function(){ selectSlot(i); });
+      hb.appendChild(b);
+    })(i);
+  }
+  updateSelName();
+}
+function updateCounts(){ renderHotbar(); if(invOpen) renderInvGrid(); }
+function updateSelName(){
+  var s=slots[sel];
+  $('selName').textContent = s ? itemName(s.type) : '';
+  var els=document.querySelectorAll('#hotbar .slot');
+  for(var i=0;i<els.length;i++) els[i].classList.toggle('sel', i===sel);
+}
+function selectSlot(i){ sel=i; mining=null; updateSelName(); }
+function renderMeters(){
+  var h='', i;
+  for(i=0;i<10;i++) h+='<span class="heart'+(player.hp>= (i+1)*2 ? '' : ' off')+'">♥</span>';
+  $('hearts').innerHTML=h;
+  var f='';
+  for(i=0;i<10;i++) f+='<span class="foodI'+(player.hunger>= (i+1)*2 ? '' : ' off')+'">🍗</span>';
+  $('hungerBar').innerHTML=f;
+}
+function isNight(){ return dayTime>0.52 || dayTime<0.02; }
+function phaseName(){
+  if(dayTime<0.05||dayTime>=0.95) return '🌅 Amanecer';
+  if(dayTime<0.45) return '☀ Día';
+  if(dayTime<0.55) return '🌇 Atardecer';
+  return '🌙 Noche';
+}
+function updateClock(){
+  $('dayLabel').textContent='Día '+dayCount;
+  $('phaseLabel').textContent=phaseName();
+  $('posLabel').textContent='X '+Math.floor(player.pos.x)+' · Y '+Math.floor(player.pos.y)+' · Z '+Math.floor(player.pos.z);
+}
+
+/* ---------- Physics ---------- */
+var PW=0.32, PH=1.8, EYE=1.62;
+function collides(px,py,pz){
+  var x0=Math.floor(px-PW), x1=Math.floor(px+PW), y0=Math.floor(py), y1=Math.floor(py+PH-0.01), z0=Math.floor(pz-PW), z1=Math.floor(pz+PW);
+  for(var x=x0;x<=x1;x++) for(var y=y0;y<=y1;y++) for(var z=z0;z<=z1;z++) if(isSolid(x,y,z)) return true;
+  return false;
+}
+function moveAxis(axis, amt){
+  if(amt===0) return;
+  /* Swept movement: advance in small substeps and stop at the first
+     contact, reverting only the substep that hit. The old code stepped
+     BACK up to 1.2 blocks along the axis whenever collides() was true —
+     even when the overlap was caused by another axis (e.g. sinking into
+     a hole while walking sideways), which shoved/teleported the player
+     sideways out of the hole. Never move back past the start point. */
+  var steps=Math.max(1, Math.ceil(Math.abs(amt)/0.05));
+  var inc=amt/steps, hit=false, i;
+  for(i=0;i<steps;i++){
+    player.pos[axis]+=inc;
+    if(collides(player.pos.x,player.pos.y,player.pos.z)){ player.pos[axis]-=inc; hit=true; break; }
+  }
+  if(hit && axis==='y'){ if(amt<0) player.onGround=true; player.vel.y=0; }
+}
+function headInWater(){
+  var bx=Math.floor(player.pos.x), bz=Math.floor(player.pos.z);
+  return getB(bx,Math.floor(player.pos.y+0.4),bz)===WATER || getB(bx,Math.floor(player.pos.y+EYE),bz)===WATER;
+}
+
+/* ---------- Voxel raycast ---------- */
+function raycastVoxel(maxDist){
+  var dir = new THREE.Vector3(0,0,-1).applyEuler(new THREE.Euler(player.pitch,player.yaw,0,'YXZ'));
+  var ox=player.pos.x, oy=player.pos.y+EYE, oz=player.pos.z;
+  var x=Math.floor(ox), y=Math.floor(oy), z=Math.floor(oz);
+  var stepX=dir.x>0?1:-1, stepY=dir.y>0?1:-1, stepZ=dir.z>0?1:-1;
+  var tdX=Math.abs(1/(dir.x||1e-9)), tdY=Math.abs(1/(dir.y||1e-9)), tdZ=Math.abs(1/(dir.z||1e-9));
+  var tmX=tdX*((dir.x>0)?(x+1-ox):(ox-x)), tmY=tdY*((dir.y>0)?(y+1-oy):(oy-y)), tmZ=tdZ*((dir.z>0)?(z+1-oz):(oz-z));
+  var nx=0,ny=0,nz=0,t=0,i;
+  for(i=0;i<128;i++){
+    var bt=getB(x,y,z);
+    if(bt!==AIR && bt!==WATER && !(x===Math.floor(ox)&&y===Math.floor(oy)&&z===Math.floor(oz)&&t===0)) return {x:x,y:y,z:z,nx:nx,ny:ny,nz:nz,type:bt};
+    if(tmX<tmY && tmX<tmZ){ x+=stepX; t=tmX; tmX+=tdX; nx=-stepX; ny=0; nz=0; }
+    else if(tmY<tmZ){ y+=stepY; t=tmY; tmY+=tdY; nx=0; ny=-stepY; nz=0; }
+    else { z+=stepZ; t=tmZ; tmZ+=tdZ; nx=0; ny=0; nz=-stepZ; }
+    if(t>maxDist) return null;
+  }
+  return null;
+}
+
+/* ---------- Mining / placing / using ---------- */
+var highlight;
+function makeHighlight(){
+  var geo=new THREE.BoxGeometry(1.002,1.002,1.002);
+  var mat=new THREE.MeshBasicMaterial({ color:0x000000, wireframe:true, transparent:true, opacity:0.6 });
+  highlight=new THREE.Mesh(geo,mat); highlight.visible=false; scene.add(highlight);
+}
+function heldType(){ var s=slots[sel]; return s ? s.type : 0; }
+function mineSpeed(type){
+  var def=BLOCKS[type]; if(!def) return 1;
+  var s=1/def.hard;
+  if(def.stone && heldType()===WOOD_PICK) s*=3.2;   /* like Minecraft: the pick must be in your hand */
+  return s;
+}
+function tryAttackMob(){
+  var eye=new THREE.Vector3(player.pos.x,player.pos.y+EYE,player.pos.z);
+  var dir=new THREE.Vector3(0,0,-1).applyEuler(new THREE.Euler(player.pitch,player.yaw,0,'YXZ'));
+  var best=null, bestD=3.4, i, m, c, d, proj;
+  for(i=0;i<mobs.length;i++){
+    m=mobs[i]; if(m.dead||m.dying) continue;
+    c=new THREE.Vector3(m.pos.x,m.pos.y+0.9,m.pos.z);
+    d=c.clone().sub(eye); proj=d.dot(dir);
+    if(proj<0||proj>bestD) continue;
+    var perp=c.clone().sub(eye.clone().add(dir.clone().multiplyScalar(proj))).length();
+    if(perp<0.85){ best=m; bestD=proj; }
+  }
+  if(best){
+    var dmg = heldType()===WOOD_SWORD ? 5 : 2;   /* the sword must be in your hand, like Minecraft */
+    best.hp-=dmg; best.flash=0.15; best.knock=dir.clone().multiplyScalar(4);
+    sfx(180,0.08,'square',0.06);
+    if(best.hp<=0) killMob(best);
+    return true;
+  }
+  return false;
+}
+function updateMining(dt){
+  var hit=raycastVoxel(6);
+  if(hit){ highlight.visible=true; highlight.position.set(hit.x+0.5,hit.y+0.5,hit.z+0.5); }
+  else highlight.visible=false;
+  if(!mineBtnHeld || !hit){ mining=null; $('mineWrap').style.display='none'; return; }
+  var k=key(hit.x,hit.y,hit.z);
+  if(!mining || mining.k!==k) mining={k:k,x:hit.x,y:hit.y,z:hit.z,prog:0};
+  var def=BLOCKS[hit.type];
+  if(def.hard===Infinity){ $('mineWrap').style.display='none'; return; }
+  mining.prog += mineSpeed(hit.type)*dt;
+  $('mineWrap').style.display='block';
+  $('mineBar').style.width=Math.min(100,mining.prog*100)+'%';
+  if(Math.random()<dt*6) sfx(120+Math.random()*60,0.04,'square',0.03);
+  if(mining.prog>=1){
+    var drop=def.drop;
+    setB(hit.x,hit.y,hit.z,AIR); rebuildChunksNearBlock(hit.x,hit.z);
+    spawnPoof(hit.x+0.5, hit.y+0.5, hit.z+0.5, 5);
+    /* The block pops out as a dropped item on the ground, like
+       Minecraft — walk over it to pick it up. */
+    if(hit.type===LEAVES && Math.random()<0.16){ spawnDrop(APPLE,1, hit.x+0.5, hit.y+0.7, hit.z+0.5, (Math.random()-0.5)*2, 3.4, (Math.random()-0.5)*2); toast('¡Una manzana cayó de las hojas! 🍎'); }
+    else if(drop){ spawnDrop(drop,1, hit.x+0.5, hit.y+0.7, hit.z+0.5, (Math.random()-0.5)*2, 3.4, (Math.random()-0.5)*2); }
+    if(hit.type===GRASS||hit.type===DIRT) sfx(90,0.1,'triangle',0.07);
+    else if(hit.type===STONE) sfx(70,0.12,'triangle',0.08);
+    else sfx(140,0.08,'triangle',0.06);
+    mining=null; $('mineWrap').style.display='none';
+    updateCounts(); checkObjective();
+  }
+}
+function consumeSelected(n){
+  var s=slots[sel]; if(!s) return;
+  s.count-=n; if(s.count<=0) slots[sel]=null;
+  updateCounts();
+}
+function placeBlock(){
+  var s=slots[sel];
+  if(!s){ return; }
+  var t=s.type;
+  if(!BLOCKS[t]){ useItem(); return; }
+  var hit=raycastVoxel(6); if(!hit) return;
+  var x=hit.x+hit.nx, y=hit.y+hit.ny, z=hit.z+hit.nz;
+  if(y<0||y>=MAXY) return;   /* no world-edge limits anymore: the map is endless */
+  var px=player.pos.x, py=player.pos.y, pz=player.pos.z;
+  if(x+1>px-PW&&x<px+PW&&z+1>pz-PW&&z<pz+PW&&y+1>py&&y<py+PH) return;
+  if(getB(x,y,z)!==AIR && getB(x,y,z)!==WATER) return;
+  setB(x,y,z,t); consumeSelected(1); rebuildChunksNearBlock(x,z);
+  sfx(220,0.05,'square',0.05);
+}
+function useItem(){
+  var s=slots[sel]; if(!s) return;
+  var t=s.type;
+  if(ITEMS[t] && ITEMS[t].food){
+    if(player.hunger>=20){ toast('Ya estás lleno.'); return; }
+    consumeSelected(1); player.hunger=Math.min(20,player.hunger+ITEMS[t].food);
+    sfx(500,0.12,'sine',0.07); setTimeout(function(){ sfx(650,0.1,'sine',0.06); },110);
+    renderMeters(); checkObjective();
+  }
+}
+function dropSelected(){
+  var s=slots[sel]; if(!s || !playing || paused) return;
+  var t=s.type; consumeSelected(1);
+  /* Q throws the item onto the ground in front of you, like Minecraft */
+  var fx=-Math.sin(player.yaw), fz=-Math.cos(player.yaw);
+  spawnDrop(t,1, player.pos.x+fx*0.7, player.pos.y+1.2, player.pos.z+fz*0.7, fx*3.2, 2.2, fz*3.2);
+  sfx(300,0.06,'square',0.04);
+}
+var objectiveStage=0;
+function checkObjective(){
+  var o=$('objective'); if(!o) return;
+  if(objectiveStage===0 && (countItem(LOG)>0)){ objectiveStage=1; o.innerHTML='<b>Objetivo:</b> abre el crafteo (botón o tecla C) y haz <b>Tablas</b> con tu tronco.'; toast('¡Primer tronco! Ahora craftea tablas.'); }
+  else if(objectiveStage===1 && countItem(PLANKS)>0){ objectiveStage=2; o.innerHTML='<b>Objetivo:</b> craftea <b>palos</b> y luego un <b>pico de madera</b>. Pon el pico en la barra y tenlo en la mano para picar piedra más rápido (abre el inventario con E).'; }
+  else if(objectiveStage===2 && countItem(WOOD_PICK)>0){ objectiveStage=3; o.innerHTML='<b>Objetivo:</b> pica piedra y construye un refugio con puerta de aire antes de la noche. Come para no pasar hambre.'; toast('¡Pico conseguido! A construir el refugio.'); }
+  else if(objectiveStage===3 && isNight()){ objectiveStage=4; o.innerHTML='<b>Objetivo:</b> sobrevive la noche. Los zombis te buscan: pégales con clic izquierdo o escóndete en tu refugio.'; }
+  else if(objectiveStage===4 && !isNight()){ objectiveStage=5; o.innerHTML='<b>¡Sobreviviste la noche!</b> Sigue explorando, construye más grande y aguanta todos los días que puedas.'; }
+}
+
+/* ---------- Mobs ---------- */
+var mobMats = {
+  /* Zombie palette: sickly green skin, torn teal shirt, dark trousers —
+     now mottled pixel skins (mobMat) instead of flat plastic colour */
+  zombieSkin:mobMat('#63a047','#55853c','#74b456',101,'#4c7d36',4),
+  zombieSkinDark:mobMat('#4c7d36','#40682d','#5c8f42',102),
+  zombieShirt:mobMat('#1f6f6b','#1a5c59','#2a807b',103,'#14403f',2),
+  zombieShirtDark:mobMat('#185450','#123f3d','#20635e',104),
+  zombiePants:mobMat('#33365e','#2a2c4c','#40436e',105),
+  zombieShoe:new THREE.MeshLambertMaterial({color:0x4a3421}),
+  zombieHair:mobMat('#2b2118','#201912','#38291d',106),
+  zombieEye:new THREE.MeshBasicMaterial({color:0xff2a1e}),
+  zombieMouth:new THREE.MeshLambertMaterial({color:0x24351c}),
+  /* Pig palette: warm pink body, deeper pink snout/ears, dark hooves */
+  pigBody:mobMat('#f0a3b8','#e58ea6','#f7bccb',201,'#e58ea6',2),
+  pigBelly:mobMat('#f6bcc9','#edb0bf','#fad3dd',202),
+  pigHead:mobMat('#f3aebf','#e79ab0','#f8c3d1',203),
+  pigSnout:new THREE.MeshLambertMaterial({color:0xdd6f8f}),
+  pigEar:mobMat('#e2859c','#d1718b','#eba3b5',204),
+  pigLeg:mobMat('#e79aaf','#db84a0','#f0aabd',205),
+  pigHoof:new THREE.MeshLambertMaterial({color:0x6e4a3a}),
+  pigEye:new THREE.MeshBasicMaterial({color:0x1c1214}),
+  pigNostril:new THREE.MeshLambertMaterial({color:0x9c3d5c})
+};
+function mobPart(w,h,d,mat,x,y,z){
+  var m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);
+  m.position.set(x,y,z); return m;
+}
+/* Leg/arm whose pivot sits at the hip/shoulder, so rotation.x swings it. */
+function mobLimb(w,h,d,mat,x,y,z,alongZ){
+  var geo=new THREE.BoxGeometry(w,h,d);
+  if(alongZ) geo.translate(0,0,d/2); else geo.translate(0,-h/2,0);
+  var m=new THREE.Mesh(geo,mat); m.position.set(x,y,z); return m;
+}
+function makeMobMesh(kind){
+  var g=new THREE.Group();
+  var legs=[], arms=[];
+  if(kind==='zombie'){
+    /* Legs: trousers + shoes, pivoting at the hip (y 0.78) */
+    [-0.15,0.15].forEach(function(lx){
+      var leg=mobLimb(0.24,0.72,0.26,mobMats.zombiePants,lx,0.78,0,false);
+      var shoe=mobPart(0.25,0.11,0.36,mobMats.zombieShoe,0,-0.70,0.05); leg.add(shoe);
+      legs.push(leg); g.add(leg);
+    });
+    /* Torso: torn teal shirt with a darker torn hem */
+    var torso=mobPart(0.62,0.70,0.34,mobMats.zombieShirt,0,1.13,0); g.add(torso);
+    var hem=mobPart(0.63,0.14,0.35,mobMats.zombieShirtDark,0,0.83,0); g.add(hem);
+    /* Arms stretched straight out in front, classic zombie pose */
+    [-0.40,0.40].forEach(function(ax){
+      var arm=mobLimb(0.20,0.20,0.66,mobMats.zombieSkin,ax,1.34,0.14,true);
+      var sleeve=mobPart(0.22,0.22,0.20,mobMats.zombieShirtDark,0,0,0.10); arm.add(sleeve);
+      arms.push(arm); g.add(arm);
+    });
+    /* Head: green skin, glowing red eyes, open dark mouth, dark hair cap */
+    var head=mobPart(0.50,0.50,0.50,mobMats.zombieSkin,0,1.73,0); g.add(head);
+    var hair=mobPart(0.52,0.12,0.52,mobMats.zombieHair,0,1.99,0); g.add(hair);
+    [-0.11,0.11].forEach(function(ex){ g.add(mobPart(0.08,0.08,0.03,mobMats.zombieEye,ex,1.78,0.26)); });
+    g.add(mobPart(0.18,0.06,0.03,mobMats.zombieMouth,0,1.58,0.26));
+    g.userData.body=torso; g.userData.head=head;
+  } else {
+    /* Pig: proper four-legged animal, body horizontal along Z */
+    var body=mobPart(0.64,0.54,0.98,mobMats.pigBody,0,0.66,0); g.add(body);
+    var belly=mobPart(0.58,0.10,0.86,mobMats.pigBelly,0,0.42,0); g.add(belly);
+    /* Four short legs with dark hooves, pivoting at the top */
+    [[-0.20,0.34],[0.20,0.34],[-0.20,-0.34],[0.20,-0.34]].forEach(function(p){
+      var leg=mobLimb(0.17,0.40,0.17,mobMats.pigLeg,p[0],0.42,p[1],false);
+      var hoof=mobPart(0.18,0.09,0.18,mobMats.pigHoof,0,-0.37,0); leg.add(hoof);
+      legs.push(leg); g.add(leg);
+    });
+    /* Head at the front with a real protruding snout and nostrils */
+    var head=mobPart(0.50,0.48,0.44,mobMats.pigHead,0,0.70,0.66); g.add(head);
+    var snout=mobPart(0.26,0.18,0.12,mobMats.pigSnout,0,0.63,0.92); g.add(snout);
+    [-0.06,0.06].forEach(function(nx){ g.add(mobPart(0.045,0.07,0.03,mobMats.pigNostril,nx,0.63,0.99)); });
+    /* Eyes on the front of the head, either side of the snout */
+    [-0.17,0.17].forEach(function(ex){ g.add(mobPart(0.06,0.08,0.03,mobMats.pigEye,ex,0.80,0.89)); });
+    /* Pointy ears on top of the head */
+    [-0.16,0.16].forEach(function(ex){
+      var ear=mobPart(0.15,0.18,0.05,mobMats.pigEar,ex,1.00,0.60);
+      ear.rotation.x=-0.25; g.add(ear);
+    });
+    /* Little tail sticking up at the back */
+    var tail=mobPart(0.08,0.24,0.08,mobMats.pigEar,0,0.86,-0.52); tail.rotation.x=0.5; g.add(tail);
+    g.userData.body=body; g.userData.head=head;
+  }
+  g.userData.legs=legs; g.userData.arms=arms;
+  return g;
+}
+function surfaceY(x,z){
+  for(var y=MAXY-1;y>0;y--){ var t=getB(x,y,z); if(t!==AIR&&t!==WATER) return y+1; }
+  return WATER_Y+1;
+}
+function spawnMob(kind){
+  /* In an endless world mobs spawn in a ring around the player, on
+     terrain that is generated on the spot if it isn't already. */
+  var tries=0, x, z;
+  do {
+    x=Math.floor(player.pos.x)+(Math.floor(Math.random()*41)-20);
+    z=Math.floor(player.pos.z)+(Math.floor(Math.random()*41)-20);
+    tries++;
+  }
+  while(tries<12 && Math.hypot(x-player.pos.x,z-player.pos.z)<9);
+  genChunk(chunkOf(x),chunkOf(z));
+  var y=surfaceY(x,z);
+  var mesh=makeMobMesh(kind); scene.add(mesh);
+  mobs.push({ kind:kind, mesh:mesh, pos:{x:x+0.5,y:y,z:z+0.5}, hp:kind==='zombie'?12:8, dead:false, dying:false, deathT:0, tipDir:1, atkT:0, flash:0, knock:null, wander:Math.random()*7, wy:0, animOff:Math.random()*10 });
+}
+/* Death is an animation now, not a vanishing act: killMob only STARTS
+   it (red flash, poof of particles, loot pops out as dropped items).
+   updateMobs plays it out — the mob tips over onto its side, sinks,
+   and only then is its mesh removed. */
+function killMob(m){
+  if(m.dying) return;
+  m.dying=true; m.deathT=0; m.tipDir=Math.random()<0.5?-1:1; m.knock=null;
+  m.mesh.traverse(function(o){ if(o.isMesh&&o.material.emissive) o.material.emissive.setHex(0x8f1414); });
+  m._flashOn=true;
+  spawnPoof(m.pos.x, m.pos.y+0.8, m.pos.z, 10);
+  if(m.kind==='pig'){
+    spawnDrop(MEAT, Math.random()<0.35?2:1, m.pos.x, m.pos.y+0.6, m.pos.z, (Math.random()-0.5)*2, 3.2, (Math.random()-0.5)*2);
+    toast('El cerdo soltó carne 🍖'); sfx(300,0.15,'sine',0.06);
+  }
+  else { toast('¡Zombi derrotado!'); sfx(120,0.2,'sawtooth',0.05); }
+}
+function clearMobs(){ for(var i=0;i<mobs.length;i++) scene.remove(mobs[i].mesh); mobs=[]; }
+
+/* ---------- Dropped items & particles ----------
+   Like Minecraft, mined blocks and mob loot no longer teleport into
+   the inventory: they pop out as little cubes that fall, rest on the
+   ground, bob and spin, float on water, drift toward you when you get
+   close, and are picked up by walking over them. Q throws the held
+   item onto the ground the same way. */
+var drops=[], particles=[];
+var dropGeo=new THREE.BoxGeometry(0.34,0.34,0.34);
+var dropItemGeo=new THREE.PlaneGeometry(0.46,0.46);
+var dropItemMats={};
+var partGeo=new THREE.BoxGeometry(0.13,0.13,0.13);
+var partMats=[new THREE.MeshLambertMaterial({color:0xffffff}),new THREE.MeshLambertMaterial({color:0xcfcfcf}),new THREE.MeshLambertMaterial({color:0x9a9a9a})];
+function dropMaterial(t){
+  if(BLOCKS[t]) return materials[t];
+  if(!dropItemMats[t]){
+    var c=document.createElement('canvas'); c.width=c.height=16;
+    drawItemIcon(c.getContext('2d'), t);
+    var tex=new THREE.CanvasTexture(c); tex.magFilter=THREE.NearestFilter; tex.minFilter=THREE.NearestFilter;
+    /* The icon canvas is mostly transparent (only the apple/meat/etc.
+       drawing is painted). Without transparent + alphaTest the box
+       rendered that transparency as solid black — a black box with
+       the drawing inside. Now the material honours the alpha so only
+       the drawing itself is visible. */
+    dropItemMats[t]=new THREE.MeshLambertMaterial({ map:tex, transparent:true, alphaTest:0.1, side:THREE.DoubleSide });
+  }
+  return dropItemMats[t];
+}
+function spawnDrop(t,n,x,y,z,vx,vy,vz){
+  var i, d;
+  /* Merge into a nearby drop of the same item, like Minecraft */
+  for(i=0;i<drops.length;i++){ d=drops[i];
+    if(d.type===t && d.count<stackMax(t) && Math.abs(d.pos.x-x)<1.1 && Math.abs(d.pos.y-y)<1.6 && Math.abs(d.pos.z-z)<1.1){
+      var add=Math.min(stackMax(t)-d.count, n); d.count+=add; n-=add; if(n<=0) return;
+    }
+  }
+  if(drops.length>=140){ var old=drops.shift(); scene.remove(old.mesh); }
+  var mesh;
+  if(BLOCKS[t]){
+    /* Blocks drop as little cubes, like Minecraft — atlas blocks
+       (grass, log) need the atlas-UV cube so their faces line up */
+    if(!dropAtlasGeo) dropAtlasGeo = atlasBoxGeo(0.34);
+    mesh=new THREE.Mesh(BLOCKS[t].atlas ? dropAtlasGeo : dropGeo, dropMaterial(t));
+  } else {
+    /* Food / sticks / tools are flat 2D drawings in Minecraft, not
+       cubes: two crossed transparent planes so the drawing is
+       visible from any angle while it spins, with no box around it. */
+    mesh=new THREE.Group();
+    var mat=dropMaterial(t);
+    var p1=new THREE.Mesh(dropItemGeo, mat); mesh.add(p1);
+    var p2=new THREE.Mesh(dropItemGeo, mat); p2.rotation.y=Math.PI/2; mesh.add(p2);
+  }
+  mesh.position.set(x,y,z); scene.add(mesh);
+  drops.push({ type:t, count:n, mesh:mesh, pos:{x:x,y:y,z:z}, vel:{x:vx||0,y:vy||0,z:vz||0}, t:0, rest:false, seed:Math.random()*10 });
+}
+function dropSupportY(x,y,z){
+  var bx=Math.floor(x), bz=Math.floor(z), yy;
+  for(yy=Math.min(MAXY-1,Math.floor(y)+1); yy>=0; yy--){ if(isSolid(bx,yy,bz)) return yy+1; }
+  return 0;
+}
+function updateDrops(dt){
+  for(var i=drops.length-1;i>=0;i--){
+    var d=drops[i]; d.t+=dt;
+    if(d.t>300){ scene.remove(d.mesh); drops.splice(i,1); continue; }   /* despawn after 5 minutes */
+    var dx=player.pos.x-d.pos.x, dy=(player.pos.y+0.8)-d.pos.y, dz=player.pos.z-d.pos.z;
+    var dist=Math.sqrt(dx*dx+dy*dy+dz*dz);
+    if(d.t>0.4 && dist<0.85 && !player.dead){
+      var left=addItem(d.type, d.count);
+      if(left<=0){ scene.remove(d.mesh); drops.splice(i,1); sfx(760,0.07,'sine',0.06); updateCounts(); checkObjective(); continue; }
+      d.count=left; toast('¡Inventario lleno!');
+    }
+    var inWater = getB(Math.floor(d.pos.x), Math.floor(d.pos.y), Math.floor(d.pos.z))===WATER;
+    if(d.t>0.4 && dist<2.3 && dist>0.01 && !player.dead){
+      /* Magnet: drift toward the player, like Minecraft */
+      var sp=7;
+      d.pos.x += dx/dist*sp*dt; d.pos.z += dz/dist*sp*dt; d.pos.y += dy/dist*sp*dt;
+      d.rest=false;
+    } else if(inWater){
+      d.vel.y += (1.6-d.vel.y)*Math.min(1,dt*4);
+      d.vel.x*=Math.max(0,1-dt*3); d.vel.z*=Math.max(0,1-dt*3);
+      d.pos.x+=d.vel.x*dt; d.pos.z+=d.vel.z*dt; d.pos.y+=d.vel.y*dt;
+      var surf=WATER_Y+0.92;
+      var supW=dropSupportY(d.pos.x,d.pos.y,d.pos.z)+0.18;
+      if(d.pos.y>surf){ d.pos.y=surf; d.vel.y=0; d.rest=true; }
+      else if(d.pos.y<supW){ d.pos.y=supW; d.vel.y=0; d.rest=true; }
+      else d.rest=false;
+    } else if(!d.rest){
+      d.vel.y-=24*dt; if(d.vel.y<-30) d.vel.y=-30;
+      d.pos.x+=d.vel.x*dt; d.pos.z+=d.vel.z*dt; d.pos.y+=d.vel.y*dt;
+      var sup=dropSupportY(d.pos.x,d.pos.y,d.pos.z)+0.18;
+      if(d.pos.y<=sup){ d.pos.y=sup; d.vel.y=0; d.vel.x=0; d.vel.z=0; d.rest=true; }
+    } else {
+      /* Resting: fall again if the block underneath is mined away */
+      var sup2=dropSupportY(d.pos.x,d.pos.y,d.pos.z)+0.18;
+      if(d.pos.y>sup2+0.02) d.rest=false;
+    }
+    d.mesh.position.set(d.pos.x, d.pos.y + (d.rest? Math.sin(d.t*3+d.seed)*0.05 : 0), d.pos.z);
+    d.mesh.rotation.y += dt*2.4;
+  }
+}
+function clearDrops(){ for(var i=0;i<drops.length;i++) scene.remove(drops[i].mesh); drops=[]; }
+function spawnPoof(x,y,z,n){
+  for(var i=0;i<n;i++){
+    if(particles.length>=70) break;
+    var m=new THREE.Mesh(partGeo, partMats[i%partMats.length]);
+    m.position.set(x,y,z); scene.add(m);
+    particles.push({ mesh:m, vel:{x:(Math.random()-0.5)*2.6, y:Math.random()*2.6+0.6, z:(Math.random()-0.5)*2.6}, life:0.55 });
+  }
+}
+function updateParticles(dt){
+  for(var i=particles.length-1;i>=0;i--){
+    var p=particles[i]; p.life-=dt;
+    if(p.life<=0){ scene.remove(p.mesh); particles.splice(i,1); continue; }
+    p.vel.y-=11*dt;
+    p.mesh.position.x+=p.vel.x*dt; p.mesh.position.y+=p.vel.y*dt; p.mesh.position.z+=p.vel.z*dt;
+    var s=Math.max(0.15, p.life/0.55);
+    p.mesh.scale.set(s,s,s);
+    p.mesh.rotation.x+=dt*3; p.mesh.rotation.y+=dt*2;
+  }
+}
+function clearParticles(){ for(var i=0;i<particles.length;i++) scene.remove(particles[i].mesh); particles=[]; }
+function damagePlayer(dmg){
+  if(player.dead) return;
+  player.hp-=dmg;
+  $('dmgFlash').style.opacity='1';
+  setTimeout(function(){ $('dmgFlash').style.opacity='0'; },140);
+  sfx(90,0.15,'sawtooth',0.07);
+  renderMeters();
+  if(player.hp<=0) die();
+}
+function updateMobs(dt){
+  var night=isNight(), i, m;
+  var zCount=0, pCount=0;
+  for(i=0;i<mobs.length;i++){ if(mobs[i].kind==='zombie') zCount++; else pCount++; }
+  if(night && zCount<6 && Math.random()<dt*0.25) spawnMob('zombie');
+  if(!night && pCount<3 && Math.random()<dt*0.06) spawnMob('pig');
+  for(i=mobs.length-1;i>=0;i--){
+    m=mobs[i];
+    if(m.dead){ mobs.splice(i,1); continue; }
+    /* Death animation: flash red, tip over onto its side, hold a
+       beat, then sink away and remove the mesh. No moving, no
+       attacking while it plays. */
+    if(m.dying){
+      m.deathT+=dt;
+      var dk=Math.min(1, m.deathT/0.45);
+      m.mesh.rotation.z = -dk*(Math.PI/2)*m.tipDir;
+      var sink = m.deathT>0.5 ? (m.deathT-0.5)*1.7 : 0;
+      m.mesh.position.set(m.pos.x, m.pos.y-sink, m.pos.z);
+      if(m.deathT>=0.85){
+        m.mesh.traverse(function(o){ if(o.isMesh&&o.material.emissive) o.material.emissive.setHex(0x000000); });
+        scene.remove(m.mesh); mobs.splice(i,1);
+      }
+      continue;
+    }
+    var dx=player.pos.x-m.pos.x, dz=player.pos.z-m.pos.z;
+    var dist=Math.hypot(dx,dz);
+    if(dist>64){ scene.remove(m.mesh); mobs.splice(i,1); continue; }  /* left behind in the endless world: despawn */
+    var speed=0, mx=0, mz=0;
+    if(m.kind==='zombie'){
+      if(!night){ m.hp-=dt*3; m.flash=0.1; if(m.hp<=0){ killMob(m); continue; } }
+      else if(dist<22 && dist>0.01){ speed=2.1; mx=dx/dist; mz=dz/dist; }
+    } else {
+      m.wander-=dt;
+      if(m.wander<=0){ m.wander=2+Math.random()*3; m.wx=(Math.random()-0.5); m.wz=(Math.random()-0.5); }
+      speed=0.7; mx=m.wx||0; mz=m.wz||0;
+    }
+    if(m.knock){ mx+=m.knock.x*dt*3; mz+=m.knock.z*dt*3; m.knock.multiplyScalar(Math.max(0,1-dt*8)); if(m.knock.length()<0.2) m.knock=null; }
+    var nx=m.pos.x+mx*speed*dt, nz=m.pos.z+mz*speed*dt;
+    var gy=surfaceY(Math.floor(nx),Math.floor(nz));
+    if(Math.abs(gy-m.pos.y)<=1.6){ m.pos.x=nx; m.pos.z=nz; m.pos.y+=(gy-m.pos.y)*Math.min(1,dt*10); }
+    m.mesh.position.set(m.pos.x,m.pos.y,m.pos.z);
+    if(speed>0||m.kind==='zombie') m.mesh.rotation.y=Math.atan2(mx,mz);
+    /* Walk cycle: swing the legs (diagonal pairs for the pig), bob the
+       zombie's outstretched arms. Standing mobs settle back to rest. */
+    var ud=m.mesh.userData, wt=performance.now()*0.011+m.animOff*7;
+    var swing=(speed>0.05)?Math.sin(wt)*(m.kind==='zombie'?0.55:0.45):0;
+    if(ud.legs) for(var li=0;li<ud.legs.length;li++){
+      var pair=(m.kind==='pig') ? ((li===0||li===3)?1:-1) : (li===0?1:-1);
+      ud.legs[li].rotation.x += ((swing*pair)-ud.legs[li].rotation.x)*Math.min(1,dt*14);
+    }
+    if(ud.arms) for(var ai=0;ai<ud.arms.length;ai++){
+      ud.arms[ai].rotation.x = (speed>0.05)? Math.sin(wt+ai*0.6)*0.09 : Math.sin(performance.now()*0.002+m.animOff)*0.04;
+    }
+    if(m.kind==='zombie') m.mesh.position.y += Math.abs(Math.sin(wt*0.5))*0.03;
+    /* Only touch the mesh tree when the damage flash CHANGES state —
+       traversing every mob's meshes every frame was wasted work. */
+    if(m.flash>0){ m.flash-=dt; if(!m._flashOn){ m._flashOn=true; m.mesh.traverse(function(o){ if(o.isMesh&&o.material.emissive) o.material.emissive.setHex(0x771111); }); } }
+    else if(m._flashOn){ m._flashOn=false; m.mesh.traverse(function(o){ if(o.isMesh&&o.material.emissive) o.material.emissive.setHex(0x000000); }); }
+    if(m.kind==='zombie' && dist<1.4){
+      m.atkT-=dt;
+      if(m.atkT<=0){ m.atkT=1.0; damagePlayer(2); }
+    }
+  }
+}
+function die(){
+  player.dead=true; playing=false;
+  document.exitPointerLock && document.exitPointerLock();
+  $('deathInfo').textContent='Sobreviviste '+daysSurvived+' día(s) completos. Tu mundo y tu inventario se conservan: reapareces en el punto inicial con la salud y el hambre al máximo.';
+  $('deathScreen').classList.remove('hidden');
+  renderMeters();
+}
+</script>
+
+<script>
+/* ---------- Crafting ---------- */
+var RECIPES=[
+  { id:'planks', name:'Tablas ×4', desc:'1 Tronco → 4 Tablas', can:function(){return countItem(LOG)>=1;}, do:function(){ removeItemCount(LOG,1); addItem(PLANKS,4); } },
+  { id:'stick', name:'Palos ×4', desc:'2 Tablas → 4 Palos', can:function(){return countItem(PLANKS)>=2;}, do:function(){ removeItemCount(PLANKS,2); addItem(STICK,4); } },
+  { id:'pick', name:'Pico de madera', desc:'3 Tablas + 2 Palos · tenlo en la mano para picar piedra 3× más rápido', can:function(){return countItem(PLANKS)>=3&&countItem(STICK)>=2;}, do:function(){ removeItemCount(PLANKS,3); removeItemCount(STICK,2); addItem(WOOD_PICK,1); } },
+  { id:'sword', name:'Espada de madera', desc:'2 Tablas + 1 Palo · tenla en la mano para hacer más daño a zombis y cerdos', can:function(){return countItem(PLANKS)>=2&&countItem(STICK)>=1;}, do:function(){ removeItemCount(PLANKS,2); removeItemCount(STICK,1); addItem(WOOD_SWORD,1); } }
+];
+function renderCraft(){
+  $('craftInv').innerHTML='Tienes: <b>'+countItem(LOG)+'</b> troncos · <b>'+countItem(PLANKS)+'</b> tablas · <b>'+countItem(STICK)+'</b> palos · <b>'+countItem(STONE)+'</b> piedra · <b>'+countItem(WOOD_PICK)+'</b> pico(s) · <b>'+countItem(WOOD_SWORD)+'</b> espada(s)';
+  var box=$('recipes'); box.innerHTML='';
+  RECIPES.forEach(function(r){
+    var div=document.createElement('div'); div.className='recipe';
+    var left=document.createElement('div');
+    left.innerHTML='<div class="rname"></div><div class="rcost"></div>';
+    left.querySelector('.rname').textContent=r.name;
+    left.querySelector('.rcost').textContent=r.desc;
+    div.appendChild(left);
+    var b=document.createElement('button'); b.textContent='Crear'; b.disabled=!r.can();
+    b.addEventListener('click',function(){ if(r.can()){ r.do(); sfx(600,0.09,'sine',0.06); updateCounts(); renderCraft(); checkObjective(); } });
+    div.appendChild(b);
+    box.appendChild(div);
+  });
+}
+function openCraft(){ craftOpen=true; paused=true; document.exitPointerLock&&document.exitPointerLock(); renderCraft(); $('craftScreen').classList.remove('hidden'); }
+function closeCraft(){ craftOpen=false; $('craftScreen').classList.add('hidden'); if(!player.dead){ paused=false; lockPointer(); } }
+
+/* ---------- Inventory screen (Minecraft interactions) ----------
+   cursorStack is the stack "held" by the mouse, like Minecraft.
+   Left click: pick up / place / merge / swap. Right click: take
+   half, or place one. Shift+click: move between backpack and
+   hotbar. Dragging with a held stack paints: right-drag drops one
+   per slot, left-drag splits evenly across the slots touched. */
+var cursorStack=null, hoverSlot=-1;
+var dragMode=0, dragSlots=[], dragButton=-1, dragPlaced=0;   /* dragMode: 1=left(even split) 2=right(one each) */
+/* Repaints ONE inventory slot element in place. Used during drag-
+   painting: rebuilding the whole grid there would replace the node
+   under the mouse, re-fire mouseenter, and drain the held stack. */
+function refreshSlotEl(b, idx){
+  var s=slots[idx];
+  b.innerHTML='';
+  var sw=document.createElement('canvas'); sw.width=sw.height=16; sw.className='swatch';
+  if(s) drawItemIcon(sw.getContext('2d'), s.type);
+  b.appendChild(sw);
+  if(s && s.count>1){ var c=document.createElement('span'); c.className='cnt'; c.textContent=s.count; b.appendChild(c); }
+}
+function renderCursor(){
+  var el=$('cursorItem');
+  if(!cursorStack){ el.style.display='none'; return; }
+  el.style.display='flex';
+  drawItemIcon(el.querySelector('canvas').getContext('2d'), cursorStack.type);
+  el.querySelector('.cnt').textContent = cursorStack.count>1 ? cursorStack.count : '';
+}
+document.addEventListener('mousemove',function(e){
+  var el=$('cursorItem');
+  el.style.left=e.clientX+'px'; el.style.top=e.clientY+'px';
+});
+function makeInvSlot(idx){
+  var s=slots[idx];
+  var b=document.createElement('button'); b.className='invSlot'; b.type='button';
+  b.setAttribute('aria-label', s?itemName(s.type):'Casilla vacía');
+  var sw=document.createElement('canvas'); sw.width=sw.height=16; sw.className='swatch';
+  if(s) drawItemIcon(sw.getContext('2d'), s.type);
+  b.appendChild(sw);
+  if(s && s.count>1){ var c=document.createElement('span'); c.className='cnt'; c.textContent=s.count; b.appendChild(c); }
+  b.addEventListener('mouseenter',function(){
+    hoverSlot=idx;
+    $('invTip').textContent = slots[idx] ? itemName(slots[idx].type)+(slots[idx].count>1?' × '+slots[idx].count:'') : (cursorStack?'Suelta aquí con un clic':'Casilla vacía');
+    /* Drag-painting while a stack is held: place one per slot entered */
+    if(dragMode===2 && cursorStack && dragButton===2){
+      var t=slots[idx], placed=false;
+      if(!t){ slots[idx]={type:cursorStack.type,count:1}; cursorStack.count--; placed=true; }
+      else if(t.type===cursorStack.type && t.count<stackMax(t.type)){ t.count++; cursorStack.count--; placed=true; }
+      if(placed){ dragPlaced++; refreshSlotEl(b, idx); if(idx<9) renderHotbar(); }
+      if(cursorStack && cursorStack.count<=0) cursorStack=null;
+      renderCursor();
+    } else if(dragMode===1 && cursorStack && dragButton===0){
+      if(dragSlots.indexOf(idx)<0) dragSlots.push(idx);
+    }
+  });
+  b.addEventListener('mouseleave',function(){ if(hoverSlot===idx) hoverSlot=-1; });
+  b.addEventListener('mousedown',function(e){
+    e.preventDefault();
+    if(e.shiftKey){ shiftTransfer(idx); afterInvChange(); return; }
+    if(cursorStack){ dragMode=(e.button===2)?2:1; dragButton=e.button; dragSlots=[idx]; dragPlaced=0; }
+  });
+  b.addEventListener('mouseup',function(e){
+    if(dragMode===1 && dragButton===0 && cursorStack && dragSlots.length>1){
+      distributeDrag(); dragMode=0; dragButton=-1; dragSlots=[]; afterInvChange(); return;
+    }
+    if(dragMode===2 && dragPlaced>0){   /* right-drag already placed one per slot entered */
+      dragMode=0; dragButton=-1; dragSlots=[]; dragPlaced=0; afterInvChange(); return;
+    }
+    dragMode=0; dragButton=-1; dragSlots=[]; dragPlaced=0;
+    handleSlotClick(idx, e.button===2?1:0);
+  });
+  b.addEventListener('click',function(e){ e.preventDefault(); });
+  b.addEventListener('contextmenu',function(e){ e.preventDefault(); });
+  return b;
+}
+function renderInvGrid(){
+  var main=$('invMain'), hot=$('invHot');
+  main.innerHTML=''; hot.innerHTML='';
+  for(var i=9;i<SLOTS_N;i++) main.appendChild(makeInvSlot(i));
+  for(var j=0;j<9;j++) hot.appendChild(makeInvSlot(j));
+}
+function afterInvChange(){ renderInvGrid(); renderCursor(); renderHotbar(); }
+function distributeDrag(){
+  /* Left-drag: split the held stack evenly over the slots touched
+     (only empty slots or stacks of the same item), like Minecraft. */
+  var targets=[];
+  for(var i=0;i<dragSlots.length;i++){
+    var s=slots[dragSlots[i]];
+    if(!s || (s.type===cursorStack.type && s.count<stackMax(s.type))) targets.push(dragSlots[i]);
+  }
+  if(!targets.length) return;
+  var each=Math.floor(cursorStack.count/targets.length);
+  if(each<=0) return;
+  for(var j=0;j<targets.length;j++){
+    var idx=targets[j], s2=slots[idx];
+    var room=s2 ? stackMax(s2.type)-s2.count : stackMax(cursorStack.type);
+    var put=Math.min(each, room, cursorStack.count);
+    if(put<=0) continue;
+    if(s2) s2.count+=put; else slots[idx]={type:cursorStack.type,count:put};
+    cursorStack.count-=put;
+  }
+  if(cursorStack.count<=0) cursorStack=null;
+}
+function handleSlotClick(idx, button){
+  var s=slots[idx];
+  if(button===0){                                   /* left click */
+    if(!cursorStack && s){ cursorStack=s; slots[idx]=null; }
+    else if(cursorStack && !s){ slots[idx]=cursorStack; cursorStack=null; }
+    else if(cursorStack && s){
+      if(s.type===cursorStack.type && s.count<stackMax(s.type)){
+        var move=Math.min(stackMax(s.type)-s.count, cursorStack.count);
+        s.count+=move; cursorStack.count-=move;
+        if(cursorStack.count<=0) cursorStack=null;
+      } else { var tmp=slots[idx]; slots[idx]=cursorStack; cursorStack=tmp; }
+    }
+  } else {                                          /* right click */
+    if(!cursorStack && s){
+      var take=Math.ceil(s.count/2);
+      cursorStack={type:s.type,count:take};
+      s.count-=take; if(s.count<=0) slots[idx]=null;
+    }
+    else if(cursorStack && !s){ slots[idx]={type:cursorStack.type,count:1}; cursorStack.count--; if(cursorStack.count<=0) cursorStack=null; }
+    else if(cursorStack && s && s.type===cursorStack.type && s.count<stackMax(s.type)){ s.count++; cursorStack.count--; if(cursorStack.count<=0) cursorStack=null; }
+  }
+  afterInvChange();
+}
+function shiftTransfer(idx){
+  var s=slots[idx]; if(!s) return;
+  var from = idx<9 ? 9 : 0, to = idx<9 ? SLOTS_N : 9, i, t;
+  for(i=from;i<to && s.count>0;i++){ t=slots[i]; if(t && t.type===s.type && t.count<stackMax(t.type)){ var mv=Math.min(stackMax(t.type)-t.count, s.count); t.count+=mv; s.count-=mv; } }
+  for(i=from;i<to && s.count>0;i++){ if(!slots[i]){ var put=Math.min(stackMax(s.type), s.count); slots[i]={type:s.type,count:put}; s.count-=put; } }
+  if(s.count<=0) slots[idx]=null;
+}
+function invNumberKey(n){
+  if(hoverSlot<0 || hoverSlot===n) return;
+  var tmp=slots[hoverSlot]; slots[hoverSlot]=slots[n]; slots[n]=tmp;
+  afterInvChange();
+}
+function invDropHover(){
+  var s=slots[hoverSlot]; if(!s) return;
+  s.count--; if(s.count<=0) slots[hoverSlot]=null;
+  afterInvChange();
+}
+function returnCursor(){
+  if(!cursorStack) return;
+  var left=addItem(cursorStack.type, cursorStack.count);
+  cursorStack = left>0 ? {type:cursorStack.type,count:left} : null;
+  renderCursor();
+}
+function openInventory(){
+  if(!playing || player.dead) return;
+  invOpen=true; paused=true;
+  document.exitPointerLock&&document.exitPointerLock();
+  renderInvGrid(); renderCursor();
+  $('invScreen').classList.remove('hidden');
+  updateLockHint();
+}
+function closeInventory(){
+  returnCursor();
+  invOpen=false; hoverSlot=-1;
+  $('invScreen').classList.add('hidden');
+  if(!player.dead){ paused=false; lockPointer(); }
+}
+
+/* ---------- Input ---------- */
+var isTouch=false;
+window.addEventListener('touchstart',function(){ if(!isTouch){ isTouch=true; document.body.classList.add('touch'); } },{passive:true});
+/* Camera look on PC has two modes:
+   1) Pointer Lock (preferred): moving the mouse turns the camera.
+   2) Drag fallback: if the browser / embedding frame refuses Pointer Lock
+      (sandboxed iframes often do), holding the mouse button and dragging
+      on the canvas turns the camera instead, so it always works. */
+var dragLooking=false, dragLastX=0, dragLastY=0;
+var everLocked=false, lockHintTimer=null;
+function isLocked(){ return document.pointerLockElement===renderer.domElement; }
+function updateLockHint(){
+  var show = !isTouch && playing && !paused && !craftOpen && !invOpen && !player.dead && !isLocked();
+  $('lockHint').style.display = show ? 'block' : 'none';
+}
+function lockPointer(){
+  if(isTouch || !renderer || !renderer.domElement) return;
+  var el=renderer.domElement;
+  if(isLocked()) return;
+  try{
+    var p = el.requestPointerLock && el.requestPointerLock();
+    if(p && p.catch) p.catch(function(){ /* lock refused: drag fallback stays available */ updateLockHint(); });
+  }catch(err){ /* lock refused: drag fallback stays available */ }
+  /* If the lock does not engage shortly after asking, show the hint
+     (dragging still turns the camera, so the game stays playable). */
+  clearTimeout(lockHintTimer);
+  lockHintTimer=setTimeout(updateLockHint, 350);
+}
+document.addEventListener('pointerlockerror',function(){ updateLockHint(); });
+document.addEventListener('pointerlockchange',function(){
+  if(isLocked()){ everLocked=true; dragLooking=false; $('lockHint').style.display='none'; return; }
+  updateLockHint();
+  /* Only auto-pause when a lock we actually had is released (Esc).
+     If the lock was never granted, do NOT pop the pause screen:
+     the player is in drag-look mode and is still playing. */
+  if(!isTouch && playing && everLocked && !craftOpen && !invOpen && !skinOpen && !player.dead
+     && $('startScreen').classList.contains('hidden') && $('deathScreen').classList.contains('hidden')){
+    paused=true; $('pauseDays').textContent=dayCount; $('pauseScreen').classList.remove('hidden');
+    updateLockHint();
+  }
+});
+document.addEventListener('mousemove',function(e){
+  if(!playing||paused||craftOpen||player.dead) return;
+  if(isLocked()){
+    player.yaw -= e.movementX*0.0023;
+    player.pitch -= e.movementY*0.0023;
+    player.pitch=Math.max(-1.55,Math.min(1.55,player.pitch));
+  } else if(dragLooking){
+    player.yaw -= (e.clientX-dragLastX)*0.005;
+    player.pitch -= (e.clientY-dragLastY)*0.005;
+    player.pitch=Math.max(-1.55,Math.min(1.55,player.pitch));
+    dragLastX=e.clientX; dragLastY=e.clientY;
+  }
+});
+document.addEventListener('mousedown',function(e){
+  if(!playing||paused||craftOpen) return;
+  if(e.target!==renderer.domElement) return;
+  /* Any click on the world (re)tries to capture the mouse, and also
+     starts a drag-look so the camera turns even if capture is refused. */
+  if(!isLocked()) lockPointer();
+  dragLooking=true; dragLastX=e.clientX; dragLastY=e.clientY;
+  if(e.button===0){ if(attackCooldown<=0 && tryAttackMob()){ attackCooldown=0.28; } mineBtnHeld=true; }
+  if(e.button===2){ placeBlock(); }
+});
+document.addEventListener('mouseup',function(e){ if(e.button===0) mineBtnHeld=false; dragLooking=false; });
+window.addEventListener('blur',function(){ dragLooking=false; mineBtnHeld=false; });
+document.addEventListener('contextmenu',function(e){ e.preventDefault(); });
+document.addEventListener('keydown',function(e){
+  keys[e.code]=true;
+  if(e.code==='Space') e.preventDefault();
+  if(e.code==='F5' || e.code==='KeyV'){
+    e.preventDefault();   /* F5 would reload the page: it changes the view instead, like Minecraft */
+    if(playing && !paused && !craftOpen && !invOpen && !skinOpen && !player.dead) cyclePerspective();
+    return;
+  }
+  if(skinOpen){ if(e.code==='Escape') closeSkin(); return; }
+  if(!playing) return;
+  if(e.code>='Digit1'&&e.code<='Digit9'){
+    var n=+e.code.slice(-1)-1;
+    if(invOpen){ invNumberKey(n); } else selectSlot(n);
+  }
+  if(e.code==='KeyE'){ if(craftOpen) closeCraft(); invOpen?closeInventory():openInventory(); }
+  if(e.code==='KeyQ'){
+    if(invOpen){ if(hoverSlot>=0) invDropHover(); }
+    else dropSelected();
+  }
+  if(e.code==='KeyC'){ if(invOpen) closeInventory(); craftOpen?closeCraft():openCraft(); }
+  if(e.code==='KeyF') useItem();
+});
+document.addEventListener('keyup',function(e){ keys[e.code]=false; });
+window.addEventListener('wheel',function(e){
+  if(!playing) return;
+  selectSlot((sel + (e.deltaY>0?1:-1) + 9)%9);
+},{passive:true});
+
+/* Touch look + joystick */
+var joyVec={x:0,y:0}, joyId=null, lookId=null, lookLast={x:0,y:0};
+var joyBase=$('joyBase'), joyKnob=$('joyKnob');
+joyBase.addEventListener('touchstart',function(e){ e.preventDefault(); var t=e.changedTouches[0]; joyId=t.identifier; moveJoy(t); },{passive:false});
+function moveJoy(t){
+  var r=joyBase.getBoundingClientRect(), cx=r.left+r.width/2, cy=r.top+r.height/2;
+  var dx=t.clientX-cx, dy=t.clientY-cy, len=Math.hypot(dx,dy), max=38;
+  if(len>max){ dx*=max/len; dy*=max/len; }
+  joyVec.x=dx/max; joyVec.y=dy/max;
+  joyKnob.style.transform='translate(calc(-50% + '+dx+'px), calc(-50% + '+dy+'px))';
+}
+document.addEventListener('touchstart',function(e){
+  if(!playing||paused) return;
+  for(var i=0;i<e.changedTouches.length;i++){
+    var t=e.changedTouches[i];
+    if(t.clientX>window.innerWidth*0.42 && t.clientY<window.innerHeight*0.62 && lookId===null && t.target===renderer.domElement){
+      lookId=t.identifier; lookLast={x:t.clientX,y:t.clientY};
+    }
+  }
+},{passive:true});
+document.addEventListener('touchmove',function(e){
+  for(var i=0;i<e.changedTouches.length;i++){
+    var t=e.changedTouches[i];
+    if(t.identifier===joyId) moveJoy(t);
+    if(t.identifier===lookId && playing && !paused){
+      player.yaw -= (t.clientX-lookLast.x)*0.005;
+      player.pitch -= (t.clientY-lookLast.y)*0.005;
+      player.pitch=Math.max(-1.55,Math.min(1.55,player.pitch));
+      lookLast={x:t.clientX,y:t.clientY};
+    }
+  }
+},{passive:true});
+document.addEventListener('touchend',function(e){
+  for(var i=0;i<e.changedTouches.length;i++){
+    var t=e.changedTouches[i];
+    if(t.identifier===joyId){ joyId=null; joyVec={x:0,y:0}; joyKnob.style.transform='translate(-50%,-50%)'; }
+    if(t.identifier===lookId) lookId=null;
+  }
+});
+function bindHold(id,down,up){
+  var el=$(id);
+  el.addEventListener('touchstart',function(e){ e.preventDefault(); down(); },{passive:false});
+  el.addEventListener('touchend',function(e){ e.preventDefault(); if(up) up(); },{passive:false});
+  el.addEventListener('mousedown',function(e){ e.preventDefault(); down(); });
+  el.addEventListener('mouseup',function(){ if(up) up(); });
+}
+var touchJump=false;
+bindHold('tMine',function(){ if(playing&&!paused){ if(attackCooldown<=0&&tryAttackMob()) attackCooldown=0.28; mineBtnHeld=true; } },function(){ mineBtnHeld=false; });
+bindHold('tPlace',function(){ if(playing&&!paused) placeBlock(); });
+bindHold('tJump',function(){ touchJump=true; },function(){ touchJump=false; });
+bindHold('tUse',function(){ if(playing&&!paused){ var t=heldType(); if(ITEMS[t] && ITEMS[t].food) useItem(); else placeBlock(); } });
+
+/* ---------- Day / night ---------- */
+/* The clock and the sky share ONE sun path, so they can never disagree
+   again (before, zombies spawned at dayTime 0.52 while the sun was still
+   near its peak — "night" looked like midday):
+     dayTime 0.00 = sunrise · 0.25 = noon · 0.50 = sunset · 0.75 = midnight
+   That matches isNight() (>0.52 / <0.02) and phaseName() (dusk 0.45–0.55). */
+var skyDay=new THREE.Color(0x87ceeb), skyNight=new THREE.Color(0x070b1d), skyDusk=new THREE.Color(0xff7a2f), skyDawn=new THREE.Color(0xf7a56b);
+var tmpColor=new THREE.Color(), tmpColor2=new THREE.Color();
+var sunMesh=null, moonMesh=null, starPts=null, starMat=null;
+var sunColDay=new THREE.Color(0xffffff), sunColLow=new THREE.Color(0xffc98a), moonCol=new THREE.Color(0x93b8ff);
+function buildSkyBodies(){
+  /* Sun and moon: unlit voxel cubes, always visible against the sky */
+  sunMesh=new THREE.Mesh(new THREE.BoxGeometry(4.5,4.5,4.5), new THREE.MeshBasicMaterial({ color:0xffdf5e, fog:false }));
+  moonMesh=new THREE.Mesh(new THREE.BoxGeometry(3.2,3.2,3.2), new THREE.MeshBasicMaterial({ color:0xdfe9ff, fog:false }));
+  scene.add(sunMesh); scene.add(moonMesh);
+  /* Stars: fixed points on a dome around the player, fade in at night */
+  var n=420, pos=new Float32Array(n*3), i, th, ph, r=130;
+  for(i=0;i<n;i++){
+    th=Math.random()*Math.PI*2; ph=Math.acos(Math.random()*0.95);
+    pos[i*3]=Math.sin(ph)*Math.cos(th)*r; pos[i*3+1]=Math.cos(ph)*r+4; pos[i*3+2]=Math.sin(ph)*Math.sin(th)*r;
+  }
+  var geo=new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.BufferAttribute(pos,3));
+  starMat=new THREE.PointsMaterial({ color:0xffffff, size:1.6, sizeAttenuation:false, transparent:true, opacity:0, fog:false, depthWrite:false });
+  starPts=new THREE.Points(geo, starMat);
+  scene.add(starPts);
+}
+function updateSky(){
+  var ang=dayTime*Math.PI*2;            /* 0 at sunrise, PI at sunset */
+  var sunH=Math.sin(ang);               /* +1 noon, -1 midnight */
+  var sunX=Math.cos(ang);
+  var dayF=Math.max(0,Math.min(1,(sunH+0.06)/0.34));   /* 0 all through the night */
+  var duskF=Math.max(0,1-Math.abs(sunH)/0.30);         /* peaks exactly at the horizon */
+  var nightF=1-dayF;
+  /* Sky colour: deep night blue -> day blue, with a strong orange band
+     at sunrise/sunset so dusk actually reads as dusk */
+  tmpColor.copy(skyNight).lerp(skyDay,dayF);
+  if(duskF>0) tmpColor.lerp(dayTime<0.5?skyDawn:skyDusk, duskF*0.62);
+  scene.background=tmpColor;
+  scene.fog.color.copy(tmpColor);
+  scene.fog.near = 20 - nightF*6;
+  scene.fog.far  = 46 - nightF*16;      /* inside the loaded-chunk radius, so
+                                           new chunks fade in through the fog
+                                           instead of popping into view */
+  /* Water shimmers: its opacity breathes slowly instead of sitting flat */
+  if(materials[WATER]) materials[WATER].opacity = 0.57 + Math.sin(performance.now()*0.0016)*0.05 + dayF*0.05;
+  /* Key light: the sun by day, the moon by night (opposite side, cold
+     blue and weak). At night almost no light is left — that's the point. */
+  var moonUp = sunH<0;
+  var elev = Math.max(0.18, Math.abs(sunH));
+  if(moonUp) sunLight.position.set(player.pos.x-sunX*60, elev*60, player.pos.z-18);
+  else sunLight.position.set(player.pos.x+sunX*60, elev*60, player.pos.z+18);
+  sunLight.target.position.set(player.pos.x,player.pos.y,player.pos.z);
+  sunLight.target.updateMatrixWorld();
+  if(moonUp){ sunLight.color.copy(moonCol); sunLight.intensity=0.14; }
+  else {
+    tmpColor2.copy(sunColDay).lerp(sunColLow, duskF);
+    sunLight.color.copy(tmpColor2);
+    sunLight.intensity=0.12+dayF*1.05;
+  }
+  ambLight.intensity=0.035+dayF*0.42;   /* was 0.22 at night: everything stayed bright */
+  ambLight.color.setHex(0xffffff).lerp(new THREE.Color(0x5a6f9e), nightF*0.7);
+  hemiLight.intensity=0.03+dayF*0.5;
+  /* Visible sun / moon / stars, centred on the player */
+  if(sunMesh){
+    sunMesh.position.set(player.pos.x+sunX*95, sunH*95, player.pos.z+30);
+    sunMesh.material.color.setHex(0xffdf5e).lerp(new THREE.Color(0xff7a2f), duskF);
+    moonMesh.position.set(player.pos.x-sunX*95, -sunH*95, player.pos.z-30);
+    starPts.position.set(player.pos.x, player.pos.y, player.pos.z);
+    starMat.opacity = nightF*nightF*0.95;
+    sunMesh.visible = sunH>-0.25; moonMesh.visible = sunH<0.25;
+  }
+  if(cloudGroup){
+    /* The cloud layer follows the player through the endless world and
+       drifts slowly; each cloud wraps around to the other side. */
+    cloudGroup.position.set(player.pos.x, 0, player.pos.z);
+    for(var ci=0;ci<cloudGroup.children.length;ci++){
+      var cm=cloudGroup.children[ci];
+      cm.position.x += 0.006;
+      if(cm.position.x>78) cm.position.x=-78;
+    }
+    if(cloudMat){
+      cloudMat.opacity=0.10+dayF*0.6;
+      cloudMat.color.setHex(0xffffff).lerp(new THREE.Color(0x2a3350), nightF).lerp(new THREE.Color(0xff9a5c), duskF*0.35);
+    }
+  }
+}
+
+/* ---------- Perspective & Minecraft skins ----------
+   cameraMode cycles like Minecraft's F5: 0 first person, 1 third
+   person from behind, 2 third person from the front. The player gets
+   a real Minecraft-model body (head, torso, arms, legs + the overlay
+   layer: hat, jacket, sleeves, trousers) textured straight from a
+   Minecraft Java skin file — the modern 64×64 layout and the classic
+   64×32 one (left arm/leg then mirror the right ones). Any HD skin
+   whose size is a multiple of 64 also works. In first person you see
+   your own skinned arm, like Minecraft. */
+var cameraMode=0, skinOpen=false;
+var CAMERA_MODES=['Primera persona','Tercera persona (detrás)','Tercera persona (de frente)'];
+var skinImg=null, skinScaleF=1, skinNameCurrent='Steve';
+var playerGroup=null, headGroup=null, armRGroup=null, armLGroup=null, legRGroup=null, legLGroup=null;
+var fpGroup=null, heldMesh3=null, heldMeshFP=null, heldShown=-1;
+var walkPhase=0, animMove=0;
+var SKPX=1.8/32;   /* one skin pixel in blocks: the model is exactly 1.8 tall */
+var SKIN_REG={
+  head:{top:[8,0,8,8],bottom:[16,0,8,8],right:[0,8,8,8],front:[8,8,8,8],left:[16,8,8,8],back:[24,8,8,8]},
+  hat:{top:[40,0,8,8],bottom:[48,0,8,8],right:[32,8,8,8],front:[40,8,8,8],left:[48,8,8,8],back:[56,8,8,8]},
+  torso:{top:[20,16,8,4],bottom:[28,16,8,4],right:[16,20,4,12],front:[20,20,8,12],left:[28,20,4,12],back:[32,20,8,12]},
+  jacket:{top:[20,32,8,4],bottom:[28,32,8,4],right:[16,36,4,12],front:[20,36,8,12],left:[28,36,4,12],back:[32,36,8,12]},
+  legR:{top:[4,16,4,4],bottom:[8,16,4,4],right:[0,20,4,12],front:[4,20,4,12],left:[8,20,4,12],back:[12,20,4,12]},
+  legLov:{top:[4,48,4,4],bottom:[8,48,4,4],right:[0,52,4,12],front:[4,52,4,12],left:[8,52,4,12],back:[12,52,4,12]},
+  legL:{top:[20,48,4,4],bottom:[24,48,4,4],right:[16,52,4,12],front:[20,52,4,12],left:[24,52,4,12],back:[28,52,4,12]},
+  legRov:{top:[4,32,4,4],bottom:[8,32,4,4],right:[0,36,4,12],front:[4,36,4,12],left:[8,36,4,12],back:[12,36,4,12]},
+  armR:{top:[44,16,4,4],bottom:[48,16,4,4],right:[40,20,4,12],front:[44,20,4,12],left:[48,20,4,12],back:[52,20,4,12]},
+  armRov:{top:[44,32,4,4],bottom:[48,32,4,4],right:[40,36,4,12],front:[44,36,4,12],left:[48,36,4,12],back:[52,36,4,12]},
+  armL:{top:[36,48,4,4],bottom:[40,48,4,4],right:[32,52,4,12],front:[36,52,4,12],left:[40,52,4,12],back:[44,52,4,12]},
+  armLov:{top:[52,48,4,4],bottom:[56,48,4,4],right:[48,52,4,12],front:[52,52,4,12],left:[56,52,4,12],back:[60,52,4,12]}
+};
+function skinIs64(){ return skinImg && (skinImg.height/skinScaleF)>=64; }
+function skinTex(reg){
+  var s=skinScaleF, c=document.createElement('canvas');
+  c.width=Math.max(1,Math.round(reg[2]*s)); c.height=Math.max(1,Math.round(reg[3]*s));
+  var g=c.getContext('2d'); g.imageSmoothingEnabled=false;
+  g.drawImage(skinImg, reg[0]*s, reg[1]*s, reg[2]*s, reg[3]*s, 0, 0, c.width, c.height);
+  var t=new THREE.CanvasTexture(c); t.magFilter=THREE.NearestFilter; t.minFilter=THREE.NearestFilter;
+  return t;
+}
+/* BoxGeometry material order is [+x,-x,+y,-y,+z,-z]; with the front
+   on +z, +x is the character's LEFT side and -x its RIGHT side. */
+function skinMats(reg, overlay){
+  var order=['left','right','top','bottom','front','back'], out=[];
+  for(var i=0;i<6;i++) out.push(new THREE.MeshLambertMaterial({ map:skinTex(reg[order[i]]), alphaTest:overlay?0.5:0 }));
+  return out;
+}
+function skinBox(w,h,d,reg,overlay){ return new THREE.Mesh(new THREE.BoxGeometry(w,h,d), skinMats(reg,overlay)); }
+function skinLimb(w,h,d,reg,ovReg,grow){
+  var grp=new THREE.Group();
+  var m=skinBox(w,h,d,reg,false); m.position.y=-h/2; grp.add(m);
+  if(ovReg && skinIs64()){ var o=skinBox(w+grow,h+grow*0.5,d+grow,ovReg,true); o.position.y=-h/2; grp.add(o); }
+  return grp;
+}
+function disposeGroup(gr){
+  if(!gr) return;
+  gr.traverse(function(o){ if(o.isMesh){ if(o.geometry) o.geometry.dispose(); if(o.material && !o.userData.sharedMat){ var ms=Array.isArray(o.material)?o.material:[o.material]; for(var i=0;i<ms.length;i++){ if(ms[i].map) ms[i].map.dispose(); ms[i].dispose(); } } } });
+}
+function buildPlayerMesh(){
+  if(playerGroup){ scene.remove(playerGroup); disposeGroup(playerGroup); playerGroup=null; }
+  if(fpGroup){ camera.remove(fpGroup); disposeGroup(fpGroup); fpGroup=null; }
+  heldShown=-1;
+  if(!skinImg) return;
+  var modern=skinIs64();
+  var legLReg=modern?SKIN_REG.legL:SKIN_REG.legR, armLReg=modern?SKIN_REG.armL:SKIN_REG.armR;
+  playerGroup=new THREE.Group();
+  /* Legs (pivot at the hip, y = 12px) */
+  legRGroup=skinLimb(4*SKPX,12*SKPX,4*SKPX,SKIN_REG.legR,modern?SKIN_REG.legRov:null,0.02);
+  legRGroup.position.set(-2*SKPX,12*SKPX,0); playerGroup.add(legRGroup);
+  legLGroup=skinLimb(4*SKPX,12*SKPX,4*SKPX,legLReg,modern?SKIN_REG.legLov:null,0.02);
+  legLGroup.position.set(2*SKPX,12*SKPX,0); playerGroup.add(legLGroup);
+  /* Torso + jacket layer */
+  var torso=skinBox(8*SKPX,12*SKPX,4*SKPX,SKIN_REG.torso,false); torso.position.y=18*SKPX; playerGroup.add(torso);
+  if(modern){ var jk=skinBox(8*SKPX+0.03,12*SKPX+0.02,4*SKPX+0.03,SKIN_REG.jacket,true); jk.position.y=18*SKPX; playerGroup.add(jk); }
+  /* Arms (pivot at the shoulder, y = 24px) */
+  armRGroup=skinLimb(4*SKPX,12*SKPX,4*SKPX,SKIN_REG.armR,modern?SKIN_REG.armRov:null,0.02);
+  armRGroup.position.set(-6*SKPX,24*SKPX,0); playerGroup.add(armRGroup);
+  armLGroup=skinLimb(4*SKPX,12*SKPX,4*SKPX,armLReg,modern?SKIN_REG.armLov:null,0.02);
+  armLGroup.position.set(6*SKPX,24*SKPX,0); playerGroup.add(armLGroup);
+  /* Head + hat layer (pivot at the neck so it follows the pitch) */
+  headGroup=new THREE.Group(); headGroup.position.y=24*SKPX;
+  var head=skinBox(8*SKPX,8*SKPX,8*SKPX,SKIN_REG.head,false); head.position.y=4*SKPX; headGroup.add(head);
+  var hat=skinBox(8*SKPX+0.035,8*SKPX+0.035,8*SKPX+0.035,SKIN_REG.hat,true); hat.position.y=4*SKPX; headGroup.add(hat);
+  playerGroup.add(headGroup);
+  /* Whatever you hold shows in your hand in third person */
+  heldMesh3=new THREE.Mesh(new THREE.BoxGeometry(0.17,0.17,0.17), new THREE.MeshLambertMaterial({color:0xffffff}));
+  heldMesh3.userData.plainGeo=heldMesh3.geometry; heldMesh3.userData.atlasGeo=atlasBoxGeo(0.17);
+  heldMesh3.position.set(0,-12*SKPX-0.02,3*SKPX); heldMesh3.visible=false; armRGroup.add(heldMesh3);
+  playerGroup.visible=false;
+  scene.add(playerGroup);
+  /* First-person arm: your own skinned right arm, bottom-right */
+  fpGroup=new THREE.Group();
+  var fpArm=skinBox(4*SKPX,12*SKPX,4*SKPX,SKIN_REG.armR,false);
+  fpArm.position.set(0,-4*SKPX,0); fpGroup.add(fpArm);
+  if(modern){ var fpOv=skinBox(4*SKPX+0.02,12*SKPX,4*SKPX+0.02,SKIN_REG.armRov,true); fpOv.position.copy(fpArm.position); fpGroup.add(fpOv); }
+  heldMeshFP=new THREE.Mesh(new THREE.BoxGeometry(0.16,0.16,0.16), new THREE.MeshLambertMaterial({color:0xffffff}));
+  heldMeshFP.userData.plainGeo=heldMeshFP.geometry; heldMeshFP.userData.atlasGeo=atlasBoxGeo(0.16);
+  heldMeshFP.position.set(-0.03,-0.52,-0.10); heldMeshFP.visible=false; fpGroup.add(heldMeshFP);
+  fpGroup.position.set(0.55,-0.42,-0.72);
+  fpGroup.rotation.set(0.35,-0.12,0.08);
+  fpGroup.visible=false;
+  camera.add(fpGroup);
+}
+function refreshHeldMeshes(){
+  var t=heldType();
+  if(t===heldShown) return;
+  heldShown=t;
+  [heldMesh3,heldMeshFP].forEach(function(m){
+    if(!m) return;
+    if(!t){ m.visible=false; return; }
+    m.visible=true;
+    if(BLOCKS[t]){ m.material=materials[t]; m.userData.sharedMat=true; m.geometry = BLOCKS[t].atlas ? m.userData.atlasGeo : m.userData.plainGeo; }   /* global block material: never dispose it with the model */
+    else if(ITEMS[t]){ m.material=new THREE.MeshLambertMaterial({ color:new THREE.Color(ITEMS[t].color) }); m.userData.sharedMat=false; m.geometry=m.userData.plainGeo; }
+    else m.visible=false;
+  });
+}
+/* ----- Built-in skins, drawn pixel by pixel in the real 64×64 layout ----- */
+var SKIN_PRESETS={
+  steve:{label:'Steve', skin:'#c68850', hair:'#3a2917', shirt:'#00a2a2', shirtDark:'#007d7d', pants:'#4040b8', shoes:'#5f5f5f', eye:'#402a7a', mouth:'#7a4a2e'},
+  alex:{label:'Alex', skin:'#d9a066', hair:'#d97c26', shirt:'#5f9e38', shirtDark:'#4c8030', pants:'#7a5230', shoes:'#4a3826', eye:'#3f7a2e', mouth:'#8a5636', longHair:true},
+  zombie:{label:'Zombi', skin:'#63a047', hair:'#2b2118', shirt:'#1f6f6b', shirtDark:'#185450', pants:'#33365e', shoes:'#4a3421', eye:'#c01818', mouth:'#24351c'},
+  pirata:{label:'Pirata', skin:'#b57a4e', hair:'#17120e', shirt:'#a52a2a', shirtDark:'#7e1f1f', pants:'#26263a', shoes:'#3a2a1a', eye:'#222222', mouth:'#6b3d22'}
+};
+function makePresetSkin(keyp){
+  var P=SKIN_PRESETS[keyp], c=document.createElement('canvas'); c.width=64; c.height=64;
+  var g=c.getContext('2d');
+  function F(x,y,w,h,col){ g.fillStyle=col; g.fillRect(x,y,w,h); }
+  function box(reg,col){ for(var k in reg){ var r=reg[k]; F(r[0],r[1],r[2],r[3],col); } }
+  /* Head: skin everywhere, hair on top and the back of the head */
+  box(SKIN_REG.head,P.skin);
+  F(8,0,8,8,P.hair);                       /* top face = hair */
+  F(0,8,8,3,P.hair); F(16,8,8,3,P.hair);   /* sides: hair on top */
+  F(24,8,8,5,P.hair);                      /* back: hair comes down */
+  F(8,8,8,2,P.hair);                       /* front: fringe */
+  F(9,12,2,1,'#ffffff'); F(10,12,1,1,P.eye); F(13,12,2,1,'#ffffff'); F(13,12,1,1,P.eye);  /* eyes */
+  F(11,14,2,1,P.mouth);                    /* mouth */
+  /* Hat layer: a hair shell slightly proud of the head */
+  F(40,0,8,8,P.hair);
+  F(32,8,8,2,P.hair); F(40,8,8,1,P.hair); F(48,8,8,2,P.hair); F(56,8,8,3,P.hair);
+  if(P.longHair){ F(56,8,8,8,P.hair); F(32,14,2,6,P.hair); F(54,14,2,6,P.hair); }
+  /* Torso: shirt, darker hem */
+  box(SKIN_REG.torso,P.shirt);
+  F(20,31,8,1,P.shirtDark); F(32,31,8,1,P.shirtDark); F(16,31,4,1,P.shirtDark); F(28,31,4,1,P.shirtDark);
+  /* Arms: short sleeves, then skin */
+  [SKIN_REG.armR,SKIN_REG.armL].forEach(function(reg){
+    box(reg,P.skin);
+    F(reg.top[0],reg.top[1],4,4,P.shirt);
+    ['right','front','left','back'].forEach(function(k){ var r=reg[k]; F(r[0],r[1],r[2],5,P.shirt); });
+  });
+  /* Legs: trousers, shoes at the bottom */
+  [SKIN_REG.legR,SKIN_REG.legL].forEach(function(reg){
+    box(reg,P.pants);
+    ['right','front','left','back'].forEach(function(k){ var r=reg[k]; F(r[0],r[1]+10,r[2],2,P.shoes); });
+    F(reg.bottom[0],reg.bottom[1],4,4,P.shoes);
+  });
+  return c;
+}
+/* ----- 2D preview: front and back paper dolls from the skin file ----- */
+function drawSkinPreview(){
+  var cv=$('skinPreview'); if(!cv||!skinImg) return;
+  var g=cv.getContext('2d'); g.clearRect(0,0,cv.width,cv.height); g.imageSmoothingEnabled=false;
+  var s=skinScaleF, modern=skinIs64();
+  function doll(ox, back){
+    var k=back?'back':'front', u=4.4;
+    var legL=modern?SKIN_REG.legL:SKIN_REG.legR, armL=modern?SKIN_REG.armL:SKIN_REG.armR;
+    function face(reg,dx,dy){ var r=reg[k]; g.drawImage(skinImg, r[0]*s, r[1]*s, r[2]*s, r[3]*s, ox+dx*u, dy*u, r[2]*u, r[3]*u); }
+    face(SKIN_REG.armR,0,8); face(armL,12,8);
+    face(SKIN_REG.torso,4,8);
+    face(SKIN_REG.legR,4,20); face(legL,8,20);
+    face(SKIN_REG.head,4,0);
+    if(modern){ face(SKIN_REG.armRov,0,8); face(SKIN_REG.armLov,12,8); face(SKIN_REG.jacket,4,8); face(SKIN_REG.legRov,4,20); face(SKIN_REG.legLov,8,20); }
+    face(SKIN_REG.hat,4,0);
+  }
+  doll(6,false); doll(94,true);
+  g.fillStyle='#f2f2ea'; g.font='bold 10px sans-serif'; g.textAlign='center';
+  g.fillText('FRENTE',6+35,156); g.fillText('ESPALDA',94+35,156);
+}
+function applySkinSource(src, name){
+  skinImg=src; skinScaleF=src.width/64; skinNameCurrent=name;
+  buildPlayerMesh(); drawSkinPreview();
+  var st=$('skinStatus');
+  if(st){ st.innerHTML='Skin actual: <b></b> · '+src.width+'×'+src.height+' px'; st.querySelector('b').textContent=name; }
+  var btns=document.querySelectorAll('#skinPresets .skinPreset');
+  for(var i=0;i<btns.length;i++){ var p=SKIN_PRESETS[btns[i].getAttribute('data-preset')]; btns[i].classList.toggle('selSkin', !!p && p.label===name); }
+}
+function cyclePerspective(){
+  cameraMode=(cameraMode+1)%3;
+  toast('Perspectiva: '+CAMERA_MODES[cameraMode]+' (F5)');
+  sfx(520,0.06,'sine',0.05);
+}
+function openSkin(){
+  skinOpen=true;
+  if(playing){ paused=true; document.exitPointerLock&&document.exitPointerLock(); }
+  drawSkinPreview();
+  $('skinScreen').classList.remove('hidden');
+  updateLockHint();
+}
+function closeSkin(){
+  skinOpen=false;
+  $('skinScreen').classList.add('hidden');
+  if(playing && !player.dead && $('startScreen').classList.contains('hidden')){ paused=false; lockPointer(); }
+}
+/* Per-frame: place the camera for the current perspective, pose the
+   player model and animate its walk / mining swing. */
+function updateCameraAndPlayer(dt){
+  refreshHeldMeshes();
+  var moving = animMove>0.05 && playing && !paused;
+  if(moving) walkPhase += dt*(keys['ShiftLeft']||keys['ShiftRight']?11:8.5);
+  var swing = moving ? Math.sin(walkPhase)*0.75 : 0;
+  if(!moving){ /* ease limbs back to rest */
+    if(legRGroup) legRGroup.rotation.x *= Math.max(0,1-dt*10);
+    if(legLGroup) legLGroup.rotation.x *= Math.max(0,1-dt*10);
+    if(armLGroup) armLGroup.rotation.x *= Math.max(0,1-dt*10);
+  }
+  if(playerGroup){
+    playerGroup.position.set(player.pos.x, player.pos.y, player.pos.z);
+    playerGroup.rotation.y = player.yaw+Math.PI;
+    if(headGroup) headGroup.rotation.x = -player.pitch;
+    if(moving){
+      if(legRGroup) legRGroup.rotation.x = swing;
+      if(legLGroup) legLGroup.rotation.x = -swing;
+      if(armLGroup) armLGroup.rotation.x = swing;
+    }
+    if(armRGroup){
+      if(mineBtnHeld && playing && !paused) armRGroup.rotation.x = -1.9+Math.sin(performance.now()*0.03)*0.55;  /* mining / hitting swing */
+      else if(moving) armRGroup.rotation.x = -swing;
+      else armRGroup.rotation.x *= Math.max(0,1-dt*10);
+    }
+    playerGroup.position.y += moving ? Math.abs(Math.sin(walkPhase))*0.035 : 0;
+  }
+  if(fpGroup){
+    if(mineBtnHeld && playing && !paused) fpGroup.rotation.x = 0.35+Math.sin(performance.now()*0.03)*0.30;
+    else fpGroup.rotation.x += (0.35-fpGroup.rotation.x)*Math.min(1,dt*12);
+  }
+  var eye=new THREE.Vector3(player.pos.x, player.pos.y+EYE, player.pos.z);
+  var ch=$('crosshair');
+  if(cameraMode===0){
+    camera.position.copy(eye);
+    camera.rotation.order='YXZ'; camera.rotation.y=player.yaw; camera.rotation.x=player.pitch; camera.rotation.z=0;
+    if(playerGroup) playerGroup.visible=false;
+    if(fpGroup) fpGroup.visible = playing && !player.dead;
+    ch.style.opacity='1';
+  } else {
+    if(playerGroup) playerGroup.visible = playing;
+    if(fpGroup) fpGroup.visible=false;
+    ch.style.opacity = cameraMode===1 ? '1' : '0';
+    var dir=new THREE.Vector3(0,0,-1).applyEuler(new THREE.Euler(player.pitch,player.yaw,0,'YXZ'));
+    var front = cameraMode===2, dist=4.4, use=dist, d;
+    for(d=0.25; d<=dist; d+=0.25){
+      var px=eye.x+(front?dir.x:-dir.x)*d, py=eye.y+(front?dir.y:-dir.y)*d, pz=eye.z+(front?dir.z:-dir.z)*d;
+      if(isSolid(Math.floor(px),Math.floor(py),Math.floor(pz))){ use=Math.max(0.7,d-0.25); break; }
+    }
+    camera.position.set(eye.x+(front?dir.x:-dir.x)*use, eye.y+(front?dir.y:-dir.y)*use+(front?0:0.2), eye.z+(front?dir.z:-dir.z)*use);
+    if(front) camera.lookAt(eye.x,eye.y,eye.z);
+    else camera.lookAt(eye.x+dir.x*4, eye.y+dir.y*4, eye.z+dir.z*4);
+  }
+}
+
+/* ---------- Main loop ---------- */
+var lastT=0, clockT=0;
+function loop(ts){
+  requestAnimationFrame(loop);
+  var dt=Math.min(0.05,(ts-lastT)/1000||0.016); lastT=ts;
+  processChunkQueue(5);   /* stream queued chunks a few ms per frame, even behind the menus, so entering a new chunk never freezes the game */
+  if(playing && !paused && !player.dead){
+    dayTime += dt/DAY_LEN;
+    if(dayTime>=1){ dayTime-=1; dayCount++; daysSurvived++; toast('☀ Amanece el día '+dayCount+'. ¡Sobreviviste otra noche!'); }
+    /* movement */
+    var f=(keys['KeyW']?1:0)-(keys['KeyS']?1:0) + (-joyVec.y);
+    var r=(keys['KeyD']?1:0)-(keys['KeyA']?1:0) + (joyVec.x);
+    var sprint=keys['ShiftLeft']||keys['ShiftRight'];
+    player.inWater=headInWater();
+    var speed=player.inWater?3.2:(sprint?7.2:4.6);
+    var sin=Math.sin(player.yaw), cos=Math.cos(player.yaw);
+    var mx=(-sin*f + cos*r), mz=(-cos*f - sin*r);
+    var ml=Math.hypot(mx,mz); if(ml>1){ mx/=ml; mz/=ml; }
+    animMove = Math.min(1, Math.hypot(mx,mz));   /* drives the player model's walk cycle */
+    var wasFalling=player.vel.y;
+    player.vel.y -= (player.inWater?7:26)*dt;
+    if(player.vel.y< (player.inWater?-3:-46)) player.vel.y= player.inWater?-3:-46;
+    if((keys['Space']||touchJump)){
+      if(player.inWater) player.vel.y=3.4;
+      else if(player.onGround){ player.vel.y=8.6; player.onGround=false; }
+    }
+    moveAxis('x', mx*speed*dt);
+    moveAxis('z', mz*speed*dt);
+    var prevY=player.pos.y;
+    player.onGround=false;
+    moveAxis('y', player.vel.y*dt);
+    if(player.onGround && wasFalling<-16){ damagePlayer(Math.floor((-wasFalling-16)/3)); toast('¡Ay! Caída dura.'); }
+    if(player.pos.y<-4){ player.pos.x=spawnPoint.x; player.pos.z=spawnPoint.z; player.pos.y=surfaceY(Math.floor(spawnPoint.x),Math.floor(spawnPoint.z))+1; player.vel.y=0; damagePlayer(2); }
+    /* hunger */
+    hungerTimer+=dt*(sprint&&ml>0.1?1.6:1);
+    if(hungerTimer>22){ hungerTimer=0; player.hunger=Math.max(0,player.hunger-1); renderMeters(); }
+    if(player.hunger>=17 && player.hp<20){ regenTimer+=dt; if(regenTimer>3.5){ regenTimer=0; player.hp=Math.min(20,player.hp+1); player.hunger=Math.max(0,player.hunger-1); renderMeters(); } }
+    if(player.hunger<=0){ starveTimer+=dt; if(starveTimer>4){ starveTimer=0; if(player.hp>2) damagePlayer(1); else if(player.hp>1) damagePlayer(1); } }
+    attackCooldown=Math.max(0,attackCooldown-dt);
+    placeCooldown=Math.max(0,placeCooldown-dt);
+    updateChunks();   /* queue the terrain ahead as the player advances (built gradually by processChunkQueue) */
+    updateMining(dt);
+    updateMobs(dt);
+    updateDrops(dt);
+    updateParticles(dt);
+    checkObjective();
+    clockT+=dt; if(clockT>0.25){ clockT=0; updateClock(); updateLockHint(); }
+  }
+  updateCameraAndPlayer(dt);
+  updateSky();
+  renderer.render(scene,camera);
+}
+
+/* ---------- Init & UI wiring ---------- */
+function initThree(){
+  scene=new THREE.Scene();
+  scene.background=new THREE.Color(0x87ceeb);
+  scene.fog=new THREE.Fog(0x87ceeb, 26, 60);
+  camera=new THREE.PerspectiveCamera(75, window.innerWidth/window.innerHeight, 0.1, 300);
+  scene.add(camera);   /* so the first-person arm attached to the camera renders */
+  renderer=new THREE.WebGLRenderer({ antialias:false, powerPreference:'high-performance' });
+  renderer.setSize(window.innerWidth,window.innerHeight);
+  renderer.setPixelRatio(Math.min(2,window.devicePixelRatio||1));
+  $('game').appendChild(renderer.domElement);
+  sunLight=new THREE.DirectionalLight(0xffffff,1.1); scene.add(sunLight); scene.add(sunLight.target);
+  ambLight=new THREE.AmbientLight(0xffffff,0.55); scene.add(ambLight);
+  hemiLight=new THREE.HemisphereLight(0xbfd9ff,0x54503a,0.6); scene.add(hemiLight);
+  buildMaterials(); buildClouds(); buildSkyBodies(); makeHighlight();
+  window.addEventListener('resize',function(){
+    camera.aspect=window.innerWidth/window.innerHeight; camera.updateProjectionMatrix();
+    renderer.setSize(window.innerWidth,window.innerHeight);
+  });
+}
+function resetPlayer(){
+  player.pos.x=spawnPoint.x; player.pos.z=spawnPoint.z;
+  player.pos.y=surfaceY(Math.floor(spawnPoint.x),Math.floor(spawnPoint.z))+1;
+  player.vel={x:0,y:0,z:0}; player.yaw=0.6; player.pitch=-0.05;
+  player.hp=20; player.hunger=20; player.dead=false;
+  renderMeters();
+}
+function startGame(newWorld){
+  if(newWorld){ resetWorldData();
+    Object.keys(chunkMeshes).forEach(function(k){ var p=k.split(','); removeChunkMesh(+p[0],+p[1]); });
+    chunkQueue=[]; chunkQueued={}; rebuildQueue=[]; rebuildQueued={};
+    lastChunkX=null; lastChunkZ=null;
+    clearMobs(); clearDrops(); clearParticles(); dayTime=0.10; dayCount=1; daysSurvived=0; objectiveStage=0;
+    $('objective').innerHTML='<b>Objetivo:</b> pica un árbol, craftea tablas y un pico, y construye un refugio antes de que caiga la noche. ¡Cuidado con los zombis!'; }
+  ensureChunksImmediate(chunkOf(spawnPoint.x), chunkOf(spawnPoint.z));  /* terrain first, then the player on top of it */
+  resetPlayer();
+  lastChunkX=chunkOf(player.pos.x); lastChunkZ=chunkOf(player.pos.z);
+  buildHotbar(); updateClock();
+  $('startScreen').classList.add('hidden');
+  $('deathScreen').classList.add('hidden');
+  $('pauseScreen').classList.add('hidden');
+  $('topbar').classList.remove('hidden');
+  $('bottomHud').classList.remove('hidden');
+  $('crosshair').classList.remove('hidden');
+  $('objective').classList.remove('hidden');
+  playing=true; paused=false;
+  lockPointer();
+  toast('Día 1: consigue madera antes de que anochezca 🌳', 3600);
+}
+var startedOnce=false;
+$('playBtn').addEventListener('click',function(){
+  sfx(700,0.08,'sine',0.05);
+  if(startedOnce && !player.dead){ $('startScreen').classList.add('hidden'); paused=false; lockPointer(); return; }
+  startedOnce=true; startGame(false);
+});
+$('respawnBtn').addEventListener('click',function(){ startGame(false); });
+$('resumeBtn').addEventListener('click',function(){ $('pauseScreen').classList.add('hidden'); paused=false; lockPointer(); });
+$('newWorldBtn').addEventListener('click',function(){ slots=freshSlots(); cursorStack=null; sel=0; startGame(true); });
+$('craftBtnTop').addEventListener('click',function(){ if(playing) openCraft(); });
+$('invBtnTop').addEventListener('click',function(){ if(playing) openInventory(); });
+$('invClose').addEventListener('click',function(){ closeInventory(); });
+$('invCraftBtn').addEventListener('click',function(){ closeInventory(); openCraft(); });
+$('helpBtnTop').addEventListener('click',function(){ paused=true; document.exitPointerLock&&document.exitPointerLock(); $('pauseScreen').classList.add('hidden'); $('startScreen').classList.remove('hidden'); $('playBtn').textContent='▶ SEGUIR JUGANDO'; });
+$('craftClose').addEventListener('click',closeCraft);
+$('skinBtnStart').addEventListener('click',function(){ openSkin(); });
+$('viewBtnTop').addEventListener('click',function(){ if(playing && !player.dead) cyclePerspective(); });
+$('skinBtnTop').addEventListener('click',function(){ if(playing) openSkin(); });
+$('skinClose').addEventListener('click',closeSkin);
+$('skinViewBtn').addEventListener('click',function(){
+  closeSkin();
+  if(cameraMode===0) cyclePerspective();   /* jump straight to third person so the skin shows */
+  else toast('Perspectiva: '+CAMERA_MODES[cameraMode]);
+});
+document.querySelectorAll('#skinPresets .skinPreset').forEach(function(b){
+  b.addEventListener('click',function(){
+    var k=b.getAttribute('data-preset');
+    applySkinSource(makePresetSkin(k), SKIN_PRESETS[k].label);
+    sfx(600,0.07,'sine',0.05);
+    toast('Skin: '+SKIN_PRESETS[k].label+'. Pulsa F5 para verte en tercera persona.');
+  });
+});
+$('skinFile').addEventListener('change',function(){
+  var f=this.files && this.files[0];
+  this.value='';
+  if(!f) return;
+  var url=URL.createObjectURL(f), img=new Image();
+  img.onload=function(){
+    URL.revokeObjectURL(url);
+    var sc=img.width/64;
+    var ok = (img.width===64||img.width===128||img.width===256) && (img.height===64*sc || img.height===32*sc);
+    if(!ok){
+      $('skinStatus').textContent='Ese PNG no es una skin de Minecraft: debe medir 64×64 o 64×32 (o el doble/cuádruple en HD). Tu skin actual se conserva.';
+      sfx(140,0.15,'sawtooth',0.06);
+      return;
+    }
+    var name=f.name.replace(/\.png$/i,'')||'Mi skin';
+    applySkinSource(img, name);
+    sfx(700,0.08,'sine',0.06);
+    toast('¡Skin de Minecraft aplicada! Pulsa F5 para verte.');
+  };
+  img.onerror=function(){ URL.revokeObjectURL(url); $('skinStatus').textContent='No se pudo leer ese archivo. Prueba con el PNG original de tu skin.'; };
+  img.src=url;
+});
+
+resetWorldData();
+initThree();
+applySkinSource(makePresetSkin('steve'), 'Steve');
+ensureChunksImmediate(chunkOf(spawnPoint.x), chunkOf(spawnPoint.z));
+resetPlayer();
+lastChunkX=chunkOf(player.pos.x); lastChunkZ=chunkOf(player.pos.z);
+buildHotbar();
+renderMeters();
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>
