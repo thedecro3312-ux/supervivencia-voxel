@@ -430,6 +430,26 @@ var api = {
   .enchRow .eText small, .tradeRow .tText small{ display:block; color:var(--ink-dim); font-size:12.5px; }
   .enchRow button, .tradeRow button{ white-space:nowrap; }
   .wExport{ background:#2c3a26; color:var(--ink); border:2px solid rgba(255,255,255,.25); font-weight:700; padding:8px 10px; }
+  /* ---------- Split-screen local 2P (PC only, gamepad for P2) ---------- */
+  #splitBtnTop.splitOn{ background:var(--accent-dark); border-color:#20331a; color:#fff; }
+  body.touch #splitBtnTop{ display:none; }   /* no split-screen on touch / Android */
+  #splitDivider{ position:fixed; top:0; bottom:0; left:50%; width:3px; margin-left:-1.5px; background:rgba(0,0,0,.65); box-shadow:0 0 0 1px rgba(255,255,255,.25); z-index:4; display:none; pointer-events:none; }
+  body.split #splitDivider{ display:block; }
+  body.split #bottomHud{ left:25%; }
+  body.split #minimapWrap{ display:none; }
+  #crosshair2{ position:fixed; left:75%; top:50%; width:22px; height:22px; transform:translate(-50%,-50%); pointer-events:none; z-index:5; mix-blend-mode:difference; display:none; }
+  #crosshair2::before,#crosshair2::after{ content:""; position:absolute; background:#fff; }
+  #crosshair2::before{ left:50%; top:0; width:2px; height:100%; transform:translateX(-50%); }
+  #crosshair2::after{ top:50%; left:0; height:2px; width:100%; transform:translateY(-50%); }
+  body.split #crosshair2{ display:block; }
+  .splitTag{ position:fixed; top:56px; z-index:6; background:var(--panel); border:2px solid var(--panel-line); padding:5px 11px; font-size:13px; font-weight:700; display:none; pointer-events:none; }
+  #splitTag1{ left:10px; } #splitTag2{ right:10px; }
+  body.split .splitTag{ display:block; }
+  #splitHud2{ position:fixed; left:75%; bottom:calc(8px + env(safe-area-inset-bottom)); transform:translateX(-50%); z-index:6; display:none; flex-direction:column; align-items:center; gap:4px; pointer-events:none; width:max-content; max-width:50vw; }
+  body.split #splitHud2{ display:flex; }
+  #hotbar2{ display:flex; gap:3px; background:rgba(10,10,10,.55); padding:3px; border:2px solid rgba(255,255,255,.25); pointer-events:auto; }
+  #selName2{ font-size:14px; font-weight:600; text-shadow:0 2px 3px #000; min-height:18px; }
+  #meters2{ display:flex; justify-content:space-between; width:100%; padding:0 2px; }
   /* The artifact shell sets a dark text colour on the root; the game's
      panels are dark, so headings and recipe names inside cards must
      take the game's own light ink instead of inheriting the shell's. */
@@ -442,6 +462,15 @@ var api = {
 
 <div id="game"></div>
 <div id="crosshair" class="hidden"></div>
+<div id="crosshair2"></div>
+<div id="splitDivider"></div>
+<div class="splitTag" id="splitTag1">🎮 J1 · Teclado + ratón</div>
+<div class="splitTag" id="splitTag2">🎮 J2 · Control · <span id="padState">sin control…</span></div>
+<div id="splitHud2">
+  <div id="selName2"></div>
+  <div id="meters2"><div class="meter" id="hearts2"></div><div class="meter" id="hungerBar2"></div></div>
+  <div id="hotbar2"></div>
+</div>
 <div id="mineWrap"><div id="mineBar"></div></div>
 <div id="topbar" class="hidden">
   <div id="clockBox"><span id="dayLabel">Día 1</span><span id="phaseLabel">☀ Mañana</span><span class="dim" id="posLabel"></span><span class="dim" id="compassLabel" title="Brújula"></span><span class="dim" id="saveState"></span><span class="dim" id="mpState"></span></div>
@@ -449,6 +478,7 @@ var api = {
     <button class="hudBtn" id="invBtnTop">Inventario (E)</button>
     <button class="hudBtn" id="craftBtnTop">Crafteo</button>
     <button class="hudBtn" id="goalsBtnTop">🎯 Metas</button>
+    <button class="hudBtn" id="splitBtnTop" title="Pantalla dividida local para 2 jugadores (solo PC): J1 con teclado y ratón, J2 con control">🖥️ 2P Pantalla dividida</button>
     <button class="hudBtn" id="viewBtnTop">Vista (F5)</button>
     <button class="hudBtn" id="skinBtnTop">🎨 Skin</button>
     <button class="hudBtn" id="helpBtnTop">Ayuda</button>
@@ -527,6 +557,7 @@ var api = {
     <p><b>🧱 Construir de verdad:</b> <b>vidrio</b> (funde arena en el horno), <b>escaleras</b> y <b>losas</b> de piedra (se suben andando), <b>vallas</b>, <b>puertas</b> que se abren con clic derecho y <b>lana</b> blanca, roja o amarilla con <b>tintes</b> de flores.</p>
     <p><b>🧭 Orientación:</b> arriba a la izquierda tienes siempre tus <b>coordenadas</b> y la <b>brújula</b>, y el <b>minimapa</b> marca tu posición, el inicio (blanco), tu cama (dorado) y la aldea (naranja). El botón <b>🎯 Metas</b> (o la tecla G) abre tu lista de objetivos del mundo.</p>
     <p><b>🌐 Multijugador:</b> desde el menú principal, el anfitrión abre uno de sus mundos con el botón <b>«🌐 Sala»</b> y pasa el <b>código de 4 letras</b>; los demás se unen con ese código. Entran hasta <b>4 jugadores</b>: se ven con su <b>skin y su nombre</b>, lo que pica o coloca uno lo ven todos, y los monstruos y jefes persiguen al jugador que tengan más cerca. Cada quien guarda <b>su propio inventario</b> y no hay daño entre jugadores. El mundo se sigue guardando en la cuenta del anfitrión; si el anfitrión sale, la sala se cierra y cada invitado sigue jugando en su copia del mundo.</p>
+    <p><b>🖥️ Pantalla dividida local (solo PC):</b> con el botón <b>«🖥️ 2P Pantalla dividida»</b>, dos jugadores comparten el <b>mismo mundo en la misma PC</b>: la pantalla se parte en dos, cada uno con <b>su propia cámara y su propio inventario</b> (que se guarda con el mundo). El <b>Jugador 1</b> juega con <b>teclado y ratón</b> como siempre; el <b>Jugador 2</b> juega con un <b>control (gamepad)</b>: stick izquierdo para moverse, stick derecho para mirar, <b>A</b> saltar, <b>RT</b> picar/atacar, <b>LT</b> o <b>B</b> colocar/usar (abre puertas), <b>LB/RB</b> cambiar de casilla, <b>Y</b> abrir su inventario y crafteo. En <b>Android no hay pantalla dividida</b>: ahí el juego sigue a pantalla completa para un jugador.</p>
     <div class="controlsGrid">
       <b>W A S D</b><span>Moverte (Shift: correr)</span>
       <b>Ratón</b><span>Al entrar, el juego captura el ratón y giras la cámara moviéndolo. Si no gira: haz clic en el mundo, o mantén el clic presionado y arrastra para mirar</span>
@@ -944,7 +975,7 @@ function applyEditsInChunk(cx,cz){
     if(x>=x0 && x<x0+CHUNK && z>=z0 && z<z0+CHUNK){ if(t===AIR) world.delete(k); else world.set(k,t); if(t===TORCH) torchCells.add(k); else torchCells.delete(k); }
   });
 }
-function isSolid(x,y,z){ var t=getB(x,y,z); return t!==AIR && t!==WATER && t!==TORCH; }   /* torches don't collide: you walk through them, like Minecraft */
+function isSolid(x,y,z){ var t=getB(x,y,z); if(t===DOOR && typeof doorOpen!=='undefined' && doorOpen[key(x,y,z)]) return false; return t!==AIR && t!==WATER && t!==TORCH; }   /* torches don't collide: you walk through them, like Minecraft; an open door doesn't collide either */
 function hash2(x,z){ var n = Math.sin(x*127.1+z*311.7)*43758.5453; return n-Math.floor(n); }
 function smoothNoise(x,z){
   var xi=Math.floor(x), zi=Math.floor(z), xf=x-xi, zf=z-zi;
@@ -1204,7 +1235,17 @@ function genVillage(cx,cz){
       var perim=(x===hx0||x===hx1||z===hz0||z===hz1);
       if(perim){
         var isDoor = doorOnX ? (x===doorSide && z===hz) : (z===doorSide && x===hx);
-        if(isDoor){ world.set(key(x,gy+1,z),DOOR); shapeRot[key(x,gy+1,z)] = doorOnX ? (H.dx<0?-Math.PI/2:Math.PI/2) : (H.dz<0?Math.PI:0); }
+        if(isDoor){
+          /* A door is TWO blocks tall (like Minecraft): bottom and top
+             halves with the same facing, and a solid lintel above them.
+             The old code set only the bottom block and left gy+2/gy+3
+             as AIR — a gaping hole above every village door that you
+             could see (and fall) through. */
+          var doorRot = doorOnX ? (H.dx<0?-Math.PI/2:Math.PI/2) : (H.dz<0?Math.PI:0);
+          world.set(key(x,gy+1,z),DOOR); shapeRot[key(x,gy+1,z)] = doorRot;
+          world.set(key(x,gy+2,z),DOOR); shapeRot[key(x,gy+2,z)] = doorRot;
+          world.set(key(x,gy+3,z),PLANKS);
+        }
         else {
           world.set(key(x,gy+1,z),PLANKS);
           var isWin = ((x===hx0||x===hx1) && z>hz0 && z<hz1 && (z-hz)%2===0) || ((z===hz0||z===hz1) && x>hx0 && x<hx1 && (x-hx)%2===0);
@@ -1865,7 +1906,7 @@ function blockGeo(t){
   }
   if(t===SLAB){ if(!slabUnitGeo){ slabUnitGeo=new THREE.BoxGeometry(1,0.5,1); slabUnitGeo.translate(0,-0.25,0); } return slabUnitGeo; }
   if(t===STAIRS){ if(!stairsUnitGeo){ var sb=new THREE.BoxGeometry(1,0.5,1); sb.translate(0,-0.25,0); var st2=new THREE.BoxGeometry(1,0.5,0.5); st2.translate(0,0.25,0.25); stairsUnitGeo=mergePlaneGeos([sb,st2]); } return stairsUnitGeo; }
-  if(t===FENCE){ if(!fenceUnitGeo){ var fp=new THREE.BoxGeometry(0.28,1,0.28); var fr1=new THREE.BoxGeometry(1,0.1,0.06); fr1.translate(0,0.16,0); var fr2=new THREE.BoxGeometry(1,0.1,0.06); fr2.translate(0,-0.22,0); fenceUnitGeo=mergePlaneGeos([fp,fr1,fr2]); } return fenceUnitGeo; }
+  if(t===FENCE){ if(!fenceUnitGeo){ var fp=new THREE.BoxGeometry(0.28,1,0.28); var fr1=new THREE.BoxGeometry(1,0.1,0.06); fr1.translate(0,0.16,0); var fr2=new THREE.BoxGeometry(1,0.1,0.06); fr2.translate(0,-0.22,0); var fr3=new THREE.BoxGeometry(0.06,0.1,1); fr3.translate(0,0.16,0); var fr4=new THREE.BoxGeometry(0.06,0.1,1); fr4.translate(0,-0.22,0); fenceUnitGeo=mergePlaneGeos([fp,fr1,fr2,fr3,fr4]); } return fenceUnitGeo; }
   if(t===DOOR){ if(!doorUnitGeo){ doorUnitGeo=new THREE.BoxGeometry(1,1,0.14); doorUnitGeo.translate(0,0,-0.42); } return doorUnitGeo; }
   if(t===BED){ if(!bedUnitGeo){ var bb=new THREE.BoxGeometry(1,0.38,1); bb.translate(0,-0.31,0); var bp=new THREE.BoxGeometry(0.88,0.15,0.3); bp.translate(0,-0.05,-0.33); bedUnitGeo=mergePlaneGeos([bb,bp]); } return bedUnitGeo; }
   return boxGeo;
@@ -1927,8 +1968,12 @@ function exposed(x,y,z){
    open, so the wall face behind it is genuinely visible. (Counting the torch as
    cover was the see-through-wall bug: place a torch against a wall
    inside a mine and the wall block was culled whole, leaving a hole
-   you could see through.) */
-function cellCovers(t){ return t!==AIR && t!==WATER && t!==TORCH && t!==GLASS && t!==DOOR; }
+   you could see through.) The same applies to every PARTIAL block —
+   FENCE (a post with rails), BED (a low frame), SLAB (half height)
+   and STAIRS (a step): none of them fills its cell, so counting any
+   of them as cover culled the whole block glued to them and made it
+   invisible, exactly what players reported with fences and beds. */
+function cellCovers(t){ return t!==AIR && t!==WATER && t!==TORCH && t!==GLASS && t!==DOOR && t!==FENCE && t!==BED && t!==SLAB && t!==STAIRS; }
 var dummy = null;
 /* ---------- Map dressing: flowers & grass tufts ----------
    Pure decoration instanced with the chunk mesh (not blocks, so no
@@ -2004,7 +2049,8 @@ function buildChunkMesh(cx,cz){
   var meshes=[];
   Object.keys(byType).forEach(function(tt){
     var arr = byType[tt], count = arr.length/3;
-    var mesh = new THREE.InstancedMesh(blockGeo(tt), materials[+tt]||materials[tt]||materials[TORCH], count);   /* wall-torch buckets ("21w..") share the torch material; the open-door bucket ("25o") resolves to the door's */
+    var meshMat = tt==='25o' ? materials[DOOR] : ((typeof tt==='string' && tt.indexOf('21w')===0) ? materials[TORCH] : (materials[+tt]||materials[tt]||materials[TORCH]));   /* wall-torch buckets ("21w..") share the torch material; the open-door bucket ("25o") MUST use the door material — +tt is NaN for "25o", so the old lookup fell through to the TORCH material and open doors rendered as a black panel with a flame painted on them */
+    var mesh = new THREE.InstancedMesh(blockGeo(tt), meshMat, count);
     for(var i=0;i<count;i++){
       dummy.position.set(arr[i*3]+0.5, arr[i*3+1]+0.5, arr[i*3+2]+0.5);
       dummy.rotation.y = (+tt===FURNACE) ? (furnaceRot[key(arr[i*3],arr[i*3+1],arr[i*3+2])]||0)
@@ -2447,6 +2493,28 @@ function renderXp(){
   l.textContent=player.xpLevel;
 }
 var sel = 0;
+/* ---------- Split-screen local 2P state (PC only) ----------
+   Player 2 lives in the SAME world on the SAME machine: own body,
+   own camera, own 36-slot inventory + armour, saved with the world.
+   He is driven by a gamepad; player 1 keeps keyboard + mouse. On
+   Android / touch there is NO split-screen (see toggleSplit). */
+var splitActive=false;
+var player2 = {
+  pos:{x:2,y:16,z:2}, vel:{x:0,y:0,z:0}, yaw:0, pitch:0, onGround:false, inWater:false,
+  hp:20, hunger:20, dead:false, sel:0, slots:null, armor:null, walk:0, moveSpeed:0
+};
+player2.slots = freshSlots();
+player2.armor = { head:null, chest:null, legs:null, feet:null, shield:null };
+var p2Restored=false;   /* set by the save loaders when a world carries P2 data */
+var invForP2=false, craftForP2=false;
+/* Swap the live inventory context (slots / sel / armorSlots) with
+   player 2's, so the EXISTING inventory and crafting screens edit
+   HIS things while they are open for him — and swap back on close. */
+function p2SwapInv(){
+  var ts=slots, tsel=sel, ta=armorSlots;
+  slots=player2.slots; sel=player2.sel; armorSlots=player2.armor;
+  player2.slots=ts; player2.sel=tsel; player2.armor=ta;
+}
 var playing=false, paused=false, craftOpen=false, invOpen=false;
 var dayTime = 0.10, dayCount = 1, daysSurvived = 0;
 var DAY_LEN = 600;
@@ -2922,7 +2990,17 @@ function updateMining(dt){
     delete shapeRot[k]; delete doorOpen[k];
     if(drop){ if(hit.type===COAL_ORE) gainXp(2); else if(hit.type===IRON_ORE) gainXp(3); else if(hit.type===DIAMOND_ORE) gainXp(8); }
     wearTool(1);
-    setB(hit.x,hit.y,hit.z,AIR); rebuildChunksNearBlock(hit.x,hit.z);
+    /* Mining either half of a 2-tall door removes BOTH halves (one
+       door item drops, from the clicked half below). */
+    var doorMateY = hit.type===DOOR ? doorPartnerY(hit.x,hit.y,hit.z) : -1;
+    setB(hit.x,hit.y,hit.z,AIR);
+    if(doorMateY>=0){
+      var mk2=key(hit.x,doorMateY,hit.z);
+      delete shapeRot[mk2]; delete doorOpen[mk2];
+      setB(hit.x,doorMateY,hit.z,AIR);
+      mpBroadcastEdit(hit.x,doorMateY,hit.z,AIR,0);
+    }
+    rebuildChunksNearBlock(hit.x,hit.z);
     mpBroadcastEdit(hit.x,hit.y,hit.z,AIR,0);   /* the room sees the block break too */
     spawnPoof(hit.x+0.5, hit.y+0.5, hit.z+0.5, 5);
     /* The block pops out as a dropped item on the ground, like
@@ -2959,6 +3037,13 @@ function placeBlock(){
   var px=player.pos.x, py=player.pos.y, pz=player.pos.z;
   if(x+1>px-PW&&x<px+PW&&z+1>pz-PW&&z<pz+PW&&y+1>py&&y<py+PH) return;
   if(getB(x,y,z)!==AIR && getB(x,y,z)!==WATER) return;
+  if(t===DOOR){
+    /* A door is TWO blocks tall: it also needs the cell above free
+       (and not inside the player), or it can never be walked through
+       by a 1.8-tall player — the old 1-block door was that bug. */
+    if(y+1>=MAXY || (getB(x,y+1,z)!==AIR && getB(x,y+1,z)!==WATER)){ toast('🚪 La puerta necesita 2 bloques de alto libres.'); return; }
+    if(x+1>px-PW&&x<px+PW&&z+1>pz-PW&&z<pz+PW&&(y+1)+1>py&&(y+1)<py+PH) return;
+  }
   clearWaterMeta(x,y,z);   /* building into water displaces it: its flow bookkeeping goes with it */
   setB(x,y,z,t);
   if(t===TORCH){
@@ -2984,6 +3069,13 @@ function placeBlock(){
     var srot = Math.abs(sdx)>Math.abs(sdz) ? (sdx>0?Math.PI/2:-Math.PI/2) : (sdz>0?0:Math.PI);
     if(t===STAIRS) srot+=Math.PI;
     shapeRot[key(x,y,z)] = srot;
+    if(t===DOOR){
+      /* The top half of the 2-tall door: same facing, starts closed. */
+      clearWaterMeta(x,y+1,z);
+      setB(x,y+1,z,DOOR);
+      shapeRot[key(x,y+1,z)] = srot;
+      delete doorOpen[key(x,y+1,z)];
+    }
   }
   if(t===CHEST) chestAt(x,y,z);
   if(t===BED) goalsState.bedPlaced=true;
@@ -2993,6 +3085,7 @@ function placeBlock(){
   if(t===STAIRS || t===DOOR) brot = Math.round((shapeRot[key(x,y,z)]||0)/(Math.PI/2));
   if(t===TORCH){ var tmd3=torchMount[key(x,y,z)]; brot = tmd3==='px'?1:tmd3==='nx'?2:tmd3==='pz'?3:tmd3==='nz'?4:0; }   /* for a torch, the number carries its wall mount (0 = standing on the floor) */
   mpBroadcastEdit(x,y,z,t, brot);   /* the room sees the block appear too */
+  if(t===DOOR) mpBroadcastEdit(x,y+1,z,t, brot);   /* …and the door's top half too */
   consumeSelected(1); rebuildChunksNearBlock(x,z);
   startArmSwing();
   sndPlace();
@@ -3025,12 +3118,30 @@ function useBed(x,y,z){
   }
   renderMeters();
 }
+/* The other half of a 2-tall door (above or below this cell), or -1
+   for a legacy 1-tall door from an old save / old village. */
+function doorPartnerY(x,y,z){
+  if(getB(x,y+1,z)===DOOR) return y+1;
+  if(getB(x,y-1,z)===DOOR) return y-1;
+  return -1;
+}
 function toggleDoor(x,y,z){
   var k=key(x,y,z);
-  if(doorOpen[k]) delete doorOpen[k]; else doorOpen[k]=true;
+  var nowOpen = !doorOpen[k];
+  if(nowOpen) doorOpen[k]=true; else delete doorOpen[k];
+  /* Both halves swing together, always: a half-open door (top shut,
+     bottom open) was one of the visible door bugs. */
+  var py2=doorPartnerY(x,y,z), pk=null;
+  if(py2>=0){ pk=key(x,py2,z); if(nowOpen) doorOpen[pk]=true; else delete doorOpen[pk]; }
   markDirty(); rebuildChunksNearBlock(x,z);
-  mpBroadcastEdit(x,y,z,DOOR, Math.round((shapeRot[k]||0)/(Math.PI/2)));
-  nz(0.05,0.08,500,'bandpass',1.2); sfx(doorOpen[k]?240:190,0.08,'triangle',0.05);
+  /* The open flag rides in the broadcast rot (+100), because a plain
+     DOOR edit for an already-DOOR cell used to be dropped by the
+     receiver's "already that block" shortcut and remotes never saw
+     the door move at all. */
+  var brot2=Math.round((shapeRot[k]||0)/(Math.PI/2)) + (nowOpen?100:0);
+  mpBroadcastEdit(x,y,z,DOOR, brot2);
+  if(pk) mpBroadcastEdit(x,py2,z,DOOR, Math.round((shapeRot[pk]||0)/(Math.PI/2)) + (nowOpen?100:0));
+  nz(0.05,0.08,500,'bandpass',1.2); sfx(nowOpen?240:190,0.08,'triangle',0.05);
 }
 /* Player arrows: slim projectiles with a touch of gravity. They hit
    mobs (6 damage, more with a Power enchantment), stick into blocks
@@ -3232,10 +3343,27 @@ function makeMobMesh(kind){
     var lm = kind==='cow' ? mobMats.cowLeg : kind==='sheep' ? mobMats.sheepLeg : mobMats.chickenLeg;
     var body=mobPart(CFG.bw,CFG.bh,CFG.bl,bm,0,CFG.by,0); g.add(body);
     if(kind==='sheep'){ g.add(mobPart(0.72,0.26,0.86,mobMats.sheepWool,0,CFG.by+0.3,0)); g.add(mobPart(0.5,0.2,0.5,mobMats.sheepWool,0,CFG.by+0.42,0.1)); }
-    [[-0.19,0.32],[0.19,0.32],[-0.19,-0.32],[0.19,-0.32]].forEach(function(p){
-      var leg=mobLimb(0.14,CFG.legH,0.14,lm, p[0]*(CFG.bw/0.62), CFG.legH, p[1]*(CFG.bl/0.95), false);
-      legs.push(leg); g.add(leg);
-    });
+    if(kind==='chicken'){
+      /* Chickens are BIRDS: exactly TWO thin legs centred under the
+         body — not the four thick quadruped legs the shared cow/sheep
+         plan gave them (the "gallinas con 4 patas" players laughed at). */
+      [-0.09,0.09].forEach(function(lx){
+        var leg=mobLimb(0.07,CFG.legH,0.07,lm, lx, CFG.legH, 0, false);
+        var foot=mobPart(0.09,0.04,0.16,mobMats.chickenLeg,0,-CFG.legH+0.02,0.04); leg.add(foot);
+        legs.push(leg); g.add(leg);
+      });
+      /* Little wings flat on both sides of the body, so she reads as
+         a hen from the side too, not as a four-legged mammal. */
+      [-1,1].forEach(function(side){
+        var wing=mobPart(0.04,0.2,0.34,mobMats.chickenBody, side*(CFG.bw/2+0.02), CFG.by+0.02, -0.02);
+        wing.rotation.z=side*0.15; g.add(wing);
+      });
+    } else {
+      [[-0.19,0.32],[0.19,0.32],[-0.19,-0.32],[0.19,-0.32]].forEach(function(p){
+        var leg=mobLimb(0.14,CFG.legH,0.14,lm, p[0]*(CFG.bw/0.62), CFG.legH, p[1]*(CFG.bl/0.95), false);
+        legs.push(leg); g.add(leg);
+      });
+    }
     var head=mobPart(CFG.hw,CFG.hw*0.92,CFG.hw*0.9,hm,0,CFG.by+0.14,CFG.bl/2+CFG.hw*0.3); g.add(head);
     var hz=CFG.bl/2+CFG.hw*0.3, hTop=CFG.by+0.14;
     if(kind==='cow'){
@@ -4181,6 +4309,8 @@ function renderGoals(){
 }
 $('goalsClose').addEventListener('click',function(){ closeGoals(); });
 $('goalsBtnTop').addEventListener('click',function(){ if(playing) openGoals(); });
+$('splitBtnTop').addEventListener('click',function(){ toggleSplit(); });
+window.addEventListener('gamepadconnected',function(){ if(splitActive) toast('🎮 ¡Control conectado! El Jugador 2 ya puede jugar.'); });
 
 /* ---------- Armour slots in the inventory screen ---------- */
 var ARMOR_UI=[['head','Casco'],['chest','Pechera'],['legs','Pantalones'],['feet','Botas'],['shield','Escudo']];
@@ -4826,7 +4956,7 @@ function openCraft(mode){
   var ct=$('craftTitle'); if(ct) ct.textContent = craftMode===3 ? '⛏ Mesa de crafteo (3×3)' : '⛏ Crafteo (2×2)';
   renderCraft(); $('craftScreen').classList.remove('hidden'); updateLockHint();
 }
-function closeCraft(){ returnCursor(); returnCraftGrid(); craftOpen=false; $('craftScreen').classList.add('hidden'); if(!player.dead){ paused=false; lockPointer(); } }
+function closeCraft(){ returnCursor(); returnCraftGrid(); if(craftForP2){ craftForP2=false; p2SwapInv(); renderHotbar(); renderHotbar2(); } craftOpen=false; $('craftScreen').classList.add('hidden'); if(!player.dead){ paused=false; lockPointer(); } }
 
 /* ---------- Inventory screen (Minecraft interactions) ----------
    cursorStack is the stack "held" by the mouse, like Minecraft.
@@ -4994,6 +5124,7 @@ function closeInventory(){
   returnCursor();
   invOpen=false; hoverSlot=-1;
   $('invScreen').classList.add('hidden');
+  if(invForP2){ invForP2=false; p2SwapInv(); renderHotbar(); renderHotbar2(); }   /* hand player 1 his inventory back */
   if(!player.dead){ paused=false; lockPointer(); }
 }
 
@@ -5572,6 +5703,465 @@ function updateCameraAndPlayer(dt){
   }
 }
 
+/* ---------- Split-screen local 2P: engine ----------
+   Player 2 shares player 1's world, mobs, drops and clock, but has
+   his own body (generic entity physics below), his own first-person
+   camera (camera2, rendered into the right half of the screen) and
+   his own inventory (player2.slots / .armor, swapped into the shared
+   inventory & crafting screens when HE opens them — see p2SwapInv).
+   PC only: keyboard+mouse stay player 1's, a gamepad drives P2.
+   Android / touch-only devices never get split-screen. */
+var camera2=null, p2Group=null, p2LegR=null, p2LegL=null, p2ArmR=null, p2ArmL=null, p2Head=null, p2Highlight=null;
+var p2Mining=null, p2PlaceCd=0, p2PadPrev=[], p2PadSeen=false, p2StatusT=0;
+function splitAllowed(){
+  var ua=navigator.userAgent||'';
+  if(/Android/i.test(ua)) return false;   /* en Android NO hay pantalla dividida */
+  if(document.body.classList.contains('touch')) return false;
+  try{
+    var coarse=window.matchMedia('(pointer:coarse)').matches, fine=window.matchMedia('(pointer:fine)').matches;
+    if(coarse && !fine) return false;   /* touch-only device */
+  }catch(e){}
+  return true;
+}
+function toggleSplit(){
+  if(!playing) return;
+  if(!splitActive){
+    if(!splitAllowed()){ toast('🖥️ La pantalla dividida es solo en PC (J1 teclado+ratón, J2 con control). En Android se juega a pantalla completa.'); return; }
+    splitActive=true;
+    document.body.classList.add('split');
+    var b=$('splitBtnTop'); if(b) b.classList.add('splitOn');
+    buildP2Mesh();
+    /* If P2 is far away (or under the world), bring him next to P1. */
+    if(Math.hypot(player2.pos.x-player.pos.x, player2.pos.z-player.pos.z)>28 || player2.pos.y<2){
+      player2.pos.x=player.pos.x+2; player2.pos.z=player.pos.z+2;
+      player2.pos.y=surfaceY(Math.floor(player2.pos.x), Math.floor(player2.pos.z))+0.1;
+      player2.yaw=player.yaw; player2.vel={x:0,y:0,z:0};
+    }
+    if(p2Group) p2Group.visible=true;
+    renderHotbar2(); renderMeters2();
+    toast('🖥️ Pantalla dividida: J1 teclado+ratón · J2 con control 🎮 (stick izq. moverse, stick der. mirar, A saltar, RT picar, LT/B colocar, LB/RB casilla, Y inventario)', 4200);
+    sfx(700,0.1,'sine',0.05);
+  } else {
+    splitActive=false;
+    document.body.classList.remove('split');
+    var b2=$('splitBtnTop'); if(b2) b2.classList.remove('splitOn');
+    if(p2Group) p2Group.visible=false;
+    if(p2Highlight) p2Highlight.visible=false;
+    if(renderer){ renderer.setScissorTest(false); renderer.setViewport(0,0,window.innerWidth,window.innerHeight); if(camera){ camera.aspect=window.innerWidth/window.innerHeight; camera.updateProjectionMatrix(); } }
+    toast('🖥️ Pantalla dividida desactivada. El Jugador 2 y su inventario se quedan guardados en este mundo.');
+    markDirty();
+  }
+}
+function resetPlayer2ForWorld(){
+  if(invForP2){ invForP2=false; p2SwapInv(); }   /* never carry a swapped inventory across worlds */
+  if(craftForP2){ craftForP2=false; p2SwapInv(); }
+  if(!p2Restored){
+    player2.slots=freshSlots(); player2.sel=0;
+    player2.armor={ head:null, chest:null, legs:null, feet:null, shield:null };
+    player2.hp=20; player2.hunger=20;
+    player2.pos.x=player.pos.x+2; player2.pos.z=player.pos.z+2;
+    player2.pos.y=surfaceY(Math.floor(player2.pos.x), Math.floor(player2.pos.z))+0.1;
+    player2.yaw=player.yaw; player2.pitch=0;
+  }
+  p2Restored=false;
+  player2.dead=false; player2.vel={x:0,y:0,z:0};
+  if(player2._wantSplit && !splitActive && splitAllowed()){
+    splitActive=true;
+    document.body.classList.add('split');
+    var sb=$('splitBtnTop'); if(sb) sb.classList.add('splitOn');
+  }
+  player2._wantSplit=false;
+  buildP2Mesh();
+  if(p2Group) p2Group.visible=!!splitActive;
+  renderHotbar2(); renderMeters2();
+}
+function buildP2Mesh(){
+  if(p2Group || !scene) return;
+  var skin=new THREE.MeshLambertMaterial({color:0xe0ac82});
+  var shirt=new THREE.MeshLambertMaterial({color:0xc2502e});
+  var pants=new THREE.MeshLambertMaterial({color:0x2e4a6b});
+  var hair=new THREE.MeshLambertMaterial({color:0x3a2a1a});
+  var shoe=new THREE.MeshLambertMaterial({color:0x4a3421});
+  function part(w,h,d,mat,x,y,z){ var m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat); m.position.set(x,y,z); m.castShadow=true; return m; }
+  function limb(w,h,d,mat,x,y,z){ var geo=new THREE.BoxGeometry(w,h,d); geo.translate(0,-h/2,0); var m=new THREE.Mesh(geo,mat); m.position.set(x,y,z); m.castShadow=true; return m; }
+  p2Group=new THREE.Group();
+  p2LegR=limb(0.24,0.78,0.26,pants,-0.15,0.78,0); var sh1=part(0.25,0.11,0.36,shoe,0,-0.76,0.05); p2LegR.add(sh1); p2Group.add(p2LegR);
+  p2LegL=limb(0.24,0.78,0.26,pants, 0.15,0.78,0); var sh2=part(0.25,0.11,0.36,shoe,0,-0.76,0.05); p2LegL.add(sh2); p2Group.add(p2LegL);
+  p2Group.add(part(0.62,0.70,0.34,shirt,0,1.13,0));
+  p2ArmR=limb(0.20,0.68,0.22,shirt,-0.41,1.44,0); p2Group.add(p2ArmR);
+  p2ArmL=limb(0.20,0.68,0.22,shirt, 0.41,1.44,0); p2Group.add(p2ArmL);
+  p2Head=new THREE.Group(); p2Head.position.set(0,1.48,0);
+  p2Head.add(part(0.50,0.50,0.50,skin,0,0.25,0));
+  p2Head.add(part(0.52,0.12,0.52,hair,0,0.53,0));
+  p2Group.add(p2Head);
+  try{ var tag=mpMakeNameTag('Jugador 2'); if(tag) p2Group.add(tag); }catch(e){}
+  p2Group.visible=false;
+  scene.add(p2Group);
+  var hgeo=new THREE.BoxGeometry(1.004,1.004,1.004);
+  var hmat=new THREE.MeshBasicMaterial({ color:0xf5c542, wireframe:true, transparent:true, opacity:0.7 });
+  p2Highlight=new THREE.Mesh(hgeo,hmat); p2Highlight.visible=false; scene.add(p2Highlight);
+}
+/* --- P2 HUD: his own hotbar + meters, bottom of the right half --- */
+function renderHotbar2(){
+  var hb=$('hotbar2'); if(!hb) return;
+  hb.innerHTML='';
+  for(var i=0;i<9;i++){
+    (function(i){
+      var s=player2.slots[i];
+      var b=document.createElement('button'); b.className='slot'+(i===player2.sel?' sel':'');
+      b.setAttribute('aria-label', 'J2: '+(s?itemName(s.type):'Casilla vacía '+(i+1)));
+      var sw=document.createElement('canvas'); sw.width=sw.height=16; sw.className='swatch';
+      if(s) drawItemIcon(sw.getContext('2d'), s.type);
+      var k=document.createElement('span'); k.className='key'; k.textContent=(i+1);
+      b.appendChild(sw); b.appendChild(k); addDurBar(b, s);
+      if(s && s.count>1){ var c=document.createElement('span'); c.className='cnt'; c.textContent=s.count; b.appendChild(c); }
+      b.addEventListener('click',function(){ player2.sel=i; p2Mining=null; renderHotbar2(); });
+      hb.appendChild(b);
+    })(i);
+  }
+  var sn=$('selName2'); if(sn){ var s2=player2.slots[player2.sel]; sn.textContent=s2?('J2 · '+itemName(s2.type)):''; }
+}
+function renderMeters2(){
+  var h='', f='', i;
+  for(i=0;i<10;i++) h+='<span class="heart'+(player2.hp>=(i+1)*2?'':' off')+'">♥</span>';
+  var he=$('hearts2'); if(he) he.innerHTML=h;
+  for(i=0;i<10;i++) f+='<span class="foodI'+(player2.hunger>=(i+1)*2?'':' off')+'">🍗</span>';
+  var hu=$('hungerBar2'); if(hu) hu.innerHTML=f;
+}
+function addToP2(t,n){
+  var max=stackMax(t), i, s, inv=player2.slots;
+  for(i=0;i<SLOTS_N && n>0;i++){ s=inv[i]; if(s && s.type===t && s.count<max){ var add=Math.min(max-s.count,n); s.count+=add; n-=add; } }
+  for(i=0;i<SLOTS_N && n>0;i++){ if(!inv[i]){ var put=Math.min(max,n); inv[i]={type:t,count:put}; if(itemHasDur(t)) inv[i].dur=ITEMS[t].dur; n-=put; } }
+  renderHotbar2(); markDirty();
+  return n;
+}
+function p2HeldType(){ var s=player2.slots[player2.sel]; return s?s.type:0; }
+function p2ConsumeSelected(n){ var s=player2.slots[player2.sel]; if(!s) return; s.count-=n; if(s.count<=0) player2.slots[player2.sel]=null; renderHotbar2(); markDirty(); }
+/* --- Generic entity physics (player 1's moveAxis, for any body) --- */
+function moveEntityAxis(ent, axis, amt){
+  if(amt===0) return;
+  var steps=Math.max(1, Math.ceil(Math.abs(amt)/0.05));
+  var inc=amt/steps, hit=false, i;
+  for(i=0;i<steps;i++){
+    ent.pos[axis]+=inc;
+    if(collides(ent.pos.x,ent.pos.y,ent.pos.z)){ ent.pos[axis]-=inc; hit=true; break; }
+  }
+  if(hit && axis!=='y'){
+    var feetY=ent.pos.y, bestTop=-1;
+    ent.pos[axis]+=inc;
+    var sx0=Math.floor(ent.pos.x-PW), sx1=Math.floor(ent.pos.x+PW), sz0=Math.floor(ent.pos.z-PW), sz1=Math.floor(ent.pos.z+PW);
+    var sy0=Math.floor(feetY), sy1=Math.floor(feetY+1.05);
+    for(var cx2=sx0;cx2<=sx1;cx2++) for(var cz2=sz0;cz2<=sz1;cz2++) for(var cy2=sy0;cy2<=sy1;cy2++){
+      var bt=getB(cx2,cy2,cz2);
+      if(bt===SLAB||bt===BED||bt===STAIRS){ var tp2=blockColTop(cx2,cy2,cz2); if(tp2>feetY+0.01 && tp2-feetY<=1.05 && tp2>bestTop) bestTop=tp2; }
+    }
+    if(bestTop>0){
+      ent.pos.y=bestTop;
+      if(!collides(ent.pos.x,ent.pos.y,ent.pos.z)){ hit=false; }
+      else { ent.pos.y=feetY; ent.pos[axis]-=inc; }
+    } else ent.pos[axis]-=inc;
+  }
+  if(hit && axis==='y'){ if(amt<0) ent.onGround=true; ent.vel.y=0; }
+}
+function headInWaterFor(ent){
+  var bx=Math.floor(ent.pos.x), bz=Math.floor(ent.pos.z);
+  return getB(bx,Math.floor(ent.pos.y+0.4),bz)===WATER || getB(bx,Math.floor(ent.pos.y+EYE),bz)===WATER;
+}
+function raycastFor(ent, maxDist){
+  var dir=new THREE.Vector3(0,0,-1).applyEuler(new THREE.Euler(ent.pitch,ent.yaw,0,'YXZ'));
+  var ox=ent.pos.x, oy=ent.pos.y+EYE, oz=ent.pos.z;
+  var x=Math.floor(ox), y=Math.floor(oy), z=Math.floor(oz);
+  var stepX=dir.x>0?1:-1, stepY=dir.y>0?1:-1, stepZ=dir.z>0?1:-1;
+  var tdX=Math.abs(1/(dir.x||1e-9)), tdY=Math.abs(1/(dir.y||1e-9)), tdZ=Math.abs(1/(dir.z||1e-9));
+  var tmX=tdX*((dir.x>0)?(x+1-ox):(ox-x)), tmY=tdY*((dir.y>0)?(y+1-oy):(oy-y)), tmZ=tdZ*((dir.z>0)?(z+1-oz):(oz-z));
+  var nx=0,ny=0,nz=0,t=0,i;
+  for(i=0;i<128;i++){
+    var bt=getB(x,y,z);
+    if(bt!==AIR && bt!==WATER && !(x===Math.floor(ox)&&y===Math.floor(oy)&&z===Math.floor(oz)&&t===0)) return {x:x,y:y,z:z,nx:nx,ny:ny,nz:nz,type:bt};
+    if(tmX<tmY && tmX<tmZ){ x+=stepX; t=tmX; tmX+=tdX; nx=-stepX; ny=0; nz=0; }
+    else if(tmY<tmZ){ y+=stepY; t=tmY; tmY+=tdY; nx=0; ny=-stepY; nz=0; }
+    else { z+=stepZ; t=tmZ; tmZ+=tdZ; nx=0; ny=0; nz=-stepZ; }
+    if(t>maxDist) return null;
+  }
+  return null;
+}
+function p2MineSpeed(type){
+  var def=BLOCKS[type]; if(!def) return 1;
+  var s=1/def.hard;
+  var it=ITEMS[p2HeldType()];
+  if(it && it.tool){
+    if(it.kind==='pick' && def.stone) s*=[3.2,4.6,6.5,9.5][it.tier];
+    else if(it.kind==='axe' && (type===LOG||type===PLANKS||type===CRAFT_TABLE)) s*=[3,4.2,6,8.5][it.tier];
+    else if(it.kind==='shovel' && (type===DIRT||type===GRASS||type===SAND||type===GRAVEL)) s*=[3,4.2,6,8.5][it.tier];
+    else if(it.kind==='sword') s*=0.4;
+  }
+  if(def.needTier!==undefined && !(it && it.kind==='pick' && it.tier>=def.needTier)) s*=0.35;
+  return s;
+}
+function p2WearTool(){
+  var s=player2.slots[player2.sel]; if(!s) return;
+  var it=ITEMS[s.type]; if(!it || !it.tool) return;
+  if(s.dur===undefined) s.dur=it.dur;
+  s.dur-=1;
+  if(s.dur<=0){ player2.slots[player2.sel]=null; toast('🎮🔨 Al Jugador 2 se le rompió su '+it.name.toLowerCase()+'.'); }
+  renderHotbar2();
+}
+function p2BreakBlock(hit){
+  var k=key(hit.x,hit.y,hit.z), def=BLOCKS[hit.type];
+  var drop=def?def.drop:0;
+  var heldIt=ITEMS[p2HeldType()];
+  if(drop && def.needTier!==undefined && !(heldIt && heldIt.kind==='pick' && heldIt.tier>=def.needTier)) drop=0;
+  if(hit.type===FURNACE){ emptyFurnaceInto(hit.x,hit.y,hit.z); delete furnaceRot[k]; }
+  if(hit.type===CHEST){ emptyChestInto(hit.x,hit.y,hit.z); }
+  if(hit.type===BED && bedSpawn && Math.floor(bedSpawn.x)===hit.x && Math.floor(bedSpawn.z)===hit.z && Math.floor(bedSpawn.y)===hit.y+1){ bedSpawn=null; }
+  delete shapeRot[k]; delete doorOpen[k];
+  var mateY = hit.type===DOOR ? doorPartnerY(hit.x,hit.y,hit.z) : -1;
+  setB(hit.x,hit.y,hit.z,AIR);
+  if(mateY>=0){ var mk=key(hit.x,mateY,hit.z); delete shapeRot[mk]; delete doorOpen[mk]; setB(hit.x,mateY,hit.z,AIR); mpBroadcastEdit(hit.x,mateY,hit.z,AIR,0); }
+  rebuildChunksNearBlock(hit.x,hit.z);
+  mpBroadcastEdit(hit.x,hit.y,hit.z,AIR,0);
+  spawnPoof(hit.x+0.5, hit.y+0.5, hit.z+0.5, 5);
+  if(hit.type===LEAVES && Math.random()<0.16) spawnDrop(APPLE,1, hit.x+0.5, hit.y+0.7, hit.z+0.5, (Math.random()-0.5)*2, 3.4, (Math.random()-0.5)*2);
+  else if(drop) spawnDrop(drop,1, hit.x+0.5, hit.y+0.7, hit.z+0.5, (Math.random()-0.5)*2, 3.4, (Math.random()-0.5)*2);
+  sndBreak(hit.type);
+  p2WearTool();
+  markDirty();
+}
+function p2AttackMob(){
+  var eye=new THREE.Vector3(player2.pos.x, player2.pos.y+EYE, player2.pos.z);
+  var dir=new THREE.Vector3(0,0,-1).applyEuler(new THREE.Euler(player2.pitch,player2.yaw,0,'YXZ'));
+  var best=null, bestD=3.4, i, m, c, d, proj;
+  for(i=0;i<mobs.length;i++){
+    m=mobs[i]; if(m.dead||m.dying||m.kind==='villager') continue;
+    c=new THREE.Vector3(m.pos.x,m.pos.y+0.9,m.pos.z);
+    d=c.clone().sub(eye); proj=d.dot(dir);
+    if(proj<0||proj>bestD) continue;
+    var perp=c.clone().sub(eye.clone().add(dir.clone().multiplyScalar(proj))).length();
+    if(perp<0.85){ best=m; bestD=proj; }
+  }
+  if(!best) return false;
+  var it=ITEMS[p2HeldType()];
+  var dmg=(it && it.kind==='sword') ? it.dmg : 2;
+  var st=player2.slots[player2.sel]; if(st && st.ench && st.ench.sharp) dmg+=st.ench.sharp*2;
+  p2WearTool();
+  best.hp-=dmg; best.flash=0.15; best.knock=dir.clone().multiplyScalar(best.boss?0.7:4);
+  sndHitMob();
+  if(best.hp<=0) killMob(best);
+  return true;
+}
+function p2UseOrPlace(){
+  var hitF=raycastFor(player2,6);
+  if(hitF && hitF.type===DOOR){ toggleDoor(hitF.x,hitF.y,hitF.z); return; }
+  if(hitF && hitF.type===BED){ useBed(hitF.x,hitF.y,hitF.z); return; }
+  var s=player2.slots[player2.sel]; if(!s) return;
+  var t=s.type;
+  if(!BLOCKS[t]){
+    if(ITEMS[t] && ITEMS[t].food){
+      if(player2.hunger>=20){ toast('🎮 El Jugador 2 ya está lleno.'); return; }
+      p2ConsumeSelected(1); player2.hunger=Math.min(20,player2.hunger+ITEMS[t].food); sndEat(); renderMeters2();
+    }
+    return;
+  }
+  var hit=raycastFor(player2,6); if(!hit) return;
+  var x=hit.x+hit.nx, y=hit.y+hit.ny, z=hit.z+hit.nz;
+  if(y<0||y>=MAXY) return;
+  /* Never place inside either player's body. */
+  var bodies=[player.pos, player2.pos], bi;
+  for(bi=0;bi<2;bi++){ var bp=bodies[bi]; if(x+1>bp.x-PW&&x<bp.x+PW&&z+1>bp.z-PW&&z<bp.z+PW&&y+1>bp.y&&y<bp.y+PH) return; }
+  if(getB(x,y,z)!==AIR && getB(x,y,z)!==WATER) return;
+  if(t===DOOR){
+    if(y+1>=MAXY || (getB(x,y+1,z)!==AIR && getB(x,y+1,z)!==WATER)){ toast('🚪 La puerta necesita 2 bloques de alto libres.'); return; }
+    for(bi=0;bi<2;bi++){ var bq=bodies[bi]; if(x+1>bq.x-PW&&x<bq.x+PW&&z+1>bq.z-PW&&z<bq.z+PW&&(y+1)+1>bq.y&&(y+1)<bq.y+PH) return; }
+  }
+  clearWaterMeta(x,y,z);
+  setB(x,y,z,t);
+  if(t===TORCH){
+    var tmk=key(x,y,z);
+    if(hit.ny===0 && (hit.nx||hit.nz)) torchMount[tmk]= hit.nx===1?'nx':hit.nx===-1?'px':hit.nz===1?'nz':'pz';
+    else delete torchMount[tmk];
+  }
+  if(t===FURNACE){
+    var fdx=player2.pos.x-(x+0.5), fdz=player2.pos.z-(z+0.5);
+    furnaceRot[key(x,y,z)] = Math.abs(fdx)>Math.abs(fdz) ? (fdx>0?Math.PI/2:-Math.PI/2) : (fdz>0?0:Math.PI);
+  }
+  if(t===STAIRS || t===DOOR){
+    var sdx=player2.pos.x-(x+0.5), sdz=player2.pos.z-(z+0.5);
+    var srot = Math.abs(sdx)>Math.abs(sdz) ? (sdx>0?Math.PI/2:-Math.PI/2) : (sdz>0?0:Math.PI);
+    if(t===STAIRS) srot+=Math.PI;
+    shapeRot[key(x,y,z)] = srot;
+    if(t===DOOR){ clearWaterMeta(x,y+1,z); setB(x,y+1,z,DOOR); shapeRot[key(x,y+1,z)]=srot; delete doorOpen[key(x,y+1,z)]; }
+  }
+  if(t===CHEST) chestAt(x,y,z);
+  if(t===BED) goalsState.bedPlaced=true;
+  if(t===CHEST) goalsState.chestPlaced=true;
+  var brot = furnaceRot[key(x,y,z)]||0;
+  if(t===STAIRS || t===DOOR) brot = Math.round((shapeRot[key(x,y,z)]||0)/(Math.PI/2));
+  if(t===TORCH){ var tm=torchMount[key(x,y,z)]; brot = tm==='px'?1:tm==='nx'?2:tm==='pz'?3:tm==='nz'?4:0; }
+  mpBroadcastEdit(x,y,z,t,brot);
+  if(t===DOOR) mpBroadcastEdit(x,y+1,z,t,brot);
+  p2ConsumeSelected(1);
+  rebuildChunksNearBlock(x,z);
+  sndPlace();
+}
+function openP2Inventory(){
+  if(!splitActive || invOpen || craftOpen || furnaceOpen || chestOpen || !playing || paused) return;
+  p2SwapInv(); invForP2=true;
+  openInventory();
+  toast('🎮 Inventario del Jugador 2 — al cerrarlo, todo vuelve a ser del Jugador 1 en pantalla.');
+}
+function p2Pad(){
+  if(!navigator.getGamepads) return null;
+  var gps=navigator.getGamepads(), i;
+  for(i=0;i<gps.length;i++){ if(gps[i] && gps[i].connected) return gps[i]; }
+  return null;
+}
+function p2Btn(pad,i){ return !!(pad && pad.buttons && pad.buttons[i] && pad.buttons[i].pressed); }
+function p2BtnEdge(pad,i){ var now=p2Btn(pad,i), was=!!p2PadPrev[i]; return now && !was; }
+function updatePlayer2(dt){
+  if(!splitActive) return;
+  /* Keep the terrain under P2 generated even if he wanders off. */
+  var pcx=chunkOf(player2.pos.x), pcz=chunkOf(player2.pos.z), pck=pcx+','+pcz;
+  if(!generatedChunks[pck]){ genChunk(pcx,pcz); }
+  if(generatedChunks[pck] && !chunkMeshes[pck]) buildChunkMesh(pcx,pcz);
+  var pad=p2Pad();
+  p2StatusT-=dt;
+  if(p2StatusT<=0){
+    p2StatusT=0.5;
+    var ps=$('padState'); if(ps) ps.textContent = pad ? 'control conectado ✓' : 'sin control…';
+    if(pad && !p2PadSeen){ p2PadSeen=true; toast('🎮 ¡Control conectado! El Jugador 2 ya puede jugar.'); }
+    if(!pad) p2PadSeen=false;
+  }
+  var ax0=0, ax1=0, ax2=0, ax3=0;
+  if(pad && pad.axes){
+    ax0=pad.axes[0]||0; ax1=pad.axes[1]||0; ax2=pad.axes[2]||0; ax3=pad.axes[3]||0;
+    var dz=0.18;
+    if(Math.abs(ax0)<dz) ax0=0; if(Math.abs(ax1)<dz) ax1=0;
+    if(Math.abs(ax2)<dz) ax2=0; if(Math.abs(ax3)<dz) ax3=0;
+  }
+  /* Look: right stick */
+  player2.yaw   -= ax2*dt*2.7;
+  player2.pitch -= ax3*dt*2.2*(settings.invY?-1:1);
+  player2.pitch = Math.max(-1.55, Math.min(1.55, player2.pitch));
+  /* Move: left stick, relative to where P2 looks */
+  var sprint = p2Btn(pad,10) || Math.hypot(ax0,ax1)>0.94;
+  player2.inWater = headInWaterFor(player2);
+  var speed = player2.inWater?3.6:(sprint?7.9:5.0);
+  var f=-ax1, r=ax0;
+  var sin=Math.sin(player2.yaw), cos=Math.cos(player2.yaw);
+  var mx=(-sin*f + cos*r), mz=(-cos*f - sin*r);
+  var ml=Math.hypot(mx,mz); if(ml>1){ mx/=ml; mz/=ml; }
+  player2.moveSpeed = speed*Math.min(1,ml);
+  if(ml>0.1) player2.walk += dt*(2.6+player2.moveSpeed*1.5);
+  var wasFalling2=player2.vel.y;
+  player2.vel.y -= (player2.inWater?7:26)*dt;
+  if(player2.vel.y < (player2.inWater?-3:-46)) player2.vel.y = player2.inWater?-3:-46;
+  if(p2Btn(pad,0)){
+    if(player2.inWater) player2.vel.y=3.4;
+    else if(player2.onGround){ player2.vel.y=8.6; player2.onGround=false; sndJump(); }
+  }
+  moveEntityAxis(player2,'x', mx*speed*dt);
+  moveEntityAxis(player2,'z', mz*speed*dt);
+  var wasAir2=!player2.onGround;
+  player2.onGround=false;
+  moveEntityAxis(player2,'y', player2.vel.y*dt);
+  if(player2.onGround && wasAir2 && wasFalling2<-16){
+    player2.hp-=Math.floor((-wasFalling2-16)/3);
+    renderMeters2(); markDirty();
+    if(player2.hp<=0){ p2Respawn(); return; }
+    toast('🎮 ¡Ay! El Jugador 2 cayó duro.');
+  }
+  if(player2.pos.y<-4){ player2.hp-=2; if(player2.hp<=0){ p2Respawn(); return; } var rp2=bedSpawn||spawnPoint; player2.pos.x=rp2.x; player2.pos.z=rp2.z; player2.pos.y=surfaceY(Math.floor(rp2.x),Math.floor(rp2.z))+1; player2.vel.y=0; renderMeters2(); }
+  /* Hotbar cycling: LB / RB (edge) */
+  if(p2BtnEdge(pad,4)){ player2.sel=(player2.sel+8)%9; p2Mining=null; renderHotbar2(); sfx(500,0.05,'square',0.03); }
+  if(p2BtnEdge(pad,5)){ player2.sel=(player2.sel+1)%9; p2Mining=null; renderHotbar2(); sfx(500,0.05,'square',0.03); }
+  /* His own inventory: Y (edge) */
+  if(p2BtnEdge(pad,3)){ openP2Inventory(); }
+  /* Place / use: LT held-edge or B edge (with a small cooldown) */
+  p2PlaceCd=Math.max(0,p2PlaceCd-dt);
+  if((p2BtnEdge(pad,6) || p2BtnEdge(pad,1)) && p2PlaceCd<=0){ p2PlaceCd=0.24; p2UseOrPlace(); }
+  /* Mine / attack: RT or X held; a fresh press tries a mob hit first */
+  var miningHeld = p2Btn(pad,7) || p2Btn(pad,2);
+  var hit2=raycastFor(player2,6);
+  if(p2Highlight){
+    if(hit2){ p2Highlight.visible=true; p2Highlight.position.set(hit2.x+0.5,hit2.y+0.5,hit2.z+0.5); }
+    else p2Highlight.visible=false;
+  }
+  if(miningHeld && p2BtnEdge(pad,7)){ p2AttackMob(); }
+  if(miningHeld && hit2){
+    var def2=BLOCKS[hit2.type];
+    if(def2 && def2.hard!==Infinity){
+      var kk=key(hit2.x,hit2.y,hit2.z);
+      if(!p2Mining || p2Mining.k!==kk) p2Mining={k:kk,x:hit2.x,y:hit2.y,z:hit2.z,prog:0};
+      p2Mining.prog += p2MineSpeed(hit2.type)*dt;
+      if(Math.random()<dt*7) sndDig(hit2.type);
+      if(p2Mining.prog>=1){ p2BreakBlock(hit2); p2Mining=null; }
+    } else p2Mining=null;
+  } else if(!miningHeld) p2Mining=null;
+  /* Pickups drift to P1 in updateDrops; P2 collects what he touches. */
+  for(var di=drops.length-1; di>=0; di--){
+    var d=drops[di];
+    var dx=player2.pos.x-d.pos.x, dy=(player2.pos.y+0.8)-d.pos.y, ddz=player2.pos.z-d.pos.z;
+    if(d.t>0.4 && Math.sqrt(dx*dx+dy*dy+ddz*ddz)<0.85){
+      var left;
+      if(d.dur!==undefined){
+        left=d.count;
+        for(var si=0; si<SLOTS_N; si++){ if(!player2.slots[si]){ player2.slots[si]={type:d.type,count:1,dur:d.dur}; left=0; break; } }
+        renderHotbar2();
+      } else left=addToP2(d.type, d.count);
+      if(left<=0){ scene.remove(d.mesh); drops.splice(di,1); sndPickup(); }
+      else d.count=left;
+    }
+  }
+  /* Avatar follows the body, with a walk swing */
+  if(p2Group){
+    p2Group.visible=true;
+    p2Group.position.set(player2.pos.x, player2.pos.y, player2.pos.z);
+    p2Group.rotation.y=player2.yaw+Math.PI;
+    if(p2Head) p2Head.rotation.x=-player2.pitch;
+    var sw2 = player2.moveSpeed>0.25 ? Math.sin(player2.walk)*(0.25+0.6*Math.min(1,player2.moveSpeed/4.4)) : 0;
+    if(p2LegR) p2LegR.rotation.x=sw2;
+    if(p2LegL) p2LegL.rotation.x=-sw2;
+    if(p2ArmR) p2ArmR.rotation.x=-sw2*0.9;
+    if(p2ArmL) p2ArmL.rotation.x=sw2*0.9;
+  }
+  if(pad){ for(var bi2=0; bi2<pad.buttons.length; bi2++) p2PadPrev[bi2]=!!pad.buttons[bi2].pressed; }
+}
+function p2Respawn(){
+  var rp=bedSpawn||spawnPoint;
+  player2.pos.x=rp.x; player2.pos.z=rp.z;
+  player2.pos.y=(bedSpawn? rp.y : surfaceY(Math.floor(rp.x),Math.floor(rp.z))+1);
+  player2.vel={x:0,y:0,z:0}; player2.hp=20; player2.hunger=20; player2.dead=false;
+  renderMeters2(); markDirty();
+  toast('🎮 El Jugador 2 reaparece '+(bedSpawn?'en la cama':'en el inicio')+'.');
+}
+/* Two viewports, one scene: left = player 1's camera as usual,
+   right = player 2's first-person camera. Each player sees the
+   OTHER's body, never their own from inside. */
+function renderSplitFrame(){
+  var W=window.innerWidth, H=window.innerHeight, half=Math.floor(W/2);
+  if(!camera2) camera2=new THREE.PerspectiveCamera(settings.fov, half/Math.max(1,H), 0.1, 300);
+  var a1=half/Math.max(1,H);
+  if(Math.abs(camera.aspect-a1)>0.01){ camera.aspect=a1; camera.updateProjectionMatrix(); }
+  if(Math.abs(camera2.aspect-a1)>0.01){ camera2.aspect=a1; camera2.updateProjectionMatrix(); }
+  if(Math.abs(camera2.fov-settings.fov)>0.05){ camera2.fov=settings.fov; camera2.updateProjectionMatrix(); }
+  camera2.position.set(player2.pos.x, player2.pos.y+EYE, player2.pos.z);
+  camera2.rotation.order='YXZ'; camera2.rotation.y=player2.yaw; camera2.rotation.x=player2.pitch; camera2.rotation.z=0;
+  renderer.setScissorTest(true);
+  /* Left: player 1 (his body hidden in first person, as usual) */
+  if(p2Group) p2Group.visible=true;
+  renderer.setViewport(0,0,half,H); renderer.setScissor(0,0,half,H);
+  renderer.render(scene,camera);
+  /* Right: player 2 (his body hidden, player 1's body visible) */
+  if(p2Group) p2Group.visible=false;
+  if(playerGroup) playerGroup.visible=playing;
+  if(fpGroup) fpGroup.visible=false;
+  renderer.setViewport(half,0,W-half,H); renderer.setScissor(half,0,W-half,H);
+  renderer.render(scene,camera2);
+  renderer.setScissorTest(false);
+  renderer.setViewport(0,0,W,H);
+  if(p2Group) p2Group.visible=true;
+}
+
 /* ---------- Main loop ---------- */
 var lastT=0, clockT=0;
 /* ---------- Adaptive quality governor ----------
@@ -5654,6 +6244,7 @@ function loop(ts){
     else { updateMobs(dt); updateBossZones(dt); updateBolts(dt); updateBossBar(); }
     updateArrows(dt);
     updateDrops(dt);
+    if(splitActive) updatePlayer2(dt);   /* local player 2 (gamepad) lives in the same world */
     updateFurnaces(dt);
     updatePhysics(dt);   /* falling sand/gravel + flowing water, meshed in batches */
     updateParticles(dt);
@@ -5661,11 +6252,20 @@ function loop(ts){
     mpTick(dt);
     clockT+=dt; if(clockT>0.25){ clockT=0; updateClock(); updateLockHint(); drawMinimap(); checkGoals(); }
   }
+  /* While P2's inventory/craft screen is open the game is paused, so
+     updatePlayer2 doesn't run — poll just his Y/B here so HE can
+     close his own screen from the gamepad too. */
+  if(splitActive && (invForP2 || craftForP2)){
+    var pp=p2Pad();
+    if(pp && (p2BtnEdge(pp,3) || p2BtnEdge(pp,1))){ if(craftForP2) closeCraft(); else closeInventory(); }
+    if(pp){ for(var pbi=0; pbi<pp.buttons.length; pbi++) p2PadPrev[pbi]=!!pp.buttons[pbi].pressed; }
+  }
   if(playing) updateDynamicLights(dt);   /* also while a menu is open over the world, so an open furnace still glows */
   updateCameraAndPlayer(dt);
   updateAmbience(dt);
   updateSky();
-  renderer.render(scene,camera);
+  if(splitActive && playing){ renderSplitFrame(); }
+  else { renderer.render(scene,camera); }
 }
 
 /* ---------- Init & UI wiring ---------- */
@@ -5758,7 +6358,8 @@ function captureState(){
     edits:edits, furnaces:furnaces, furnaceRot:furnaceRot, torchMount:torchMount, torchCells:torchCells, bosses:bossesDefeated,
     waterLvl:waterLvl, waterFlow:waterFlow, waterFall:waterFall,
     chests:chests, shapeRot:shapeRot, doorOpen:doorOpen, bedSpawn:bedSpawn,
-    armorSlots:armorSlots, goalsState:goalsState, xpLevel:player.xpLevel, xpProg:player.xpProg
+    armorSlots:armorSlots, goalsState:goalsState, xpLevel:player.xpLevel, xpProg:player.xpProg,
+    p2:{ slots:player2.slots, sel:player2.sel, armor:player2.armor, pos:{x:player2.pos.x,y:player2.pos.y,z:player2.pos.z}, yaw:player2.yaw, pitch:player2.pitch, hp:player2.hp, hunger:player2.hunger, active:splitActive }
   };
 }
 function applyState(st){
@@ -5779,6 +6380,17 @@ function applyState(st){
   goalsState=st.goalsState||{};
   player.xpLevel=st.xpLevel||0; player.xpProg=st.xpProg||0;
   renderXp();
+  if(st.p2){ applyP2Data(st.p2); } else { p2Restored=false; }
+}
+function applyP2Data(d){
+  player2.slots=d.slots||freshSlots(); player2.sel=d.sel||0;
+  player2.armor=d.armor||{ head:null, chest:null, legs:null, feet:null, shield:null };
+  if(d.pos){ player2.pos.x=d.pos.x; player2.pos.y=d.pos.y; player2.pos.z=d.pos.z; }
+  player2.yaw=d.yaw||0; player2.pitch=d.pitch||0;
+  player2.hp=(d.hp===undefined?20:d.hp); player2.hunger=(d.hunger===undefined?20:d.hunger);
+  player2.vel={x:0,y:0,z:0}; player2.dead=false;
+  player2._wantSplit=!!d.active;   /* reopen split-screen if it was on when the world was saved (PC only, checked in resetPlayer2ForWorld) */
+  p2Restored=true;
 }
 function clearWorldScene(){
   Object.keys(chunkMeshes).forEach(function(k){ var p=k.split(','); removeChunkMesh(+p[0],+p[1]); });
@@ -5822,8 +6434,9 @@ function enterWorld(entry){
     resetPlayer();
   }
   player.dead=false;
+  resetPlayer2ForWorld();
   lastChunkX=chunkOf(player.pos.x); lastChunkZ=chunkOf(player.pos.z);
-  buildHotbar(); renderMeters(); renderXp(); updateClock();
+  buildHotbar(); renderMeters(); renderXp(); updateClock(); renderHotbar2(); renderMeters2();
   hideAllOverlays(); showHud();
   playing=true; paused=false; startedOnce=true;
   entry.state=captureState();
@@ -6053,7 +6666,7 @@ $('helpClose').addEventListener('click',function(){ closeHelp(); });
 $('craftBtnTop').addEventListener('click',function(){ if(playing) openCraft(2); });
 $('invBtnTop').addEventListener('click',function(){ if(playing) openInventory(); });
 $('invClose').addEventListener('click',function(){ closeInventory(); });
-$('invCraftBtn').addEventListener('click',function(){ closeInventory(); openCraft(2); });
+$('invCraftBtn').addEventListener('click',function(){ var wasP2=invForP2; closeInventory(); if(wasP2){ p2SwapInv(); craftForP2=true; } openCraft(2); });   /* from P2's inventory, crafting opens on P2's things too (closeCraft swaps back) */
 $('helpBtnTop').addEventListener('click',function(){ if(playing) openHelp(true); });
 $('craftClose').addEventListener('click',closeCraft);
 $('skinBtnStart').addEventListener('click',function(){ openSkin(); });
@@ -6147,7 +6760,8 @@ function buildSaveJson(){
     furnaces:furnaces, furnaceRot:furnaceRot, torchMount:torchMount, bosses:bossesDefeated,
     waterLvl: Array.from(waterLvl.entries()), waterFlow: Array.from(waterFlow), waterFall: Array.from(waterFall),
     chests:chests, shapeRot:shapeRot, doorOpen:doorOpen, bedSpawn:bedSpawn,
-    armorSlots:armorSlots, goalsState:goalsState, xpLevel:player.xpLevel, xpProg:player.xpProg
+    armorSlots:armorSlots, goalsState:goalsState, xpLevel:player.xpLevel, xpProg:player.xpProg,
+    p2:{ slots:player2.slots, sel:player2.sel, armor:player2.armor, pos:{x:player2.pos.x,y:player2.pos.y,z:player2.pos.z}, yaw:player2.yaw, pitch:player2.pitch, hp:player2.hp, hunger:player2.hunger, active:splitActive }
   });
 }
 function doSave(){
@@ -6232,6 +6846,7 @@ function restoreFromSave(json){
   player.pos.x=sv.pos.x; player.pos.y=sv.pos.y; player.pos.z=sv.pos.z;
   player.yaw=sv.yaw; player.pitch=sv.pitch; player.vel={x:0,y:0,z:0};
   player.hp=sv.hp; player.hunger=sv.hunger;
+  if(sv.p2){ applyP2Data(sv.p2); } else { p2Restored=false; }
 }
 var skinPersist={kind:'preset', name:'Steve', data:null};
 var profileSaveT=null;
@@ -6577,7 +7192,25 @@ function mpBroadcastEdit(x,y,z,t,rot){
 function mpApplyRemoteEdit(e){
   var x=e.x|0, y=e.y|0, z=e.z|0, t=e.t|0, k=key(x,y,z);
   if(t===FURNACE && e.rot) furnaceRot[k]=e.rot;
-  if((t===STAIRS || t===DOOR) && e.rot) shapeRot[k]=e.rot*(Math.PI/2);
+  if(t===DOOR){
+    /* Door edits carry the open flag as +100 on the rot (see
+       toggleDoor): a toggle arrives for a cell that is ALREADY a
+       door, so it must be applied BEFORE the "already that block"
+       shortcut below, or remotes never see a door open or close. */
+    var dRot=e.rot||0, dOpen=false;
+    if(dRot>=50){ dOpen=true; dRot-=100; }
+    if(dRot) shapeRot[k]=dRot*(Math.PI/2);
+    if(getB(x,y,z)===DOOR){
+      if(dOpen) doorOpen[k]=true; else delete doorOpen[k];
+      markDirty();
+      var ck0=chunkOf(x)+','+chunkOf(z);
+      if(generatedChunks[ck0] && chunkMeshes[ck0]) rebuildChunksNearBlock(x,z);
+      return;
+    }
+    /* A fresh door placement starts closed. */
+    delete doorOpen[k];
+  }
+  else if(t===STAIRS && e.rot) shapeRot[k]=e.rot*(Math.PI/2);
   if(t===AIR){ delete shapeRot[k]; delete doorOpen[k]; }
   if(t===CHEST && e.by!==mpUid) chestAt(x,y,z);
   if(t===TORCH){ var mc=['','px','nx','pz','nz'][e.rot|0]; if(mc) torchMount[k]=mc; else delete torchMount[k]; }   /* a remote torch keeps the wall mount its placer chose */

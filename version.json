@@ -4,9 +4,9 @@
   "appVersionCode": 2,
   "windowsVersionCode": 2,
   "windowsVersion": "1.1.0",
-  "gameVersion": "1.6.0",
+  "gameVersion": "1.7.0",
   "gameUrl": "https://thedecro3312-ux.github.io/supervivencia-voxel/",
   "apkUrl": "https://thedecro3312-ux.github.io/supervivencia-voxel/SUPERVIVENCIA-VOXEL-v1.1.0.apk",
   "setupUrl": "https://thedecro3312-ux.github.io/supervivencia-voxel/SUPERVIVENCIA-VOXEL-Setup-v1.1.0.exe",
-  "notes": "v1.6.0 del juego: las 7 mejoras de Yume (armadura, cama y cofre, más mobs y aldeas, XP y encantamientos, más bloques, minimapa, exportar/importar mundos) y crafteo 2x2 sin mesa / 3x3 con mesa."
+  "notes": "v1.7.0 del juego: gallinas con 2 patas, puertas de 2 bloques arregladas, vallas y camas ya no invisibilizan bloques, y pantalla dividida local en PC (J1 teclado+mouse, J2 control)."
 }
