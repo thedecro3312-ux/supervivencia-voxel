@@ -4,9 +4,9 @@
   "appVersionCode": 2,
   "windowsVersionCode": 2,
   "windowsVersion": "1.1.0",
-  "gameVersion": "1.5.1",
+  "gameVersion": "1.6.0",
   "gameUrl": "https://thedecro3312-ux.github.io/supervivencia-voxel/",
   "apkUrl": "https://thedecro3312-ux.github.io/supervivencia-voxel/SUPERVIVENCIA-VOXEL-v1.1.0.apk",
   "setupUrl": "https://thedecro3312-ux.github.io/supervivencia-voxel/SUPERVIVENCIA-VOXEL-Setup-v1.1.0.exe",
-  "notes": "v1.5.1 del juego: antorcha en pared ya no flota (se cuelga inclinada del muro) y su luz llega a 22 bloques sin apagarse de golpe."
+  "notes": "v1.6.0 del juego: las 7 mejoras de Yume (armadura, cama y cofre, más mobs y aldeas, XP y encantamientos, más bloques, minimapa, exportar/importar mundos) y crafteo 2x2 sin mesa / 3x3 con mesa."
 }

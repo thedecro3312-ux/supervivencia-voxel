@@ -401,6 +401,35 @@ var api = {
   #craftTip{ min-height:20px; font-size:14px; font-weight:700; color:var(--ink); margin:8px 0 2px; text-align:center; }
   .codeBox{ font-size:27px; font-weight:800; letter-spacing:.22em; text-align:center; color:var(--gold);
     background:#171a15; border:2px dashed #7a5c1e; padding:12px 8px; margin:4px 0 2px; user-select:all; }
+  /* ---------- Minimap, XP bar, armor meter (Yume pass) ---------- */
+  #minimapWrap{ position:fixed; left:10px; top:150px; z-index:5; pointer-events:none; text-align:center; }
+  #minimap{ width:132px; height:132px; border:2px solid rgba(255,255,255,.35); background:#20301c;
+    image-rendering:pixelated; box-shadow:0 4px 14px rgba(0,0,0,.45); }
+  #minimapLabel{ font-size:12px; font-weight:700; color:var(--ink); text-shadow:0 1px 3px #000; margin-top:3px; }
+  @media (max-width:640px){ #minimapWrap{ top:auto; bottom:150px; } #minimap{ width:96px; height:96px; } }
+  #xpWrap{ position:relative; width:100%; height:12px; background:rgba(10,10,10,.6);
+    border:1.5px solid rgba(255,255,255,.3); margin:1px 0 0; }
+  #xpFill{ position:absolute; inset:0; width:0%; background:#7ee83a; transition:width .25s; }
+  #xpLevel{ position:absolute; left:50%; top:50%; transform:translate(-50%,-58%); font-size:13px; font-weight:800;
+    color:#c8ffb0; text-shadow:1px 1px 0 #1c4410, -1px 1px 0 #1c4410, 1px -1px 0 #1c4410, -1px -1px 0 #1c4410; }
+  #armorMeter{ color:#cfd8dc; font-size:14px; font-weight:800; align-items:center; padding:0 6px; }
+  #armorMeter:empty{ display:none; }
+  /* ---------- Chest / enchant / trade / goals screens ---------- */
+  #chestGrid{ grid-template-columns:repeat(9,52px); }
+  .goalRow{ display:flex; gap:10px; align-items:flex-start; padding:8px 10px; margin:6px 0;
+    background:rgba(255,255,255,.05); border:1.5px solid rgba(255,255,255,.14); }
+  .goalRow.done{ border-color:rgba(122,199,79,.55); background:rgba(122,199,79,.10); }
+  .goalRow .gIcon{ font-size:19px; line-height:1.2; }
+  .goalRow .gText{ flex:1; line-height:1.4; font-size:14.5px; }
+  .goalRow .gText small{ display:block; color:var(--ink-dim); font-size:12.5px; }
+  .goalRow .gState{ font-weight:800; font-size:16px; }
+  .goalRow.done .gState{ color:#7ee83a; }
+  .enchRow, .tradeRow{ display:flex; gap:10px; align-items:center; justify-content:space-between;
+    padding:9px 10px; margin:7px 0; background:rgba(255,255,255,.05); border:1.5px solid rgba(255,255,255,.14); }
+  .enchRow .eText, .tradeRow .tText{ flex:1; line-height:1.45; font-size:14.5px; }
+  .enchRow .eText small, .tradeRow .tText small{ display:block; color:var(--ink-dim); font-size:12.5px; }
+  .enchRow button, .tradeRow button{ white-space:nowrap; }
+  .wExport{ background:#2c3a26; color:var(--ink); border:2px solid rgba(255,255,255,.25); font-weight:700; padding:8px 10px; }
   /* The artifact shell sets a dark text colour on the root; the game's
      panels are dark, so headings and recipe names inside cards must
      take the game's own light ink instead of inheriting the shell's. */
@@ -415,10 +444,11 @@ var api = {
 <div id="crosshair" class="hidden"></div>
 <div id="mineWrap"><div id="mineBar"></div></div>
 <div id="topbar" class="hidden">
-  <div id="clockBox"><span id="dayLabel">Día 1</span><span id="phaseLabel">☀ Mañana</span><span class="dim" id="posLabel"></span><span class="dim" id="saveState"></span><span class="dim" id="mpState"></span></div>
+  <div id="clockBox"><span id="dayLabel">Día 1</span><span id="phaseLabel">☀ Mañana</span><span class="dim" id="posLabel"></span><span class="dim" id="compassLabel" title="Brújula"></span><span class="dim" id="saveState"></span><span class="dim" id="mpState"></span></div>
   <div id="topBtns">
     <button class="hudBtn" id="invBtnTop">Inventario (E)</button>
     <button class="hudBtn" id="craftBtnTop">Crafteo</button>
+    <button class="hudBtn" id="goalsBtnTop">🎯 Metas</button>
     <button class="hudBtn" id="viewBtnTop">Vista (F5)</button>
     <button class="hudBtn" id="skinBtnTop">🎨 Skin</button>
     <button class="hudBtn" id="helpBtnTop">Ayuda</button>
@@ -428,9 +458,11 @@ var api = {
 <div id="objective" class="hidden"><b>Objetivo:</b> pica un árbol, craftea tablas y un pico, y construye un refugio antes de que caiga la noche. ¡Cuidado con los zombis!</div>
 <div id="toast"></div>
 <div id="lockHint">🖱️ Haz clic en el mundo para mover la cámara con el ratón.<br><span style="font-weight:400;font-size:13px">Si tu navegador bloquea la captura del ratón, mantén presionado el clic y arrastra para mirar.</span></div>
+<div id="minimapWrap" class="hidden"><canvas id="minimap" width="132" height="132" aria-label="Minimapa"></canvas><div id="minimapLabel">Mapa · 🧭 <span id="minimapDir">N</span></div></div>
 <div id="bottomHud" class="hidden">
   <div id="selName"></div>
-  <div id="meters"><div class="meter" id="hearts"></div><div class="meter" id="hungerBar"></div></div>
+  <div id="meters"><div class="meter" id="hearts"></div><div class="meter" id="armorMeter" title="Defensa de tu armadura"></div><div class="meter" id="hungerBar"></div></div>
+  <div id="xpWrap"><div id="xpFill"></div><span id="xpLevel">0</span></div>
   <div id="hotbar"></div>
 </div>
 <div id="dmgFlash"></div>
@@ -454,6 +486,11 @@ var api = {
     <input id="nwName" type="text" maxlength="24" placeholder="Nombre del mundo (ej. Mi refugio)" autocomplete="off" />
     <input id="nwSeed" type="text" maxlength="24" placeholder="Semilla (opcional: un número o una palabra)" autocomplete="off" />
     <button class="bigBtn" id="createWorldBtn">+ CREAR Y JUGAR</button>
+    <div class="menuLabel">💾 Copia de seguridad en archivo</div>
+    <p class="menuNote" style="margin-top:0">Además de la nube, cada mundo se puede <b>exportar a un archivo</b> con el botón <b>⬇</b> de su fila: guarda ese archivo donde quieras y, si algún día pierdes tu código de guardado, <b>impórtalo</b> aquí y el mundo vuelve tal cual estaba.</p>
+    <button class="ghostBtn" id="importWorldBtn">⬆ Importar un mundo desde un archivo</button>
+    <input type="file" id="importWorldFile" accept=".json,application/json" class="hidden" />
+    <p class="menuNote" id="importMsg" style="margin-top:6px"></p>
     <div class="menuLabel">🌐 Multijugador</div>
     <p class="menuNote" style="margin-top:0">Juega en el <b>mismo mundo</b> con hasta 3 amigos (4 en total). El <b>anfitrión</b> abre uno de sus mundos con el botón <b>«🌐 Sala»</b> de su fila y comparte el <b>código de 4 letras</b>; los demás escriben su nombre y el código aquí abajo para unirse. El mundo, el día y la noche y los monstruos los manda el anfitrión; <b>cada quien conserva su propio inventario</b>. Sin PvP: los monstruos sí pueden pegar a cualquiera. Si nadie se une, o se cae la conexión, tu partida sigue en solitario sin perder nada.</p>
     <input id="mpName" type="text" maxlength="16" placeholder="Tu nombre en el juego (ej. Decro)" autocomplete="off" />
@@ -483,6 +520,12 @@ var api = {
     <p><b>🏖 Física de verdad:</b> la <b>arena</b> y la <b>grava tienen gravedad</b> — quita el bloque que las sostiene y caen (y se hunden despacio si caen al agua). El <b>agua fluye como agua</b>: si picas la orilla de un lago, el agua se derrama cuesta abajo, se extiende perdiendo fuerza y, si tapas su origen, lo derramado <b>se seca</b>.</p>
     <p><b>🔦 Luz de verdad:</b> las <b>antorchas</b> (carbón sobre un palo, ×4) alumbran el mundo a su alrededor, también llevadas en la mano, y un <b>horno encendido</b> baña lo que le rodea en luz de fuego mientras funde. De noche y en las cuevas se nota muchísimo.</p>
     <p><b>👑 Los tres jefes:</b> no salen de noche; cada uno guarda su zona. El <b>Rey Zombi</b> espera en un cementerio de ruinas abandonadas — solo despierta si entras en él, y nunca sale de ahí para perseguirte por el campo —, la <b>Bruja de la Niebla</b> en el pantano de niebla, y el <b>Golem de Obsidiana</b> en una cámara de obsidiana en las cuevas más profundas (el jefe de las cuevas es el Golem, no el Rey). Las tres zonas están lejos del punto de inicio: explora para encontrarlas. Si derrotas a un jefe, no vuelve jamás a ese mundo.</p>
+    <p><b>🛡️ Armadura, escudo y arco:</b> las <b>vacas</b> sueltan <b>cuero</b> para tu primera armadura; luego vienen la de <b>hierro</b> y la de <b>diamante</b>. Equipa cada pieza en el inventario (E): casco, pechera, pantalones, botas y <b>escudo</b>, que bloquea un tercio del daño que pasa la armadura. El <b>arco</b> dispara <b>flechas</b> (grava, palo y pluma de gallina) con clic derecho.</p>
+    <p><b>🛏️ Cama y cofre:</b> la <b>cama</b> (lana de oveja + tablas) fija tu punto de aparición y de noche te deja <b>dormir hasta el amanecer</b>. El <b>cofre</b> guarda 27 casillas de cosas y su contenido se guarda con el mundo.</p>
+    <p><b>🐄 Más vida:</b> de día pastan <b>cerdos, vacas, ovejas y gallinas</b>; de noche, además de zombis, salen <b>esqueletos</b> que te disparan flechas desde lejos y <b>arañas</b> rápidas. Y hay una <b>aldea</b> lejos del inicio, con casas y <b>aldeanos</b>: clic derecho sobre uno para <b>comerciar</b> con él.</p>
+    <p><b>⭐ Experiencia y encantamientos:</b> picar minerales, fundir y derrotar monstruos te da <b>experiencia</b> y <b>niveles</b> (la barra verde sobre la barra rápida). Con la <b>mesa de encantamientos</b> (diamante, tablas y obsidiana) gastas niveles en Afilado, Potencia, Eficiencia y Protección.</p>
+    <p><b>🧱 Construir de verdad:</b> <b>vidrio</b> (funde arena en el horno), <b>escaleras</b> y <b>losas</b> de piedra (se suben andando), <b>vallas</b>, <b>puertas</b> que se abren con clic derecho y <b>lana</b> blanca, roja o amarilla con <b>tintes</b> de flores.</p>
+    <p><b>🧭 Orientación:</b> arriba a la izquierda tienes siempre tus <b>coordenadas</b> y la <b>brújula</b>, y el <b>minimapa</b> marca tu posición, el inicio (blanco), tu cama (dorado) y la aldea (naranja). El botón <b>🎯 Metas</b> (o la tecla G) abre tu lista de objetivos del mundo.</p>
     <p><b>🌐 Multijugador:</b> desde el menú principal, el anfitrión abre uno de sus mundos con el botón <b>«🌐 Sala»</b> y pasa el <b>código de 4 letras</b>; los demás se unen con ese código. Entran hasta <b>4 jugadores</b>: se ven con su <b>skin y su nombre</b>, lo que pica o coloca uno lo ven todos, y los monstruos y jefes persiguen al jugador que tengan más cerca. Cada quien guarda <b>su propio inventario</b> y no hay daño entre jugadores. El mundo se sigue guardando en la cuenta del anfitrión; si el anfitrión sale, la sala se cierra y cada invitado sigue jugando en su copia del mundo.</p>
     <div class="controlsGrid">
       <b>W A S D</b><span>Moverte (Shift: correr)</span>
@@ -499,7 +542,11 @@ var api = {
       <b>🔥 Horno</b><span>Clic derecho sobre un horno colocado para abrirlo: hierro en bruto arriba, combustible (carbón, troncos, tablas, palos) abajo, lingotes a la derecha. Mientras arde, el horno alumbra a su alrededor</span>
       <b>🔦 Antorcha</b><span>Se craftea con carbón sobre un palo (salen 4). Es un poste 3D sólido con su llama, con volumen de verdad: se ve como objeto desde todos los ángulos, no es un dibujo plano. Ocupa solo el centro de su casilla, así que no tapa el paso ni vuelve invisible el muro de detrás. Si la colocas contra una pared, se cuelga de ella inclinada, apoyada en el muro, en vez de quedar flotando en el aire; y si picas ese muro, la antorcha se cae. Su luz se sigue viendo desde lejos, no se apaga al alejarte unos pasos. Colócala para alumbrar tu refugio y las cuevas; si la llevas elegida en la barra, alumbra a tu alrededor mientras caminas</span>
       <b>💧 Agua y arena</b><span>El agua fluye: cae, se extiende hasta 7 bloques perdiendo nivel y se seca si le cortas el origen. La arena y la grava caen si les quitas el apoyo</span>
-      <b>C</b><span>Abrir el crafteo: cuadrícula 3×3 como en Minecraft — coloca los materiales con la forma del objeto (el libro de recetas te enseña cada forma y el botón «Poner» los coloca por ti). Hay palas, herramientas de diamante, bloques de carbón, hierro y diamante, ladrillos de piedra y una mesa de crafteo colocable que abre esta misma pantalla</span>
+      <b>C</b><span>Abrir el crafteo: como en Minecraft, sin mesa la cuadrícula es <b>2×2</b> (lo básico: tablas, palos, antorchas, la propia mesa…) y la <b>mesa de crafteo</b> colocable abre la cuadrícula completa <b>3×3</b> para las recetas grandes (picos, horno, armadura, cama, cofre…). El libro de recetas te enseña cada forma y el botón «Poner» los coloca por ti</span>
+      <b>G</b><span>Ver tu lista de <b>metas</b> en este mundo (también con el botón «🎯 Metas»)</span>
+      <b>🛡️ Armadura</b><span>En el inventario (E) hay casillas de armadura: agarra cada pieza y suéltala en su sitio. El escudo va en su propia casilla y bloquea parte del daño</span>
+      <b>🏹 Arco</b><span>Con el arco en la mano, clic derecho dispara una flecha (consume una flecha del inventario)</span>
+      <b>🛏️ Cama / 📦 Cofre / ✨ Mesa de encantamientos / 🚪 Puerta / 🧑‍🌾 Aldeano</b><span>Todo se usa con clic derecho (o el botón USAR): la cama fija tu aparición y duerme la noche, el cofre guarda cosas, la mesa encanta el objeto elegido en la barra gastando niveles, la puerta se abre y se cierra, y el aldeano comercia contigo</span>
       <b>En celular</b><span>Joystick para moverte, arrastra para mirar y usa los botones PICAR / PONER / SALTAR / USAR</span>
     </div>
     <button class="bigBtn" id="helpClose">Entendido</button>
@@ -510,6 +557,9 @@ var api = {
   <div class="invCard">
     <h2>Inventario</h2>
     <p class="invSub">Como en Minecraft: <b>clic</b> agarra o suelta una pila, <b>clic derecho</b> agarra la mitad o pone de uno en uno, <b>Shift + clic</b> mueve entre la mochila y la barra, y con un objeto en la mano pasa el ratón sobre una casilla y pulsa <b>1–9</b> para intercambiarla con esa casilla de la barra. Cada casilla guarda hasta <b>64</b>.</p>
+    <div class="invLabel">🛡️ Armadura y escudo <span id="armorSummary" style="text-transform:none; letter-spacing:0"></span></div>
+    <div class="invGrid" id="armorGrid" style="grid-template-columns:repeat(5,52px)"></div>
+    <p class="invSub" style="margin-top:2px">Agarra una pieza con el ratón y suéltala en su casilla: casco, pechera, pantalones, botas y escudo. La armadura reduce el daño que recibes y se gasta poco a poco.</p>
     <div class="invLabel">Mochila</div>
     <div class="invGrid" id="invMain"></div>
     <div class="invLabel">Barra rápida</div>
@@ -525,8 +575,9 @@ var api = {
 
 <div class="overlay hidden" id="craftScreen">
   <div class="card craftCard">
-    <h2>⛏ Crafteo</h2>
-    <p class="invSub">Como en Minecraft: pon los materiales en la <b>cuadrícula 3×3</b> con la <b>forma</b> de lo que quieres crear y recoge el resultado de la derecha. <b>Clic</b> agarra o suelta una pila, <b>clic derecho</b> pone de uno en uno o agarra la mitad, <b>Shift + clic</b> en el resultado crea todos los que puedas, y en el libro de recetas el botón <b>«Poner»</b> coloca los materiales por ti. Al cerrar, lo que quede en la cuadrícula vuelve a tu inventario.</p>
+    <h2 id="craftTitle">⛏ Crafteo</h2>
+    <p class="invSub" id="craftModeNote">Como en Minecraft: sin mesa crafteas en una <b>cuadrícula 2×2</b> (lo básico); coloca una <b>mesa de crafteo</b> y úsala para abrir la <b>cuadrícula completa 3×3</b>, donde caben las recetas grandes (picos, horno, armadura…).</p>
+    <p class="invSub">Pon los materiales en la cuadrícula con la <b>forma</b> de lo que quieres crear y recoge el resultado de la derecha. <b>Clic</b> agarra o suelta una pila, <b>clic derecho</b> pone de uno en uno o agarra la mitad, <b>Shift + clic</b> en el resultado crea todos los que puedas, y en el libro de recetas el botón <b>«Poner»</b> coloca los materiales por ti. Al cerrar, lo que quede en la cuadrícula vuelve a tu inventario.</p>
     <div class="craftFlex">
       <div class="invGrid craftGrid" id="craftGrid"></div>
       <div class="craftArrow">➜</div>
@@ -540,7 +591,7 @@ var api = {
     <div class="menuLabel">Libro de recetas</div>
     <p id="craftInv"></p>
     <div id="recipes"></div>
-    <p class="craftHint">🔥 El horno se crea con 8 piedras en anillo, se coloca como un bloque y se abre mirándolo con clic derecho (o el botón USAR). En el horno también puedes fundir troncos para hacer <b>carbón vegetal</b>. La <b>mesa de crafteo</b> se crea con 4 tablas y abre esta misma pantalla al usarla.</p>
+    <p class="craftHint">🔥 El horno se crea con 8 piedras en anillo, se coloca como un bloque y se abre mirándolo con clic derecho (o el botón USAR). En el horno también puedes fundir troncos para hacer <b>carbón vegetal</b> y <b>arena para hacer vidrio</b>. La <b>mesa de crafteo</b> se crea con 4 tablas en el crafteo 2×2 y, al usarla, abre esta pantalla con la cuadrícula completa <b>3×3</b>.</p>
     <button class="ghostBtn" id="craftClose">Volver al juego (C)</button>
   </div>
 </div>
@@ -589,7 +640,7 @@ var api = {
 <div class="overlay hidden" id="furnaceScreen">
   <div class="card furnaceCard">
     <h2>🔥 Horno</h2>
-    <p class="invSub">Pon <b>hierro en bruto</b> arriba y <b>combustible</b> abajo (el carbón es el mejor; también valen troncos, tablas y palos). El lingote aparece a la derecha. Y si fundes <b>troncos</b>, obtienes <b>carbón vegetal</b>. Abajo tienes <b>tu inventario</b>: <b>clic</b> en un objeto para agarrarlo y <b>clic</b> en la casilla del horno para soltarlo ahí; <b>clic derecho</b> agarra la mitad o pone de uno en uno.</p>
+    <p class="invSub">Pon <b>hierro en bruto</b> arriba y <b>combustible</b> abajo (el carbón es el mejor; también valen troncos, tablas y palos). El lingote aparece a la derecha. Y si fundes <b>troncos</b>, obtienes <b>carbón vegetal</b>; si fundes <b>arena</b>, <b>vidrio</b>. Cada fundición te da un poco de <b>experiencia</b>. Abajo tienes <b>tu inventario</b>: <b>clic</b> en un objeto para agarrarlo y <b>clic</b> en la casilla del horno para soltarlo ahí; <b>clic derecho</b> agarra la mitad o pone de uno en uno.</p>
     <div class="furnRow">
       <div class="furnCol"><div class="invLabel">A fundir</div><div class="invGrid furnGrid" id="furnIn"></div></div>
       <div class="furnArrow" id="furnProg">➜</div>
@@ -605,6 +656,59 @@ var api = {
     <div id="furnTip">Pasa el ratón sobre una casilla…</div>
     <div class="invBtns">
       <button id="furnClose">Volver al juego</button>
+    </div>
+  </div>
+</div>
+
+<div class="overlay hidden" id="chestScreen">
+  <div class="card furnaceCard">
+    <h2>📦 Cofre</h2>
+    <p class="invSub">Guarda aquí lo que no quieras cargar: el cofre conserva su contenido aunque cierres el juego (se guarda con el mundo). <b>Clic</b> agarra o suelta, <b>clic derecho</b> agarra la mitad o pone de uno en uno. Si picas el cofre, su contenido cae a tu inventario.</p>
+    <div class="invLabel">Cofre</div>
+    <div class="invGrid" id="chestGrid"></div>
+    <div class="invLabel">Tu inventario</div>
+    <div class="invGrid" id="chestInvMain"></div>
+    <div class="invLabel">Barra rápida</div>
+    <div class="invGrid" id="chestInvHot"></div>
+    <div id="chestTip">Pasa el ratón sobre una casilla…</div>
+    <div class="invBtns">
+      <button id="chestClose">Volver al juego</button>
+    </div>
+  </div>
+</div>
+
+<div class="overlay hidden" id="enchantScreen">
+  <div class="card craftCard">
+    <h2>✨ Mesa de encantamientos</h2>
+    <p class="invSub">La experiencia que ganas picando minerales, fundiendo y derrotando monstruos se convierte en <b>niveles</b>. Gástalos aquí para encantar la herramienta, el arma, el arco o la pieza de armadura que tengas <b>elegida en la barra</b>.</p>
+    <div id="enchItem" style="text-align:center; font-weight:700; font-size:16px; margin:6px 0"></div>
+    <p class="invSub" style="text-align:center">Tu nivel: <b id="enchLevel">0</b></p>
+    <div id="enchList"></div>
+    <p class="invSub">Consejo: elige primero el objeto en la barra rápida (teclas 1–9) y luego abre la mesa mirándola con clic derecho.</p>
+    <div class="invBtns">
+      <button id="enchClose">Volver al juego</button>
+    </div>
+  </div>
+</div>
+
+<div class="overlay hidden" id="tradeScreen">
+  <div class="card craftCard">
+    <h2>🧑‍🌾 Aldeano</h2>
+    <p class="invSub">«¡Hmm! Traigo cosas buenas, forastero.» Intercambia con él: tú entregas lo de la izquierda y recibes lo de la derecha, directo a tu inventario.</p>
+    <div id="tradeList"></div>
+    <div class="invBtns">
+      <button id="tradeClose">Despedirse</button>
+    </div>
+  </div>
+</div>
+
+<div class="overlay hidden" id="goalsScreen">
+  <div class="card craftCard">
+    <h2>🎯 Metas</h2>
+    <p class="invSub">Tu lista de objetivos en este mundo: <b id="goalsCount"></b>. Se guardan con el mundo.</p>
+    <div id="goalsList"></div>
+    <div class="invBtns">
+      <button id="goalsClose">Volver</button>
     </div>
   </div>
 </div>
@@ -646,7 +750,7 @@ if(!booted){ booted = true; }
 var $ = function(id){ return document.getElementById(id); };
 
 /* ---------- Block types ---------- */
-var AIR=0, GRASS=1, DIRT=2, STONE=3, LOG=4, LEAVES=5, SAND=6, PLANKS=7, WATER=8, BEDROCK=9, GRAVEL=10, COAL_ORE=11, IRON_ORE=12, DIAMOND_ORE=13, FURNACE=14, OBSIDIAN=15, CRAFT_TABLE=16, COAL_BLOCK=17, IRON_BLOCK=18, DIAMOND_BLOCK=19, STONE_BRICKS=20, TORCH=21, APPLE=100, MEAT=101, STICK=102, WOOD_PICK=103, WOOD_SWORD=104, COAL=105, RAW_IRON=106, IRON_INGOT=107, DIAMOND=108, STONE_PICK=109, IRON_PICK=110, STONE_SWORD=111, IRON_SWORD=112, STONE_AXE=113, IRON_AXE=114, WOOD_AXE=115, DIAMOND_PICK=116, DIAMOND_AXE=117, DIAMOND_SWORD=118, WOOD_SHOVEL=119, STONE_SHOVEL=120, IRON_SHOVEL=121, DIAMOND_SHOVEL=122;
+var AIR=0, GRASS=1, DIRT=2, STONE=3, LOG=4, LEAVES=5, SAND=6, PLANKS=7, WATER=8, BEDROCK=9, GRAVEL=10, COAL_ORE=11, IRON_ORE=12, DIAMOND_ORE=13, FURNACE=14, OBSIDIAN=15, CRAFT_TABLE=16, COAL_BLOCK=17, IRON_BLOCK=18, DIAMOND_BLOCK=19, STONE_BRICKS=20, TORCH=21, GLASS=22, STAIRS=23, FENCE=24, DOOR=25, SLAB=26, BED=27, CHEST=28, ENCHANT_TABLE=29, WOOL=30, WOOL_RED=31, WOOL_YELLOW=32, APPLE=100, MEAT=101, STICK=102, WOOD_PICK=103, WOOD_SWORD=104, COAL=105, RAW_IRON=106, IRON_INGOT=107, DIAMOND=108, STONE_PICK=109, IRON_PICK=110, STONE_SWORD=111, IRON_SWORD=112, STONE_AXE=113, IRON_AXE=114, WOOD_AXE=115, DIAMOND_PICK=116, DIAMOND_AXE=117, DIAMOND_SWORD=118, WOOD_SHOVEL=119, STONE_SHOVEL=120, IRON_SHOVEL=121, DIAMOND_SHOVEL=122, LEATHER=123, ARROW=124, BOW=125, SHIELD=126, EGG=127, FLOWER_RED=128, FLOWER_YELLOW=129, DYE_RED=130, DYE_YELLOW=131, L_HELM=132, L_CHEST=133, L_LEGS=134, L_BOOTS=135, I_HELM=136, I_CHEST=137, I_LEGS=138, I_BOOTS=139, D_HELM=140, D_CHEST=141, D_LEGS=142, D_BOOTS=143, FEATHER=144;
 var BLOCKS = {};
 BLOCKS[GRASS]  = { name:'Hierba',  hard:0.45, drop:DIRT,  colors:['#6abe30','#57a639','#7ed34a'], side:['#8a5a2b','#79501f','#96682f','#6abe30'], atlas:true };
 BLOCKS[DIRT]   = { name:'Tierra',  hard:0.4,  drop:DIRT,  colors:['#8a5a2b','#79501f','#96682f'] };
@@ -669,6 +773,17 @@ BLOCKS[IRON_BLOCK]  = { name:'Bloque de hierro', hard:3.0, drop:IRON_BLOCK, colo
 BLOCKS[DIAMOND_BLOCK] = { name:'Bloque de diamante', hard:3.0, drop:DIAMOND_BLOCK, colors:['#4fe3d0','#2bb8a3','#8ff5e6'], stone:true };
 BLOCKS[STONE_BRICKS]  = { name:'Ladrillos de piedra', hard:1.6, drop:STONE_BRICKS, colors:['#8d8d8d','#7a7a7a','#9c9c9c','#6e6e6e'], stone:true };
 BLOCKS[TORCH]  = { name:'Antorcha', hard:0.05, drop:TORCH, colors:['#8a6a38','#f5c542','#ff7a1e'], torch:true };
+BLOCKS[GLASS]  = { name:'Vidrio', hard:0.25, drop:GLASS, colors:['#cfeef5','#bfe3ec','#e8f8fb'], glass:true };
+BLOCKS[STAIRS] = { name:'Escaleras de piedra', hard:1.6, drop:STAIRS, colors:['#8d8d8d','#7a7a7a','#9c9c9c','#6e6e6e'], stone:true };
+BLOCKS[FENCE]  = { name:'Valla de madera', hard:0.8, drop:FENCE, colors:['#6b4a26','#5d3f20','#77603a'] };
+BLOCKS[DOOR]   = { name:'Puerta de madera', hard:0.8, drop:DOOR, colors:['#8a6134','#77522a','#9c7040'] };
+BLOCKS[SLAB]   = { name:'Losa de piedra', hard:1.6, drop:SLAB, colors:['#8d8d8d','#7a7a7a','#9c9c9c'], stone:true };
+BLOCKS[BED]    = { name:'Cama', hard:0.3, drop:BED, colors:['#c03a30','#a82e26','#e8e0d0'] };
+BLOCKS[CHEST]  = { name:'Cofre', hard:0.9, drop:CHEST, colors:['#a87c3a','#96682c','#bd9046'] };
+BLOCKS[ENCHANT_TABLE] = { name:'Mesa de encantamientos', hard:2.6, drop:ENCHANT_TABLE, colors:['#17102a','#120b21','#1f1638'], stone:true };
+BLOCKS[WOOL]   = { name:'Lana', hard:0.25, drop:WOOL, colors:['#ece7da','#ddd6c6','#f6f2e8'] };
+BLOCKS[WOOL_RED] = { name:'Lana roja', hard:0.25, drop:WOOL_RED, colors:['#b03028','#9c2822','#c24338'] };
+BLOCKS[WOOL_YELLOW] = { name:'Lana amarilla', hard:0.25, drop:WOOL_YELLOW, colors:['#e0b62a','#cfa420','#eed04a'] };
 var ITEMS = {};
 ITEMS[APPLE] = { name:'Manzana', food:4, color:'#d63a2f' };
 ITEMS[MEAT]  = { name:'Carne',   food:7, color:'#b85c50' };
@@ -693,8 +808,34 @@ ITEMS[WOOD_SHOVEL]    = { name:'Pala de madera', color:'#b08b4f', tool:true, kin
 ITEMS[STONE_SHOVEL]   = { name:'Pala de piedra', color:'#8d8d8d', tool:true, kind:'shovel', tier:1, dur:131 };
 ITEMS[IRON_SHOVEL]    = { name:'Pala de hierro', color:'#d8d8d8', tool:true, kind:'shovel', tier:2, dur:250 };
 ITEMS[DIAMOND_SHOVEL] = { name:'Pala de diamante', color:'#4fe3d0', tool:true, kind:'shovel', tier:3, dur:1000 };
+ITEMS[LEATHER] = { name:'Cuero', color:'#a06a42' };
+ITEMS[ARROW]   = { name:'Flecha', color:'#c9c9bd' };
+ITEMS[BOW]     = { name:'Arco', color:'#8a6a38', tool:true, kind:'bow', tier:0, dur:250, dmg:6 };
+ITEMS[SHIELD]  = { name:'Escudo', color:'#9a7a4a', shield:true, dur:220 };
+ITEMS[EGG]     = { name:'Huevo', food:3, color:'#f2ead8' };
+ITEMS[FLOWER_RED]    = { name:'Flor roja', color:'#d63a2f' };
+ITEMS[FLOWER_YELLOW] = { name:'Flor amarilla', color:'#f2c230' };
+ITEMS[DYE_RED]    = { name:'Tinte rojo', color:'#c0272d' };
+ITEMS[DYE_YELLOW] = { name:'Tinte amarillo', color:'#e8b81e' };
+ITEMS[FEATHER] = { name:'Pluma', color:'#f4f1e6' };
+/* Armor pieces: `armor` names the equipment slot, `def` the defence
+   points (each point ≈ 4% less damage, like Minecraft), `dur` the
+   hits the piece survives before breaking. */
+ITEMS[L_HELM]  = { name:'Casco de cuero', color:'#a06a42', armor:'head', def:1, dur:60 };
+ITEMS[L_CHEST] = { name:'Pechera de cuero', color:'#a06a42', armor:'chest', def:3, dur:85 };
+ITEMS[L_LEGS]  = { name:'Pantalones de cuero', color:'#96603a', armor:'legs', def:2, dur:80 };
+ITEMS[L_BOOTS] = { name:'Botas de cuero', color:'#a06a42', armor:'feet', def:1, dur:65 };
+ITEMS[I_HELM]  = { name:'Casco de hierro', color:'#d8d8d8', armor:'head', def:2, dur:180 };
+ITEMS[I_CHEST] = { name:'Pechera de hierro', color:'#d8d8d8', armor:'chest', def:6, dur:260 };
+ITEMS[I_LEGS]  = { name:'Pantalones de hierro', color:'#c9c9c9', armor:'legs', def:5, dur:240 };
+ITEMS[I_BOOTS] = { name:'Botas de hierro', color:'#d8d8d8', armor:'feet', def:2, dur:200 };
+ITEMS[D_HELM]  = { name:'Casco de diamante', color:'#4fe3d0', armor:'head', def:3, dur:380 };
+ITEMS[D_CHEST] = { name:'Pechera de diamante', color:'#4fe3d0', armor:'chest', def:8, dur:560 };
+ITEMS[D_LEGS]  = { name:'Pantalones de diamante', color:'#3fd3bf', armor:'legs', def:6, dur:520 };
+ITEMS[D_BOOTS] = { name:'Botas de diamante', color:'#4fe3d0', armor:'feet', def:3, dur:430 };
 function itemName(t){ return BLOCKS[t] ? BLOCKS[t].name : (ITEMS[t] ? ITEMS[t].name : ''); }
-function stackMax(t){ return ITEMS[t] && ITEMS[t].tool ? 1 : 64; }
+function stackMax(t){ return ITEMS[t] && (ITEMS[t].tool || ITEMS[t].armor || ITEMS[t].shield) ? 1 : 64; }
+function itemHasDur(t){ var d=ITEMS[t]; return !!(d && (d.tool || d.armor || d.shield)); }
 function addDurBar(b, s){
   if(!s || s.dur===undefined || !ITEMS[s.type]) return;
   var pct=Math.max(0, s.dur/ITEMS[s.type].dur);
@@ -715,7 +856,7 @@ function countItem(t){ var n=0; for(var i=0;i<SLOTS_N;i++) if(slots[i] && slots[
 function addItem(t, n){
   var max=stackMax(t), i, s;
   for(i=0;i<SLOTS_N && n>0;i++){ s=slots[i]; if(s && s.type===t && s.count<max){ var add=Math.min(max-s.count,n); s.count+=add; n-=add; } }
-  for(i=0;i<SLOTS_N && n>0;i++){ if(!slots[i]){ var put=Math.min(max,n); slots[i]={type:t,count:put}; if(ITEMS[t]&&ITEMS[t].tool) slots[i].dur=ITEMS[t].dur; n-=put; } }
+  for(i=0;i<SLOTS_N && n>0;i++){ if(!slots[i]){ var put=Math.min(max,n); slots[i]={type:t,count:put}; if(itemHasDur(t)) slots[i].dur=ITEMS[t].dur; n-=put; } }
   updateCounts();
   return n; /* leftover that didn't fit */
 }
@@ -744,6 +885,21 @@ function drawItemIcon(g, t){
   else if(t===RAW_IRON){ g.beginPath(); g.arc(8,9,5,0,7); g.fill(); g.fillStyle='#b57f56'; g.beginPath(); g.arc(6,7,2.2,0,7); g.fill(); }
   else if(t===IRON_INGOT){ g.fillRect(3,6,10,4); g.fillRect(4,4,8,2); g.fillRect(4,10,8,2); g.fillStyle='rgba(255,255,255,.4)'; g.fillRect(4,6,8,1); }
   else if(t===DIAMOND){ g.fillRect(6,2,4,2); g.fillRect(4,4,8,2); g.fillRect(5,6,6,2); g.fillRect(6,8,4,2); g.fillRect(7,10,2,3); g.fillStyle='rgba(255,255,255,.5)'; g.fillRect(6,4,2,2); }
+  else if(t===LEATHER){ g.fillRect(3,4,10,8); g.fillRect(4,3,8,1); g.fillRect(4,12,8,1); g.fillStyle='rgba(0,0,0,.25)'; g.fillRect(3,7,10,1); g.fillRect(8,4,1,8); }
+  else if(t===ARROW){ g.save(); g.translate(8,8); g.rotate(-0.7); g.fillStyle='#8a6a38'; g.fillRect(-0.8,-7,1.6,12); g.fillStyle=def.color; g.fillRect(-1.6,5,3.2,2.4); g.fillStyle='#e8e8e8'; g.fillRect(-1,-8.4,2,2); g.restore(); }
+  else if(t===BOW){ g.strokeStyle=def.color; g.lineWidth=2; g.beginPath(); g.arc(3,8,6.4,-1.15,1.15); g.stroke(); g.strokeStyle='#e8e4d8'; g.lineWidth=1; g.beginPath(); g.moveTo(6.6,2.4); g.lineTo(6.6,13.6); g.stroke(); }
+  else if(t===SHIELD){ g.fillRect(4,2,8,9); g.fillRect(5,11,6,2); g.fillRect(6,13,4,1); g.fillStyle='rgba(255,255,255,.35)'; g.fillRect(7,3,2,9); g.fillStyle='#6e5327'; g.fillRect(7,6,2,3); }
+  else if(t===EGG){ g.fillRect(6,3,4,2); g.fillRect(5,5,6,5); g.fillRect(6,10,4,2); g.fillStyle='rgba(0,0,0,.12)'; g.fillRect(5,9,6,1); }
+  else if(t===FLOWER_RED || t===FLOWER_YELLOW){ g.fillStyle='#3e7d24'; g.fillRect(7,8,2,7); g.fillRect(5,11,3,2); g.fillStyle=def.color; g.fillRect(5,2,6,5); g.fillRect(4,3,8,3); g.fillStyle='#f7e08a'; g.fillRect(7,4,2,2); }
+  else if(t===DYE_RED || t===DYE_YELLOW){ g.fillRect(5,6,6,7); g.fillRect(6,4,4,2); g.fillRect(7,2,2,2); g.fillStyle='rgba(255,255,255,.3)'; g.fillRect(6,7,2,4); }
+  else if(t===FEATHER){ g.fillRect(6,2,4,9); g.fillRect(5,4,6,6); g.fillStyle='#d8d2c2'; g.fillRect(7,11,2,4); }
+  else if(def.armor){ /* a little armour glyph in the piece's material colour, shaped by slot */
+    if(def.armor==='head'){ g.fillRect(4,3,8,5); g.fillRect(4,8,2,3); g.fillRect(10,8,2,3); g.fillRect(7,5,2,3); }
+    else if(def.armor==='chest'){ g.fillRect(5,3,6,8); g.fillRect(3,3,2,5); g.fillRect(11,3,2,5); g.fillRect(5,11,6,2); }
+    else if(def.armor==='legs'){ g.fillRect(4,3,8,3); g.fillRect(4,6,3,8); g.fillRect(9,6,3,8); }
+    else { g.fillRect(3,9,5,4); g.fillRect(9,9,5,4); g.fillRect(3,7,3,2); g.fillRect(10,7,3,2); }
+    g.fillStyle='rgba(255,255,255,.35)'; g.fillRect(5,4,2,3);
+  }
   else { g.beginPath(); g.arc(8,8,6,0,7); g.fill(); }
   if(t===APPLE||t===MEAT){ g.fillStyle='rgba(255,255,255,.35)'; g.fillRect(5,4,3,3); }
 }
@@ -946,9 +1102,11 @@ function zones(){
   if(zoneCache.seed===seedOffset) return zoneCache;
   var a1=zoneHash(11.3)*Math.PI*2, d1=95+zoneHash(23.7)*45;
   var a2=zoneHash(47.9)*Math.PI*2, d2=70+zoneHash(59.1)*40;
+  var a3=zoneHash(71.7)*Math.PI*2, d3=125+zoneHash(83.3)*45;
   zoneCache={ seed:seedOffset,
     cemetery:{ x:Math.round(Math.cos(a1)*d1), z:Math.round(Math.sin(a1)*d1), r:11 },
-    chamber:{ x:Math.round(Math.cos(a2)*d2), z:Math.round(Math.sin(a2)*d2), y:6, r:6 }
+    chamber:{ x:Math.round(Math.cos(a2)*d2), z:Math.round(Math.sin(a2)*d2), y:6, r:6 },
+    village:{ x:Math.round(Math.cos(a3)*d3), z:Math.round(Math.sin(a3)*d3), r:26 }
   };
   return zoneCache;
 }
@@ -995,6 +1153,74 @@ function genStructures(cx,cz){
       }
     }
   }
+  genVillage(cx,cz);
+}
+/* ---------- The village ----------
+   A small living village, placed deterministically from the seed like
+   the boss zones: four plank houses with glass windows, doors facing
+   the plaza, slab-eaved roofs, gravel paths, fence-post lamps, and
+   furnished interiors (a bed, a chest, a furnace, a crafting table).
+   Villagers themselves are mobs — they move in when you come near
+   (see updateMobs) and you trade with them by right-clicking. */
+var VILLAGE_HOUSES=[ {dx:-12,dz:-10}, {dx:7,dz:-12}, {dx:-10,dz:8}, {dx:9,dz:7} ];
+function genVillage(cx,cz){
+  var V=zones().village, x0=cx*CHUNK, z0=cz*CHUNK, x,y,z;
+  if(Math.abs(x0+8-V.x)>V.r+CHUNK || Math.abs(z0+8-V.z)>V.r+CHUNK) return;
+  var gy=heightAt(V.x,V.z);
+  /* Gravel paths in a cross through the plaza, following the ground */
+  for(x=Math.max(x0,V.x-V.r);x<=Math.min(x0+CHUNK-1,V.x+V.r);x++)
+  for(z=Math.max(z0,V.z-V.r);z<=Math.min(z0+CHUNK-1,V.z+V.r);z++){
+    var onPath=(Math.abs(x-V.x)<=1 && Math.abs(z-V.z)<=15) || (Math.abs(z-V.z)<=1 && Math.abs(x-V.x)<=15) || (Math.abs(x-V.x)<=3 && Math.abs(z-V.z)<=3);
+    if(!onPath) continue;
+    var hy=heightAt(x,z);
+    if(getB(x,hy,z)===GRASS||getB(x,hy,z)===DIRT) world.set(key(x,hy,z),GRAVEL);
+  }
+  /* Lamp posts at the plaza corners: a fence post with a torch on
+     top. The torch goes through setB so the light registry knows it. */
+  [[-5,-5],[5,-5],[-5,5],[5,5]].forEach(function(o){
+    var lx=V.x+o[0], lz=V.z+o[1];
+    if(lx<x0||lx>=x0+CHUNK||lz<z0||lz>=z0+CHUNK) return;
+    world.set(key(lx,gy+1,lz),FENCE);
+    setB(lx,gy+2,lz,TORCH);
+  });
+  /* The four houses */
+  VILLAGE_HOUSES.forEach(function(H, hi){
+    var hx=V.x+H.dx, hz=V.z+H.dz, W=6, D=5;
+    var hx0=hx-Math.floor(W/2), hx1=hx0+W-1, hz0=hz-Math.floor(D/2), hz1=hz0+D-1;
+    /* The door sits in the wall that faces the plaza */
+    var doorOnX = Math.abs(H.dx)>Math.abs(H.dz);
+    var doorSide = doorOnX ? (H.dx<0?hx1:hx0) : (H.dz<0?hz1:hz0);
+    for(x=Math.max(x0,hx0-1);x<=Math.min(x0+CHUNK-1,hx1+1);x++)
+    for(z=Math.max(z0,hz0-1);z<=Math.min(z0+CHUNK-1,hz1+1);z++){
+      var inX=x>=hx0&&x<=hx1, inZ=z>=hz0&&z<=hz1;
+      if(!inX||!inZ){
+        /* Eaves: a ring of slabs one block out, at roof height */
+        if(x>=hx0-1&&x<=hx1+1&&z>=hz0-1&&z<=hz1+1) world.set(key(x,gy+4,z),SLAB);
+        continue;
+      }
+      for(y=Math.min(MAXY-1,gy+6);y>gy;y--) world.delete(key(x,y,z));
+      for(y=gy-1;y>=Math.max(1,gy-5);y--){ if(getB(x,y,z)===AIR) world.set(key(x,y,z),STONE); }
+      world.set(key(x,gy,z),PLANKS);
+      var perim=(x===hx0||x===hx1||z===hz0||z===hz1);
+      if(perim){
+        var isDoor = doorOnX ? (x===doorSide && z===hz) : (z===doorSide && x===hx);
+        if(isDoor){ world.set(key(x,gy+1,z),DOOR); shapeRot[key(x,gy+1,z)] = doorOnX ? (H.dx<0?-Math.PI/2:Math.PI/2) : (H.dz<0?Math.PI:0); }
+        else {
+          world.set(key(x,gy+1,z),PLANKS);
+          var isWin = ((x===hx0||x===hx1) && z>hz0 && z<hz1 && (z-hz)%2===0) || ((z===hz0||z===hz1) && x>hx0 && x<hx1 && (x-hx)%2===0);
+          world.set(key(x,gy+2,z), isWin?GLASS:PLANKS);
+          world.set(key(x,gy+3,z),PLANKS);
+        }
+      }
+      world.set(key(x,gy+4,z),PLANKS);
+    }
+    /* Furnishings, only in the chunk that holds each corner spot */
+    function put(bx,bz,t){ if(bx>=x0&&bx<x0+CHUNK&&bz>=z0&&bz<z0+CHUNK) world.set(key(bx,gy+1,bz),t); }
+    if(hi===0){ put(hx0+1,hz0+1,BED); put(hx1-1,hz0+1,CHEST); }
+    if(hi===1){ put(hx0+1,hz1-1,FURNACE); put(hx1-1,hz1-1,CRAFT_TABLE); }
+    if(hi===2){ put(hx0+1,hz0+1,CHEST); put(hx1-1,hz1-1,BED); }
+    if(hi===3){ if(hx>=x0&&hx<x0+CHUNK&&hz-1>=z0&&hz-1<z0+CHUNK) setB(hx,gy+1,hz-1,TORCH); }   /* through setB so the light registry knows this torch */
+  });
 }
 function resetWorldData(seedNum){
   world = new Map();   /* a fresh Map, not clear(): the old one may be kept as another world's saved state */
@@ -1349,6 +1575,72 @@ function paintStoneBricks(g,ox,r){
   for(bx=0;bx<16;bx+=8){ for(by2=4;by2<7;by2++) tPx(g,ox,bx,by2,'#5f5f5f'); for(by2=12;by2<15;by2++) tPx(g,ox,bx,by2,'#5f5f5f'); }
   g.fillStyle='#a3a3a3'; g.fillRect(ox,0,16,1);
 }
+function paintGlass(g,ox,r){
+  g.clearRect(ox,0,16,16);
+  var x, y;
+  for(x=0;x<16;x++){ tPx(g,ox,x,0,'#eaf7fb'); tPx(g,ox,x,15,'#b9d9e2'); }
+  for(y=0;y<16;y++){ tPx(g,ox,0,y,'#eaf7fb'); tPx(g,ox,15,y,'#b9d9e2'); }
+  tPx(g,ox,0,0,'#ffffff'); tPx(g,ox,15,15,'#9fc6d2');
+  g.fillStyle='rgba(207,238,245,0.16)'; g.fillRect(ox+1,1,14,14);
+  /* One diagonal shine streak, like light catching the pane */
+  var sx, sy;
+  for(sx=3;sx<8;sx++){ sy=12-(sx-3); tPx(g,ox,sx,sy,'rgba(255,255,255,0.55)'); }
+  for(sx=6;sx<10;sx++){ sy=13-(sx-6); tPx(g,ox,sx,sy,'rgba(255,255,255,0.35)'); }
+}
+function paintStairs(g,ox,r){
+  paintStone(g,ox,r);
+  /* A step line carved across the middle: lit lip above, shadow below */
+  var x;
+  for(x=0;x<16;x++){ tPx(g,ox,x,7,'#a8a8a8'); tPx(g,ox,x,8,'#5f5f5f'); }
+}
+function paintFenceTex(g,ox,r){
+  tFill(g,ox,'#6b4a26');
+  var x, y;
+  for(y=0;y<16;y++) for(x=0;x<16;x++){ var v=r(); if(v<0.14) tPx(g,ox,x,y,'#5d3f20'); else if(v<0.22) tPx(g,ox,x,y,'#77603a'); }
+  /* Two horizontal rails with a lit top edge */
+  [4,11].forEach(function(ry){ for(x=0;x<16;x++){ tPx(g,ox,x,ry,'#7d5c33'); tPx(g,ox,x,ry+1,'#54381c'); } });
+  for(y=0;y<16;y++){ tPx(g,ox,7,y,'#4e3319'); }   /* post shadow seam */
+}
+function paintDoorTex(g,ox,r){
+  paintPlanks(g,ox,r);
+  var x, y;
+  for(x=0;x<16;x++){ tPx(g,ox,x,0,'#5d3f20'); tPx(g,ox,x,15,'#5d3f20'); }
+  for(y=0;y<16;y++){ tPx(g,ox,0,y,'#5d3f20'); tPx(g,ox,15,y,'#5d3f20'); }
+  /* Iron hinges and a round knob */
+  tPx(g,ox,1,3,'#3a3a3a'); tPx(g,ox,2,3,'#54545c'); tPx(g,ox,1,12,'#3a3a3a'); tPx(g,ox,2,12,'#54545c');
+  tPx(g,ox,12,8,'#2e2e34'); tPx(g,ox,13,8,'#f5c542'); tPx(g,ox,13,7,'#c9962e');
+}
+function paintBedTex(g,ox,r){
+  /* Red blanket with a white pillow band at the head and a wooden foot */
+  var x, y;
+  for(y=0;y<16;y++) for(x=0;x<16;x++) tPx(g,ox,x,y, y<5 ? '#ece4d2' : (y===5 ? '#c9bda6' : tPick(r,['#c03a30','#b23329','#ca4438'])));
+  for(x=0;x<16;x++) tPx(g,ox,x,15,'#6b4a26');
+  tSpeck(g,ox,r,'#a82e26',8); tSpeck(g,ox,r,'#d6544a',6);
+}
+function paintChestTex(g,ox,r){
+  paintPlanks(g,ox,r);
+  var x, y;
+  for(x=0;x<16;x++){ tPx(g,ox,x,5,'#54381c'); tPx(g,ox,x,6,'#77572c'); tPx(g,ox,x,15,'#54381c'); }
+  for(y=0;y<16;y++){ tPx(g,ox,0,y,'#54381c'); tPx(g,ox,15,y,'#54381c'); }
+  /* The metal latch in the middle */
+  g.fillStyle='#3a3a3a'; g.fillRect(ox+7,5,2,4);
+  g.fillStyle='#c9c9c9'; g.fillRect(ox+7,6,1,2);
+}
+function paintEnchantTex(g,ox,r){
+  tFill(g,ox,'#17102a'); tSpeck(g,ox,r,'#241745',22); tSpeck(g,ox,r,'#0d0819',16);
+  /* An open book floats in the painting: white pages, red cover */
+  g.fillStyle='#8c2f26'; g.fillRect(ox+3,5,10,7);
+  g.fillStyle='#f2ead8'; g.fillRect(ox+4,6,4,5); g.fillRect(ox+8,6,4,5);
+  g.fillStyle='#9a8f78'; g.fillRect(ox+5,8,2,1); g.fillRect(ox+9,8,2,1); g.fillRect(ox+5,10,2,1); g.fillRect(ox+9,10,2,1);
+  tSpeck(g,ox,r,'#c77dff',3); tSpeck(g,ox,r,'#4fe3d0',2);
+}
+function paintWoolTex(g,ox,r,base,dark,light){
+  tFill(g,ox,base);
+  var i;
+  for(i=0;i<7;i++) tBlob(g,ox,r,(r()*12)|0,(r()*12)|0,4,dark);
+  for(i=0;i<6;i++) tBlob(g,ox,r,(r()*13)|0,(r()*13)|0,3,light);
+  tSpeck(g,ox,r,dark,10); tSpeck(g,ox,r,light,8);
+}
 function paintFace(g,ox,type,face,r){
   if(type===GRASS){ if(face==='top') paintGrassTop(g,ox,r); else if(face==='bottom') paintDirt(g,ox,r); else paintGrassSide(g,ox,r); }
   else if(type===LOG){ if(face==='side') paintLogSide(g,ox,r); else paintLogTop(g,ox,r); }
@@ -1385,6 +1677,17 @@ function paintFace(g,ox,type,face,r){
   else if(type===IRON_BLOCK) paintIronBlock(g,ox,r);
   else if(type===DIAMOND_BLOCK) paintDiamondBlock(g,ox,r);
   else if(type===STONE_BRICKS) paintStoneBricks(g,ox,r);
+  else if(type===GLASS) paintGlass(g,ox,r);
+  else if(type===STAIRS) paintStairs(g,ox,r);
+  else if(type===FENCE) paintFenceTex(g,ox,r);
+  else if(type===DOOR) paintDoorTex(g,ox,r);
+  else if(type===SLAB){ paintStone(g,ox,r); var sx2; for(sx2=0;sx2<16;sx2++){ tPx(g,ox,sx2,7,'#a8a8a8'); tPx(g,ox,sx2,8,'#5f5f5f'); } }
+  else if(type===BED) paintBedTex(g,ox,r);
+  else if(type===CHEST) paintChestTex(g,ox,r);
+  else if(type===ENCHANT_TABLE) paintEnchantTex(g,ox,r);
+  else if(type===WOOL) paintWoolTex(g,ox,r,'#ece7da','#d5cdb8','#faf7ee');
+  else if(type===WOOL_RED) paintWoolTex(g,ox,r,'#b03028','#8f231d','#c94a40');
+  else if(type===WOOL_YELLOW) paintWoolTex(g,ox,r,'#e0b62a','#c39a1c','#f2cd4a');
 }
 function makeTexture(type){
   var def = BLOCKS[type], c = document.createElement('canvas'), g;
@@ -1537,6 +1840,7 @@ function torchWallGeo(dir){
   return g;
 }
 function blockGeo(t){
+  if(typeof t==='string' && t==='25o') return doorOpenUnitGeo();   /* the mesher's open-door bucket */
   /* The chunk mesher calls this with the STRING key of its by-type
      map ("21"), everywhere else with the number (21). The strict
      t===TORCH test used to fail for the string, so a PLACED torch
@@ -1559,7 +1863,19 @@ function blockGeo(t){
     if(!atlasUnitGeo) atlasUnitGeo = atlasBoxGeo(1);
     return atlasUnitGeo;
   }
+  if(t===SLAB){ if(!slabUnitGeo){ slabUnitGeo=new THREE.BoxGeometry(1,0.5,1); slabUnitGeo.translate(0,-0.25,0); } return slabUnitGeo; }
+  if(t===STAIRS){ if(!stairsUnitGeo){ var sb=new THREE.BoxGeometry(1,0.5,1); sb.translate(0,-0.25,0); var st2=new THREE.BoxGeometry(1,0.5,0.5); st2.translate(0,0.25,0.25); stairsUnitGeo=mergePlaneGeos([sb,st2]); } return stairsUnitGeo; }
+  if(t===FENCE){ if(!fenceUnitGeo){ var fp=new THREE.BoxGeometry(0.28,1,0.28); var fr1=new THREE.BoxGeometry(1,0.1,0.06); fr1.translate(0,0.16,0); var fr2=new THREE.BoxGeometry(1,0.1,0.06); fr2.translate(0,-0.22,0); fenceUnitGeo=mergePlaneGeos([fp,fr1,fr2]); } return fenceUnitGeo; }
+  if(t===DOOR){ if(!doorUnitGeo){ doorUnitGeo=new THREE.BoxGeometry(1,1,0.14); doorUnitGeo.translate(0,0,-0.42); } return doorUnitGeo; }
+  if(t===BED){ if(!bedUnitGeo){ var bb=new THREE.BoxGeometry(1,0.38,1); bb.translate(0,-0.31,0); var bp=new THREE.BoxGeometry(0.88,0.15,0.3); bp.translate(0,-0.05,-0.33); bedUnitGeo=mergePlaneGeos([bb,bp]); } return bedUnitGeo; }
   return boxGeo;
+}
+/* The mesher's open-door bucket ("25o"): the same door panel swung
+   open against the side of its cell, so an open door reads open. */
+var slabUnitGeo=null, stairsUnitGeo=null, fenceUnitGeo=null, doorUnitGeo=null, doorOpenGeo=null, bedUnitGeo=null;
+function doorOpenUnitGeo(){
+  if(!doorOpenGeo){ doorOpenGeo=new THREE.BoxGeometry(0.14,1,1); doorOpenGeo.translate(-0.42,0,0); }
+  return doorOpenGeo;
 }
 /* Mobs used to be dead-flat colour. This paints each part a subtle
    mottled 16×16 skin — same colour family, just lived-in — so pigs
@@ -1581,9 +1897,12 @@ function mobMat(base, dark, light, seed, patchCol, patches){
 }
 var materials = {};
 function buildMaterials(){
-  [GRASS,DIRT,STONE,LOG,LEAVES,SAND,PLANKS,BEDROCK,GRAVEL,COAL_ORE,IRON_ORE,DIAMOND_ORE,FURNACE,OBSIDIAN,CRAFT_TABLE,COAL_BLOCK,IRON_BLOCK,DIAMOND_BLOCK,STONE_BRICKS].forEach(function(t){
+  [GRASS,DIRT,STONE,LOG,LEAVES,SAND,PLANKS,BEDROCK,GRAVEL,COAL_ORE,IRON_ORE,DIAMOND_ORE,FURNACE,OBSIDIAN,CRAFT_TABLE,COAL_BLOCK,IRON_BLOCK,DIAMOND_BLOCK,STONE_BRICKS,STAIRS,FENCE,DOOR,SLAB,BED,CHEST,ENCHANT_TABLE,WOOL,WOOL_RED,WOOL_YELLOW].forEach(function(t){
     materials[t] = new THREE.MeshLambertMaterial({ map:makeTexture(t) });
   });
+  /* Glass: a real transparent material — you see the world through
+     the pane, and (see cellCovers) it never hides the block behind it. */
+  materials[GLASS] = new THREE.MeshLambertMaterial({ map:makeTexture(GLASS), transparent:true, opacity:0.85 });
   /* Torch: a solid 3D post (see torchSolidGeo) whose boxes sample
      this texture's texels; the texture doubles as the emissive map,
      so the bright flame texels glow warm even in full dark while the
@@ -1609,7 +1928,7 @@ function exposed(x,y,z){
    cover was the see-through-wall bug: place a torch against a wall
    inside a mine and the wall block was culled whole, leaving a hole
    you could see through.) */
-function cellCovers(t){ return t!==AIR && t!==WATER && t!==TORCH; }
+function cellCovers(t){ return t!==AIR && t!==WATER && t!==TORCH && t!==GLASS && t!==DOOR; }
 var dummy = null;
 /* ---------- Map dressing: flowers & grass tufts ----------
    Pure decoration instanced with the chunk mesh (not blocks, so no
@@ -1678,16 +1997,18 @@ function buildChunkMesh(cx,cz){
     }
     var bk=t;
     if(t===TORCH){ var tmd2=torchMount[key(cx*CHUNK+x,y,cz*CHUNK+z)]; if(tmd2) bk='21w'+tmd2; }   /* wall torches mesh from their own leaning geometry; floor torches from the upright post */
+    if(t===DOOR && doorOpen[key(cx*CHUNK+x,y,cz*CHUNK+z)]) bk='25o';   /* open doors mesh from the swung-open panel geometry */
     if(!byType[bk]) byType[bk]=[];
     byType[bk].push(cx*CHUNK+x, y, cz*CHUNK+z);
   }
   var meshes=[];
   Object.keys(byType).forEach(function(tt){
     var arr = byType[tt], count = arr.length/3;
-    var mesh = new THREE.InstancedMesh(blockGeo(tt), materials[tt]||materials[TORCH], count);   /* wall-torch buckets ("21w..") share the torch material */
+    var mesh = new THREE.InstancedMesh(blockGeo(tt), materials[+tt]||materials[tt]||materials[TORCH], count);   /* wall-torch buckets ("21w..") share the torch material; the open-door bucket ("25o") resolves to the door's */
     for(var i=0;i<count;i++){
       dummy.position.set(arr[i*3]+0.5, arr[i*3+1]+0.5, arr[i*3+2]+0.5);
-      dummy.rotation.y = (+tt===FURNACE) ? (furnaceRot[key(arr[i*3],arr[i*3+1],arr[i*3+2])]||0) : 0;
+      dummy.rotation.y = (+tt===FURNACE) ? (furnaceRot[key(arr[i*3],arr[i*3+1],arr[i*3+2])]||0)
+        : ((+tt===STAIRS||+tt===DOOR||tt==='25o') ? (shapeRot[key(arr[i*3],arr[i*3+1],arr[i*3+2])]||0) : 0);
       if(+tt===WATER){
         /* Flowed water sits lower the weaker its level is, like
            Minecraft: level 8 fills the cell, level 1 is a sheet.
@@ -2107,8 +2428,24 @@ function buildClouds(){
 /* ---------- Player & game state ---------- */
 var player = {
   pos:{x:0,y:16,z:0}, vel:{x:0,y:0,z:0}, yaw:0, pitch:0, onGround:false, inWater:false,
-  hp:20, hunger:20, dead:false
+  hp:20, hunger:20, dead:false, xpLevel:0, xpProg:0
 };
+function xpNeed(lvl){ return 15+lvl*5; }
+function gainXp(n){
+  if(!n || player.dead) return;
+  player.xpProg+=n;
+  while(player.xpProg>=xpNeed(player.xpLevel)){
+    player.xpProg-=xpNeed(player.xpLevel); player.xpLevel++;
+    toast('⭐ ¡Nivel '+player.xpLevel+'! Gasta niveles en la mesa de encantamientos.');
+    sfx(880,0.12,'sine',0.05); sfx(1318,0.16,'sine',0.045,null,0.09);
+  }
+  renderXp(); markDirty();
+}
+function renderXp(){
+  var f=$('xpFill'), l=$('xpLevel'); if(!f||!l) return;
+  f.style.width=Math.round(100*player.xpProg/Math.max(1,xpNeed(player.xpLevel)))+'%';
+  l.textContent=player.xpLevel;
+}
 var sel = 0;
 var playing=false, paused=false, craftOpen=false, invOpen=false;
 var dayTime = 0.10, dayCount = 1, daysSurvived = 0;
@@ -2363,10 +2700,10 @@ function renderHotbar(){
   }
   updateSelName();
 }
-function updateCounts(){ renderHotbar(); if(invOpen) renderInvGrid(); if(furnaceOpen) renderFurnInvGrid(); if(craftOpen) renderCraftInvGrid(); markDirty(); }
+function updateCounts(){ renderHotbar(); if(invOpen) renderInvGrid(); if(furnaceOpen) renderFurnInvGrid(); if(chestOpen) renderChestInvGrid(); if(craftOpen) renderCraftInvGrid(); markDirty(); }
 function updateSelName(){
   var s=slots[sel];
-  $('selName').textContent = s ? itemName(s.type) : '';
+  $('selName').textContent = s ? itemName(s.type)+((s.ench&&Object.keys(s.ench).length)?' ✨':'') : '';
   var els=document.querySelectorAll('#hotbar .slot');
   for(var i=0;i<els.length;i++) els[i].classList.toggle('sel', i===sel);
 }
@@ -2375,6 +2712,7 @@ function renderMeters(){
   var h='', i;
   for(i=0;i<10;i++) h+='<span class="heart'+(player.hp>= (i+1)*2 ? '' : ' off')+'">♥</span>';
   $('hearts').innerHTML=h;
+  var am=$('armorMeter'); if(am){ var ad=armorDefense(); am.textContent = ad>0 ? '🛡️ '+ad : ''; }
   var f='';
   for(i=0;i<10;i++) f+='<span class="foodI'+(player.hunger>= (i+1)*2 ? '' : ' off')+'">🍗</span>';
   $('hungerBar').innerHTML=f;
@@ -2390,13 +2728,28 @@ function updateClock(){
   $('dayLabel').textContent='Día '+dayCount;
   $('phaseLabel').textContent=phaseName();
   $('posLabel').textContent='X '+Math.floor(player.pos.x)+' · Y '+Math.floor(player.pos.y)+' · Z '+Math.floor(player.pos.z);
+  var cl=$('compassLabel'); if(cl) cl.textContent='🧭 '+compassDir();
 }
 
 /* ---------- Physics ---------- */
 var PW=0.32, PH=1.8, EYE=1.62;
+/* The height of the solid part of a cell, as a world Y: a slab only
+   fills its lower half and a bed a little more, an open door fills
+   nothing, everything else fills the whole cell. -1 = not solid. */
+function blockColTop(x,y,z){
+  var t=getB(x,y,z);
+  if(t===AIR||t===WATER||t===TORCH) return -1;
+  if(t===DOOR && doorOpen[key(x,y,z)]) return -1;
+  if(t===SLAB) return y+0.5;
+  if(t===BED) return y+0.55;
+  return y+1;
+}
 function collides(px,py,pz){
   var x0=Math.floor(px-PW), x1=Math.floor(px+PW), y0=Math.floor(py), y1=Math.floor(py+PH-0.01), z0=Math.floor(pz-PW), z1=Math.floor(pz+PW);
-  for(var x=x0;x<=x1;x++) for(var y=y0;y<=y1;y++) for(var z=z0;z<=z1;z++) if(isSolid(x,y,z)) return true;
+  for(var x=x0;x<=x1;x++) for(var y=y0;y<=y1;y++) for(var z=z0;z<=z1;z++){
+    var top=blockColTop(x,y,z);
+    if(top>=0 && py < top-0.001 && py+PH > y) return true;
+  }
   return false;
 }
 function moveAxis(axis, amt){
@@ -2412,6 +2765,25 @@ function moveAxis(axis, amt){
   for(i=0;i<steps;i++){
     player.pos[axis]+=inc;
     if(collides(player.pos.x,player.pos.y,player.pos.z)){ player.pos[axis]-=inc; hit=true; break; }
+  }
+  if(hit && axis!=='y'){
+    /* Step assist: slabs, beds and stairs are walked UP, not jumped,
+       like in Minecraft. If the way is blocked only by one of those
+       (at most ~1 block above the feet), lift the feet onto it and
+       keep the step — provided the lifted position is really free. */
+    var feetY=player.pos.y, bestTop=-1;
+    player.pos[axis]+=inc;
+    var sx0=Math.floor(player.pos.x-PW), sx1=Math.floor(player.pos.x+PW), sz0=Math.floor(player.pos.z-PW), sz1=Math.floor(player.pos.z+PW);
+    var sy0=Math.floor(feetY), sy1=Math.floor(feetY+1.05);
+    for(var cx2=sx0;cx2<=sx1;cx2++) for(var cz2=sz0;cz2<=sz1;cz2++) for(var cy2=sy0;cy2<=sy1;cy2++){
+      var bt=getB(cx2,cy2,cz2);
+      if(bt===SLAB||bt===BED||bt===STAIRS){ var tp2=blockColTop(cx2,cy2,cz2); if(tp2>feetY+0.01 && tp2-feetY<=1.05 && tp2>bestTop) bestTop=tp2; }
+    }
+    if(bestTop>0){
+      player.pos.y=bestTop;
+      if(!collides(player.pos.x,player.pos.y,player.pos.z)){ hit=false; }
+      else { player.pos.y=feetY; player.pos[axis]-=inc; }
+    } else player.pos[axis]-=inc;
   }
   if(hit && axis==='y'){ if(amt<0) player.onGround=true; player.vel.y=0; }
 }
@@ -2460,6 +2832,7 @@ function mineSpeed(type){
     else if(it.kind==='shovel' && (type===DIRT||type===GRASS||type===SAND||type===GRAVEL)) s*=[3,4.2,6,8.5][it.tier];
     else if(it.kind==='sword') s*=0.4;   /* swords dig badly, like Minecraft */
   }
+  var hs=slots[sel]; if(hs && hs.ench && hs.ench.eff) s*= (1+0.4*hs.ench.eff);   /* Efficiency enchantment */
   /* An ore whose tier you don't have: it still breaks, slowly, but
      yields nothing — the game tells you which pick you need. */
   if(def.needTier!==undefined && !(it && it.kind==='pick' && it.tier>=def.needTier)) s*=0.35;
@@ -2483,7 +2856,7 @@ function tryAttackMob(){
   var dir=new THREE.Vector3(0,0,-1).applyEuler(new THREE.Euler(player.pitch,player.yaw,0,'YXZ'));
   var best=null, bestD=3.4, i, m, c, d, proj;
   for(i=0;i<mobs.length;i++){
-    m=mobs[i]; if(m.dead||m.dying) continue;
+    m=mobs[i]; if(m.dead||m.dying||m.kind==='villager') continue;   /* villagers are friends: you trade with them, you don't hit them */
     c=new THREE.Vector3(m.pos.x,m.pos.y+0.9,m.pos.z);
     d=c.clone().sub(eye); proj=d.dot(dir);
     if(proj<0||proj>bestD) continue;
@@ -2514,6 +2887,7 @@ function tryAttackMob(){
   if(best){
     var hitIt=ITEMS[heldType()];
     var dmg = (hitIt && hitIt.kind==='sword') ? hitIt.dmg : 2;   /* the sword must be in your hand, like Minecraft */
+    var heldSt=slots[sel]; if(heldSt && heldSt.ench && heldSt.ench.sharp) dmg+=heldSt.ench.sharp*2;   /* Sharpness enchantment */
     wearTool(1);
     best.hp-=dmg; best.flash=0.15; best.knock=dir.clone().multiplyScalar(best.boss?0.7:4);
     sndHitMob();
@@ -2543,6 +2917,10 @@ function updateMining(dt){
       var hint=needTierHint(def.needTier); if(hint) toast(hint);
     }
     if(hit.type===FURNACE){ emptyFurnaceInto(hit.x,hit.y,hit.z); delete furnaceRot[k]; }
+    if(hit.type===CHEST){ emptyChestInto(hit.x,hit.y,hit.z); }
+    if(hit.type===BED && bedSpawn && Math.floor(bedSpawn.x)===hit.x && Math.floor(bedSpawn.z)===hit.z && Math.floor(bedSpawn.y)===hit.y+1){ bedSpawn=null; toast('🛏 Picaste tu cama: el punto de aparición vuelve al inicio del mundo.'); }
+    delete shapeRot[k]; delete doorOpen[k];
+    if(drop){ if(hit.type===COAL_ORE) gainXp(2); else if(hit.type===IRON_ORE) gainXp(3); else if(hit.type===DIAMOND_ORE) gainXp(8); }
     wearTool(1);
     setB(hit.x,hit.y,hit.z,AIR); rebuildChunksNearBlock(hit.x,hit.z);
     mpBroadcastEdit(hit.x,hit.y,hit.z,AIR,0);   /* the room sees the block break too */
@@ -2550,6 +2928,7 @@ function updateMining(dt){
     /* The block pops out as a dropped item on the ground, like
        Minecraft — walk over it to pick it up. */
     if(hit.type===LEAVES && Math.random()<0.16){ spawnDrop(APPLE,1, hit.x+0.5, hit.y+0.7, hit.z+0.5, (Math.random()-0.5)*2, 3.4, (Math.random()-0.5)*2); toast('¡Una manzana cayó de las hojas! 🍎'); }
+    else if(hit.type===GRASS && Math.random()<0.10){ var fl=Math.random()<0.5?FLOWER_RED:FLOWER_YELLOW; spawnDrop(fl,1, hit.x+0.5, hit.y+0.7, hit.z+0.5, (Math.random()-0.5)*2, 3.4, (Math.random()-0.5)*2); toast('¡Una flor! Haz tinte con ella para teñir lana 🌸'); }
     else if(drop){ spawnDrop(drop,1, hit.x+0.5, hit.y+0.7, hit.z+0.5, (Math.random()-0.5)*2, 3.4, (Math.random()-0.5)*2); }
     sndBreak(hit.type);
     mining=null; $('mineWrap').style.display='none';
@@ -2562,9 +2941,14 @@ function consumeSelected(n){
   updateCounts();
 }
 function placeBlock(){
+  if(tryTradeVillager()) return;   /* right-clicking a villager opens his trade, before any block use */
   var hitF=raycastVoxel(6);
   if(hitF && hitF.type===FURNACE){ openFurnace(hitF.x,hitF.y,hitF.z); return; }
-  if(hitF && hitF.type===CRAFT_TABLE){ openCraft(); return; }
+  if(hitF && hitF.type===CRAFT_TABLE){ openCraft(3); return; }
+  if(hitF && hitF.type===BED){ useBed(hitF.x,hitF.y,hitF.z); return; }
+  if(hitF && hitF.type===CHEST){ openChest(hitF.x,hitF.y,hitF.z); return; }
+  if(hitF && hitF.type===ENCHANT_TABLE){ openEnchant(); return; }
+  if(hitF && hitF.type===DOOR){ toggleDoor(hitF.x,hitF.y,hitF.z); return; }
   var s=slots[sel];
   if(!s){ return; }
   var t=s.type;
@@ -2593,7 +2977,20 @@ function placeBlock(){
     var fdx=player.pos.x-(x+0.5), fdz=player.pos.z-(z+0.5);
     furnaceRot[key(x,y,z)] = Math.abs(fdx)>Math.abs(fdz) ? (fdx>0?Math.PI/2:-Math.PI/2) : (fdz>0?0:Math.PI);
   }
+  if(t===STAIRS || t===DOOR){
+    /* Shaped blocks face the placer: a door's panel and a stair's low
+       step turn toward you (the stair's high step points away). */
+    var sdx=player.pos.x-(x+0.5), sdz=player.pos.z-(z+0.5);
+    var srot = Math.abs(sdx)>Math.abs(sdz) ? (sdx>0?Math.PI/2:-Math.PI/2) : (sdz>0?0:Math.PI);
+    if(t===STAIRS) srot+=Math.PI;
+    shapeRot[key(x,y,z)] = srot;
+  }
+  if(t===CHEST) chestAt(x,y,z);
+  if(t===BED) goalsState.bedPlaced=true;
+  if(t===CHEST) goalsState.chestPlaced=true;
+  checkGoals();
   var brot = furnaceRot[key(x,y,z)]||0;
+  if(t===STAIRS || t===DOOR) brot = Math.round((shapeRot[key(x,y,z)]||0)/(Math.PI/2));
   if(t===TORCH){ var tmd3=torchMount[key(x,y,z)]; brot = tmd3==='px'?1:tmd3==='nx'?2:tmd3==='pz'?3:tmd3==='nz'?4:0; }   /* for a torch, the number carries its wall mount (0 = standing on the floor) */
   mpBroadcastEdit(x,y,z,t, brot);   /* the room sees the block appear too */
   consumeSelected(1); rebuildChunksNearBlock(x,z);
@@ -2603,6 +3000,7 @@ function placeBlock(){
 function useItem(){
   var s=slots[sel]; if(!s) return;
   var t=s.type;
+  if(t===BOW){ shootArrow(); return; }
   if(ITEMS[t] && ITEMS[t].food){
     if(player.hunger>=20){ toast('Ya estás lleno.'); return; }
     consumeSelected(1); player.hunger=Math.min(20,player.hunger+ITEMS[t].food);
@@ -2610,6 +3008,86 @@ function useItem(){
     renderMeters(); checkObjective();
   }
 }
+/* ---------- Bed, door, bow & arrows ---------- */
+function useBed(x,y,z){
+  bedSpawn={ x:x+0.5, y:y+1, z:z+0.5 };
+  goalsState.bedSet=true; markDirty(); checkGoals();
+  if(isNight()){
+    /* Sleep the night away, like in Minecraft: dawn of the next day,
+       and the night counts as survived. */
+    dayTime=0.06; dayCount++; daysSurvived++;
+    player.hp=Math.min(20, player.hp+4);
+    toast('🛏 Duermes hasta el amanecer del día '+dayCount+'. Punto de aparición fijado en tu cama.');
+    sndFanfare();
+  } else {
+    toast('🛏 Punto de aparición fijado en esta cama. De noche, úsala para dormir hasta el amanecer.');
+    sfx(520,0.1,'sine',0.05);
+  }
+  renderMeters();
+}
+function toggleDoor(x,y,z){
+  var k=key(x,y,z);
+  if(doorOpen[k]) delete doorOpen[k]; else doorOpen[k]=true;
+  markDirty(); rebuildChunksNearBlock(x,z);
+  mpBroadcastEdit(x,y,z,DOOR, Math.round((shapeRot[k]||0)/(Math.PI/2)));
+  nz(0.05,0.08,500,'bandpass',1.2); sfx(doorOpen[k]?240:190,0.08,'triangle',0.05);
+}
+/* Player arrows: slim projectiles with a touch of gravity. They hit
+   mobs (6 damage, more with a Power enchantment), stick into blocks
+   and vanish. Skeleton arrows ride the witch-bolt system instead. */
+var arrowsP=[], bowCooldown=0;
+var arrowGeo=new THREE.BoxGeometry(0.05,0.05,0.7);
+var arrowMat=new THREE.MeshLambertMaterial({color:0xd8cfb8});
+function shootArrow(){
+  if(bowCooldown>0) return;
+  if(countItem(ARROW)<1){ toast('🏹 No te quedan flechas. Craftea más: grava + palo + pluma.'); nz(0.05,0.06,300,'bandpass'); return; }
+  removeItemCount(ARROW,1);
+  bowCooldown=0.38;
+  wearTool(1);
+  var dir=new THREE.Vector3(0,0,-1).applyEuler(new THREE.Euler(player.pitch,player.yaw,0,'YXZ'));
+  var mesh=new THREE.Mesh(arrowGeo, arrowMat);
+  mesh.position.set(player.pos.x, player.pos.y+EYE, player.pos.z);
+  scene.add(mesh);
+  var st=slots[sel];
+  var dmg=6+((st && st.ench && st.ench.power)?st.ench.power*2:0);
+  arrowsP.push({ mesh:mesh, vel:dir.multiplyScalar(27), life:3, dmg:dmg });
+  sfx(1400,0.08,'sine',0.03,300); nz(0.06,0.05,2400,'highpass');
+  startArmSwing();
+}
+function updateArrows(dt){
+  bowCooldown=Math.max(0, bowCooldown-dt);
+  for(var i=arrowsP.length-1;i>=0;i--){
+    var a=arrowsP[i]; a.life-=dt;
+    a.vel.y-=7*dt;
+    a.mesh.position.addScaledVector(a.vel, dt);
+    a.mesh.lookAt(a.mesh.position.clone().add(a.vel));
+    var hitMob=null, j, m;
+    for(j=0;j<mobs.length;j++){
+      m=mobs[j]; if(m.dead||m.dying||m.kind==='villager') continue;
+      var dx=m.pos.x-a.mesh.position.x, dy=(m.pos.y+0.8)-a.mesh.position.y, dz=m.pos.z-a.mesh.position.z;
+      if(dx*dx+dy*dy+dz*dz<0.85){ hitMob=m; break; }
+    }
+    if(!hitMob && mpRole==='guest'){
+      for(j=0;j<mpProxyList.length;j++){
+        var pm=mpProxyList[j]; if(pm.dying) continue;
+        var pdx=pm.pos.x-a.mesh.position.x, pdy=(pm.pos.y+0.8)-a.mesh.position.y, pdz=pm.pos.z-a.mesh.position.z;
+        if(pdx*pdx+pdy*pdy+pdz*pdz<0.85){ mpSendHit(pm, a.dmg, a.vel.clone().normalize()); sndHitMob(); hitMob=pm; break; }
+      }
+      if(hitMob){ scene.remove(a.mesh); arrowsP.splice(i,1); continue; }   /* proxies belong to the host: the hit already went through mpSendHit */
+    }
+    if(hitMob){
+      hitMob.hp-=a.dmg; hitMob.flash=0.15;
+      hitMob.knock=a.vel.clone().multiplyScalar(hitMob.boss?0.02:0.14);
+      sndHitMob();
+      if(hitMob.hp<=0) killMob(hitMob);
+      scene.remove(a.mesh); arrowsP.splice(i,1); continue;
+    }
+    if(a.life<=0 || isSolid(Math.floor(a.mesh.position.x),Math.floor(a.mesh.position.y),Math.floor(a.mesh.position.z))){
+      scene.remove(a.mesh); arrowsP.splice(i,1);
+    }
+  }
+}
+function clearArrows(){ for(var i=0;i<arrowsP.length;i++) scene.remove(arrowsP[i].mesh); arrowsP=[]; }
 function dropSelected(){
   var s=slots[sel]; if(!s || !playing || paused) return;
   var t=s.type; consumeSelected(1);
@@ -2675,7 +3153,37 @@ var mobMats = {
   pigLeg:mobMat('#e79aaf','#db84a0','#f0aabd',205),
   pigHoof:new THREE.MeshLambertMaterial({color:0x6e4a3a}),
   pigEye:new THREE.MeshBasicMaterial({color:0x1c1214}),
-  pigNostril:new THREE.MeshLambertMaterial({color:0x9c3d5c})
+  pigNostril:new THREE.MeshLambertMaterial({color:0x9c3d5c}),
+  /* Cow palette: warm brown hide with cream patches, pink muzzle */
+  cowBody:mobMat('#8a5a34','#754a2a','#9c6c40',211,'#e8dcc4',4),
+  cowBelly:mobMat('#9c6c40','#8a5a34','#ad7a4c',212),
+  cowHead:mobMat('#8a5a34','#754a2a','#9c6c40',213,'#e8dcc4',2),
+  cowMuzzle:new THREE.MeshLambertMaterial({color:0xd9a0a8}),
+  cowHorn:new THREE.MeshLambertMaterial({color:0xe8e0cc}),
+  cowLeg:mobMat('#7d4f2c','#6b4224','#8f5f36',214),
+  /* Sheep palette: puffy cream wool over a grey face and legs */
+  sheepWool:mobMat('#efe9db','#ddd5c2','#faf6ec',221,'#e2dac8',5),
+  sheepFace:mobMat('#5c564c','#4c483f','#6e685c',222),
+  sheepLeg:mobMat('#55504a','#463f38','#665f57',223),
+  /* Chicken palette: white feathers, red comb, yellow beak and legs */
+  chickenBody:mobMat('#f4f1e6','#e2ddcc','#fbf8ef',231),
+  chickenComb:new THREE.MeshBasicMaterial({color:0xd63a2f}),
+  chickenBeak:new THREE.MeshLambertMaterial({color:0xf2b62a}),
+  chickenLeg:new THREE.MeshLambertMaterial({color:0xe8a81e}),
+  /* Skeleton palette: old bone, grey joints, hollow dark eyes */
+  boneMat:mobMat('#ddd6c2','#c6bda4','#efe9d8',241,'#b8ae94',3),
+  boneDark:mobMat('#b8ae94','#a2987c','#cbc2aa',242),
+  boneEye:new THREE.MeshBasicMaterial({color:0x14100c}),
+  /* Spider palette: near-black body, dark red markings, red eyes */
+  spiderBody:mobMat('#2e2a33','#211e26','#3d3844',251,'#571f26',3),
+  spiderLeg:mobMat('#241f29','#191520','#322b38',252),
+  spiderEye:new THREE.MeshBasicMaterial({color:0xff2a1e}),
+  /* Villager palette: long brown robe, green sash, warm skin */
+  villRobe:mobMat('#7a5230','#684526','#8c603a',261,'#5d3d20',2),
+  villRobeDark:mobMat('#684526','#573a1e','#77522e',262),
+  villSkin:mobMat('#c98f5f','#b57f52','#dda06c',263),
+  villSash:mobMat('#3f7d26','#356b1e','#4c8f2f',264),
+  villEye:new THREE.MeshBasicMaterial({color:0x2c4a1e})
 };
 function mobPart(w,h,d,mat,x,y,z){
   var m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);
@@ -2712,6 +3220,97 @@ function makeMobMesh(kind){
     [-0.11,0.11].forEach(function(ex){ g.add(mobPart(0.08,0.08,0.03,mobMats.zombieEye,ex,1.78,0.26)); });
     g.add(mobPart(0.18,0.06,0.03,mobMats.zombieMouth,0,1.58,0.26));
     g.userData.body=torso; g.userData.head=head;
+  } else if(kind==='cow' || kind==='sheep' || kind==='chicken'){
+    /* The farm animals share the pig's quadruped plan, each with its
+       own proportions and trimmings: horns and a muzzle for the cow,
+       a puffy wool coat for the sheep, a comb and beak for the hen. */
+    var CFG = kind==='cow'   ? { bw:0.68, bh:0.56, bl:1.0, by:0.9, legH:0.66, hw:0.5 }
+            : kind==='sheep' ? { bw:0.62, bh:0.5, bl:0.9, by:0.74, legH:0.5, hw:0.42 }
+            :                  { bw:0.4, bh:0.34, bl:0.55, by:0.45, legH:0.28, hw:0.3 };
+    var bm = kind==='cow' ? mobMats.cowBody : kind==='sheep' ? mobMats.sheepWool : mobMats.chickenBody;
+    var hm = kind==='cow' ? mobMats.cowHead : kind==='sheep' ? mobMats.sheepFace : mobMats.chickenBody;
+    var lm = kind==='cow' ? mobMats.cowLeg : kind==='sheep' ? mobMats.sheepLeg : mobMats.chickenLeg;
+    var body=mobPart(CFG.bw,CFG.bh,CFG.bl,bm,0,CFG.by,0); g.add(body);
+    if(kind==='sheep'){ g.add(mobPart(0.72,0.26,0.86,mobMats.sheepWool,0,CFG.by+0.3,0)); g.add(mobPart(0.5,0.2,0.5,mobMats.sheepWool,0,CFG.by+0.42,0.1)); }
+    [[-0.19,0.32],[0.19,0.32],[-0.19,-0.32],[0.19,-0.32]].forEach(function(p){
+      var leg=mobLimb(0.14,CFG.legH,0.14,lm, p[0]*(CFG.bw/0.62), CFG.legH, p[1]*(CFG.bl/0.95), false);
+      legs.push(leg); g.add(leg);
+    });
+    var head=mobPart(CFG.hw,CFG.hw*0.92,CFG.hw*0.9,hm,0,CFG.by+0.14,CFG.bl/2+CFG.hw*0.3); g.add(head);
+    var hz=CFG.bl/2+CFG.hw*0.3, hTop=CFG.by+0.14;
+    if(kind==='cow'){
+      g.add(mobPart(0.3,0.15,0.1,mobMats.cowMuzzle,0,hTop-0.1,hz+0.24));
+      [-0.28,0.28].forEach(function(hx){ var horn=mobPart(0.08,0.22,0.08,mobMats.cowHorn,hx,hTop+0.26,hz-0.04); horn.rotation.z=hx>0?-0.55:0.55; g.add(horn); });
+      [-0.15,0.15].forEach(function(ex){ g.add(mobPart(0.06,0.08,0.03,mobMats.pigEye,ex,hTop+0.08,hz+0.21)); });
+      var ctail=mobPart(0.07,0.52,0.07,mobMats.cowLeg,0,CFG.by+0.2,-CFG.bl/2-0.03); ctail.rotation.x=0.3; g.add(ctail);
+    } else if(kind==='sheep'){
+      [-0.11,0.11].forEach(function(ex){ g.add(mobPart(0.055,0.07,0.03,mobMats.pigEye,ex,hTop+0.07,hz+0.19)); });
+      [-0.25,0.25].forEach(function(ex){ g.add(mobPart(0.17,0.08,0.05,mobMats.sheepFace,ex,hTop+0.16,hz-0.02)); });
+    } else {
+      g.add(mobPart(0.15,0.09,0.13,mobMats.chickenBeak,0,hTop-0.06,hz+0.2));
+      g.add(mobPart(0.09,0.13,0.05,mobMats.chickenComb,0,hTop+0.28,hz-0.02));
+      g.add(mobPart(0.07,0.14,0.04,mobMats.chickenComb,0,hTop-0.16,hz+0.16));
+      [-0.09,0.09].forEach(function(ex){ g.add(mobPart(0.045,0.055,0.03,mobMats.pigEye,ex,hTop+0.08,hz+0.14)); });
+      var ktail=mobPart(0.18,0.22,0.07,mobMats.chickenBody,0,CFG.by+0.2,-CFG.bl/2-0.02); ktail.rotation.x=-0.6; g.add(ktail);
+    }
+    g.userData.body=body; g.userData.head=head;
+  } else if(kind==='skeleton'){
+    /* Skeleton: the zombie's humanoid plan in old bone — ribs showing
+       through a slatted torso, hollow black eye sockets, and a bow
+       held out in its right hand. It shoots: see updateMobs. */
+    [-0.15,0.15].forEach(function(lx){
+      var leg=mobLimb(0.16,0.74,0.18,mobMats.boneDark,lx,0.78,0,false);
+      legs.push(leg); g.add(leg);
+    });
+    var torso=mobPart(0.56,0.68,0.26,mobMats.boneMat,0,1.13,0); g.add(torso);
+    [-0.18,0.18].forEach(function(rx){ g.add(mobPart(0.09,0.6,0.28,mobMats.boneDark,rx,1.13,0)); });
+    [-0.38,0.38].forEach(function(ax){
+      var arm=mobLimb(0.13,0.66,0.15,mobMats.boneMat,ax,1.4,0,false);
+      arms.push(arm); g.add(arm);
+    });
+    var bowArm=mobLimb(0.13,0.13,0.6,mobMats.boneMat,0.38,1.3,0.16,true); g.add(bowArm);
+    var bowM=new THREE.Mesh(new THREE.BoxGeometry(0.05,0.85,0.05), new THREE.MeshLambertMaterial({color:0x8a6a38}));
+    bowM.position.set(0.38,1.3,0.5); bowM.rotation.x=0.12; g.add(bowM);
+    var head=mobPart(0.48,0.46,0.46,mobMats.boneMat,0,1.72,0); g.add(head);
+    [-0.11,0.11].forEach(function(ex){ g.add(mobPart(0.1,0.11,0.03,mobMats.boneEye,ex,1.76,0.24)); });
+    g.add(mobPart(0.2,0.05,0.03,mobMats.boneEye,0,1.56,0.24));
+    g.add(mobPart(0.3,0.09,0.3,mobMats.boneDark,0,1.44,0));
+    g.userData.body=torso; g.userData.head=head;
+  } else if(kind==='spider'){
+    /* Spider: a low, wide dark body with a fat abdomen, eight jointed
+       legs splayed to the sides and a cluster of red eyes in front. */
+    var abd=mobPart(0.62,0.5,0.7,mobMats.spiderBody,0,0.5,-0.28); g.add(abd);
+    var ceph=mobPart(0.46,0.36,0.4,mobMats.spiderBody,0,0.44,0.3); g.add(ceph);
+    [-0.09,0.09].forEach(function(ex){ g.add(mobPart(0.08,0.08,0.03,mobMats.spiderEye,ex,0.5,0.51)); });
+    [-0.18,0.18].forEach(function(ex){ g.add(mobPart(0.05,0.05,0.03,mobMats.spiderEye,ex,0.42,0.51)); });
+    [-1,1].forEach(function(side){
+      for(var li2=0;li2<4;li2++){
+        var leg=mobPart(0.09,0.09,0.85,mobMats.spiderLeg, side*0.62, 0.34, -0.36+li2*0.24);
+        leg.rotation.z=side*0.5; leg.rotation.y=side*(0.25-li2*0.16);
+        g.add(leg);
+        var shin=mobPart(0.07,0.5,0.07,mobMats.spiderLeg, side*0.92, 0.2, -0.36+li2*0.24);
+        shin.rotation.z=side*0.25;
+        g.add(shin);
+      }
+    });
+    g.userData.body=abd; g.userData.head=ceph;
+  } else if(kind==='villager'){
+    /* Villager: a long robe to the ground with a green sash, arms
+       folded across the chest, and the classic big nose. He never
+       fights — right-click him to trade. */
+    [-0.14,0.14].forEach(function(lx){
+      var leg=mobLimb(0.2,0.34,0.22,mobMats.villRobeDark,lx,0.36,0,false);
+      legs.push(leg); g.add(leg);
+    });
+    var robe=mobPart(0.64,1.06,0.36,mobMats.villRobe,0,0.88,0); g.add(robe);
+    g.add(mobPart(0.65,0.13,0.37,mobMats.villSash,0,1.06,0));
+    var armL=mobPart(0.15,0.15,0.55,mobMats.villRobeDark,-0.13,1.18,0.2); armL.rotation.y=0.5; g.add(armL);
+    var armR=mobPart(0.15,0.15,0.55,mobMats.villRobeDark,0.13,1.18,0.2); armR.rotation.y=-0.5; g.add(armR);
+    var head=mobPart(0.48,0.52,0.46,mobMats.villSkin,0,1.68,0); g.add(head);
+    g.add(mobPart(0.13,0.2,0.12,mobMats.villSkin,0,1.6,0.28));
+    [-0.11,0.11].forEach(function(ex){ g.add(mobPart(0.07,0.06,0.03,mobMats.villEye,ex,1.74,0.24)); });
+    g.add(mobPart(0.4,0.07,0.4,mobMats.villRobeDark,0,1.97,0));
+    g.userData.body=robe; g.userData.head=head;
   } else {
     /* Pig: proper four-legged animal, body horizontal along Z */
     var body=mobPart(0.64,0.54,0.98,mobMats.pigBody,0,0.66,0); g.add(body);
@@ -2768,7 +3367,17 @@ function spawnMob(kind){
   var y=groundY(x,z);
   var mesh=makeMobMesh(kind); scene.add(mesh);
   mesh.traverse(function(o){ if(o.isMesh) o.castShadow=true; });
-  mobs.push({ id:++mobSeq, kind:kind, mesh:mesh, pos:{x:x+0.5,y:y,z:z+0.5}, hp:kind==='zombie'?12:8, dead:false, dying:false, deathT:0, tipDir:1, atkT:0, flash:0, knock:null, wander:Math.random()*7, wy:0, animOff:Math.random()*10 });
+  var MOB_HP={ zombie:12, pig:8, skeleton:14, spider:11, cow:10, sheep:8, chicken:4, villager:20 };
+  mobs.push({ id:++mobSeq, kind:kind, mesh:mesh, pos:{x:x+0.5,y:y,z:z+0.5}, hp:MOB_HP[kind]||8, dead:false, dying:false, deathT:0, tipDir:1, atkT:0, flash:0, knock:null, wander:Math.random()*7, wy:0, animOff:Math.random()*10 });
+}
+/* Spawn a mob at an exact spot — the villagers who live in the village. */
+function spawnMobAt(kind, x, z){
+  genChunk(chunkOf(x),chunkOf(z));
+  var y=groundY(x,z);
+  var mesh=makeMobMesh(kind); scene.add(mesh);
+  mesh.traverse(function(o){ if(o.isMesh) o.castShadow=true; });
+  var MOB_HP2={ villager:20 };
+  mobs.push({ id:++mobSeq, kind:kind, mesh:mesh, pos:{x:x+0.5,y:y,z:z+0.5}, hp:MOB_HP2[kind]||10, dead:false, dying:false, deathT:0, tipDir:1, atkT:0, flash:0, knock:null, wander:Math.random()*7, wy:0, animOff:Math.random()*10 });
 }
 /* Death is an animation now, not a vanishing act: killMob only STARTS
    it (red flash, poof of particles, loot pops out as dropped items).
@@ -2781,7 +3390,7 @@ function killMob(m){
   m._flashOn=true;
   spawnPoof(m.pos.x, m.pos.y+0.8, m.pos.z, 10);
   if(m.boss){
-    bossesDefeated[m.kind]=true; markDirty(); hideBossBar();
+    bossesDefeated[m.kind]=true; markDirty(); hideBossBar(); gainXp(50); checkGoals();
     if(m.kind==='golem'){
       spawnDrop(DIAMOND,3, m.pos.x, m.pos.y+0.7, m.pos.z, (Math.random()-0.5)*2, 3.4, (Math.random()-0.5)*2);
       spawnDrop(OBSIDIAN,2, m.pos.x, m.pos.y+0.7, m.pos.z, (Math.random()-0.5)*2, 3.4, (Math.random()-0.5)*2);
@@ -2800,9 +3409,41 @@ function killMob(m){
   }
   else if(m.kind==='pig'){
     spawnDrop(MEAT, Math.random()<0.35?2:1, m.pos.x, m.pos.y+0.6, m.pos.z, (Math.random()-0.5)*2, 3.2, (Math.random()-0.5)*2);
+    gainXp(2);
     toast('El cerdo soltó carne 🍖'); sndPigDie();
   }
-  else { toast('¡Zombi derrotado!'); sndZombieDie(); }
+  else if(m.kind==='cow'){
+    spawnDrop(MEAT, Math.random()<0.5?2:1, m.pos.x, m.pos.y+0.6, m.pos.z, (Math.random()-0.5)*2, 3.2, (Math.random()-0.5)*2);
+    spawnDrop(LEATHER, Math.random()<0.5?2:1, m.pos.x, m.pos.y+0.6, m.pos.z, (Math.random()-0.5)*2, 3.2, (Math.random()-0.5)*2);
+    gainXp(2);
+    toast('La vaca soltó carne y cuero 🐄'); sndPigDie();
+  }
+  else if(m.kind==='sheep'){
+    spawnDrop(WOOL, Math.random()<0.5?2:1, m.pos.x, m.pos.y+0.6, m.pos.z, (Math.random()-0.5)*2, 3.2, (Math.random()-0.5)*2);
+    if(Math.random()<0.6) spawnDrop(MEAT, 1, m.pos.x, m.pos.y+0.6, m.pos.z, (Math.random()-0.5)*2, 3.2, (Math.random()-0.5)*2);
+    gainXp(2);
+    toast('La oveja soltó lana 🐑'); sndPigDie();
+  }
+  else if(m.kind==='chicken'){
+    spawnDrop(EGG, 1, m.pos.x, m.pos.y+0.5, m.pos.z, (Math.random()-0.5)*2, 3.2, (Math.random()-0.5)*2);
+    spawnDrop(FEATHER, Math.random()<0.5?2:1, m.pos.x, m.pos.y+0.5, m.pos.z, (Math.random()-0.5)*2, 3.2, (Math.random()-0.5)*2);
+    gainXp(1);
+    toast('La gallina soltó un huevo y plumas 🐔'); sndPigDie();
+  }
+  else if(m.kind==='skeleton'){
+    spawnDrop(ARROW, 2, m.pos.x, m.pos.y+0.6, m.pos.z, (Math.random()-0.5)*2, 3.2, (Math.random()-0.5)*2);
+    if(Math.random()<0.25) spawnDrop(BOW, 1, m.pos.x, m.pos.y+0.6, m.pos.z, (Math.random()-0.5)*2, 3.2, (Math.random()-0.5)*2);
+    gainXp(6);
+    toast('¡Esqueleto derrotado! Soltó flechas 🏹'); sndZombieDie();
+  }
+  else if(m.kind==='spider'){
+    gainXp(5);
+    toast('¡Araña derrotada! 🕷️'); sndZombieDie();
+  }
+  else if(m.kind==='villager'){
+    toast('El aldeano se ha ido…'); /* villagers can't be attacked, but fire and falls exist */
+  }
+  else { gainXp(5); toast('¡Zombi derrotado!'); sndZombieDie(); }
 }
 function clearMobs(){
   for(var i=0;i<mobs.length;i++) scene.remove(mobs[i].mesh); mobs=[];
@@ -2938,8 +3579,35 @@ function updateParticles(dt){
   }
 }
 function clearParticles(){ for(var i=0;i<particles.length;i++) scene.remove(particles[i].mesh); particles=[]; }
+/* Total defence: armour points plus Protection enchantments. Each
+   point turns into ~4% less damage (capped at 80%), like Minecraft.
+   A raised shield then cuts what got through by another third and
+   takes the wear itself; otherwise a random worn piece wears. */
+function armorDefense(){
+  var d=0, k, s;
+  for(k in armorSlots){ s=armorSlots[k]; if(s && ITEMS[s.type] && ITEMS[s.type].def) d+=ITEMS[s.type].def + ((s.ench&&s.ench.prot)?s.ench.prot*2:0); }
+  return d;
+}
+function wearArmorPiece(k){
+  var s=armorSlots[k]; if(!s) return;
+  var it=ITEMS[s.type]; if(!it) return;
+  if(s.dur===undefined) s.dur=it.dur;
+  s.dur--;
+  if(s.dur<=0){ armorSlots[k]=null; sndToolBreak(); toast('💥 Tu '+it.name.toLowerCase()+' se rompió.'); }
+  markDirty(); renderMeters(); if(invOpen) renderArmorSlots();
+}
+function wearArmorRandom(){
+  var worn=Object.keys(armorSlots).filter(function(k){ return armorSlots[k] && k!=='shield'; });
+  if(worn.length) wearArmorPiece(worn[(Math.random()*worn.length)|0]);
+}
 function damagePlayer(dmg){
   if(player.dead) return;
+  if(dmg>0){
+    var def=armorDefense();
+    if(def>0) dmg=Math.max(1, Math.round(dmg*(1-Math.min(0.8, def*0.04))));
+    if(armorSlots.shield && dmg>=2){ dmg=Math.max(1, Math.round(dmg*0.65)); wearArmorPiece('shield'); }
+    else if(def>0 && dmg>=2 && Math.random()<0.7) wearArmorRandom();
+  }
   player.hp-=dmg;
   hurtT=0.4; setPlayerFlash(true);   /* the model flinches and flashes red in third person */
   $('dmgFlash').style.opacity='1';
@@ -2950,10 +3618,18 @@ function damagePlayer(dmg){
 }
 function updateMobs(dt){
   var night=isNight(), i, m;
-  var zCount=0, pCount=0;
-  for(i=0;i<mobs.length;i++){ if(mobs[i].kind==='zombie') zCount++; else pCount++; }
+  var zCount=0, pCount=0, skCount=0, spCount=0, vilCount=0;
+  for(i=0;i<mobs.length;i++){ var kk=mobs[i].kind; if(kk==='zombie') zCount++; else if(kk==='skeleton') skCount++; else if(kk==='spider') spCount++; else if(kk==='villager') vilCount++; else if(!mobs[i].boss) pCount++; }
   if(night && zCount<6 && Math.random()<dt*0.25) spawnMob('zombie');
-  if(!night && pCount<3 && Math.random()<dt*0.06) spawnMob('pig');
+  if(night && skCount<3 && Math.random()<dt*0.10) spawnMob('skeleton');
+  if(night && spCount<3 && Math.random()<dt*0.10) spawnMob('spider');
+  if(!night && pCount<6 && Math.random()<dt*0.06) spawnMob(['pig','pig','cow','cow','sheep','sheep','chicken'][(Math.random()*7)|0]);
+  /* The village keeps its people: come near it with fewer than four
+     villagers alive and they (re)appear at its plaza. */
+  var VIL=zones().village;
+  if(Math.hypot(player.pos.x-(VIL.x+0.5), player.pos.z-(VIL.z+0.5))<42 && vilCount<4 && Math.random()<dt*0.5){
+    spawnMobAt('villager', VIL.x+((Math.random()*9)|0)-4, VIL.z+((Math.random()*9)|0)-4);
+  }
   for(i=mobs.length-1;i>=0;i--){
     m=mobs[i];
     if(m.dead){ mobs.splice(i,1); continue; }
@@ -2989,6 +3665,25 @@ function updateMobs(dt){
     if(m.kind==='zombie'){
       if(!night){ m.hp-=dt*3; m.flash=0.1; if(m.hp<=0){ killMob(m); continue; } }
       else if(dist<22 && dist>0.01){ speed=2.1; mx=dx/dist; mz=dz/dist; }
+    } else if(m.kind==='skeleton'){
+      /* The skeleton is a ranged fighter: it closes to bow range,
+         backs off if you rush it, burns at dawn like the zombie, and
+         looses an arrow every couple of seconds. */
+      if(!night){ m.hp-=dt*3; m.flash=0.1; if(m.hp<=0){ killMob(m); continue; } }
+      else {
+        if(dist<17 && dist>9.5){ speed=2.0; mx=dx/dist; mz=dz/dist; }
+        else if(dist<=9.5 && dist>0.01){ speed=2.1; mx=-dx/dist; mz=-dz/dist; }
+        m.atkT-=dt;
+        if(m.atkT<=0 && dist<17 && Math.abs(dy)<3.5){ m.atkT=2.2; castSkeletonArrow(m); }
+      }
+    } else if(m.kind==='spider'){
+      /* Fast and low: it rushes you at night, wanders off by day. */
+      if(night && dist<20 && dist>0.01){ speed=3.4; mx=dx/dist; mz=dz/dist; }
+      else {
+        m.wander-=dt;
+        if(m.wander<=0){ m.wander=2+Math.random()*3; m.wx=(Math.random()-0.5); m.wz=(Math.random()-0.5); }
+        speed=0.8; mx=m.wx||0; mz=m.wz||0;
+      }
     } else if(m.boss){
       /* Bosses guard their zone at ANY hour — they are not night
          spawns; they wake when you walk into their home. */
@@ -3036,13 +3731,13 @@ function updateMobs(dt){
     } else gy=groundY(Math.floor(nx),Math.floor(nz));
     if(Math.abs(gy-m.pos.y)<=1.6){ m.pos.x=nx; m.pos.z=nz; m.pos.y+=(gy-m.pos.y)*Math.min(1,dt*10); }
     m.mesh.position.set(m.pos.x,m.pos.y,m.pos.z);
-    if(speed>0||m.kind==='zombie') m.mesh.rotation.y=Math.atan2(mx,mz);
+    if(speed>0||m.kind==='zombie'||m.kind==='skeleton') m.mesh.rotation.y=Math.atan2(mx,mz);
     /* Walk cycle: swing the legs (diagonal pairs for the pig), bob the
        zombie's outstretched arms. Standing mobs settle back to rest. */
     var ud=m.mesh.userData, wt=performance.now()*0.011+m.animOff*7;
     var swing=(speed>0.05)?Math.sin(wt)*(m.kind==='zombie'?0.55:0.45):0;
     if(ud.legs) for(var li=0;li<ud.legs.length;li++){
-      var pair=(m.kind==='pig') ? ((li===0||li===3)?1:-1) : (li===0?1:-1);
+      var pair=(m.kind==='zombie'||m.kind==='skeleton'||m.kind==='villager') ? (li===0?1:-1) : ((li===0||li===3)?1:-1);
       ud.legs[li].rotation.x += ((swing*pair)-ud.legs[li].rotation.x)*Math.min(1,dt*14);
     }
     if(ud.arms) for(var ai=0;ai<ud.arms.length;ai++){
@@ -3064,6 +3759,10 @@ function updateMobs(dt){
       m.atkT-=dt;
       if(m.atkT<=0){ m.atkT=1.0; mpMeleeHit(m,2); }
     }
+    if(m.kind==='spider' && night && dist<1.3 && Math.abs(dy)<1.7){
+      m.atkT-=dt;
+      if(m.atkT<=0){ m.atkT=0.8; mpMeleeHit(m,2); }
+    }
     if(m.kind==='king' && dist<1.9 && Math.abs(dy)<2.2){
       m.atkT-=dt;
       if(m.atkT<=0){ m.atkT=1.1; mpMeleeHit(m,4); }
@@ -3077,7 +3776,7 @@ function updateMobs(dt){
 function die(){
   player.dead=true; playing=false;
   document.exitPointerLock && document.exitPointerLock();
-  $('deathInfo').textContent='Sobreviviste '+daysSurvived+' día(s) completos. Tu mundo y tu inventario se conservan: reapareces en el punto inicial con la salud y el hambre al máximo.';
+  $('deathInfo').textContent='Sobreviviste '+daysSurvived+' día(s) completos. Tu mundo y tu inventario se conservan: reapareces '+(bedSpawn?'en tu cama':'en el punto inicial')+' con la salud y el hambre al máximo.';
   $('deathScreen').classList.remove('hidden');
   renderMeters();
 }
@@ -3089,11 +3788,32 @@ function die(){
    position in `furnaces` and saved with the world. Raw iron + fuel
    (coal is best; logs, planks and sticks also burn) -> iron ingots. */
 var furnaces={};
+/* ---------- Yume pass: chests, shaped blocks, bed spawn, armour, XP, goals ----------
+   chests: "x,y,z" -> array of 27 slots (same shape as inventory
+   slots), saved with the world exactly like furnaces.
+   shapeRot: "x,y,z" -> rotation Y for stairs/doors (their shaped
+   geometry must face the way the placer intended), saved too.
+   doorOpen: "x,y,z" -> true while that door stands open.
+   bedSpawn: {x,y,z} once a bed has been used — respawn moves there. */
+var chests={};
+var shapeRot={};
+var doorOpen={};
+var bedSpawn=null;
+var armorSlots={ head:null, chest:null, legs:null, feet:null, shield:null };
+var goalsState={};
+var chestOpen=false, enchantOpen=false, tradeOpen=false, goalsOpen=false;
+var craftMode=3;   /* 2 = inventory 2×2 grid, 3 = crafting table 3×3 */
+function chestAt(x,y,z){ var k=key(x,y,z); if(!chests[k]){ chests[k]=[]; for(var i=0;i<27;i++) chests[k].push(null); } return chests[k]; }
+function emptyChestInto(x,y,z){
+  var k=key(x,y,z), c=chests[k]; if(!c) return;
+  c.forEach(function(st){ if(st){ var left=addItem(st.type, st.count); if(left>0) spawnDrop(st.type,left,x+0.5,y+0.7,z+0.5,0,3,0,st.dur); } });
+  delete chests[k];
+}
 var furnaceRot={};   /* "x,y,z" -> rotation Y recorded when the furnace was placed, so its front (firebox) faces the player who placed it; saved with the world */
 var furnaceOpen=false, furnacePos=null, furnaceSig='';
 var SMELT_TIME=6;
 function fuelTime(t){ if(t===COAL_BLOCK) return 432; if(t===COAL) return 48; if(t===LOG||t===PLANKS) return 9; if(t===STICK) return 4; return 0; }
-function smeltResult(t){ if(t===RAW_IRON) return IRON_INGOT; if(t===LOG) return COAL; return 0; }   /* logs smelt into charcoal, like Minecraft */
+function smeltResult(t){ if(t===RAW_IRON) return IRON_INGOT; if(t===LOG) return COAL; if(t===SAND) return GLASS; return 0; }   /* logs smelt into charcoal and sand into glass, like Minecraft */
 function furnaceAt(x,y,z){ var k=key(x,y,z); if(!furnaces[k]) furnaces[k]={inp:null,fuel:null,out:null,burn:0,prog:0}; return furnaces[k]; }
 function emptyFurnaceInto(x,y,z){
   var k=key(x,y,z), f=furnaces[k]; if(!f) return;
@@ -3116,6 +3836,7 @@ function updateFurnaces(dt){
         if(f.prog>=SMELT_TIME){
           f.prog=0; f.inp.count--; if(f.inp.count<=0) f.inp=null;
           if(f.out) f.out.count++; else f.out={type:res,count:1};
+          gainXp(1);   /* smelting earns a little experience, like in Minecraft */
           markDirty();
         }
       } else f.prog=0;
@@ -3202,6 +3923,355 @@ function closeFurnace(){
   if(!player.dead){ paused=false; lockPointer(); }
 }
 $('furnClose').addEventListener('click',function(){ closeFurnace(); });
+
+/* ---------- Chest screen ----------
+   Same interaction model as the furnace (the cursor stack is shared
+   across every container screen): click picks up / puts down, right
+   click takes half or places one. The chest's 27 slots live in
+   `chests` and are saved with the world. */
+var chestPos=null, chestSig='';
+function handleChestClick(get,set,right){
+  var s=get();
+  if(!cursorStack && s){
+    if(right){
+      var take=Math.ceil(s.count/2);
+      cursorStack={type:s.type,count:take};
+      if(s.dur!==undefined && take>=s.count) cursorStack.dur=s.dur;
+      if(s.ench && take>=s.count) cursorStack.ench=s.ench;
+      s.count-=take; set(s.count>0?s:null);
+    } else { cursorStack=s; set(null); }
+  }
+  else if(cursorStack && !s){
+    if(right){ var ns={type:cursorStack.type,count:1}; if(cursorStack.dur!==undefined) ns.dur=cursorStack.dur; if(cursorStack.ench) ns.ench=cursorStack.ench; set(ns); cursorStack.count--; if(cursorStack.count<=0) cursorStack=null; }
+    else { set(cursorStack); cursorStack=null; }
+  }
+  else if(cursorStack && s){
+    if(s.type===cursorStack.type && s.dur===undefined && cursorStack.dur===undefined && !s.ench && !cursorStack.ench && s.count<stackMax(s.type)){
+      var mv=Math.min(stackMax(s.type)-s.count, cursorStack.count);
+      s.count+=mv; cursorStack.count-=mv; if(cursorStack.count<=0) cursorStack=null; set(s);
+    } else { set(cursorStack); cursorStack=s; }
+  }
+  markDirty(); chestSig=''; renderChest(); renderCursor(); renderHotbar();
+}
+function makeChestSlotEl(get, set){
+  var b=document.createElement('button'); b.className='invSlot'; b.type='button';
+  var s=get();
+  b.setAttribute('aria-label', s?itemName(s.type):'Casilla vacía');
+  var sw=document.createElement('canvas'); sw.width=sw.height=16; sw.className='swatch';
+  if(s) drawItemIcon(sw.getContext('2d'), s.type);
+  b.appendChild(sw);
+  if(s && s.count>1){ var c=document.createElement('span'); c.className='cnt'; c.textContent=s.count; b.appendChild(c); }
+  addDurBar(b, s);
+  b.addEventListener('mousedown',function(e){ e.preventDefault(); handleChestClick(get,set,e.button===2); });
+  b.addEventListener('contextmenu',function(e){ e.preventDefault(); });
+  b.addEventListener('mouseenter',function(){ var t=$('chestTip'); if(t) t.textContent = get() ? itemName(get().type) : 'Casilla vacía'; });
+  return b;
+}
+function renderChest(){
+  if(!chestPos) return;
+  var c=chestAt(chestPos.x,chestPos.y,chestPos.z);
+  var sig=JSON.stringify(c)+'|'+JSON.stringify(cursorStack);
+  if(sig===chestSig) return; chestSig=sig;
+  var g=$('chestGrid'); g.innerHTML='';
+  for(var i=0;i<27;i++){ (function(idx){ g.appendChild(makeChestSlotEl(function(){ return c[idx]; }, function(v){ c[idx]=v; })); })(i); }
+  renderChestInvGrid();
+}
+function renderChestInvGrid(){
+  var main=$('chestInvMain'), hot=$('chestInvHot');
+  if(!main || !hot) return;
+  main.innerHTML=''; hot.innerHTML='';
+  for(var i=9;i<SLOTS_N;i++) main.appendChild(makeInvSlot(i));
+  for(var j=0;j<9;j++) hot.appendChild(makeInvSlot(j));
+}
+function openChest(x,y,z){
+  chestPos={x:x,y:y,z:z}; chestOpen=true; paused=true;
+  document.exitPointerLock&&document.exitPointerLock();
+  chestAt(x,y,z); chestSig=''; renderChest(); renderCursor();
+  $('chestScreen').classList.remove('hidden');
+  updateLockHint();
+}
+function closeChest(){
+  returnCursor();
+  chestOpen=false; chestPos=null;
+  $('chestScreen').classList.add('hidden');
+  if(!player.dead){ paused=false; lockPointer(); }
+}
+$('chestClose').addEventListener('click',function(){ closeChest(); });
+
+/* ---------- Enchanting ----------
+   Spend XP levels on the item selected in the hotbar. Enchantments
+   ride on the item stack itself (s.ench), so they survive in the
+   inventory, in chests and in saves, and they apply where the item
+   is used: Sharpness in tryAttackMob, Power in shootArrow,
+   Efficiency in mineSpeed, Protection in armorDefense. */
+var ENCHANTS=[
+  { id:'sharp', name:'Afilado', max:3, cost:2, desc:'+2 de daño por nivel', applies:function(d){ return d && d.kind==='sword'; } },
+  { id:'power', name:'Potencia', max:3, cost:2, desc:'+2 de daño por nivel con las flechas', applies:function(d){ return d && d.kind==='bow'; } },
+  { id:'eff', name:'Eficiencia', max:3, cost:2, desc:'+40% de velocidad al picar o talar por nivel', applies:function(d){ return d && (d.kind==='pick'||d.kind==='axe'||d.kind==='shovel'); } },
+  { id:'prot', name:'Protección', max:3, cost:2, desc:'+2 de defensa por nivel', applies:function(d){ return d && !!d.armor; } }
+];
+function openEnchant(){
+  enchantOpen=true; paused=true;
+  document.exitPointerLock&&document.exitPointerLock();
+  renderEnchant();
+  $('enchantScreen').classList.remove('hidden');
+  updateLockHint();
+}
+function closeEnchant(){
+  enchantOpen=false;
+  $('enchantScreen').classList.add('hidden');
+  if(!player.dead){ paused=false; lockPointer(); }
+}
+function renderEnchant(){
+  var s=slots[sel], d=s?ITEMS[s.type]:null;
+  $('enchItem').textContent = s ? ('Objeto elegido: '+itemName(s.type)+((s.ench&&Object.keys(s.ench).length)?' ✨':'')) : 'No tienes ningún objeto elegido en la barra';
+  $('enchLevel').textContent=player.xpLevel;
+  var box=$('enchList'); box.innerHTML='';
+  var any=false;
+  ENCHANTS.forEach(function(e){
+    if(!d || !e.applies(d)) return;
+    any=true;
+    var lv=(s.ench&&s.ench[e.id])||0;
+    var row=document.createElement('div'); row.className='enchRow';
+    var tx=document.createElement('div'); tx.className='eText';
+    tx.innerHTML='<b></b> · Nivel actual: '+lv+'/'+e.max+'<small></small>';
+    tx.querySelector('b').textContent='✨ '+e.name;
+    tx.querySelector('small').textContent=e.desc+'. Cuesta '+e.cost+' niveles.';
+    row.appendChild(tx);
+    var b=document.createElement('button');
+    if(lv>=e.max){ b.textContent='Al máximo'; b.disabled=true; }
+    else if(player.xpLevel<e.cost){ b.textContent='Te faltan niveles'; b.disabled=true; }
+    else { b.textContent='Encantar ('+e.cost+' ⭐)'; }
+    b.addEventListener('click',function(){
+      player.xpLevel-=e.cost;
+      s.ench=s.ench||{}; s.ench[e.id]=((s.ench[e.id])||0)+1;
+      if(s.dur===undefined && ITEMS[s.type].dur) s.dur=ITEMS[s.type].dur;
+      goalsState.enchanted=true; markDirty();
+      sndFanfare(); toast('✨ ¡'+itemName(s.type)+' encantado con '+e.name+' '+s.ench[e.id]+'!');
+      renderEnchant(); renderXp(); updateCounts(); updateSelName(); checkGoals();
+    });
+    row.appendChild(b);
+    box.appendChild(row);
+  });
+  if(!any){
+    var p=document.createElement('p'); p.className='invSub';
+    p.textContent = s ? 'Ese objeto no se puede encantar. Elige una espada, un arco, un pico, un hacha, una pala o una pieza de armadura en la barra.' : 'Elige primero un objeto en la barra rápida (teclas 1–9).';
+    box.appendChild(p);
+  }
+}
+$('enchClose').addEventListener('click',function(){ closeEnchant(); });
+
+/* ---------- Villager trading ---------- */
+var TRADES=[
+  { give:COAL, giveN:12, get:IRON_INGOT, getN:1 },
+  { give:WOOL, giveN:6, get:LEATHER, getN:2 },
+  { give:APPLE, giveN:8, get:MEAT, getN:3 },
+  { give:IRON_INGOT, giveN:3, get:ARROW, getN:16 },
+  { give:IRON_INGOT, giveN:6, get:DIAMOND, getN:1 },
+  { give:EGG, giveN:6, get:LEATHER, getN:1 }
+];
+function tryTradeVillager(){
+  var eye=new THREE.Vector3(player.pos.x,player.pos.y+EYE,player.pos.z);
+  var dir=new THREE.Vector3(0,0,-1).applyEuler(new THREE.Euler(player.pitch,player.yaw,0,'YXZ'));
+  for(var i=0;i<mobs.length;i++){
+    var m=mobs[i]; if(m.kind!=='villager'||m.dead||m.dying) continue;
+    var c=new THREE.Vector3(m.pos.x,m.pos.y+0.9,m.pos.z);
+    var d=c.clone().sub(eye); var proj=d.dot(dir);
+    if(proj<0||proj>3.6) continue;
+    var perp=c.clone().sub(eye.clone().add(dir.clone().multiplyScalar(proj))).length();
+    if(perp<0.95){ openTrade(); return true; }
+  }
+  return false;
+}
+function openTrade(){
+  tradeOpen=true; paused=true;
+  document.exitPointerLock&&document.exitPointerLock();
+  renderTrade();
+  $('tradeScreen').classList.remove('hidden');
+  updateLockHint();
+  sfx(660,0.09,'sine',0.04); sfx(520,0.12,'sine',0.035,null,0.08);
+}
+function closeTrade(){
+  tradeOpen=false;
+  $('tradeScreen').classList.add('hidden');
+  if(!player.dead){ paused=false; lockPointer(); }
+}
+function renderTrade(){
+  var box=$('tradeList'); box.innerHTML='';
+  TRADES.forEach(function(t){
+    var have=countItem(t.give), can=have>=t.giveN && canFitItem(t.get, t.getN);
+    var row=document.createElement('div'); row.className='tradeRow';
+    var tx=document.createElement('div'); tx.className='tText';
+    tx.innerHTML='<b></b><small></small>';
+    tx.querySelector('b').textContent='Das '+t.giveN+' × '+itemName(t.give)+' → recibes '+t.getN+' × '+itemName(t.get);
+    tx.querySelector('small').textContent='Tienes '+have+' × '+itemName(t.give)+(have>=t.giveN?'':' — te faltan '+(t.giveN-have));
+    row.appendChild(tx);
+    var b=document.createElement('button'); b.textContent='Intercambiar'; b.disabled=!can;
+    b.addEventListener('click',function(){
+      if(!removeItemCount(t.give, t.giveN)) return;
+      addItem(t.get, t.getN);
+      goalsState.traded=true; markDirty();
+      sndCraft(); toast('🤝 ¡Trato hecho! +'+t.getN+' × '+itemName(t.get));
+      renderTrade(); updateCounts(); checkGoals();
+    });
+    row.appendChild(b);
+    box.appendChild(row);
+  });
+}
+$('tradeClose').addEventListener('click',function(){ closeTrade(); });
+
+/* ---------- Goals (lista de objetivos) ---------- */
+var GOALS=[
+  { id:'tronco', icon:'🪓', text:'Pica tu primer tronco', hint:'Mantén clic izquierdo sobre un árbol', done:function(){ return objectiveStage>=1 || countItem(LOG)>0; } },
+  { id:'pico', icon:'⛏️', text:'Craftea un pico de madera', hint:'Tablas y palos en el crafteo 2×2 o en la mesa', done:function(){ return objectiveStage>=2 || countItem(WOOD_PICK)>0; } },
+  { id:'noche', icon:'🌙', text:'Sobrevive tu primera noche', hint:'Refúgiate o pelea hasta que amanezca', done:function(){ return daysSurvived>=1; } },
+  { id:'carbon', icon:'⬛', text:'Pica carbón en una cueva', hint:'Baja picando: el carbón sale casi en cualquier profundidad', done:function(){ return countItem(COAL)>0; } },
+  { id:'hierro', icon:'🔩', text:'Funde tu primer lingote de hierro', hint:'Horno + hierro en bruto + carbón', done:function(){ return countItem(IRON_INGOT)>0; } },
+  { id:'vidrio', icon:'🪟', text:'Funde vidrio en el horno', hint:'Mete arena en el horno, como en Minecraft', done:function(){ return countItem(GLASS)>0; } },
+  { id:'diamante', icon:'💎', text:'Consigue un diamante', hint:'Muy abajo, con un pico de hierro', done:function(){ return countItem(DIAMOND)>0; } },
+  { id:'armadura', icon:'🛡️', text:'Equipa una pieza de armadura', hint:'Cuero de vaca, hierro o diamante, en el inventario (E)', done:function(){ return !!(armorSlots.head||armorSlots.chest||armorSlots.legs||armorSlots.feet); } },
+  { id:'arco', icon:'🏹', text:'Ten un arco y flechas', hint:'Arco de palos y tablas; flechas de grava, palo y pluma', done:function(){ return countItem(BOW)>0 && countItem(ARROW)>0; } },
+  { id:'cama', icon:'🛏️', text:'Fija tu aparición en una cama', hint:'Lana de oveja + tablas; úsala con clic derecho', done:function(){ return !!goalsState.bedSet; } },
+  { id:'cofre', icon:'📦', text:'Coloca un cofre y guarda algo', hint:'8 tablas en anillo en la mesa de crafteo', done:function(){ return !!goalsState.chestPlaced; } },
+  { id:'aldea', icon:'🏘️', text:'Encuentra la aldea', hint:'Está lejos del inicio: el punto naranja del borde del minimapa apunta hacia ella', done:function(){ var V=zones().village; return Math.hypot(player.pos.x-(V.x+0.5), player.pos.z-(V.z+0.5))<30; } },
+  { id:'comercio', icon:'🤝', text:'Haz un intercambio con un aldeano', hint:'Clic derecho sobre un aldeano de la aldea', done:function(){ return !!goalsState.traded; } },
+  { id:'nivel5', icon:'⭐', text:'Alcanza el nivel 5 de experiencia', hint:'Pica minerales, funde y derrota monstruos', done:function(){ return player.xpLevel>=5; } },
+  { id:'encanto', icon:'✨', text:'Encanta un objeto', hint:'Mesa de encantamientos: diamante, tablas y obsidiana', done:function(){ return !!goalsState.enchanted; } },
+  { id:'jefes', icon:'👑', text:'Derrota a los 3 jefes', hint:'El Rey Zombi, la Bruja de la Niebla y el Golem de Obsidiana', done:function(){ return !!(bossesDefeated.golem&&bossesDefeated.king&&bossesDefeated.witch); } }
+];
+function goalIsDone(g){
+  if(goalsState['g_'+g.id]) return true;
+  var d=false; try{ d=!!g.done(); }catch(e){ d=false; }
+  if(d) goalsState['g_'+g.id]=true;
+  return d;
+}
+function checkGoals(){
+  if(!playing || player.dead) return;
+  GOALS.forEach(function(g){
+    var was=!!goalsState['g_'+g.id];
+    if(!was && goalIsDone(g)){ toast('🎯 ¡Meta cumplida! '+g.text); sfx(784,0.1,'sine',0.05); sfx(1174,0.14,'sine',0.04,null,0.08); markDirty(); }
+  });
+}
+function openGoals(){
+  goalsOpen=true; paused=true;
+  document.exitPointerLock&&document.exitPointerLock();
+  renderGoals();
+  $('goalsScreen').classList.remove('hidden');
+  updateLockHint();
+}
+function closeGoals(){
+  goalsOpen=false;
+  $('goalsScreen').classList.add('hidden');
+  if(!player.dead && playing){ paused=false; lockPointer(); }
+}
+function renderGoals(){
+  var box=$('goalsList'); box.innerHTML='';
+  var n=0;
+  GOALS.forEach(function(g){
+    var d=goalIsDone(g); if(d) n++;
+    var row=document.createElement('div'); row.className='goalRow'+(d?' done':'');
+    var ic=document.createElement('span'); ic.className='gIcon'; ic.textContent=g.icon;
+    var tx=document.createElement('div'); tx.className='gText'; tx.textContent=g.text;
+    var sm=document.createElement('small'); sm.textContent=g.hint; tx.appendChild(sm);
+    var st=document.createElement('span'); st.className='gState'; st.textContent=d?'✓':'○';
+    row.appendChild(ic); row.appendChild(tx); row.appendChild(st);
+    box.appendChild(row);
+  });
+  $('goalsCount').textContent=n+' de '+GOALS.length+' cumplidas';
+}
+$('goalsClose').addEventListener('click',function(){ closeGoals(); });
+$('goalsBtnTop').addEventListener('click',function(){ if(playing) openGoals(); });
+
+/* ---------- Armour slots in the inventory screen ---------- */
+var ARMOR_UI=[['head','Casco'],['chest','Pechera'],['legs','Pantalones'],['feet','Botas'],['shield','Escudo']];
+function renderArmorSlots(){
+  var g=$('armorGrid'); if(!g) return;
+  g.innerHTML='';
+  ARMOR_UI.forEach(function(pair){
+    var k=pair[0], s=armorSlots[k];
+    var b=document.createElement('button'); b.className='invSlot'; b.type='button';
+    b.setAttribute('aria-label', pair[1]+(s?': '+itemName(s.type):' vacío'));
+    b.title=pair[1];
+    var sw=document.createElement('canvas'); sw.width=sw.height=16; sw.className='swatch';
+    if(s) drawItemIcon(sw.getContext('2d'), s.type);
+    else { var gg=sw.getContext('2d'); gg.fillStyle='rgba(255,255,255,.20)'; gg.font='9px sans-serif'; gg.fillText(pair[1].slice(0,2).toUpperCase(),2,11); }
+    b.appendChild(sw);
+    addDurBar(b, s);
+    b.addEventListener('mousedown',function(e){ e.preventDefault(); handleArmorClick(k); });
+    b.addEventListener('contextmenu',function(e){ e.preventDefault(); });
+    g.appendChild(b);
+  });
+  var sum=$('armorSummary'); if(sum) sum.textContent = armorDefense()>0 ? '· Defensa total: '+armorDefense()+' (menos daño recibido)' : '';
+}
+function handleArmorClick(k){
+  var cur=armorSlots[k];
+  if(!cursorStack && cur){ cursorStack=cur; armorSlots[k]=null; }
+  else if(cursorStack){
+    var d=ITEMS[cursorStack.type];
+    var fits = (k==='shield') ? !!(d && d.shield) : !!(d && d.armor===k);
+    if(!fits){ toast(k==='shield' ? 'En la casilla del escudo solo va un escudo.' : 'Esa pieza no va en esa casilla de armadura.'); return; }
+    armorSlots[k]=cursorStack; cursorStack=cur;
+  } else return;
+  markDirty(); renderArmorSlots(); renderCursor(); renderMeters(); renderHotbar(); checkGoals();
+}
+
+/* ---------- Minimap & compass ----------
+   The minimap samples the real top block of every column around the
+   player (falling back to the terrain function where a chunk isn't
+   generated yet) and paints it top-down, with the bed, the village
+   and the player marked. It refreshes with the clock, 4× a second. */
+function minimapColor(t, h){
+  if(t===WATER) return '#3d7bd6';
+  if(t===AIR) return h<=WATER_Y ? '#3d7bd6' : '#57a639';
+  switch(t){
+    case GRASS: return '#57a639'; case LEAVES: return '#3f7d26'; case DIRT: return '#8a5a2b';
+    case SAND: return '#dcd29b'; case STONE: case STAIRS: case SLAB: return '#8d8d8d';
+    case LOG: return '#6b4a26'; case PLANKS: case FENCE: case DOOR: case CHEST: return '#b08b4f';
+    case GRAVEL: return '#8a8378'; case BED: return '#c03a30'; case WOOL_RED: return '#b03028';
+    case WOOL_YELLOW: return '#e0b62a'; case WOOL: return '#ece7da'; case GLASS: return '#cfeef5';
+    default: return '#7a7a72';
+  }
+}
+function compassDir(){
+  var fx=-Math.sin(player.yaw), fz=-Math.cos(player.yaw);
+  var ang=Math.atan2(fx, -fz);
+  var names=['N','NE','E','SE','S','SO','O','NO'];
+  var idx=Math.round(ang/(Math.PI/4)); idx=((idx%8)+8)%8;
+  return names[idx];
+}
+function drawMinimap(){
+  var c=$('minimap'); if(!c || !playing) return;
+  var g=c.getContext('2d'), S=c.width, step=2, R=40;
+  var px=player.pos.x, pz=player.pos.z;
+  for(var sy=0;sy<S;sy+=step) for(var sx=0;sx<S;sx+=step){
+    var wx=Math.floor(px + (sx-S/2)/ (S/2) * R), wz=Math.floor(pz + (sy-S/2)/(S/2)*R);
+    var t=AIR, y;
+    if(generatedChunks[chunkOf(wx)+','+chunkOf(wz)]){
+      for(y=MAXY-1;y>0;y--){ var b=getB(wx,y,wz); if(b!==AIR){ t=b; break; } }
+    }
+    g.fillStyle=minimapColor(t, heightAt(wx,wz));
+    g.fillRect(sx,sy,step,step);
+  }
+  function mark(wx,wz,col){
+    /* Far markers clamp to the map's edge, so the village and your
+       bed point the way long before they fit inside the map. */
+    var mx=S/2 + (wx-px)/R*(S/2), mz=S/2 + (wz-pz)/R*(S/2);
+    mx=Math.max(4,Math.min(S-4,mx)); mz=Math.max(4,Math.min(S-4,mz));
+    g.fillStyle=col; g.beginPath(); g.arc(mx,mz,3.4,0,7); g.fill();
+    g.strokeStyle='#141414'; g.lineWidth=1; g.stroke();
+  }
+  var V=zones().village; mark(V.x+0.5, V.z+0.5, '#f5a623');
+  if(bedSpawn) mark(bedSpawn.x, bedSpawn.z, '#f5c542');
+  mark(spawnPoint.x, spawnPoint.z, '#e8e8e8');
+  /* The player: a white arrow pointing where he looks */
+  g.save(); g.translate(S/2,S/2);
+  var fx=-Math.sin(player.yaw), fz=-Math.cos(player.yaw);
+  g.rotate(Math.atan2(fx,-fz));
+  g.fillStyle='#ffffff'; g.beginPath(); g.moveTo(0,-6); g.lineTo(4.4,5); g.lineTo(0,2.6); g.lineTo(-4.4,5); g.closePath(); g.fill();
+  g.strokeStyle='#141414'; g.stroke();
+  g.restore();
+  var md=$('minimapDir'); if(md) md.textContent=compassDir();
+}
 
 /* ---------- Bosses ----------
    One per zone, once per world: when you enter a boss's home and it
@@ -3422,6 +4492,19 @@ function updateBossZones(dt){
     for(pi=0;pi<plist.length;pi++){ pp=plist[pi]; if(swampFactor(Math.floor(pp.x),Math.floor(pp.z))>0.64 && Math.hypot(pp.x-spawnPoint.x, pp.z-spawnPoint.z)>25){ spawnBoss('witch', pp); break; } }
   }
 }
+/* A skeleton's arrow rides the same projectile list as the witch's
+   bolts, with its own damage and a slim arrow mesh. */
+function castSkeletonArrow(m){
+  var from=new THREE.Vector3(m.pos.x, m.pos.y+1.4, m.pos.z);
+  var tp=m._tp||player.pos;
+  var to=new THREE.Vector3(tp.x, tp.y+1.0, tp.z);
+  if(m._tpUid) mpSendDamage(m._tpUid, 3, 'skeleton');
+  var dir=to.sub(from).normalize();
+  var mesh=new THREE.Mesh(arrowGeo, arrowMat);
+  mesh.position.copy(from); scene.add(mesh);
+  bolts.push({mesh:mesh, vel:dir.multiplyScalar(17), life:2.6, dmg:3, arrow:true});
+  sfx(1250,0.07,'sine',0.03,420);
+}
 function castBolt(m){
   var from=new THREE.Vector3(m.pos.x, m.pos.y+1.5, m.pos.z);
   var tp=m._tp||player.pos;
@@ -3443,7 +4526,7 @@ function updateBolts(dt){
     b.mesh.rotation.x+=dt*7; b.mesh.rotation.y+=dt*5;
     var d=b.mesh.position.distanceTo(new THREE.Vector3(player.pos.x, player.pos.y+1, player.pos.z));
     if(d<0.85 && !player.dead){
-      damagePlayer(3); toast('🧹 ¡La bruja te acertó con un hechizo!');
+      damagePlayer(b.dmg||3); toast(b.arrow ? '🏹 ¡Una flecha de esqueleto te acertó!' : '🧹 ¡La bruja te acertó con un hechizo!');
       scene.remove(b.mesh); bolts.splice(i,1); continue;
     }
     if(b.life<=0 || isSolid(Math.floor(b.mesh.position.x),Math.floor(b.mesh.position.y),Math.floor(b.mesh.position.z))){
@@ -3490,7 +4573,33 @@ var RECIPES=[
   { out:IRON_BLOCK, outN:1, name:'Bloque de hierro', desc:'9 Lingotes llenando la cuadrícula · para guardar hierro o construir en brillante', pat:['MMM','MMM','MMM'], key:{M:IRON_INGOT} },
   { out:IRON_INGOT, outN:9, name:'Lingote de hierro', desc:'1 Bloque de hierro, en cualquier casilla · lo deshaces en sus 9 lingotes', shapeless:[IRON_BLOCK] },
   { out:DIAMOND_BLOCK, outN:1, name:'Bloque de diamante', desc:'9 Diamantes llenando la cuadrícula · el bloque más lujoso del juego', pat:['MMM','MMM','MMM'], key:{M:DIAMOND} },
-  { out:DIAMOND, outN:9, name:'Diamante', desc:'1 Bloque de diamante, en cualquier casilla · lo deshaces en sus 9 diamantes', shapeless:[DIAMOND_BLOCK] }
+  { out:DIAMOND, outN:9, name:'Diamante', desc:'1 Bloque de diamante, en cualquier casilla · lo deshaces en sus 9 diamantes', shapeless:[DIAMOND_BLOCK] },
+  { out:STAIRS, outN:4, name:'Escaleras de piedra', desc:'6 Piedras en escalón · se suben andando, sin saltar, y dan forma a los tejados', pat:['M  ','MM ','MMM'], key:{M:STONE} },
+  { out:SLAB, outN:6, name:'Losas de piedra', desc:'3 Piedras en la fila de abajo · medias losas para suelos, tejados y escalones bajos', pat:['   ','   ','MMM'], key:{M:STONE} },
+  { out:FENCE, outN:3, name:'Vallas de madera', desc:'Tablas y palos alternados · para cercar tu granja y que no se escapen los animales', pat:['   ','PSP','PSP'], key:{P:PLANKS,S:STICK} },
+  { out:DOOR, outN:1, name:'Puerta de madera', desc:'6 Tablas en dos columnas · se abre y se cierra con clic derecho', pat:['MM','MM','MM'], key:{M:PLANKS} },
+  { out:CHEST, outN:1, name:'Cofre', desc:'8 Tablas en anillo · guarda 27 casillas de cosas y se queda guardado con el mundo', pat:['MMM','M M','MMM'], key:{M:PLANKS} },
+  { out:BED, outN:1, name:'Cama', desc:'3 Lanas sobre 3 Tablas · fija tu punto de aparición y de noche duermes hasta el amanecer', pat:['   ','WWW','PPP'], key:{W:WOOL,P:PLANKS} },
+  { out:ENCHANT_TABLE, outN:1, name:'Mesa de encantamientos', desc:'1 Diamante arriba, tablas en el centro y obsidiana abajo · gasta tus niveles de experiencia en mejorar equipo', pat:[' D ','PPP','OOO'], key:{D:DIAMOND,P:PLANKS,O:OBSIDIAN} },
+  { out:BOW, outN:1, name:'Arco', desc:'Palos y tablas en curva · dispara flechas con clic derecho · 250 usos', pat:[' SP','S P',' SP'], key:{S:STICK,P:PLANKS} },
+  { out:ARROW, outN:4, name:'Flechas', desc:'Grava (punta), palo (vara) y pluma de gallina, en vertical', pat:['G','S','F'], key:{G:GRAVEL,S:STICK,F:FEATHER} },
+  { out:SHIELD, outN:1, name:'Escudo', desc:'Tablas con un lingote de hierro arriba · equípalo en el inventario: reduce el daño y se gasta al bloquear · 220 golpes', pat:['PIP','PPP',' P '], key:{P:PLANKS,I:IRON_INGOT} },
+  { out:L_HELM, outN:1, name:'Casco de cuero', desc:'5 Cueros en forma de casco · las vacas sueltan cuero', pat:['MMM','M M','   '], key:{M:LEATHER} },
+  { out:L_CHEST, outN:1, name:'Pechera de cuero', desc:'8 Cueros en forma de pechera', pat:['M M','MMM','MMM'], key:{M:LEATHER} },
+  { out:L_LEGS, outN:1, name:'Pantalones de cuero', desc:'7 Cueros en forma de pantalón', pat:['MMM','M M','M M'], key:{M:LEATHER} },
+  { out:L_BOOTS, outN:1, name:'Botas de cuero', desc:'4 Cueros, dos y dos', pat:['   ','M M','M M'], key:{M:LEATHER} },
+  { out:I_HELM, outN:1, name:'Casco de hierro', desc:'5 Lingotes en forma de casco · mucha más defensa que el cuero', pat:['MMM','M M','   '], key:{M:IRON_INGOT} },
+  { out:I_CHEST, outN:1, name:'Pechera de hierro', desc:'8 Lingotes en forma de pechera', pat:['M M','MMM','MMM'], key:{M:IRON_INGOT} },
+  { out:I_LEGS, outN:1, name:'Pantalones de hierro', desc:'7 Lingotes en forma de pantalón', pat:['MMM','M M','M M'], key:{M:IRON_INGOT} },
+  { out:I_BOOTS, outN:1, name:'Botas de hierro', desc:'4 Lingotes, dos y dos', pat:['   ','M M','M M'], key:{M:IRON_INGOT} },
+  { out:D_HELM, outN:1, name:'Casco de diamante', desc:'5 Diamantes en forma de casco · la mejor defensa del juego', pat:['MMM','M M','   '], key:{M:DIAMOND} },
+  { out:D_CHEST, outN:1, name:'Pechera de diamante', desc:'8 Diamantes en forma de pechera', pat:['M M','MMM','MMM'], key:{M:DIAMOND} },
+  { out:D_LEGS, outN:1, name:'Pantalones de diamante', desc:'7 Diamantes en forma de pantalón', pat:['MMM','M M','M M'], key:{M:DIAMOND} },
+  { out:D_BOOTS, outN:1, name:'Botas de diamante', desc:'4 Diamantes, dos y dos', pat:['   ','M M','M M'], key:{M:DIAMOND} },
+  { out:DYE_RED, outN:1, name:'Tinte rojo', desc:'1 Flor roja, en cualquier casilla · tiñe la lana de las ovejas', shapeless:[FLOWER_RED] },
+  { out:DYE_YELLOW, outN:1, name:'Tinte amarillo', desc:'1 Flor amarilla, en cualquier casilla · tiñe la lana de las ovejas', shapeless:[FLOWER_YELLOW] },
+  { out:WOOL_RED, outN:1, name:'Lana roja', desc:'Lana + tinte rojo, sin forma · para construir y decorar en colores', shapeless:[WOOL,DYE_RED] },
+  { out:WOOL_YELLOW, outN:1, name:'Lana amarilla', desc:'Lana + tinte amarillo, sin forma · para construir y decorar en colores', shapeless:[WOOL,DYE_YELLOW] }
 ];
 function trimMatrix(m){
   var rows=m.filter(function(r){ return r.some(function(v){ return v!==0; }); });
@@ -3616,10 +4725,22 @@ function renderCraftInvGrid(){
   for(var i=9;i<SLOTS_N;i++) main.appendChild(makeInvSlot(i));
   for(var j=0;j<9;j++) hot.appendChild(makeInvSlot(j));
 }
+/* Which craftGrid cells the current grid shows: the full 3×3 at a
+   crafting table, or the 2×2 top-left block (cells 0,1,3,4) from the
+   inventory, exactly like Minecraft. Matching already trims empty
+   borders, so a 2×2 shape laid in those cells matches as usual. */
+function craftVisibleIdx(){ return craftMode===2 ? [0,1,3,4] : [0,1,2,3,4,5,6,7,8]; }
+function recipeFitsGrid(r, size){
+  if(r.shapeless) return r.shapeless.length<=size*size;
+  var pm=trimMatrix(patternMatrix(r));
+  return !!pm && pm.length<=size && pm[0].length<=size;
+}
 function renderCraftGrid(){
   var g=$('craftGrid'); if(!g) return;
   g.innerHTML='';
-  for(var i=0;i<9;i++) g.appendChild(makeCraftSlot(i));
+  g.style.gridTemplateColumns='repeat('+(craftMode===2?2:3)+',52px)';
+  var vis=craftVisibleIdx();
+  for(var vi=0;vi<vis.length;vi++) g.appendChild(makeCraftSlot(vis[vi]));
   var out=$('craftOut'); out.innerHTML='';
   var r=findRecipe();
   var b=document.createElement('button'); b.className='invSlot'; b.type='button';
@@ -3658,7 +4779,9 @@ function renderRecipeBook(){
     left.querySelector('.rname').textContent=r.name+(r.outN>1?' ×'+r.outN:'');
     left.querySelector('.rcost').textContent=r.desc;
     div.appendChild(left);
-    var b=document.createElement('button'); b.textContent='Poner'; b.disabled=!haveAll;
+    var fits=recipeFitsGrid(r, craftMode);
+    var b=document.createElement('button'); b.textContent= fits ? 'Poner' : 'Mesa 3×3'; b.disabled=!haveAll||!fits;
+    if(!fits) b.title='Esta receta solo cabe en la mesa de crafteo (3×3)';
     b.setAttribute('aria-label','Poner los materiales de '+r.name);
     b.addEventListener('click',function(){ autoFillRecipe(r); });
     div.appendChild(b);
@@ -3666,13 +4789,14 @@ function renderRecipeBook(){
   });
 }
 function autoFillRecipe(r){
+  if(!recipeFitsGrid(r, craftMode)){ toast('Esa receta necesita la mesa de crafteo (3×3): coloca una y úsala.'); return; }
   returnCraftGrid();
   var need=recipeNeeds(r), types=Object.keys(need), k;
   for(k=0;k<types.length;k++){ if(countItem(+types[k])<need[types[k]]){ toast('Te faltan materiales para esa receta'); renderCraftGrid(); return; } }
   types.forEach(function(t){ removeItemCount(+t, need[t]); });
   if(r.shapeless){
-    var idx=0;
-    r.shapeless.forEach(function(t){ craftGrid[idx++]={type:t, count:1}; });
+    var vis=craftVisibleIdx();
+    r.shapeless.forEach(function(t, ii){ craftGrid[vis[ii]]={type:t, count:1}; });
   } else {
     var pm=trimMatrix(patternMatrix(r));
     for(var y=0;y<pm.length;y++) for(var x=0;x<pm[0].length;x++){ if(pm[y][x]) craftGrid[y*3+x]={type:pm[y][x], count:1}; }
@@ -3696,7 +4820,12 @@ function returnCraftGrid(){
   updateCounts();
 }
 function renderCraft(){ renderCraftGrid(); renderCraftInvGrid(); renderCursor(); }
-function openCraft(){ craftOpen=true; paused=true; document.exitPointerLock&&document.exitPointerLock(); renderCraft(); $('craftScreen').classList.remove('hidden'); updateLockHint(); }
+function openCraft(mode){
+  craftMode = (mode===3) ? 3 : 2;   /* no argument = the inventory's 2×2; the crafting TABLE passes 3 */
+  craftOpen=true; paused=true; document.exitPointerLock&&document.exitPointerLock();
+  var ct=$('craftTitle'); if(ct) ct.textContent = craftMode===3 ? '⛏ Mesa de crafteo (3×3)' : '⛏ Crafteo (2×2)';
+  renderCraft(); $('craftScreen').classList.remove('hidden'); updateLockHint();
+}
 function closeCraft(){ returnCursor(); returnCraftGrid(); craftOpen=false; $('craftScreen').classList.add('hidden'); if(!player.dead){ paused=false; lockPointer(); } }
 
 /* ---------- Inventory screen (Minecraft interactions) ----------
@@ -3780,8 +4909,9 @@ function renderInvGrid(){
   main.innerHTML=''; hot.innerHTML='';
   for(var i=9;i<SLOTS_N;i++) main.appendChild(makeInvSlot(i));
   for(var j=0;j<9;j++) hot.appendChild(makeInvSlot(j));
+  renderArmorSlots();
 }
-function afterInvChange(){ renderInvGrid(); if(furnaceOpen) renderFurnInvGrid(); if(craftOpen){ renderCraftInvGrid(); renderCraftGrid(); } renderCursor(); renderHotbar(); }
+function afterInvChange(){ renderInvGrid(); if(furnaceOpen) renderFurnInvGrid(); if(chestOpen) renderChestInvGrid(); if(craftOpen){ renderCraftInvGrid(); renderCraftGrid(); } renderCursor(); renderHotbar(); }
 function distributeDrag(){
   /* Left-drag: split the held stack evenly over the slots touched
      (only empty slots or stacks of the same item), like Minecraft. */
@@ -3945,6 +5075,10 @@ document.addEventListener('keydown',function(e){
   }
   if(skinOpen){ if(e.code==='Escape') closeSkin(); return; }
   if(furnaceOpen){ if(e.code==='Escape'||e.code==='KeyE'||e.code==='KeyC') closeFurnace(); return; }
+  if(chestOpen){ if(e.code==='Escape'||e.code==='KeyE') closeChest(); return; }
+  if(enchantOpen){ if(e.code==='Escape'||e.code==='KeyE') closeEnchant(); return; }
+  if(tradeOpen){ if(e.code==='Escape'||e.code==='KeyE') closeTrade(); return; }
+  if(goalsOpen){ if(e.code==='Escape'||e.code==='KeyG') closeGoals(); return; }
   if(!$('settingsScreen').classList.contains('hidden')){ if(e.code==='Escape') closeSettings(); return; }
   if(!$('helpScreen').classList.contains('hidden')){ if(e.code==='Escape') closeHelp(); return; }
   if(!playing) return;
@@ -3957,7 +5091,8 @@ document.addEventListener('keydown',function(e){
     if(invOpen){ if(hoverSlot>=0) invDropHover(); }
     else dropSelected();
   }
-  if(e.code==='KeyC'){ if(invOpen) closeInventory(); craftOpen?closeCraft():openCraft(); }
+  if(e.code==='KeyC'){ if(invOpen) closeInventory(); craftOpen?closeCraft():openCraft(2); }
+  if(e.code==='KeyG'){ if(invOpen) closeInventory(); if(craftOpen) closeCraft(); openGoals(); }
   if(e.code==='KeyF') useItem();
 });
 document.addEventListener('keyup',function(e){ keys[e.code]=false; });
@@ -4517,13 +5652,14 @@ function loop(ts){
     updateMining(dt);
     if(mpRole==='guest'){ mpUpdateProxies(dt); }   /* guests render the host's mobs; they never spawn their own */
     else { updateMobs(dt); updateBossZones(dt); updateBolts(dt); updateBossBar(); }
+    updateArrows(dt);
     updateDrops(dt);
     updateFurnaces(dt);
     updatePhysics(dt);   /* falling sand/gravel + flowing water, meshed in batches */
     updateParticles(dt);
     checkObjective();
     mpTick(dt);
-    clockT+=dt; if(clockT>0.25){ clockT=0; updateClock(); updateLockHint(); }
+    clockT+=dt; if(clockT>0.25){ clockT=0; updateClock(); updateLockHint(); drawMinimap(); checkGoals(); }
   }
   if(playing) updateDynamicLights(dt);   /* also while a menu is open over the world, so an open furnace still glows */
   updateCameraAndPlayer(dt);
@@ -4582,8 +5718,9 @@ function initThree(){
   });
 }
 function resetPlayer(){
-  player.pos.x=spawnPoint.x; player.pos.z=spawnPoint.z;
-  player.pos.y=surfaceY(Math.floor(spawnPoint.x),Math.floor(spawnPoint.z))+1;
+  var sp = bedSpawn || spawnPoint;   /* a used bed moves the respawn point, like in Minecraft */
+  player.pos.x=sp.x; player.pos.z=sp.z;
+  player.pos.y= bedSpawn ? sp.y : surfaceY(Math.floor(sp.x),Math.floor(sp.z))+1;
   player.vel={x:0,y:0,z:0}; player.yaw=0.6; player.pitch=-0.05;
   player.hp=20; player.hunger=20; player.dead=false;
   renderMeters();
@@ -4619,7 +5756,9 @@ function captureState(){
     dayTime:dayTime, dayCount:dayCount, daysSurvived:daysSurvived,
     objectiveStage:objectiveStage, cameraMode:cameraMode,
     edits:edits, furnaces:furnaces, furnaceRot:furnaceRot, torchMount:torchMount, torchCells:torchCells, bosses:bossesDefeated,
-    waterLvl:waterLvl, waterFlow:waterFlow, waterFall:waterFall
+    waterLvl:waterLvl, waterFlow:waterFlow, waterFall:waterFall,
+    chests:chests, shapeRot:shapeRot, doorOpen:doorOpen, bedSpawn:bedSpawn,
+    armorSlots:armorSlots, goalsState:goalsState, xpLevel:player.xpLevel, xpProg:player.xpProg
   };
 }
 function applyState(st){
@@ -4635,20 +5774,26 @@ function applyState(st){
   torchMount=st.torchMount||{}; torchCells=st.torchCells||rebuildTorchCells(st.edits);
   bossesDefeated=st.bosses||{golem:false,king:false,witch:false};
   waterLvl=st.waterLvl||new Map(); waterFlow=st.waterFlow||new Set(); waterFall=st.waterFall||new Set();
+  chests=st.chests||{}; shapeRot=st.shapeRot||{}; doorOpen=st.doorOpen||{}; bedSpawn=st.bedSpawn||null;
+  armorSlots=st.armorSlots||{ head:null, chest:null, legs:null, feet:null, shield:null };
+  goalsState=st.goalsState||{};
+  player.xpLevel=st.xpLevel||0; player.xpProg=st.xpProg||0;
+  renderXp();
 }
 function clearWorldScene(){
   Object.keys(chunkMeshes).forEach(function(k){ var p=k.split(','); removeChunkMesh(+p[0],+p[1]); });
   chunkQueue=[]; chunkQueued={}; rebuildQueue=[]; rebuildQueued={};
   lastChunkX=null; lastChunkZ=null;
-  clearMobs(); clearDrops(); clearParticles(); clearFallingBlocks();
+  clearMobs(); clearDrops(); clearParticles(); clearFallingBlocks(); clearArrows();
 }
 function hideAllOverlays(){
-  ['startScreen','deathScreen','pauseScreen','invScreen','craftScreen','skinScreen','settingsScreen','helpScreen','furnaceScreen'].forEach(function(id){ $(id).classList.add('hidden'); });
-  invOpen=false; craftOpen=false; skinOpen=false; furnaceOpen=false; hideBossBar();
+  ['startScreen','deathScreen','pauseScreen','invScreen','craftScreen','skinScreen','settingsScreen','helpScreen','furnaceScreen','chestScreen','enchantScreen','tradeScreen','goalsScreen'].forEach(function(id){ var el=$(id); if(el) el.classList.add('hidden'); });
+  invOpen=false; craftOpen=false; skinOpen=false; furnaceOpen=false; chestOpen=false; enchantOpen=false; tradeOpen=false; goalsOpen=false; hideBossBar();
 }
 function showHud(){
   $('topbar').classList.remove('hidden');
   $('bottomHud').classList.remove('hidden');
+  $('minimapWrap').classList.remove('hidden');
   $('crosshair').classList.remove('hidden');
   $('objective').classList.remove('hidden');
 }
@@ -4667,6 +5812,9 @@ function enterWorld(entry){
     resetWorldData(entry.seedNum);
     edits=new Map(); furnaces={}; furnaceRot={}; torchMount={}; torchCells=new Set(); bossesDefeated={golem:false,king:false,witch:false};
     waterLvl=new Map(); waterFlow=new Set(); waterFall=new Set();
+    chests={}; shapeRot={}; doorOpen={}; bedSpawn=null;
+    armorSlots={ head:null, chest:null, legs:null, feet:null, shield:null }; goalsState={};
+    player.xpLevel=0; player.xpProg=0;
     slots=freshSlots(); sel=0;
     dayTime=0.10; dayCount=1; daysSurvived=0; objectiveStage=0; cameraMode=0;
     $('objective').innerHTML='<b>Objetivo:</b> pica un árbol, craftea tablas y un pico, y construye un refugio antes de que caiga la noche. ¡Cuidado con los zombis!';
@@ -4675,7 +5823,7 @@ function enterWorld(entry){
   }
   player.dead=false;
   lastChunkX=chunkOf(player.pos.x); lastChunkZ=chunkOf(player.pos.z);
-  buildHotbar(); renderMeters(); updateClock();
+  buildHotbar(); renderMeters(); renderXp(); updateClock();
   hideAllOverlays(); showHud();
   playing=true; paused=false; startedOnce=true;
   entry.state=captureState();
@@ -4688,7 +5836,8 @@ function enterWorld(entry){
 }
 function respawn(){
   player.dead=false;
-  ensureChunksImmediate(chunkOf(spawnPoint.x), chunkOf(spawnPoint.z));
+  var rsp = bedSpawn || spawnPoint;
+  ensureChunksImmediate(chunkOf(rsp.x), chunkOf(rsp.z));
   resetPlayer();
   lastChunkX=chunkOf(player.pos.x); lastChunkZ=chunkOf(player.pos.z);
   buildHotbar(); updateClock();
@@ -4706,6 +5855,7 @@ function exitToMenu(){
   hideAllOverlays();
   $('topbar').classList.add('hidden');
   $('bottomHud').classList.add('hidden');
+  $('minimapWrap').classList.add('hidden');
   $('crosshair').classList.add('hidden');
   $('objective').classList.add('hidden');
   $('startScreen').classList.remove('hidden');
@@ -4746,6 +5896,10 @@ function renderWorldList(){
     var hostB=document.createElement('button'); hostB.className='wHost'; hostB.textContent='🌐 Sala';
     hostB.setAttribute('aria-label','Abrir el mundo '+w.name+' como sala multijugador');
     hostB.addEventListener('click',function(){ mpHostWorld(w); });
+    var expB=document.createElement('button'); expB.className='wExport'; expB.textContent='⬇';
+    expB.setAttribute('aria-label','Exportar el mundo '+w.name+' como archivo de copia de seguridad');
+    expB.title='Exportar como archivo';
+    expB.addEventListener('click',function(){ exportWorld(w); });
     var del=document.createElement('button'); del.className='wDel'; del.textContent='🗑'; del.setAttribute('aria-label','Borrar el mundo '+w.name);
     del.addEventListener('click',function(){
       if(del.getAttribute('data-confirm')){ deleteWorld(w); }
@@ -4754,7 +5908,7 @@ function renderWorldList(){
         setTimeout(function(){ del.removeAttribute('data-confirm'); del.textContent='🗑'; },2600);
       }
     });
-    row.appendChild(info); row.appendChild(play); row.appendChild(hostB); row.appendChild(del);
+    row.appendChild(info); row.appendChild(play); row.appendChild(hostB); row.appendChild(expB); row.appendChild(del);
     box.appendChild(row);
   });
 }
@@ -4815,6 +5969,73 @@ $('createWorldBtn').addEventListener('click',function(){
     worldList.unshift(w); enterWorld(w);
   });
 });
+/* ---------- Export / import a world as a file ----------
+   The cloud save hangs off a 4-letter code; a file export is the
+   second, independent backup: the same JSON the cloud stores,
+   wrapped with the world's name and seed. Importing validates the
+   envelope AND the inner state before anything is created. */
+function serializeWorldState(w){
+  if(w===currentWorld) return buildSaveJson();
+  if(w.savedJson) return w.savedJson;
+  if(w.state){
+    var st=w.state;
+    return JSON.stringify({
+      v:1, seedNum:w.seedNum,
+      edits:Array.from(st.edits.entries()),
+      slots:st.slots, sel:st.sel,
+      pos:st.pos, yaw:st.yaw, pitch:st.pitch,
+      hp:st.hp, hunger:st.hunger,
+      dayTime:st.dayTime, dayCount:st.dayCount, daysSurvived:st.daysSurvived,
+      objectiveStage:st.objectiveStage, cameraMode:st.cameraMode,
+      furnaces:st.furnaces, furnaceRot:st.furnaceRot, torchMount:st.torchMount, bosses:st.bosses,
+      waterLvl:Array.from(st.waterLvl.entries()), waterFlow:Array.from(st.waterFlow), waterFall:Array.from(st.waterFall),
+      chests:st.chests, shapeRot:st.shapeRot, doorOpen:st.doorOpen, bedSpawn:st.bedSpawn,
+      armorSlots:st.armorSlots, goalsState:st.goalsState, xpLevel:st.xpLevel, xpProg:st.xpProg
+    });
+  }
+  return null;
+}
+function exportWorld(w){
+  var stateJson=serializeWorldState(w);
+  var data=JSON.stringify({ app:'supervivencia-voxel', kind:'world', v:1, name:w.name, seedLabel:w.seedLabel, seedNum:w.seedNum, stateJson:stateJson }, null, 1);
+  var blob=new Blob([data], {type:'application/json'});
+  var a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  a.download='mundo-'+String(w.name||'voxel').replace(/[^\wáéíóúñü -]/gi,'').trim().replace(/\s+/g,'-')+'.json';
+  document.body.appendChild(a); a.click();
+  setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 500);
+  toast('⬇ «'+w.name+'» exportado. Guarda el archivo: con él recuperas el mundo aunque pierdas tu código.');
+}
+$('importWorldBtn').addEventListener('click',function(){ $('importWorldFile').click(); });
+$('importWorldFile').addEventListener('change',function(){
+  var f=this.files && this.files[0]; this.value='';
+  if(!f) return;
+  var rd=new FileReader();
+  rd.onload=function(){
+    var msg=$('importMsg');
+    try{
+      var data=JSON.parse(rd.result);
+      if(!data || data.app!=='supervivencia-voxel' || typeof data.seedNum!=='number') throw new Error('bad envelope');
+      var st=null;
+      if(data.stateJson){ st=JSON.parse(data.stateJson); if(!st || typeof st!=='object') throw new Error('bad state'); }
+      var name=String(data.name||'Mundo importado').slice(0,24) || 'Mundo importado';
+      var seedLabel=String(data.seedLabel||data.seedNum).slice(0,24);
+      var day = st ? (st.dayCount||0) : 0;
+      api.importWorld({ name:name, seedLabel:seedLabel, seedNum:data.seedNum, stateJson:data.stateJson||null }).then(function(res){
+        worldList.unshift({ id:++worldSeq, name:name, seedLabel:seedLabel, seedNum:data.seedNum, state:null, dbId:res.id, savedJson:data.stateJson||null, savedDay:day });
+        renderWorldList();
+        msg.textContent='✅ Mundo «'+name+'» importado y guardado en tu nube. ¡A jugar!';
+      }).catch(function(){
+        worldList.unshift({ id:++worldSeq, name:name, seedLabel:seedLabel, seedNum:data.seedNum, state:null, dbId:0, savedJson:data.stateJson||null, savedDay:day });
+        renderWorldList();
+        msg.textContent='✅ Mundo «'+name+'» importado (sin conexión con la nube: vive en esta sesión).';
+      });
+    }catch(e){
+      msg.textContent='⚠ Ese archivo no es un mundo válido de Supervivencia Voxel.';
+    }
+  };
+  rd.readAsText(f);
+});
 $('respawnBtn').addEventListener('click',function(){ respawn(); });
 $('resumeBtn').addEventListener('click',function(){ $('pauseScreen').classList.add('hidden'); paused=false; lockPointer(); });
 $('menuBtnPause').addEventListener('click',function(){ exitToMenu(); });
@@ -4829,10 +6050,10 @@ $('settingsBtnPause').addEventListener('click',function(){ openSettings('pause')
 $('settingsClose').addEventListener('click',function(){ closeSettings(); });
 $('helpBtnStart').addEventListener('click',function(){ openHelp(false); });
 $('helpClose').addEventListener('click',function(){ closeHelp(); });
-$('craftBtnTop').addEventListener('click',function(){ if(playing) openCraft(); });
+$('craftBtnTop').addEventListener('click',function(){ if(playing) openCraft(2); });
 $('invBtnTop').addEventListener('click',function(){ if(playing) openInventory(); });
 $('invClose').addEventListener('click',function(){ closeInventory(); });
-$('invCraftBtn').addEventListener('click',function(){ closeInventory(); openCraft(); });
+$('invCraftBtn').addEventListener('click',function(){ closeInventory(); openCraft(2); });
 $('helpBtnTop').addEventListener('click',function(){ if(playing) openHelp(true); });
 $('craftClose').addEventListener('click',closeCraft);
 $('skinBtnStart').addEventListener('click',function(){ openSkin(); });
@@ -4924,7 +6145,9 @@ function buildSaveJson(){
     dayTime:dayTime, dayCount:dayCount, daysSurvived:daysSurvived,
     objectiveStage:objectiveStage, cameraMode:cameraMode,
     furnaces:furnaces, furnaceRot:furnaceRot, torchMount:torchMount, bosses:bossesDefeated,
-    waterLvl: Array.from(waterLvl.entries()), waterFlow: Array.from(waterFlow), waterFall: Array.from(waterFall)
+    waterLvl: Array.from(waterLvl.entries()), waterFlow: Array.from(waterFlow), waterFall: Array.from(waterFall),
+    chests:chests, shapeRot:shapeRot, doorOpen:doorOpen, bedSpawn:bedSpawn,
+    armorSlots:armorSlots, goalsState:goalsState, xpLevel:player.xpLevel, xpProg:player.xpProg
   });
 }
 function doSave(){
@@ -4984,6 +6207,9 @@ function restoreFromSave(json){
     resetWorldData(currentWorld.seedNum);
     edits=new Map(); furnaces={}; furnaceRot={}; torchMount={}; torchCells=new Set(); bossesDefeated={golem:false,king:false,witch:false};
     waterLvl=new Map(); waterFlow=new Set(); waterFall=new Set();
+    chests={}; shapeRot={}; doorOpen={}; bedSpawn=null;
+    armorSlots={ head:null, chest:null, legs:null, feet:null, shield:null }; goalsState={};
+    player.xpLevel=0; player.xpProg=0;
     slots=freshSlots(); sel=0; dayTime=0.10; dayCount=1; daysSurvived=0; objectiveStage=0; cameraMode=0;
     ensureChunksImmediate(chunkOf(spawnPoint.x), chunkOf(spawnPoint.z));
     resetPlayer();
@@ -4995,6 +6221,10 @@ function restoreFromSave(json){
   furnaces=sv.furnaces||{}; furnaceRot=sv.furnaceRot||{};
   torchMount=sv.torchMount||{}; torchCells=rebuildTorchCells(edits);
   bossesDefeated=sv.bosses||{golem:false,king:false,witch:false};
+  chests=sv.chests||{}; shapeRot=sv.shapeRot||{}; doorOpen=sv.doorOpen||{}; bedSpawn=sv.bedSpawn||null;
+  armorSlots=sv.armorSlots||{ head:null, chest:null, legs:null, feet:null, shield:null };
+  goalsState=sv.goalsState||{};
+  player.xpLevel=sv.xpLevel||0; player.xpProg=sv.xpProg||0;
   slots=sv.slots||freshSlots(); sel=sv.sel||0;
   dayTime=sv.dayTime; dayCount=sv.dayCount; daysSurvived=sv.daysSurvived;
   objectiveStage=sv.objectiveStage||0; cameraMode=sv.cameraMode||0;
@@ -5347,6 +6577,9 @@ function mpBroadcastEdit(x,y,z,t,rot){
 function mpApplyRemoteEdit(e){
   var x=e.x|0, y=e.y|0, z=e.z|0, t=e.t|0, k=key(x,y,z);
   if(t===FURNACE && e.rot) furnaceRot[k]=e.rot;
+  if((t===STAIRS || t===DOOR) && e.rot) shapeRot[k]=e.rot*(Math.PI/2);
+  if(t===AIR){ delete shapeRot[k]; delete doorOpen[k]; }
+  if(t===CHEST && e.by!==mpUid) chestAt(x,y,z);
   if(t===TORCH){ var mc=['','px','nx','pz','nz'][e.rot|0]; if(mc) torchMount[k]=mc; else delete torchMount[k]; }   /* a remote torch keeps the wall mount its placer chose */
   if(getB(x,y,z)===t) return;
   if(t===AIR && furnaces[k]) emptyFurnaceInto(x,y,z);   /* a furnace mined by someone else spills its contents here too */
