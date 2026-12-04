@@ -463,6 +463,26 @@ var api = {
   .card{ color:var(--ink); }
   .card h1, .card h2, .recipe .rname{ color:var(--ink); }
 
+  /* ---------- Round 2 (Yume): chat, weather, brew/anvil, modes ---------- */
+  #bossBar[data-kind="abyss"] #bossFill{ background:linear-gradient(180deg,#ff5a3c,#a1123a 55%,#3d0a4e); }
+  #chatPanel{ position:fixed; left:10px; bottom:calc(118px + env(safe-area-inset-bottom)); z-index:9; width:min(430px,86vw); pointer-events:none; display:none; }
+  body.inRoom #chatPanel{ display:block; }
+  #chatLog{ display:flex; flex-direction:column; gap:3px; margin-bottom:6px; max-height:180px; overflow:hidden; justify-content:flex-end; }
+  .chatLine{ background:rgba(8,10,8,.62); border-left:3px solid var(--accent); padding:4px 8px; font-size:13.5px; line-height:1.35; color:#fff; text-shadow:0 1px 1px #000; word-break:break-word; }
+  .chatLine .chatName{ color:var(--gold); font-weight:700; }
+  .chatLine.sys{ border-left-color:#8a8f85; color:var(--ink-dim); font-style:italic; }
+  #chatInputRow{ display:none; pointer-events:auto; }
+  #chatPanel.open #chatInputRow{ display:flex; gap:6px; }
+  #chatInput{ flex:1; background:rgba(8,10,8,.88); border:2px solid var(--panel-line); color:#fff; font-size:15px; padding:9px 11px; min-height:44px; }
+  #chatSend{ background:var(--accent-dark); color:#fff; border:2px solid #20331a; font-weight:700; padding:8px 14px; }
+  .menuSel{ width:100%; margin-top:8px; background:#14160f; color:var(--ink); border:2px solid var(--panel-line); font-size:15px; padding:11px; min-height:44px; }
+  .brewRow,.anvilRow{ display:flex; align-items:center; justify-content:space-between; gap:10px; background:#262b23; border:2px solid #12140f; padding:10px 12px; margin:8px 0; }
+  .brewRow .bText,.anvilRow .bText{ font-size:14.5px; line-height:1.4; }
+  .brewRow .bText small,.anvilRow .bText small{ display:block; color:var(--ink-dim); font-size:12.5px; margin-top:2px; }
+  .brewRow button,.anvilRow button{ background:var(--accent-dark); color:#fff; border:2px solid #20331a; font-weight:700; padding:8px 14px; font-size:14px; white-space:nowrap; }
+  .brewRow button:disabled,.anvilRow button:disabled{ background:#3a3f3a; color:#9a9a8e; border-color:#222; cursor:not-allowed; }
+  #creativePalette{ margin-top:6px; }
+  .modeNote{ font-size:13px; color:var(--ink-dim); margin:4px 0 0; line-height:1.45; }
 </style>
 </head>
 <body>
@@ -485,6 +505,7 @@ var api = {
     <button class="hudBtn" id="invBtnTop">Inventario (E)</button>
     <button class="hudBtn" id="craftBtnTop">Crafteo</button>
     <button class="hudBtn" id="goalsBtnTop">🎯 Metas</button>
+    <button class="hudBtn hidden" id="chatBtnTop" title="Chat de la sala (tecla T)">💬 Chat</button>
     <button class="hudBtn" id="splitBtnTop" title="Pantalla dividida local para 2 jugadores (solo PC): J1 con teclado y ratón, J2 con control">🖥️ 2P Pantalla dividida</button>
     <button class="hudBtn" id="viewBtnTop">Vista (F5)</button>
     <button class="hudBtn" id="skinBtnTop">🎨 Skin</button>
@@ -503,6 +524,13 @@ var api = {
   <div id="hotbar"></div>
 </div>
 <div id="dmgFlash"></div>
+<div id="chatPanel">
+  <div id="chatLog" aria-live="polite"></div>
+  <div id="chatInputRow">
+    <input id="chatInput" type="text" maxlength="120" placeholder="Escribe un mensaje… (Enter para enviar)" autocomplete="off" />
+    <button id="chatSend" type="button">Enviar</button>
+  </div>
+</div>
 <div id="touchUI">
   <div id="joyBase"><div id="joyKnob"></div></div>
   <div class="tBtns">
@@ -522,6 +550,16 @@ var api = {
     <div class="menuLabel">Crear un mundo nuevo</div>
     <input id="nwName" type="text" maxlength="24" placeholder="Nombre del mundo (ej. Mi refugio)" autocomplete="off" />
     <input id="nwSeed" type="text" maxlength="24" placeholder="Semilla (opcional: un número o una palabra)" autocomplete="off" />
+    <select id="nwDifficulty" class="menuSel" aria-label="Dificultad del mundo nuevo">
+      <option value="peaceful">🌿 Pacífico — sin monstruos ni hambre: para construir tranquilo</option>
+      <option value="easy">🙂 Fácil — monstruos más débiles y escasos</option>
+      <option value="normal" selected>⚔️ Normal — la experiencia clásica</option>
+      <option value="hard">💀 Difícil — monstruos más fuertes y numerosos</option>
+    </select>
+    <select id="nwMode" class="menuSel" aria-label="Modo del mundo nuevo">
+      <option value="survival" selected>🧭 Supervivencia</option>
+      <option value="creative">🎨 Creativo — vuelas, no recibes daño y tienes bloques infinitos</option>
+    </select>
     <button class="bigBtn" id="createWorldBtn">+ CREAR Y JUGAR</button>
     <div class="menuLabel">💾 Copia de seguridad en archivo</div>
     <p class="menuNote" style="margin-top:0">Además de la nube, cada mundo se puede <b>exportar a un archivo</b> con el botón <b>⬇</b> de su fila: guarda ese archivo donde quieras y, si algún día pierdes tu código de guardado, <b>impórtalo</b> aquí y el mundo vuelve tal cual estaba.</p>
@@ -565,6 +603,12 @@ var api = {
     <p><b>🧭 Orientación:</b> arriba a la izquierda tienes siempre tus <b>coordenadas</b> y la <b>brújula</b>, y el <b>minimapa</b> marca tu posición, el inicio (blanco), tu cama (dorado) y la aldea (naranja). El botón <b>🎯 Metas</b> (o la tecla G) abre tu lista de objetivos del mundo.</p>
     <p><b>🌐 Multijugador:</b> desde el menú principal, el anfitrión abre uno de sus mundos con el botón <b>«🌐 Sala»</b> y pasa el <b>código de 4 letras</b>; los demás se unen con ese código. Entran hasta <b>4 jugadores</b>: se ven con su <b>skin y su nombre</b>, lo que pica o coloca uno lo ven todos, y los monstruos y jefes persiguen al jugador que tengan más cerca. Cada quien guarda <b>su propio inventario</b> y no hay daño entre jugadores. El mundo se sigue guardando en la cuenta del anfitrión; si el anfitrión sale, la sala se cierra y cada invitado sigue jugando en su copia del mundo.</p>
     <p><b>🖥️ Pantalla dividida local (solo PC):</b> con el botón <b>«🖥️ 2P Pantalla dividida»</b>, dos jugadores comparten el <b>mismo mundo en la misma PC</b>: la pantalla se parte en dos, cada uno con <b>su propia cámara y su propio inventario</b> (que se guarda con el mundo). El <b>Jugador 1</b> juega con <b>teclado y ratón</b> como siempre; el <b>Jugador 2</b> juega con un <b>control (gamepad)</b>: stick izquierdo para moverse, stick derecho para mirar, <b>A</b> saltar, <b>RT</b> picar/atacar, <b>LT</b> o <b>B</b> colocar/usar (abre puertas), <b>LB/RB</b> cambiar de casilla, <b>Y</b> abrir su inventario y crafteo. En <b>Android no hay pantalla dividida</b>: ahí el juego sigue a pantalla completa para un jugador.</p>
+    <p><b>🌾 Granja y cocina:</b> craftea una <b>azada</b> y labra hierba o tierra con clic derecho; las <b>semillas de trigo</b> caen al picar hierba (o te las vende un aldeano) y se siembran sobre la tierra labrada. El trigo crece en <b>4 etapas</b> — más rápido junto al agua y bajo la lluvia — y maduro (dorado) da <b>trigo</b> para hacer <b>pan</b>. La <b>carne cruda</b> y el <b>pescado</b> se <b>cocinan en el horno</b> y alimentan mucho más. Con la <b>caña de pescar</b> (palos y lana), úsala mirando al agua y pulsa USAR justo cuando pique.</p>
+    <p><b>🧪 Pociones y yunque:</b> el <b>soporte de pociones</b> (lingote y piedra) prepara pociones con <b>botellas de vidrio</b>: salud (manzana), velocidad (pluma) y fuerza (carne). El <b>yunque</b> (bloques y lingotes de hierro) <b>repara</b> herramientas, armas y armaduras gastadas por niveles de experiencia y un material de su tipo, en vez de tirarlas.</p>
+    <p><b>🌀 La dimensión final:</b> tras derrotar a los <b>3 jefes</b>, craftea un <b>marco de portal</b> (obsidiana con un diamante), colócalo y úsalo: se abre el portal a <b>El Abismo</b>, una tierra carmesí con bloques propios, mineral de <b>gema del Abismo</b> y, en su altar, el <b>Rey del Abismo</b>, el jefe final. El portal de vuelta te espera donde llegaste.</p>
+    <p><b>⛵🐴 Transporte:</b> el <b>barco</b> (5 tablas) se usa junto al agua y navega con WASD; los <b>caballos</b> salvajes se doman con manzanas o trigo en la mano, se les pone la <b>montura</b> (5 cueros) y se cabalga con clic derecho sobre ellos. Los caballos domados se guardan con tu mundo.</p>
+    <p><b>💬 Chat de sala:</b> en multijugador, pulsa <b>T</b> o el botón <b>💬 Chat</b> para escribir a los demás jugadores de la sala (hasta 4).</p>
+    <p><b>🌦 Clima y modos:</b> el mundo tiene <b>lluvia</b> y <b>tormentas</b> con rayos (la lluvia acelera los cultivos). Cada mundo nace con <b>dificultad elegible</b> — <b>Pacífico</b> (sin monstruos ni hambre, para construir tranquilo), Fácil, Normal o Difícil — y modo <b>Supervivencia o Creativo</b> (vuelo con Espacio/Shift, sin daño, bloques infinitos y paleta para tomar de todo en el inventario). Ambos se pueden cambiar luego desde el menú de pausa.</p>
     <div class="controlsGrid">
       <b>W A S D</b><span>Moverte (Shift: correr)</span>
       <b>Ratón</b><span>Al entrar, el juego captura el ratón y giras la cámara moviéndolo. Si no gira: haz clic en el mundo, o mantén el clic presionado y arrastra para mirar</span>
@@ -582,6 +626,8 @@ var api = {
       <b>💧 Agua y arena</b><span>El agua fluye: cae, se extiende hasta 7 bloques perdiendo nivel y se seca si le cortas el origen. La arena y la grava caen si les quitas el apoyo</span>
       <b>C</b><span>Abrir el crafteo: como en Minecraft, sin mesa la cuadrícula es <b>2×2</b> (lo básico: tablas, palos, antorchas, la propia mesa…) y la <b>mesa de crafteo</b> colocable abre la cuadrícula completa <b>3×3</b> para las recetas grandes (picos, horno, armadura, cama, cofre…). El libro de recetas te enseña cada forma y el botón «Poner» los coloca por ti</span>
       <b>G</b><span>Ver tu lista de <b>metas</b> en este mundo (también con el botón «🎯 Metas»)</span>
+      <b>T</b><span>En una sala multijugador: abrir el <b>chat</b> para escribir a los demás (Enter envía, Esc cierra)</span>
+      <b>🌾 Azada / semillas / caña / pociones / barco / montura</b><span>Todo se usa con clic derecho (o USAR) teniéndolo en la mano: la azada labra, las semillas siembran sobre lo labrado, la caña pesca mirando al agua, las pociones se beben, el barco se echa al agua y la montura se pone sobre un caballo domado</span>
       <b>🛡️ Armadura</b><span>En el inventario (E) hay casillas de armadura: agarra cada pieza y suéltala en su sitio. El escudo va en su propia casilla y bloquea parte del daño</span>
       <b>🏹 Arco</b><span>Con el arco en la mano, clic derecho dispara una flecha (consume una flecha del inventario)</span>
       <b>🛏️ Cama / 📦 Cofre / ✨ Mesa de encantamientos / 🚪 Puerta / 🧑‍🌾 Aldeano</b><span>Todo se usa con clic derecho (o el botón USAR): la cama fija tu aparición y duerme la noche, el cofre guarda cosas, la mesa encanta el objeto elegido en la barra gastando niveles, la puerta se abre y se cierra, y el aldeano comercia contigo</span>
@@ -598,6 +644,10 @@ var api = {
     <div class="invLabel">🛡️ Armadura y escudo <span id="armorSummary" style="text-transform:none; letter-spacing:0"></span></div>
     <div class="invGrid" id="armorGrid" style="grid-template-columns:repeat(5,52px)"></div>
     <p class="invSub" style="margin-top:2px">Agarra una pieza con el ratón y suéltala en su casilla: casco, pechera, pantalones, botas y escudo. La armadura reduce el daño que recibes y se gasta poco a poco.</p>
+    <div id="creativePalette" class="hidden">
+      <div class="invLabel">🎨 Creativo: toca para tomar (infinito)</div>
+      <div class="invGrid" id="creativeGrid"></div>
+    </div>
     <div class="invLabel">Mochila</div>
     <div class="invGrid" id="invMain"></div>
     <div class="invLabel">Barra rápida</div>
@@ -740,6 +790,29 @@ var api = {
   </div>
 </div>
 
+<div class="overlay hidden" id="brewScreen">
+  <div class="card craftCard">
+    <h2>🧪 Soporte de pociones</h2>
+    <p class="invSub">Prepara pociones con una <b>botella de vidrio</b> (3 vidrios en V en la mesa de crafteo) y un ingrediente. Bébelas con clic derecho teniéndolas en la mano: la botella vacía vuelve a tu inventario.</p>
+    <div id="brewList"></div>
+    <div class="invBtns">
+      <button id="brewClose">Volver al juego</button>
+    </div>
+  </div>
+</div>
+
+<div class="overlay hidden" id="anvilScreen">
+  <div class="card craftCard">
+    <h2>🔨 Yunque</h2>
+    <p class="invSub">Repara tus herramientas, armas y armaduras <b>gastadas</b> en vez de tirarlas: cada reparación cuesta <b>niveles de experiencia</b> y <b>un material</b> del mismo tipo, y deja la pieza como nueva (conserva sus encantamientos).</p>
+    <p class="invSub">Tu nivel: <b id="anvilLevel">0</b></p>
+    <div id="anvilList"></div>
+    <div class="invBtns">
+      <button id="anvilClose">Volver al juego</button>
+    </div>
+  </div>
+</div>
+
 <div class="overlay hidden" id="goalsScreen">
   <div class="card craftCard">
     <h2>🎯 Metas</h2>
@@ -766,6 +839,9 @@ var api = {
     <p>El mundo te espera. Sobreviviste <b id="pauseDays">1</b> día(s).</p>
     <p id="pauseMpInfo"></p>
     <button class="bigBtn" id="resumeBtn">Seguir jugando</button>
+    <button class="ghostBtn" id="modeBtnPause">🎨 Modo: Supervivencia</button>
+    <button class="ghostBtn" id="diffBtnPause">⚔️ Dificultad: Normal</button>
+    <p class="modeNote" id="weatherInfo"></p>
     <button class="ghostBtn" id="splitBtnPause">🖥️ Pantalla dividida 2P (solo PC · J2 con control)</button>
     <button class="ghostBtn hidden" id="leaveRoomBtn">🌐 Salir de la sala</button>
     <button class="ghostBtn" id="settingsBtnPause">⚙ Ajustes</button>
@@ -789,7 +865,7 @@ if(!booted){ booted = true; }
 var $ = function(id){ return document.getElementById(id); };
 
 /* ---------- Block types ---------- */
-var AIR=0, GRASS=1, DIRT=2, STONE=3, LOG=4, LEAVES=5, SAND=6, PLANKS=7, WATER=8, BEDROCK=9, GRAVEL=10, COAL_ORE=11, IRON_ORE=12, DIAMOND_ORE=13, FURNACE=14, OBSIDIAN=15, CRAFT_TABLE=16, COAL_BLOCK=17, IRON_BLOCK=18, DIAMOND_BLOCK=19, STONE_BRICKS=20, TORCH=21, GLASS=22, STAIRS=23, FENCE=24, DOOR=25, SLAB=26, BED=27, CHEST=28, ENCHANT_TABLE=29, WOOL=30, WOOL_RED=31, WOOL_YELLOW=32, APPLE=100, MEAT=101, STICK=102, WOOD_PICK=103, WOOD_SWORD=104, COAL=105, RAW_IRON=106, IRON_INGOT=107, DIAMOND=108, STONE_PICK=109, IRON_PICK=110, STONE_SWORD=111, IRON_SWORD=112, STONE_AXE=113, IRON_AXE=114, WOOD_AXE=115, DIAMOND_PICK=116, DIAMOND_AXE=117, DIAMOND_SWORD=118, WOOD_SHOVEL=119, STONE_SHOVEL=120, IRON_SHOVEL=121, DIAMOND_SHOVEL=122, LEATHER=123, ARROW=124, BOW=125, SHIELD=126, EGG=127, FLOWER_RED=128, FLOWER_YELLOW=129, DYE_RED=130, DYE_YELLOW=131, L_HELM=132, L_CHEST=133, L_LEGS=134, L_BOOTS=135, I_HELM=136, I_CHEST=137, I_LEGS=138, I_BOOTS=139, D_HELM=140, D_CHEST=141, D_LEGS=142, D_BOOTS=143, FEATHER=144;
+var AIR=0, GRASS=1, DIRT=2, STONE=3, LOG=4, LEAVES=5, SAND=6, PLANKS=7, WATER=8, BEDROCK=9, GRAVEL=10, COAL_ORE=11, IRON_ORE=12, DIAMOND_ORE=13, FURNACE=14, OBSIDIAN=15, CRAFT_TABLE=16, COAL_BLOCK=17, IRON_BLOCK=18, DIAMOND_BLOCK=19, STONE_BRICKS=20, TORCH=21, GLASS=22, STAIRS=23, FENCE=24, DOOR=25, SLAB=26, BED=27, CHEST=28, ENCHANT_TABLE=29, WOOL=30, WOOL_RED=31, WOOL_YELLOW=32, APPLE=100, MEAT=101, STICK=102, WOOD_PICK=103, WOOD_SWORD=104, COAL=105, RAW_IRON=106, IRON_INGOT=107, DIAMOND=108, STONE_PICK=109, IRON_PICK=110, STONE_SWORD=111, IRON_SWORD=112, STONE_AXE=113, IRON_AXE=114, WOOD_AXE=115, DIAMOND_PICK=116, DIAMOND_AXE=117, DIAMOND_SWORD=118, WOOD_SHOVEL=119, STONE_SHOVEL=120, IRON_SHOVEL=121, DIAMOND_SHOVEL=122, LEATHER=123, ARROW=124, BOW=125, SHIELD=126, EGG=127, FLOWER_RED=128, FLOWER_YELLOW=129, DYE_RED=130, DYE_YELLOW=131, L_HELM=132, L_CHEST=133, L_LEGS=134, L_BOOTS=135, I_HELM=136, I_CHEST=137, I_LEGS=138, I_BOOTS=139, D_HELM=140, D_CHEST=141, D_LEGS=142, D_BOOTS=143, FEATHER=144, FARMLAND=33, CROP=34, ANVIL_B=35, BREW_B=36, PORTAL_FRAME=37, PORTAL_B=38, DIM_STONE=39, DIM_GRASS=40, DIM_DIRT=41, DIM_LOG=42, DIM_LEAVES=43, DIM_ORE=44, SEEDS=145, WHEAT=146, BREAD=147, COOKED_MEAT=148, FISH=149, COOKED_FISH=150, ROD=151, POT_HEAL=152, POT_SPEED=153, POT_STR=154, BOTTLE=155, BOAT_I=156, SADDLE=157, HOE=158, DIM_GEM=159;
 var BLOCKS = {};
 BLOCKS[GRASS]  = { name:'Hierba',  hard:0.45, drop:DIRT,  colors:['#6abe30','#57a639','#7ed34a'], side:['#8a5a2b','#79501f','#96682f','#6abe30'], atlas:true };
 BLOCKS[DIRT]   = { name:'Tierra',  hard:0.4,  drop:DIRT,  colors:['#8a5a2b','#79501f','#96682f'] };
@@ -823,6 +899,18 @@ BLOCKS[ENCHANT_TABLE] = { name:'Mesa de encantamientos', hard:2.6, drop:ENCHANT_
 BLOCKS[WOOL]   = { name:'Lana', hard:0.25, drop:WOOL, colors:['#ece7da','#ddd6c6','#f6f2e8'] };
 BLOCKS[WOOL_RED] = { name:'Lana roja', hard:0.25, drop:WOOL_RED, colors:['#b03028','#9c2822','#c24338'] };
 BLOCKS[WOOL_YELLOW] = { name:'Lana amarilla', hard:0.25, drop:WOOL_YELLOW, colors:['#e0b62a','#cfa420','#eed04a'] };
+BLOCKS[FARMLAND] = { name:'Tierra de cultivo', hard:0.4, drop:DIRT, colors:['#5d3d20','#4e3319','#6e4a26'] };
+BLOCKS[CROP]     = { name:'Cultivo de trigo', hard:0.05, drop:0, colors:['#7fae3f','#6d9a35','#c9a227'] };
+BLOCKS[ANVIL_B]  = { name:'Yunque', hard:2.6, drop:ANVIL_B, colors:['#4a4a52','#3a3a42','#5c5c66'], stone:true };
+BLOCKS[BREW_B]   = { name:'Soporte de pociones', hard:1.4, drop:BREW_B, colors:['#8d8d8d','#7a7a7a','#c77dff'], stone:true };
+BLOCKS[PORTAL_FRAME] = { name:'Marco de portal', hard:3.4, drop:PORTAL_FRAME, colors:['#241745','#17102a','#4a2d82'], stone:true, needTier:2 };
+BLOCKS[PORTAL_B] = { name:'Portal al Abismo', hard:Infinity, drop:0, colors:['#8a3ffc','#6a1fd0','#b678ff'] };
+BLOCKS[DIM_STONE] = { name:'Piedra del Abismo', hard:1.9, drop:DIM_STONE, colors:['#4a2440','#3a1c33','#5c2e50'], stone:true };
+BLOCKS[DIM_GRASS] = { name:'Hierba carmesí', hard:0.45, drop:DIM_DIRT, colors:['#a12b3f','#8c2436','#b8384c'], side:['#5c2e50','#4e2438','#6e3858','#a12b3f'], atlas:true };
+BLOCKS[DIM_DIRT]  = { name:'Tierra del Abismo', hard:0.4, drop:DIM_DIRT, colors:['#5c2e50','#4e2438','#6e3858'] };
+BLOCKS[DIM_LOG]   = { name:'Tronco oscuro', hard:0.9, drop:DIM_LOG, colors:['#2e1a2e','#241324','#3d243d'], rings:true, atlas:true };
+BLOCKS[DIM_LEAVES]= { name:'Hojas del Abismo', hard:0.12, drop:0, colors:['#7a1f4d','#661a41','#8f2659'], leaves:true };
+BLOCKS[DIM_ORE]  = { name:'Mineral de gema del Abismo', hard:3.4, drop:DIM_GEM, colors:['#4a2440','#3a1c33','#5c2e50'], stone:true, needTier:2 };
 var ITEMS = {};
 ITEMS[APPLE] = { name:'Manzana', food:4, color:'#d63a2f' };
 ITEMS[MEAT]  = { name:'Carne',   food:7, color:'#b85c50' };
@@ -857,6 +945,21 @@ ITEMS[FLOWER_YELLOW] = { name:'Flor amarilla', color:'#f2c230' };
 ITEMS[DYE_RED]    = { name:'Tinte rojo', color:'#c0272d' };
 ITEMS[DYE_YELLOW] = { name:'Tinte amarillo', color:'#e8b81e' };
 ITEMS[FEATHER] = { name:'Pluma', color:'#f4f1e6' };
+ITEMS[SEEDS] = { name:'Semillas de trigo', color:'#c9b458' };
+ITEMS[WHEAT] = { name:'Trigo', color:'#e3c34f' };
+ITEMS[BREAD] = { name:'Pan', food:9, color:'#d99a4e' };
+ITEMS[COOKED_MEAT] = { name:'Carne cocinada', food:12, color:'#8a4a30' };
+ITEMS[FISH] = { name:'Pescado crudo', food:3, color:'#7fb2d9' };
+ITEMS[COOKED_FISH] = { name:'Pescado cocinado', food:9, color:'#c98a4a' };
+ITEMS[ROD] = { name:'Caña de pescar', color:'#8a6a38', tool:true, kind:'rod', tier:0, dur:64 };
+ITEMS[POT_HEAL] = { name:'Poción de salud', color:'#e5484d', potion:'heal' };
+ITEMS[POT_SPEED] = { name:'Poción de velocidad', color:'#4fc3e3', potion:'speed' };
+ITEMS[POT_STR] = { name:'Poción de fuerza', color:'#f58a3c', potion:'str' };
+ITEMS[BOTTLE] = { name:'Botella de vidrio', color:'#cfeef5' };
+ITEMS[BOAT_I] = { name:'Barco', color:'#8a6134' };
+ITEMS[SADDLE] = { name:'Montura', color:'#8a4a26' };
+ITEMS[HOE] = { name:'Azada', color:'#b08b4f', tool:true, kind:'hoe', tier:0, dur:80 };
+ITEMS[DIM_GEM] = { name:'Gema del Abismo', color:'#c77dff' };
 /* Armor pieces: `armor` names the equipment slot, `def` the defence
    points (each point ≈ 4% less damage, like Minecraft), `dur` the
    hits the piece survives before breaking. */
@@ -939,6 +1042,18 @@ function drawItemIcon(g, t){
     else { g.fillRect(3,9,5,4); g.fillRect(9,9,5,4); g.fillRect(3,7,3,2); g.fillRect(10,7,3,2); }
     g.fillStyle='rgba(255,255,255,.35)'; g.fillRect(5,4,2,3);
   }
+  else if(t===SEEDS){ g.fillRect(4,9,2,2); g.fillRect(7,11,2,2); g.fillRect(10,8,2,2); g.fillRect(6,5,2,2); g.fillRect(11,12,2,2); }
+  else if(t===WHEAT){ g.fillStyle='#c9a227'; g.fillRect(7,6,2,9); g.fillStyle=def.color; g.fillRect(5,2,2,5); g.fillRect(9,2,2,5); g.fillRect(6,4,4,3); }
+  else if(t===BREAD){ g.fillRect(3,6,10,6); g.fillRect(4,4,8,2); g.fillStyle='rgba(120,66,20,.55)'; g.fillRect(5,7,2,1); g.fillRect(8,7,2,1); g.fillRect(10,9,2,1); }
+  else if(t===COOKED_MEAT){ g.beginPath(); g.arc(6,10,4.5,0,7); g.fill(); g.beginPath(); g.arc(10,6,3.4,0,7); g.fill(); g.fillStyle='#f3d9c8'; g.fillRect(11,10,3,3); g.fillStyle='rgba(60,20,8,.4)'; g.fillRect(4,6,3,2); }
+  else if(t===FISH || t===COOKED_FISH){ g.fillRect(3,6,8,4); g.fillRect(11,5,3,3); g.fillRect(11,8,3,3); g.fillStyle='#20303c'; g.fillRect(4,7,1,1); g.fillStyle='rgba(255,255,255,.35)'; g.fillRect(6,6,3,1); }
+  else if(t===ROD){ g.save(); g.translate(8,8); g.rotate(-0.6); g.fillRect(-0.8,-7,1.6,13); g.restore(); g.strokeStyle='#e8e4d8'; g.lineWidth=1; g.beginPath(); g.moveTo(12,2); g.quadraticCurveTo(14,7,11,10); g.stroke(); g.fillStyle='#d63a2f'; g.fillRect(10,10,2,2); }
+  else if(def.potion){ g.fillRect(6,7,4,6); g.fillRect(5,12,6,2); g.fillRect(7,4,2,3); g.fillStyle='#8a6a38'; g.fillRect(7,2,2,2); g.fillStyle='rgba(255,255,255,.4)'; g.fillRect(6,8,1,4); }
+  else if(t===BOTTLE){ g.strokeStyle=def.color; g.lineWidth=1.4; g.strokeRect(5.5,6.5,5,7); g.strokeRect(7,3.5,2,3); }
+  else if(t===BOAT_I){ g.fillRect(2,9,12,3); g.fillRect(3,12,10,2); g.fillRect(2,7,2,2); g.fillRect(12,7,2,2); g.fillStyle='rgba(0,0,0,.25)'; g.fillRect(2,10,12,1); }
+  else if(t===SADDLE){ g.fillRect(4,6,8,3); g.fillRect(5,9,2,3); g.fillRect(9,9,2,3); g.fillStyle='#5d3d20'; g.fillRect(7,4,2,2); }
+  else if(t===HOE){ g.save(); g.translate(8,8); g.rotate(-0.5); g.fillStyle='#8a6a38'; g.fillRect(-1,-2,2,9); g.restore(); g.fillStyle=def.color; g.fillRect(3,1,8,3); g.fillRect(9,4,2,3); }
+  else if(t===DIM_GEM){ g.fillRect(6,2,4,2); g.fillRect(4,4,8,3); g.fillRect(5,7,6,3); g.fillRect(6,10,4,2); g.fillRect(7,12,2,2); g.fillStyle='rgba(255,255,255,.55)'; g.fillRect(6,4,2,2); }
   else { g.beginPath(); g.arc(8,8,6,0,7); g.fill(); }
   if(t===APPLE||t===MEAT){ g.fillStyle='rgba(255,255,255,.35)'; g.fillRect(5,4,3,3); }
 }
@@ -983,7 +1098,7 @@ function applyEditsInChunk(cx,cz){
     if(x>=x0 && x<x0+CHUNK && z>=z0 && z<z0+CHUNK){ if(t===AIR) world.delete(k); else world.set(k,t); if(t===TORCH) torchCells.add(k); else torchCells.delete(k); }
   });
 }
-function isSolid(x,y,z){ var t=getB(x,y,z); if(t===DOOR && typeof doorOpen!=='undefined' && doorOpen[key(x,y,z)]) return false; return t!==AIR && t!==WATER && t!==TORCH; }   /* torches don't collide: you walk through them, like Minecraft; an open door doesn't collide either */
+function isSolid(x,y,z){ var t=getB(x,y,z); if(t===DOOR && typeof doorOpen!=='undefined' && doorOpen[key(x,y,z)]) return false; return t!==AIR && t!==WATER && t!==TORCH && t!==CROP && t!==PORTAL_B; }   /* torches don't collide: you walk through them, like Minecraft; an open door doesn't collide either */
 function hash2(x,z){ var n = Math.sin(x*127.1+z*311.7)*43758.5453; return n-Math.floor(n); }
 function smoothNoise(x,z){
   var xi=Math.floor(x), zi=Math.floor(z), xf=x-xi, zf=z-zi;
@@ -993,6 +1108,14 @@ function smoothNoise(x,z){
 }
 var seedOffset = Math.random()*1000;
 function heightAt(x,z){
+  /* The final dimension (El Abismo) lives far east in the same endless
+     world (x >= DIM_OFF): its land is its own noise field, always above
+     water — a dry crimson waste with no lakes to fall into. */
+  if(typeof DIM_OFF!=='undefined' && x>=DIM_OFF){
+    var dn = smoothNoise((x+seedOffset+9000)*0.07,(z+seedOffset+9000)*0.07)*5
+           + smoothNoise((x+seedOffset+9000)*0.23,(z+seedOffset+9000)*0.23)*2;
+    return Math.max(WATER_Y+2, Math.min(33, Math.floor(22.6+dn)));
+  }
   /* Three noise octaves: broad rolling hills (new), medium relief and
      fine detail — the land undulates instead of repeating one bump size.
      The whole terrain sits ~18 blocks higher than it used to: the extra
@@ -1050,6 +1173,7 @@ function genChunk(cx,cz){
   if(generatedChunks[ck]) return;
   generatedChunks[ck]=true;
   var x0=cx*CHUNK, z0=cz*CHUNK, x,z,y,h;
+  if(x0>=DIM_OFF){ genChunkBounds={x0:x0,z0:z0}; genDimChunk(cx,cz,x0,z0); genChunkBounds=null; applyEditsInChunk(cx,cz); return; }   /* the final dimension generates its own crimson terrain */
   genChunkBounds={x0:x0,z0:z0};
   /* Height is computed once per column and reused by the tree pass —
      heightAt() runs two sine-noise fields, so calling it twice per
@@ -1124,6 +1248,83 @@ function genChunk(cx,cz){
   genStructures(cx,cz);
   genChunkBounds=null;
   applyEditsInChunk(cx,cz);
+}
+
+/* ---------- The final dimension: El Abismo ----------
+   A second land far east (x >= DIM_OFF) in the same endless world, so
+   it rides the same chunk streaming, edits diff and save file as the
+   overworld: crimson grass over abyss stone, dark trees, obsidian
+   spikes, gem ore in the deep stone, and — near the arrival point —
+   a flat altar platform with the return portal and the throne of the
+   final boss. No water, no village, no other boss zones here. */
+var DIM_OFF=100000;
+function inDim(x){ return x>=DIM_OFF; }
+function dimArrival(){ var ax=DIM_OFF+8, az=8; return { x:ax+0.5, y:heightAt(ax,az)+1, z:az+0.5 }; }
+function dimAltar(){ var a=dimArrival(); return { x:a.x+14, z:a.z }; }
+function genDimChunk(cx,cz,x0,z0){
+  var x,z,y,h;
+  var heights=new Array(CHUNK*CHUNK);
+  for(x=x0;x<x0+CHUNK;x++) for(z=z0;z<z0+CHUNK;z++){
+    h=heightAt(x,z); heights[(x-x0)*CHUNK+(z-z0)]=h;
+    setGen(x,0,z,BEDROCK);
+    for(y=1;y<h-2;y++) setGen(x,y,z,DIM_STONE);
+    for(y=Math.max(1,h-2);y<h;y++) setGen(x,y,z,DIM_DIRT);
+    setGen(x,h,z,DIM_GRASS);
+  }
+  /* Gem ore: rare bright veins inside the abyss stone */
+  for(x=x0;x<x0+CHUNK;x++) for(z=z0;z<z0+CHUNK;z++){
+    h=heights[(x-x0)*CHUNK+(z-z0)];
+    for(y=2;y<h-3;y++){ if(getB(x,y,z)===DIM_STONE && hash3i(x*1.7,y*2.3,z*1.3)<0.008) world.set(key(x,y,z), DIM_ORE); }
+  }
+  /* Caves carve the abyss stone with the same fields as home */
+  for(x=x0;x<x0+CHUNK;x++) for(z=z0;z<z0+CHUNK;z++){
+    h=heights[(x-x0)*CHUNK+(z-z0)];
+    for(y=2;y<h-4;y++){ var cb=getB(x,y,z); if((cb===DIM_STONE||cb===DIM_ORE) && isCaveCell(x,y,z)) world.delete(key(x,y,z)); }
+  }
+  /* Dark trees */
+  for(x=x0;x<x0+CHUNK;x++) for(z=z0;z<z0+CHUNK;z++){
+    h=heights[(x-x0)*CHUNK+(z-z0)];
+    if(hash2(x*4.3,z*8.7)>0.972){
+      var th=4+Math.floor(hash2(x,z*3)*2), top=h+th, dx,dy,dz;
+      for(y=h+1;y<=h+th;y++){ var cur=getB(x,y,z); if(cur===AIR||cur===DIM_LEAVES) setB(x,y,z,DIM_LOG); }
+      for(dx=-2;dx<=2;dx++) for(dz=-2;dz<=2;dz++) for(dy=-1;dy<=1;dy++){
+        if(Math.abs(dx)===2&&Math.abs(dz)===2&&hash2(x+dx,z+dz)<0.6) continue;
+        if(dx===0&&dz===0&&dy<1) continue;
+        var lx=x+dx, ly=top+dy, lz=z+dz;
+        if(getB(lx,ly,lz)===AIR) setB(lx,ly,lz,DIM_LEAVES);
+      }
+      if(getB(x,top+2,z)===AIR) setB(x,top+2,z,DIM_LEAVES);
+    }
+    /* Obsidian spikes jutting out of the waste */
+    if(hash2(x*9.7,z*6.1)>0.986){
+      var sh=2+Math.floor(hash2(x*3,z)*3);
+      for(y=1;y<=sh;y++) if(getB(x,h+y,z)===AIR) setB(x,h+y,z,OBSIDIAN);
+    }
+  }
+  /* Arrival + altar platform: a flat disc of abyss stone around the
+     arrival point, the return portal standing on it, and the altar
+     ring where the final boss waits. Only the chunks that overlap the
+     disc draw their part of it. */
+  var A=dimArrival(), ax=Math.floor(A.x), az=Math.floor(A.z), ay=A.y-1;
+  var AL=dimAltar(), alx=Math.floor(AL.x), alz=Math.floor(AL.z);
+  for(x=Math.max(x0,ax-7);x<=Math.min(x0+CHUNK-1,ax+22);x++)
+  for(z=Math.max(z0,az-7);z<=Math.min(z0+CHUNK-1,az+7);z++){
+    var inDisc=(x-ax)*(x-ax)+(z-az)*(z-az)<=49 || (x-alx)*(x-alx)+(z-alz)*(z-alz)<=36;
+    if(!inDisc) continue;
+    for(y=ay+5;y>ay;y--) world.delete(key(x,y,z));
+    world.set(key(x,ay,z),DIM_STONE);
+    for(y=ay-1;y>=Math.max(1,ay-4);y--){ if(getB(x,y,z)===AIR) world.set(key(x,y,z),DIM_STONE); }
+  }
+  if(ax>=x0&&ax<x0+CHUNK&&az>=z0&&az<z0+CHUNK){
+    world.set(key(ax,ay+1,az),PORTAL_B);
+    world.set(key(ax-2,ay+1,az-2),PORTAL_FRAME); world.set(key(ax+2,ay+1,az-2),PORTAL_FRAME);
+    world.set(key(ax-2,ay+1,az+2),PORTAL_FRAME); world.set(key(ax+2,ay+1,az+2),PORTAL_FRAME);
+  }
+  if(alx>=x0&&alx<x0+CHUNK&&alz>=z0&&alz<z0+CHUNK){
+    world.set(key(alx,ay+1,alz),OBSIDIAN); world.set(key(alx,ay+2,alz),OBSIDIAN);
+    world.set(key(alx-2,ay+1,alz),PORTAL_FRAME); world.set(key(alx+2,ay+1,alz),PORTAL_FRAME);
+    world.set(key(alx,ay+1,alz-2),PORTAL_FRAME); world.set(key(alx,ay+1,alz+2),PORTAL_FRAME);
+  }
 }
 
 /* ---------- Special zones ----------
@@ -1737,6 +1938,18 @@ function paintFace(g,ox,type,face,r){
   else if(type===WOOL) paintWoolTex(g,ox,r,'#ece7da','#d5cdb8','#faf7ee');
   else if(type===WOOL_RED) paintWoolTex(g,ox,r,'#b03028','#8f231d','#c94a40');
   else if(type===WOOL_YELLOW) paintWoolTex(g,ox,r,'#e0b62a','#c39a1c','#f2cd4a');
+  else if(type===FARMLAND){ paintDirt(g,ox,r); var fx2; for(fx2=0;fx2<16;fx2+=4){ tPx(g,ox,fx2,3,'#3a2812'); tPx(g,ox,fx2+1,3,'#3a2812'); tPx(g,ox,fx2,8,'#3a2812'); tPx(g,ox,fx2+1,8,'#3a2812'); tPx(g,ox,fx2,13,'#3a2812'); tPx(g,ox,fx2+1,13,'#3a2812'); } }
+  else if(type===DIM_STONE){ tFill(g,ox,'#4a2440'); tSpeck(g,ox,r,'#3a1c33',22); tSpeck(g,ox,r,'#5c2e50',16); tSpeck(g,ox,r,'#8a3ffc',2); }
+  else if(type===DIM_DIRT){ tFill(g,ox,'#5c2e50'); tSpeck(g,ox,r,'#4e2438',20); tSpeck(g,ox,r,'#6e3858',14); }
+  else if(type===DIM_GRASS){ if(face==='top'){ tFill(g,ox,'#a12b3f'); tSpeck(g,ox,r,'#8c2436',20); tSpeck(g,ox,r,'#c2485c',12); } else if(face==='bottom') paintDirt(g,ox,r); else { tFill(g,ox,'#5c2e50'); tSpeck(g,ox,r,'#4e2438',14); var gx3; for(gx3=0;gx3<16;gx3++){ var gd=2+((gx3*7)%4); for(var gy3=0;gy3<gd;gy3++) tPx(g,ox,gx3,gy3,'#a12b3f'); } } }
+  else if(type===DIM_LOG){ if(face==='side'){ tFill(g,ox,'#2e1a2e'); tSpeck(g,ox,r,'#241324',16); tSpeck(g,ox,r,'#3d243d',12); } else { tFill(g,ox,'#3d243d'); tSpeck(g,ox,r,'#2e1a2e',10); tSpeck(g,ox,r,'#54304f',6); } }
+  else if(type===DIM_LEAVES){ tFill(g,ox,'#7a1f4d'); tSpeck(g,ox,r,'#661a41',20); tSpeck(g,ox,r,'#8f2659',14); tSpeck(g,ox,r,'#2c0f22',8); }
+  else if(type===ANVIL_B){ tFill(g,ox,'#4a4a52'); tSpeck(g,ox,r,'#3a3a42',14); tSpeck(g,ox,r,'#6a6a76',8); var ax3; for(ax3=0;ax3<16;ax3++){ tPx(g,ox,ax3,2,'#2c2c33'); tPx(g,ox,ax3,13,'#2c2c33'); } }
+  else if(type===BREW_B){ paintStone(g,ox,r); tSpeck(g,ox,r,'#c77dff',5); tPx(g,ox,7,4,'#c77dff'); tPx(g,ox,8,4,'#c77dff'); tPx(g,ox,7,5,'#7dff6a'); tPx(g,ox,8,5,'#7dff6a'); }
+  else if(type===PORTAL_FRAME){ tFill(g,ox,'#241745'); tSpeck(g,ox,r,'#17102a',18); tSpeck(g,ox,r,'#4a2d82',8); tPx(g,ox,7,7,'#c77dff'); tPx(g,ox,8,7,'#c77dff'); tPx(g,ox,7,8,'#c77dff'); tPx(g,ox,8,8,'#e9d5ff'); }
+  else if(type===PORTAL_B){ tFill(g,ox,'#8a3ffc'); tSpeck(g,ox,r,'#6a1fd0',16); tSpeck(g,ox,r,'#b678ff',12); tSpeck(g,ox,r,'#e9d5ff',4); }
+  else if(type===CROP){ tFill(g,ox,'#7fae3f'); tSpeck(g,ox,r,'#6d9a35',14); tSpeck(g,ox,r,'#c9a227',6); }
+  else if(type===DIM_ORE){ tFill(g,ox,'#4a2440'); tSpeck(g,ox,r,'#3a1c33',16); tVein(g,ox,r,3,4,'#8a3ffc','#c77dff','#e9d5ff'); tVein(g,ox,r,10,10,'#8a3ffc','#c77dff','#e9d5ff'); }
 }
 function makeTexture(type){
   var def = BLOCKS[type], c = document.createElement('canvas'), g;
@@ -1890,6 +2103,7 @@ function torchWallGeo(dir){
 }
 function blockGeo(t){
   if(typeof t==='string' && t==='25o') return doorOpenUnitGeo();   /* the mesher's open-door bucket */
+  if(typeof t==='string' && t.indexOf('34s')===0) return cropGeo(+t.substring(3)||0);   /* wheat crop stage bucket: "34s" + stage */
   /* The chunk mesher calls this with the STRING key of its by-type
      map ("21"), everywhere else with the number (21). The strict
      t===TORCH test used to fail for the string, so a PLACED torch
@@ -1917,7 +2131,24 @@ function blockGeo(t){
   if(t===FENCE){ if(!fenceUnitGeo){ var fp=new THREE.BoxGeometry(0.28,1,0.28); var fr1=new THREE.BoxGeometry(1,0.1,0.06); fr1.translate(0,0.16,0); var fr2=new THREE.BoxGeometry(1,0.1,0.06); fr2.translate(0,-0.22,0); var fr3=new THREE.BoxGeometry(0.06,0.1,1); fr3.translate(0,0.16,0); var fr4=new THREE.BoxGeometry(0.06,0.1,1); fr4.translate(0,-0.22,0); fenceUnitGeo=mergePlaneGeos([fp,fr1,fr2,fr3,fr4]); } return fenceUnitGeo; }
   if(t===DOOR){ if(!doorUnitGeo){ doorUnitGeo=new THREE.BoxGeometry(1,1,0.14); doorUnitGeo.translate(0,0,-0.42); } return doorUnitGeo; }
   if(t===BED){ if(!bedUnitGeo){ var bb=new THREE.BoxGeometry(1,0.38,1); bb.translate(0,-0.31,0); var bp=new THREE.BoxGeometry(0.88,0.15,0.3); bp.translate(0,-0.05,-0.33); bedUnitGeo=mergePlaneGeos([bb,bp]); } return bedUnitGeo; }
+  if(t===PORTAL_B){ if(!portalUnitGeo){ portalUnitGeo=new THREE.BoxGeometry(0.9,1,0.12); } return portalUnitGeo; }
+  if(t===ANVIL_B){ if(!anvilUnitGeo){ var ab=new THREE.BoxGeometry(0.7,0.18,0.46); ab.translate(0,-0.41,0); var am2=new THREE.BoxGeometry(0.26,0.34,0.3); am2.translate(0,-0.15,0); var at2=new THREE.BoxGeometry(0.86,0.24,0.4); at2.translate(0,0.14,0); anvilUnitGeo=mergePlaneGeos([ab,am2,at2]); } return anvilUnitGeo; }
+  if(t===BREW_B){ if(!brewUnitGeo){ var bb2=new THREE.BoxGeometry(0.8,0.1,0.8); bb2.translate(0,-0.45,0); var bp2=new THREE.BoxGeometry(0.14,0.6,0.14); bp2.translate(0,-0.1,0); var bt2=new THREE.BoxGeometry(0.5,0.16,0.5); bt2.translate(0,0.28,0); brewUnitGeo=mergePlaneGeos([bb2,bp2,bt2]); } return brewUnitGeo; }
   return boxGeo;
+}
+var portalUnitGeo=null, anvilUnitGeo=null, brewUnitGeo=null;
+var cropGeos=[null,null,null,null];
+function cropGeo(stage){
+  if(cropGeos[stage]) return cropGeos[stage];
+  var h=[0.3,0.52,0.78,1.0][stage];
+  var parts=[];
+  var s1=new THREE.BoxGeometry(0.09,h,0.09); s1.translate(-0.16,-0.5+h/2,-0.16); parts.push(s1);
+  var s2=new THREE.BoxGeometry(0.09,h,0.09); s2.translate(0.16,-0.5+h/2,0.16); parts.push(s2);
+  var s3=new THREE.BoxGeometry(0.09,h*0.85,0.09); s3.translate(0.16,-0.5+h*0.425,-0.16); parts.push(s3);
+  var s4=new THREE.BoxGeometry(0.09,h*0.85,0.09); s4.translate(-0.16,-0.5+h*0.425,0.16); parts.push(s4);
+  if(stage>=2){ var hd=new THREE.BoxGeometry(0.34,0.2,0.34); hd.translate(0,-0.5+h+0.04,0); parts.push(hd); }
+  cropGeos[stage]=mergePlaneGeos(parts);
+  return cropGeos[stage];
 }
 /* The mesher's open-door bucket ("25o"): the same door panel swung
    open against the side of its cell, so an open door reads open. */
@@ -1945,10 +2176,17 @@ function mobMat(base, dark, light, seed, patchCol, patches){
   return new THREE.MeshLambertMaterial({ map:tex });
 }
 var materials = {};
+var cropMats = null;
 function buildMaterials(){
-  [GRASS,DIRT,STONE,LOG,LEAVES,SAND,PLANKS,BEDROCK,GRAVEL,COAL_ORE,IRON_ORE,DIAMOND_ORE,FURNACE,OBSIDIAN,CRAFT_TABLE,COAL_BLOCK,IRON_BLOCK,DIAMOND_BLOCK,STONE_BRICKS,STAIRS,FENCE,DOOR,SLAB,BED,CHEST,ENCHANT_TABLE,WOOL,WOOL_RED,WOOL_YELLOW].forEach(function(t){
+  [GRASS,DIRT,STONE,LOG,LEAVES,SAND,PLANKS,BEDROCK,GRAVEL,COAL_ORE,IRON_ORE,DIAMOND_ORE,FURNACE,OBSIDIAN,CRAFT_TABLE,COAL_BLOCK,IRON_BLOCK,DIAMOND_BLOCK,STONE_BRICKS,STAIRS,FENCE,DOOR,SLAB,BED,CHEST,ENCHANT_TABLE,WOOL,WOOL_RED,WOOL_YELLOW,FARMLAND,ANVIL_B,BREW_B,PORTAL_FRAME,DIM_STONE,DIM_GRASS,DIM_DIRT,DIM_LOG,DIM_LEAVES,DIM_ORE].forEach(function(t){
     materials[t] = new THREE.MeshLambertMaterial({ map:makeTexture(t) });
   });
+  materials[DIM_LEAVES].alphaTest = 0.5;
+  /* Portal: a translucent, glowing violet sheet — you can see it is
+     energy, not rock, and it never blocks movement (see isSolid). */
+  materials[PORTAL_B] = new THREE.MeshBasicMaterial({ map:makeTexture(PORTAL_B), transparent:true, opacity:0.78, side:THREE.DoubleSide });
+  /* Crop stages: young green shoots -> tall green -> golden wheat. */
+  cropMats = [0x6d9a35, 0x7fae3f, 0xa8b545, 0xe3c34f].map(function(c){ return new THREE.MeshLambertMaterial({ color:c }); });
   /* Glass: a real transparent material — you see the world through
      the pane, and (see cellCovers) it never hides the block behind it. */
   materials[GLASS] = new THREE.MeshLambertMaterial({ map:makeTexture(GLASS), transparent:true, opacity:0.85 });
@@ -1981,7 +2219,7 @@ function exposed(x,y,z){
    and STAIRS (a step): none of them fills its cell, so counting any
    of them as cover culled the whole block glued to them and made it
    invisible, exactly what players reported with fences and beds. */
-function cellCovers(t){ return t!==AIR && t!==WATER && t!==TORCH && t!==GLASS && t!==DOOR && t!==FENCE && t!==BED && t!==SLAB && t!==STAIRS; }
+function cellCovers(t){ return t!==AIR && t!==WATER && t!==TORCH && t!==GLASS && t!==DOOR && t!==FENCE && t!==BED && t!==SLAB && t!==STAIRS && t!==CROP && t!==PORTAL_B && t!==ANVIL_B && t!==BREW_B; }
 var dummy = null;
 /* ---------- Map dressing: flowers & grass tufts ----------
    Pure decoration instanced with the chunk mesh (not blocks, so no
@@ -2049,6 +2287,7 @@ function buildChunkMesh(cx,cz){
       if(hidden) continue;
     }
     var bk=t;
+    if(t===CROP){ var cst=(typeof crops!=='undefined' && crops[key(cx*CHUNK+x,y,cz*CHUNK+z)]) ? crops[key(cx*CHUNK+x,y,cz*CHUNK+z)].stage : 0; bk='34s'+cst; }   /* wheat grows: the mesher picks the geometry of its current stage */
     if(t===TORCH){ var tmd2=torchMount[key(cx*CHUNK+x,y,cz*CHUNK+z)]; if(tmd2) bk='21w'+tmd2; }   /* wall torches mesh from their own leaning geometry; floor torches from the upright post */
     if(t===DOOR && doorOpen[key(cx*CHUNK+x,y,cz*CHUNK+z)]) bk='25o';   /* open doors mesh from the swung-open panel geometry */
     if(!byType[bk]) byType[bk]=[];
@@ -2057,7 +2296,7 @@ function buildChunkMesh(cx,cz){
   var meshes=[];
   Object.keys(byType).forEach(function(tt){
     var arr = byType[tt], count = arr.length/3;
-    var meshMat = tt==='25o' ? materials[DOOR] : ((typeof tt==='string' && tt.indexOf('21w')===0) ? materials[TORCH] : (materials[+tt]||materials[tt]||materials[TORCH]));   /* wall-torch buckets ("21w..") share the torch material; the open-door bucket ("25o") MUST use the door material — +tt is NaN for "25o", so the old lookup fell through to the TORCH material and open doors rendered as a black panel with a flame painted on them */
+    var meshMat = tt==='25o' ? materials[DOOR] : ((typeof tt==='string' && tt.indexOf('21w')===0) ? materials[TORCH] : ((typeof tt==='string' && tt.indexOf('34s')===0) ? cropMats[+tt.substring(3)||0] : (materials[+tt]||materials[tt]||materials[TORCH])));   /* wall-torch buckets ("21w..") share the torch material; the open-door bucket ("25o") MUST use the door material — +tt is NaN for "25o", so the old lookup fell through to the TORCH material and open doors rendered as a black panel with a flame painted on them */
     var mesh = new THREE.InstancedMesh(blockGeo(tt), meshMat, count);
     for(var i=0;i<count;i++){
       dummy.position.set(arr[i*3]+0.5, arr[i*3+1]+0.5, arr[i*3+2]+0.5);
@@ -2814,7 +3053,7 @@ var PW=0.32, PH=1.8, EYE=1.62;
    nothing, everything else fills the whole cell. -1 = not solid. */
 function blockColTop(x,y,z){
   var t=getB(x,y,z);
-  if(t===AIR||t===WATER||t===TORCH) return -1;
+  if(t===AIR||t===WATER||t===TORCH||t===CROP||t===PORTAL_B) return -1;
   if(t===DOOR && doorOpen[key(x,y,z)]) return -1;
   if(t===SLAB) return y+0.5;
   if(t===BED) return y+0.55;
@@ -2898,6 +3137,7 @@ function makeHighlight(){
 function heldType(){ var s=slots[sel]; return s ? s.type : 0; }
 function mineSpeed(type){
   var def=BLOCKS[type]; if(!def) return 1;
+  if(creativeMode) return 60;   /* creative: everything breaks almost instantly */
   var s=1/def.hard;
   var it=ITEMS[heldType()];
   if(it && it.tool){
@@ -2932,7 +3172,7 @@ function tryAttackMob(){
   var dir=new THREE.Vector3(0,0,-1).applyEuler(new THREE.Euler(player.pitch,player.yaw,0,'YXZ'));
   var best=null, bestD=3.4, i, m, c, d, proj;
   for(i=0;i<mobs.length;i++){
-    m=mobs[i]; if(m.dead||m.dying||m.kind==='villager') continue;   /* villagers are friends: you trade with them, you don't hit them */
+    m=mobs[i]; if(m.dead||m.dying||m.kind==='villager'||m.ridden) continue;   /* villagers are friends: you trade with them, you don't hit them; and you never hit the horse you are riding */
     c=new THREE.Vector3(m.pos.x,m.pos.y+0.9,m.pos.z);
     d=c.clone().sub(eye); proj=d.dot(dir);
     if(proj<0||proj>bestD) continue;
@@ -2964,6 +3204,7 @@ function tryAttackMob(){
     var hitIt=ITEMS[heldType()];
     var dmg = (hitIt && hitIt.kind==='sword') ? hitIt.dmg : 2;   /* the sword must be in your hand, like Minecraft */
     var heldSt=slots[sel]; if(heldSt && heldSt.ench && heldSt.ench.sharp) dmg+=heldSt.ench.sharp*2;   /* Sharpness enchantment */
+    if(playerEff.str>0) dmg+=3;   /* strength potion */
     wearTool(1);
     best.hp-=dmg; best.flash=0.15; best.knock=dir.clone().multiplyScalar(best.boss?0.7:4);
     best.fleeT=2.5; best.fleeX=player.pos.x; best.fleeZ=player.pos.z;   /* passive animals bolt from whoever hit them (see updateMobs) */
@@ -2971,6 +3212,7 @@ function tryAttackMob(){
     if(best.hp<=0) killMob(best);
     return true;
   }
+  if(tryHitVehicle()) return true;   /* whacking your own boat picks it back up */
   return false;
 }
 function updateMining(dt){
@@ -2997,7 +3239,10 @@ function updateMining(dt){
     if(hit.type===CHEST){ emptyChestInto(hit.x,hit.y,hit.z); }
     if(hit.type===BED && bedSpawn && Math.floor(bedSpawn.x)===hit.x && Math.floor(bedSpawn.z)===hit.z && Math.floor(bedSpawn.y)===hit.y+1){ bedSpawn=null; toast('🛏 Picaste tu cama: el punto de aparición vuelve al inicio del mundo.'); }
     delete shapeRot[k]; delete doorOpen[k];
-    if(drop){ if(hit.type===COAL_ORE) gainXp(2); else if(hit.type===IRON_ORE) gainXp(3); else if(hit.type===DIAMOND_ORE) gainXp(8); }
+    var cropStageAtHit = hit.type===CROP ? (crops[k]||{stage:0}).stage : -1;   /* read BEFORE the record goes: the harvest below pays out by ripeness */
+    if(hit.type===CROP) delete crops[k];   /* mining a crop clears its growth record (drops handled below) */
+    if(hit.type===FARMLAND && getB(hit.x,hit.y+1,hit.z)===CROP){ delete crops[key(hit.x,hit.y+1,hit.z)]; setB(hit.x,hit.y+1,hit.z,AIR); mpBroadcastEdit(hit.x,hit.y+1,hit.z,AIR,0); }
+    if(drop){ if(hit.type===COAL_ORE) gainXp(2); else if(hit.type===IRON_ORE) gainXp(3); else if(hit.type===DIAMOND_ORE) gainXp(8); else if(hit.type===DIM_ORE) gainXp(8); }
     wearTool(1);
     /* Mining either half of a 2-tall door removes BOTH halves (one
        door item drops, from the clicked half below). */
@@ -3014,7 +3259,9 @@ function updateMining(dt){
     spawnPoof(hit.x+0.5, hit.y+0.5, hit.z+0.5, 5);
     /* The block pops out as a dropped item on the ground, like
        Minecraft — walk over it to pick it up. */
-    if(hit.type===LEAVES && Math.random()<0.16){ spawnDrop(APPLE,1, hit.x+0.5, hit.y+0.7, hit.z+0.5, (Math.random()-0.5)*2, 3.4, (Math.random()-0.5)*2); toast('¡Una manzana cayó de las hojas! 🍎'); }
+    if(hit.type===CROP){ var cst2=cropStageAtHit; if(cst2>=3){ spawnDrop(WHEAT,2, hit.x+0.5, hit.y+0.7, hit.z+0.5, (Math.random()-0.5)*2, 3.4, (Math.random()-0.5)*2); spawnDrop(SEEDS, Math.random()<0.5?2:1, hit.x+0.5, hit.y+0.7, hit.z+0.5, (Math.random()-0.5)*2, 3.4, (Math.random()-0.5)*2); gainXp(2); toast('🌾 ¡Trigo cosechado! Haz pan en el crafteo o cocínalo todo en el horno.'); } else { spawnDrop(SEEDS,1, hit.x+0.5, hit.y+0.7, hit.z+0.5, (Math.random()-0.5)*2, 3.4, (Math.random()-0.5)*2); toast('🌱 Todavía estaba verde: solo recuperas las semillas.'); } }
+    else if(hit.type===LEAVES && Math.random()<0.16){ spawnDrop(APPLE,1, hit.x+0.5, hit.y+0.7, hit.z+0.5, (Math.random()-0.5)*2, 3.4, (Math.random()-0.5)*2); toast('¡Una manzana cayó de las hojas! 🍎'); }
+    else if(hit.type===GRASS && Math.random()<0.12){ spawnDrop(SEEDS,1, hit.x+0.5, hit.y+0.7, hit.z+0.5, (Math.random()-0.5)*2, 3.4, (Math.random()-0.5)*2); toast('🌱 ¡Semillas de trigo! Labra tierra con la azada y siémbralas.'); }
     else if(hit.type===GRASS && Math.random()<0.10){ var fl=Math.random()<0.5?FLOWER_RED:FLOWER_YELLOW; spawnDrop(fl,1, hit.x+0.5, hit.y+0.7, hit.z+0.5, (Math.random()-0.5)*2, 3.4, (Math.random()-0.5)*2); toast('¡Una flor! Haz tinte con ella para teñir lana 🌸'); }
     else if(drop){ spawnDrop(drop,1, hit.x+0.5, hit.y+0.7, hit.z+0.5, (Math.random()-0.5)*2, 3.4, (Math.random()-0.5)*2); }
     sndBreak(hit.type);
@@ -3023,14 +3270,20 @@ function updateMining(dt){
   }
 }
 function consumeSelected(n){
+  if(creativeMode) return;   /* creative: placing and planting never run out */
   var s=slots[sel]; if(!s) return;
   s.count-=n; if(s.count<=0) slots[sel]=null;
   updateCounts();
 }
 function placeBlock(){
   if(tryTradeVillager()) return;   /* right-clicking a villager opens his trade, before any block use */
+  if(tryMountInteract()) return;   /* right-clicking a horse or a boat: tame, saddle, mount, board */
   var hitF=raycastVoxel(6);
   if(hitF && hitF.type===FURNACE){ openFurnace(hitF.x,hitF.y,hitF.z); return; }
+  if(hitF && hitF.type===ANVIL_B){ openAnvil(); return; }
+  if(hitF && hitF.type===BREW_B){ openBrew(); return; }
+  if(hitF && hitF.type===PORTAL_FRAME){ tryActivatePortal(hitF.x,hitF.y,hitF.z); return; }
+  if(hitF && hitF.type===CROP){ harvestCrop(hitF.x,hitF.y,hitF.z,true); return; }
   if(hitF && hitF.type===CRAFT_TABLE){ openCraft(3); return; }
   if(hitF && hitF.type===BED){ useBed(hitF.x,hitF.y,hitF.z); return; }
   if(hitF && hitF.type===CHEST){ openChest(hitF.x,hitF.y,hitF.z); return; }
@@ -3103,6 +3356,7 @@ function useItem(){
   var s=slots[sel]; if(!s) return;
   var t=s.type;
   if(t===BOW){ shootArrow(); return; }
+  if(useItemR2(t)) return;   /* fishing rod, potions, boat, hoe, seeds (Round 2) */
   if(ITEMS[t] && ITEMS[t].food){
     if(player.hunger>=20){ toast('Ya estás lleno.'); return; }
     consumeSelected(1); player.hunger=Math.min(20,player.hunger+ITEMS[t].food);
@@ -3160,8 +3414,8 @@ var arrowGeo=new THREE.BoxGeometry(0.05,0.05,0.7);
 var arrowMat=new THREE.MeshLambertMaterial({color:0xd8cfb8});
 function shootArrow(){
   if(bowCooldown>0) return;
-  if(countItem(ARROW)<1){ toast('🏹 No te quedan flechas. Craftea más: grava + palo + pluma.'); nz(0.05,0.06,300,'bandpass'); return; }
-  removeItemCount(ARROW,1);
+  if(!creativeMode && countItem(ARROW)<1){ toast('🏹 No te quedan flechas. Craftea más: grava + palo + pluma.'); nz(0.05,0.06,300,'bandpass'); return; }
+  if(!creativeMode) removeItemCount(ARROW,1);
   bowCooldown=0.38;
   wearTool(1);
   var dir=new THREE.Vector3(0,0,-1).applyEuler(new THREE.Euler(player.pitch,player.yaw,0,'YXZ'));
@@ -3485,6 +3739,33 @@ function makeMobMesh(kind){
       g.add(mobPart(0.5,0.26,0.07,mHairV,0,1.52,-0.2));                         /* hair down the back */
     }
     g.userData.body=torsoV; g.userData.head=head;
+  } else if(kind==='horse'){
+    /* Horse: a tall quadruped you can tame, saddle and ride — long
+       legs, a raised neck, mane, tail, and a saddle that only appears
+       once one is put on him (userData.saddle, toggled by the ride
+       system). Coat colour varies a little between horses. */
+    var hCoats=[['#8a5a34','#754a2a','#9c6c40'],['#5c4033','#4a332a','#6e5040'],['#c9c2b4','#b0a894','#ddd6c6'],['#33302e','#272522','#403d3a']];
+    var hPick=hCoats[(Math.random()*hCoats.length)|0];
+    var hBody=mobMat(hPick[0],hPick[1],hPick[2],261);
+    var hDark=mobMat(hPick[1],hPick[1],hPick[0],262);
+    var body=mobPart(0.62,0.62,1.15,hBody,0,1.08,0); g.add(body);
+    [[-0.2,0.42],[0.2,0.42],[-0.2,-0.42],[0.2,-0.42]].forEach(function(p){
+      var leg=mobLimb(0.15,0.82,0.15,hDark,p[0],0.82,p[1],false);
+      var hoof=mobPart(0.16,0.1,0.16,mobMats.cowLeg,0,-0.78,0); leg.add(hoof);
+      legs.push(leg); g.add(leg);
+    });
+    var neck=mobPart(0.3,0.62,0.34,hBody,0,1.5,0.62); neck.rotation.x=-0.5; g.add(neck);
+    var head=mobPart(0.3,0.34,0.62,hBody,0,1.78,0.86); g.add(head);
+    g.add(mobPart(0.24,0.2,0.18,hDark,0,1.68,1.14));                        /* muzzle */
+    [-0.11,0.11].forEach(function(ex){ g.add(mobPart(0.05,0.07,0.03,mobMats.pigEye,ex,1.86,1.05)); });
+    [-0.1,0.1].forEach(function(ex){ var ear=mobPart(0.09,0.2,0.06,hDark,ex,2.06,0.66); ear.rotation.z=ex>0?-0.2:0.2; g.add(ear); });
+    var mane=mobPart(0.1,0.66,0.24,hDark,0,1.62,0.5); mane.rotation.x=-0.5; g.add(mane);
+    var tail=mobPart(0.12,0.62,0.12,hDark,0,1.2,-0.62); tail.rotation.x=0.35; g.add(tail);
+    var saddle=new THREE.Group();
+    saddle.add(mobPart(0.56,0.1,0.6,new THREE.MeshLambertMaterial({color:0x8a4a26}),0,1.44,0));
+    saddle.add(mobPart(0.4,0.12,0.34,new THREE.MeshLambertMaterial({color:0x5d3d20}),0,1.55,0));
+    saddle.visible=false; g.add(saddle);
+    g.userData.body=body; g.userData.head=head; g.userData.saddle=saddle;
   } else {
     /* Pig: proper four-legged animal, body horizontal along Z */
     var body=mobPart(0.64,0.54,0.98,mobMats.pigBody,0,0.66,0); g.add(body);
@@ -3541,7 +3822,7 @@ function spawnMob(kind){
   var y=groundY(x,z);
   var mesh=makeMobMesh(kind); scene.add(mesh);
   mesh.traverse(function(o){ if(o.isMesh) o.castShadow=true; });
-  var MOB_HP={ zombie:12, pig:8, skeleton:14, spider:11, cow:10, sheep:8, chicken:4, villager:20 };
+  var MOB_HP={ zombie:12, pig:8, skeleton:14, spider:11, cow:10, sheep:8, chicken:4, villager:20, horse:16 };
   mobs.push({ id:++mobSeq, kind:kind, mesh:mesh, pos:{x:x+0.5,y:y,z:z+0.5}, hp:MOB_HP[kind]||8, dead:false, dying:false, deathT:0, tipDir:1, atkT:0, flash:0, knock:null, wander:Math.random()*7, wy:0, animOff:Math.random()*10 });
 }
 /* Spawn a mob at an exact spot — the villagers who live in the village. */
@@ -3573,6 +3854,12 @@ function killMob(m){
       spawnDrop(IRON_INGOT,3, m.pos.x, m.pos.y+0.7, m.pos.z, (Math.random()-0.5)*2, 3.4, (Math.random()-0.5)*2);
       spawnDrop(DIAMOND,1, m.pos.x, m.pos.y+0.7, m.pos.z, (Math.random()-0.5)*2, 3.4, (Math.random()-0.5)*2);
       toast('👑 ¡Rey Zombi derrotado! El cementerio es tuyo.');
+    } else if(m.kind==='abyss'){
+      spawnDrop(DIM_GEM,4, m.pos.x, m.pos.y+0.7, m.pos.z, (Math.random()-0.5)*2, 3.4, (Math.random()-0.5)*2);
+      spawnDrop(DIAMOND,3, m.pos.x, m.pos.y+0.7, m.pos.z, (Math.random()-0.5)*2, 3.4, (Math.random()-0.5)*2);
+      spawnDrop(OBSIDIAN,3, m.pos.x, m.pos.y+0.7, m.pos.z, (Math.random()-0.5)*2, 3.4, (Math.random()-0.5)*2);
+      gainXp(60);
+      toast('🏆 ¡EL REY DEL ABISMO HA CAÍDO! Has completado Supervivencia Voxel: los 4 jefes son historia. El Abismo es tuyo.', 5200);
     } else {
       spawnDrop(IRON_INGOT,2, m.pos.x, m.pos.y+0.7, m.pos.z, (Math.random()-0.5)*2, 3.4, (Math.random()-0.5)*2);
       spawnDrop(COAL,4, m.pos.x, m.pos.y+0.7, m.pos.z, (Math.random()-0.5)*2, 3.4, (Math.random()-0.5)*2);
@@ -3613,6 +3900,12 @@ function killMob(m){
   else if(m.kind==='spider'){
     gainXp(5);
     toast('¡Araña derrotada! 🕷️'); sndZombieDie();
+  }
+  else if(m.kind==='horse'){
+    spawnDrop(LEATHER, Math.random()<0.6?2:1, m.pos.x, m.pos.y+0.6, m.pos.z, (Math.random()-0.5)*2, 3.2, (Math.random()-0.5)*2);
+    if(m.ridden) dismountVehicle(true);
+    gainXp(2);
+    toast('El caballo soltó cuero 🐴'); sndPigDie();
   }
   else if(m.kind==='villager'){
     toast('El aldeano se ha ido…'); /* villagers can't be attacked, but fire and falls exist */
@@ -3774,8 +4067,13 @@ function wearArmorRandom(){
   var worn=Object.keys(armorSlots).filter(function(k){ return armorSlots[k] && k!=='shield'; });
   if(worn.length) wearArmorPiece(worn[(Math.random()*worn.length)|0]);
 }
-function damagePlayer(dmg){
+function damagePlayer(dmg, src){
   if(player.dead) return;
+  if(creativeMode) return;   /* creative mode: no damage at all */
+  if(src==='mob'){
+    if(gameDifficulty==='peaceful') return;   /* the peaceful world never hurts you through its creatures */
+    dmg=Math.max(1, Math.round(dmg*diffDmgMul()));
+  }
   if(dmg>0){
     var def=armorDefense();
     if(def>0) dmg=Math.max(1, Math.round(dmg*(1-Math.min(0.8, def*0.04))));
@@ -3813,10 +4111,12 @@ function updateMobs(dt){
   var night=isNight(), i, m;
   var zCount=0, pCount=0, skCount=0, spCount=0, vilCount=0;
   for(i=0;i<mobs.length;i++){ var kk=mobs[i].kind; if(kk==='zombie') zCount++; else if(kk==='skeleton') skCount++; else if(kk==='spider') spCount++; else if(kk==='villager') vilCount++; else if(!mobs[i].boss) pCount++; }
-  if(night && zCount<6 && Math.random()<dt*0.25) spawnMob('zombie');
-  if(night && skCount<3 && Math.random()<dt*0.10) spawnMob('skeleton');
-  if(night && spCount<3 && Math.random()<dt*0.10) spawnMob('spider');
-  if(!night && pCount<6 && Math.random()<dt*0.06) spawnMob(['pig','pig','cow','cow','sheep','sheep','chicken'][(Math.random()*7)|0]);
+  var hostileOK = gameDifficulty!=='peaceful' && !creativeMode;   /* peaceful (and creative) worlds stay monster-free, as promised */
+  var spawnMul = gameDifficulty==='easy'?0.55 : gameDifficulty==='hard'?1.5 : 1;
+  if(night && hostileOK && zCount<6 && Math.random()<dt*0.25*spawnMul) spawnMob('zombie');
+  if(night && hostileOK && skCount<3 && Math.random()<dt*0.10*spawnMul) spawnMob('skeleton');
+  if(night && hostileOK && spCount<3 && Math.random()<dt*0.10*spawnMul) spawnMob('spider');
+  if(!night && pCount<7 && Math.random()<dt*0.06) spawnMob(['pig','pig','cow','cow','sheep','sheep','chicken','horse'][(Math.random()*8)|0]);
   /* The village keeps its people: come near it with fewer than four
      villagers alive and they (re)appear at its plaza. */
   var VIL=zones().village;
@@ -3857,6 +4157,9 @@ function updateMobs(dt){
       }
       continue;
     }
+    /* A ridden horse is driven by the vehicle system, not by its own
+       little brain: just keep its mesh where the rider put it. */
+    if(m.ridden){ m.mesh.position.set(m.pos.x,m.pos.y,m.pos.z); continue; }
     /* Multiplayer: a mob chases (and hits) the NEAREST player — the
        local one or a remote guest of the room — not just the host. */
     var tp=mpMobTarget(m);
@@ -3872,13 +4175,13 @@ function updateMobs(dt){
     if(dist>64 && !m.boss){ scene.remove(m.mesh); mobs.splice(i,1); continue; }  /* left behind in the endless world: despawn (bosses never despawn) */
     var speed=0, mx=0, mz=0;
     if(m.kind==='zombie'){
-      if(!night){ m.hp-=dt*3; m.flash=0.1; if(m.hp<=0){ killMob(m); continue; } }
+      if(!night && !inDim(m.pos.x)){ m.hp-=dt*3; m.flash=0.1; if(m.hp<=0){ killMob(m); continue; } }   /* in the Abyss there is no dawn to burn them */
       else if(dist<22 && dist>0.01){ speed=1.9+(m.animOff%1)*0.5; mx=dx/dist; mz=dz/dist; }   /* every zombie shambles at its own pace */
     } else if(m.kind==='skeleton'){
       /* The skeleton is a ranged fighter: it closes to bow range,
          backs off if you rush it, burns at dawn like the zombie, and
          looses an arrow every couple of seconds. */
-      if(!night){ m.hp-=dt*3; m.flash=0.1; if(m.hp<=0){ killMob(m); continue; } }
+      if(!night && !inDim(m.pos.x)){ m.hp-=dt*3; m.flash=0.1; if(m.hp<=0){ killMob(m); continue; } }
       else {
         if(m.orbitDir===undefined) m.orbitDir=Math.random()<0.5?-1:1;
         if(dist<17 && dist>12.5){ speed=2.0; mx=dx/dist; mz=dz/dist; }
@@ -3923,6 +4226,15 @@ function updateMobs(dt){
         else if(dist<30 && dist>0.01){ speed=2.5; mx=dx/dist; mz=dz/dist; }
         m.summonT=(m.summonT===undefined?6:m.summonT)-dt;
         if(m.summonT<=0 && dist<26 && !kTargetOut){ m.summonT=9; if(zCount<8){ spawnMob('zombie'); toast('👑 El Rey Zombi llama a sus zombis…'); } }
+      } else if(m.kind==='abyss'){
+        /* The final boss mixes everything: he charges like the golem,
+           rains heavier bolts like the witch, and calls spiders from
+           the waste while you are near his altar. */
+        if(dist<30 && dist>0.01){ speed=2.6; mx=dx/dist; mz=dz/dist; }
+        m.castT-=dt;
+        if(m.castT<=0 && dist<18){ m.castT=2.6; m.boltDmg=5; castBolt(m); }
+        m.summonT=(m.summonT===undefined?7:m.summonT)-dt;
+        if(m.summonT<=0 && dist<24){ m.summonT=11; if(spCount<4){ spawnMob('spider'); toast('😈 El Rey del Abismo llama a sus arañas…'); } }
       } else if(m.kind==='witch'){
         if(dist<9 && dist>0.01){ speed=2.0; mx=-dx/dist; mz=-dz/dist; }        /* she keeps her distance */
         else if(dist>15 && dist>0.01){ speed=2.2; mx=dx/dist; mz=dz/dist; }
@@ -4047,6 +4359,10 @@ function updateMobs(dt){
       m.atkT-=dt;
       if(m.atkT<=0){ m.atkT=1.4; mpMeleeHit(m,6); }
     }
+    if(m.kind==='abyss' && dist<2.5 && Math.abs(dy)<2.5){
+      m.atkT-=dt;
+      if(m.atkT<=0){ m.atkT=1.2; mpMeleeHit(m,8); }
+    }
   }
 }
 function die(){
@@ -4089,7 +4405,7 @@ var furnaceRot={};   /* "x,y,z" -> rotation Y recorded when the furnace was plac
 var furnaceOpen=false, furnacePos=null, furnaceSig='';
 var SMELT_TIME=6;
 function fuelTime(t){ if(t===COAL_BLOCK) return 432; if(t===COAL) return 48; if(t===LOG||t===PLANKS) return 9; if(t===STICK) return 4; return 0; }
-function smeltResult(t){ if(t===RAW_IRON) return IRON_INGOT; if(t===LOG) return COAL; if(t===SAND) return GLASS; return 0; }   /* logs smelt into charcoal and sand into glass, like Minecraft */
+function smeltResult(t){ if(t===RAW_IRON) return IRON_INGOT; if(t===LOG) return COAL; if(t===SAND) return GLASS; if(t===MEAT) return COOKED_MEAT; if(t===FISH) return COOKED_FISH; return 0; }   /* raw meat and fish cook in the furnace too: cooked food restores much more hunger */   /* logs smelt into charcoal and sand into glass, like Minecraft */
 function furnaceAt(x,y,z){ var k=key(x,y,z); if(!furnaces[k]) furnaces[k]={inp:null,fuel:null,out:null,burn:0,prog:0}; return furnaces[k]; }
 function emptyFurnaceInto(x,y,z){
   var k=key(x,y,z), f=furnaces[k]; if(!f) return;
@@ -4344,7 +4660,10 @@ var TRADES=[
   { give:APPLE, giveN:8, get:MEAT, getN:3 },
   { give:IRON_INGOT, giveN:3, get:ARROW, getN:16 },
   { give:IRON_INGOT, giveN:6, get:DIAMOND, getN:1 },
-  { give:EGG, giveN:6, get:LEATHER, getN:1 }
+  { give:EGG, giveN:6, get:LEATHER, getN:1 },
+  { give:COAL, giveN:6, get:SEEDS, getN:4 },
+  { give:WHEAT, giveN:4, get:BREAD, getN:2 },
+  { give:FISH, giveN:3, get:BOTTLE, getN:1 }
 ];
 function tryTradeVillager(){
   var eye=new THREE.Vector3(player.pos.x,player.pos.y+EYE,player.pos.z);
@@ -4413,7 +4732,15 @@ var GOALS=[
   { id:'comercio', icon:'🤝', text:'Haz un intercambio con un aldeano', hint:'Clic derecho sobre un aldeano de la aldea', done:function(){ return !!goalsState.traded; } },
   { id:'nivel5', icon:'⭐', text:'Alcanza el nivel 5 de experiencia', hint:'Pica minerales, funde y derrota monstruos', done:function(){ return player.xpLevel>=5; } },
   { id:'encanto', icon:'✨', text:'Encanta un objeto', hint:'Mesa de encantamientos: diamante, tablas y obsidiana', done:function(){ return !!goalsState.enchanted; } },
-  { id:'jefes', icon:'👑', text:'Derrota a los 3 jefes', hint:'El Rey Zombi, la Bruja de la Niebla y el Golem de Obsidiana', done:function(){ return !!(bossesDefeated.golem&&bossesDefeated.king&&bossesDefeated.witch); } }
+  { id:'jefes', icon:'👑', text:'Derrota a los 3 jefes', hint:'El Rey Zombi, la Bruja de la Niebla y el Golem de Obsidiana', done:function(){ return !!(bossesDefeated.golem&&bossesDefeated.king&&bossesDefeated.witch); } },
+  { id:'granja', icon:'🌾', text:'Cosecha trigo de tu granja', hint:'Azada sobre la tierra, semillas, espera a que dore y cosecha', done:function(){ return !!goalsState.farmed; } },
+  { id:'cocina', icon:'🍖', text:'Cocina carne o pescado en el horno', hint:'Mete carne cruda o pescado crudo en el horno, como el hierro', done:function(){ return countItem(COOKED_MEAT)>0 || countItem(COOKED_FISH)>0; } },
+  { id:'pesca', icon:'🎣', text:'Pesca un pescado', hint:'Caña de pescar (palos y lana), úsala mirando al agua y tira cuando pique', done:function(){ return !!goalsState.fished; } },
+  { id:'pocion', icon:'🧪', text:'Prepara y bebe una poción', hint:'Botellas de vidrio + soporte de pociones: salud, velocidad o fuerza', done:function(){ return !!goalsState.brewed; } },
+  { id:'yunque', icon:'🔨', text:'Repara una pieza en el yunque', hint:'El yunque repara herramientas y armaduras gastando niveles y un material', done:function(){ return !!goalsState.repaired; } },
+  { id:'montura', icon:'🐴', text:'Doma un caballo o navega en barco', hint:'Manzanas o trigo para domar, montura para cabalgar; el barco se usa junto al agua', done:function(){ return !!goalsState.rode; } },
+  { id:'portal', icon:'🌀', text:'Abre el portal al Abismo', hint:'Tras los 3 jefes: coloca un marco de portal (obsidiana y diamante) y úsalo', done:function(){ return !!goalsState.portalOpened; } },
+  { id:'final', icon:'😈', text:'Derrota al Rey del Abismo', hint:'El jefe final te espera en su altar, al otro lado del portal', done:function(){ return !!bossesDefeated.abyss; } }
 ];
 function goalIsDone(g){
   if(goalsState['g_'+g.id]) return true;
@@ -4671,6 +4998,41 @@ function makeBossMesh(kind){
     g.add(mobPart(0.11,0.11,0.04,bossMats.gemRed,0,2.33,0.31));
     [-0.31,0.31].forEach(function(gx){ g.add(mobPart(0.04,0.09,0.09,bossMats.gemCyan,gx,2.33,0)); });
     g.userData.body=torso2; g.userData.head=head2;
+  } else if(kind==='abyss'){
+    /* REY DEL ABISMO — the final boss: a horned crimson demon with
+       bat wings, a spiked tail and a burning gem in his chest. Bigger
+       than the King, built from the same box-part kit. */
+    var abSkin=mobMat('#8c2436','#701c2b','#a83247',401,'#5c1420',3);
+    var abDark=mobMat('#3a1c33','#2a1425','#4a2440',402);
+    var abHorn=new THREE.MeshLambertMaterial({color:0xe8e0cc});
+    [-0.2,0.2].forEach(function(lx){
+      var leg=mobLimb(0.3,0.9,0.34,abDark,lx,0.95,0,false);
+      var hoof=mobPart(0.32,0.14,0.44,abDark,0,-0.86,0.05); leg.add(hoof);
+      legs.push(leg); g.add(leg);
+    });
+    var torsoA=mobPart(0.84,0.95,0.48,abSkin,0,1.42,0); g.add(torsoA);
+    g.add(mobPart(0.86,0.14,0.5,bossMats.goldDark,0,1.0,0));                 /* belt */
+    var gemA=mobPart(0.2,0.26,0.06,bossMats.gemPurple,0,1.52,0.25); g.add(gemA);   /* burning chest gem */
+    [-0.56,0.56].forEach(function(ax){
+      var arm=mobLimb(0.26,0.95,0.3,abSkin,ax,1.8,0,false);
+      var claw=mobPart(0.3,0.2,0.34,abDark,0,-0.98,0); arm.add(claw);
+      arms.push(arm); g.add(arm);
+      g.add(mobPart(0.4,0.2,0.4,abDark,ax,1.94,0));                        /* shoulder spikes base */
+    });
+    /* Bat wings on the back */
+    [-1,1].forEach(function(sd){
+      var wing=mobPart(0.95,0.7,0.06,abDark, sd*0.85, 1.75, -0.32);
+      wing.rotation.z=sd*0.5; wing.rotation.y=sd*-0.25; g.add(wing);
+      var wing2=mobPart(0.6,0.45,0.05,abDark, sd*1.35, 1.42, -0.4);
+      wing2.rotation.z=sd*0.9; g.add(wing2);
+    });
+    /* Spiked tail curling behind */
+    var tailA=mobPart(0.16,0.16,0.8,abDark,0,0.75,-0.55); tailA.rotation.x=0.5; g.add(tailA);
+    var headA=mobPart(0.58,0.56,0.56,abSkin,0,2.18,0); g.add(headA);
+    [-0.26,0.26].forEach(function(hx){ var horn=mobPart(0.12,0.42,0.12,abHorn,hx,2.6,0); horn.rotation.z=hx>0?-0.4:0.4; g.add(horn); });
+    [-0.13,0.13].forEach(function(ex){ g.add(mobPart(0.11,0.09,0.03,bossMats.lavaBright,ex,2.24,0.29)); });   /* burning eyes */
+    g.add(mobPart(0.3,0.07,0.03,bossMats.lava,0,2.02,0.29));                 /* fanged mouth glow */
+    g.userData.body=torsoA; g.userData.head=headA; g.userData.core=gemA;
   } else {
     /* BRUJA DE LA NIEBLA — layered robe with trim and belt, grey hair,
        a long hooked nose with a wart, a banded pointed hat, a bubbling
@@ -4718,7 +5080,7 @@ function makeBossMesh(kind){
   g.userData.legs=legs; g.userData.arms=arms;
   return g;
 }
-var BOSS_NAMES={golem:'🗿 Golem de Obsidiana', king:'👑 Rey Zombi', witch:'🧹 Bruja de la Niebla'};
+var BOSS_NAMES={golem:'🗿 Golem de Obsidiana', king:'👑 Rey Zombi', witch:'🧹 Bruja de la Niebla', abyss:'😈 Rey del Abismo'};
 var bossBarKind=null;
 function showBossBar(kind){ bossBarKind=kind; $('bossName').textContent=BOSS_NAMES[kind]; var bb=$('bossBar'); bb.dataset.kind=kind; bb.classList.remove('hidden'); }
 function hideBossBar(){ bossBarKind=null; var bb=$('bossBar'); if(bb) bb.classList.add('hidden'); }
@@ -4734,6 +5096,9 @@ function spawnBoss(kind, anchor){
   var Z=zones(), pos;
   if(kind==='golem'){
     pos={x:Z.chamber.x+0.5, y:Z.chamber.y-2, z:Z.chamber.z+0.5};
+  } else if(kind==='abyss'){
+    var AL2=dimAltar();
+    pos={x:AL2.x, y:dimArrival().y, z:AL2.z};   /* the altar disc is flattened at arrival height: he stands on it */
   } else if(kind==='king'){
     var gy=heightAt(Z.cemetery.x,Z.cemetery.z);
     pos={x:Z.cemetery.x+0.5, y:gy+1, z:Z.cemetery.z+0.5};
@@ -4744,9 +5109,9 @@ function spawnBoss(kind, anchor){
   }
   var mesh=makeBossMesh(kind); scene.add(mesh);
   mesh.traverse(function(o){ if(o.isMesh) o.castShadow=true; });
-  var hp = kind==='golem'?80 : kind==='king'?55 : 38;
+  var hp = kind==='golem'?80 : kind==='king'?55 : kind==='abyss'?130 : 38;
   mobs.push({ id:++mobSeq, kind:kind, boss:true, mesh:mesh, pos:pos, hp:hp, maxHp:hp, dead:false, dying:false, deathT:0, tipDir:1, atkT:0, flash:0, knock:null, wander:2, wy:0, animOff:Math.random()*10, castT:1.5, summonT:6 });
-  toast(BOSS_NAMES[kind]+(kind==='golem'?' despierta en su cámara…':kind==='king'?' se levanta de su trono…':' aparece entre la niebla…'), 3400);
+  toast(BOSS_NAMES[kind]+(kind==='golem'?' despierta en su cámara…':kind==='king'?' se levanta de su trono…':kind==='abyss'?' desciende sobre su altar…':' aparece entre la niebla…'), 3400);
   sndRoar();
   showBossBar(kind);
 }
@@ -4760,6 +5125,15 @@ function updateBossZones(dt){
   var plist=[player.pos], puid;
   for(puid in mpRemotes){ var rp=mpRemotes[puid]; if(rp.data && !rp.data.dead) plist.push({x:rp.data.x, y:rp.data.y, z:rp.data.z}); }
   var pi, pp;
+  if(inDim(player.pos.x)){
+    /* In the Abyss only the final boss matters, and only once the way
+       here was earned: he waits at his altar for whoever comes. */
+    if(!bossesDefeated.abyss && !hasBoss('abyss')){
+      var AL3=dimAltar();
+      for(pi=0;pi<plist.length;pi++){ pp=plist[pi]; if(Math.hypot(pp.x-AL3.x, pp.z-AL3.z)<16){ spawnBoss('abyss'); break; } }
+    }
+    return;
+  }
   if(!bossesDefeated.golem && !hasBoss('golem')){
     var G=Z.chamber;
     for(pi=0;pi<plist.length;pi++){ pp=plist[pi]; if(Math.abs(pp.x-G.x)<7 && Math.abs(pp.z-G.z)<7 && Math.abs(pp.y-G.y)<6){ spawnBoss('golem'); break; } }
@@ -4801,11 +5175,11 @@ function castBolt(m){
   /* A guest has no local bolt flying at them (bolts are simulated on
      the host), so when the witch aims at a guest the spell simply
      lands on them through the room's damage channel. */
-  if(m._tpUid) mpSendDamage(m._tpUid, 3, 'witch');
+  if(m._tpUid) mpSendDamage(m._tpUid, m.boltDmg||3, 'witch');
   var dir=to.sub(from).normalize();
   var mesh=new THREE.Mesh(new THREE.BoxGeometry(0.22,0.22,0.22), bossMats.bolt);
   mesh.position.copy(from); scene.add(mesh);
-  bolts.push({mesh:mesh, vel:dir.multiplyScalar(11), life:2.6});
+  bolts.push({mesh:mesh, vel:dir.multiplyScalar(11), life:2.6, dmg:m.boltDmg||3});
   sfx(880,0.15,'sine',0.05);
 }
 function updateBolts(dt){
@@ -4815,7 +5189,7 @@ function updateBolts(dt){
     b.mesh.rotation.x+=dt*7; b.mesh.rotation.y+=dt*5;
     var d=b.mesh.position.distanceTo(new THREE.Vector3(player.pos.x, player.pos.y+1, player.pos.z));
     if(d<0.85 && !player.dead){
-      damagePlayer(b.dmg||3); toast(b.arrow ? '🏹 ¡Una flecha de esqueleto te acertó!' : '🧹 ¡La bruja te acertó con un hechizo!');
+      damagePlayer(b.dmg||3, 'mob'); toast(b.arrow ? '🏹 ¡Una flecha de esqueleto te acertó!' : '🧹 ¡La bruja te acertó con un hechizo!');
       scene.remove(b.mesh); bolts.splice(i,1); continue;
     }
     if(b.life<=0 || isSolid(Math.floor(b.mesh.position.x),Math.floor(b.mesh.position.y),Math.floor(b.mesh.position.z))){
@@ -4888,7 +5262,16 @@ var RECIPES=[
   { out:DYE_RED, outN:1, name:'Tinte rojo', desc:'1 Flor roja, en cualquier casilla · tiñe la lana de las ovejas', shapeless:[FLOWER_RED] },
   { out:DYE_YELLOW, outN:1, name:'Tinte amarillo', desc:'1 Flor amarilla, en cualquier casilla · tiñe la lana de las ovejas', shapeless:[FLOWER_YELLOW] },
   { out:WOOL_RED, outN:1, name:'Lana roja', desc:'Lana + tinte rojo, sin forma · para construir y decorar en colores', shapeless:[WOOL,DYE_RED] },
-  { out:WOOL_YELLOW, outN:1, name:'Lana amarilla', desc:'Lana + tinte amarillo, sin forma · para construir y decorar en colores', shapeless:[WOOL,DYE_YELLOW] }
+  { out:WOOL_YELLOW, outN:1, name:'Lana amarilla', desc:'Lana + tinte amarillo, sin forma · para construir y decorar en colores', shapeless:[WOOL,DYE_YELLOW] },
+  { out:HOE, outN:1, name:'Azada', desc:'2 Tablas arriba y 2 Palos · labra hierba o tierra con clic derecho para sembrar trigo · 80 usos', pat:['MM',' S',' S'], key:{M:PLANKS,S:STICK} },
+  { out:ROD, outN:1, name:'Caña de pescar', desc:'3 Palos en diagonal y 2 Lanas · úsala mirando al agua y espera a que pique · 64 usos', pat:['  S',' SW','S W'], key:{S:STICK,W:WOOL} },
+  { out:BREAD, outN:1, name:'Pan', desc:'3 Trigos en fila · el trigo se siembra con semillas en tierra labrada y se cosecha maduro (dorado)', pat:['   ','WWW','   '], key:{W:WHEAT} },
+  { out:BOTTLE, outN:3, name:'Botellas de vidrio', desc:'3 Vidrios en V · para preparar pociones en el soporte de pociones', pat:['   ','M M',' M '], key:{M:GLASS} },
+  { out:BREW_B, outN:1, name:'Soporte de pociones', desc:'1 Lingote sobre 3 Piedras · prepara pociones de salud, velocidad y fuerza', pat:['   ',' I ','MMM'], key:{I:IRON_INGOT,M:STONE} },
+  { out:ANVIL_B, outN:1, name:'Yunque', desc:'3 Bloques de hierro arriba, 1 lingote en el centro y 3 abajo · repara herramientas y armaduras gastando niveles', pat:['BBB',' I ','III'], key:{B:IRON_BLOCK,I:IRON_INGOT} },
+  { out:BOAT_I, outN:1, name:'Barco', desc:'5 Tablas en U · úsalo junto al agua para navegar: clic derecho para subir y bajar', pat:['   ','M M','MMM'], key:{M:PLANKS} },
+  { out:SADDLE, outN:1, name:'Montura', desc:'5 Cueros en forma de silla · doma un caballo con manzanas o trigo y ponle la montura para cabalgar', pat:['MMM','M M','   '], key:{M:LEATHER} },
+  { out:PORTAL_FRAME, outN:1, name:'Marco de portal', desc:'Obsidiana con un diamante en el centro · colócalo y úsalo tras derrotar a los 3 jefes para abrir el portal al Abismo', pat:['OOO','ODO','OOO'], key:{O:OBSIDIAN,D:DIAMOND} }
 ];
 function trimMatrix(m){
   var rows=m.filter(function(r){ return r.some(function(v){ return v!==0; }); });
@@ -5199,6 +5582,7 @@ function renderInvGrid(){
   for(var i=9;i<SLOTS_N;i++) main.appendChild(makeInvSlot(i));
   for(var j=0;j<9;j++) hot.appendChild(makeInvSlot(j));
   renderArmorSlots();
+  renderCreativePalette();
 }
 function afterInvChange(){ renderInvGrid(); if(furnaceOpen) renderFurnInvGrid(); if(chestOpen) renderChestInvGrid(); if(craftOpen){ renderCraftInvGrid(); renderCraftGrid(); } renderCursor(); renderHotbar(); }
 function distributeDrag(){
@@ -5356,6 +5740,13 @@ document.addEventListener('mouseup',function(e){ if(e.button===0) mineBtnHeld=fa
 window.addEventListener('blur',function(){ dragLooking=false; mineBtnHeld=false; });
 document.addEventListener('contextmenu',function(e){ e.preventDefault(); });
 document.addEventListener('keydown',function(e){
+  if(e.target && e.target.id==='chatInput'){
+    if(e.code==='Enter'){ e.preventDefault(); chatSendFromInput(); }
+    else if(e.code==='Escape'){ closeChatInput(); }
+    e.stopPropagation();
+    return;   /* typing in the chat never walks, jumps or opens screens */
+  }
+  if(chatOpen){ if(e.code==='Escape') closeChatInput(); return; }
   keys[e.code]=true;
   if(e.code==='Space') e.preventDefault();
   if(e.code==='F5' || e.code==='KeyV'){
@@ -5365,6 +5756,8 @@ document.addEventListener('keydown',function(e){
   }
   if(skinOpen){ if(e.code==='Escape') closeSkin(); return; }
   if(furnaceOpen){ if(e.code==='Escape'||e.code==='KeyE'||e.code==='KeyC') closeFurnace(); return; }
+  if(brewOpen){ if(e.code==='Escape'||e.code==='KeyE') closeBrew(); return; }
+  if(anvilOpen){ if(e.code==='Escape'||e.code==='KeyE') closeAnvil(); return; }
   if(chestOpen){ if(e.code==='Escape'||e.code==='KeyE') closeChest(); return; }
   if(enchantOpen){ if(e.code==='Escape'||e.code==='KeyE') closeEnchant(); return; }
   if(tradeOpen){ if(e.code==='Escape'||e.code==='KeyE') closeTrade(); return; }
@@ -5383,6 +5776,7 @@ document.addEventListener('keydown',function(e){
   }
   if(e.code==='KeyC'){ if(invOpen) closeInventory(); craftOpen?closeCraft():openCraft(2); }
   if(e.code==='KeyG'){ if(invOpen) closeInventory(); if(craftOpen) closeCraft(); openGoals(); }
+  if(e.code==='KeyT'){ if(mpRole && playing && !paused){ e.preventDefault(); openChatInput(); } }
   if(e.code==='KeyF') useItem();
 });
 document.addEventListener('keyup',function(e){ keys[e.code]=false; });
@@ -5484,12 +5878,17 @@ function updateSky(){
      at sunrise/sunset so dusk actually reads as dusk */
   tmpColor.copy(skyNight).lerp(skyDay,dayF);
   if(duskF>0) tmpColor.lerp(dayTime<0.5?skyDawn:skyDusk, duskF*0.62);
+  if(typeof weather!=='undefined' && weather.kind!=='clear' && !inDim(player.pos.x)){
+    tmpColor.lerp(weather.kind==='storm'?tintStormSky:tintRainSky, weather.kind==='storm'?0.5:0.3);   /* rain greys the sky, a storm nearly closes it */
+  }
   scene.background=tmpColor;
   scene.fog.color.copy(tmpColor);
   scene.fog.near = 20 - nightF*6;
   scene.fog.far  = 46 - nightF*16;      /* inside the loaded-chunk radius, so
                                            new chunks fade in through the fog
                                            instead of popping into view */
+  if(typeof weather!=='undefined' && weather.kind==='rain'){ scene.fog.near=Math.min(scene.fog.near,13); scene.fog.far=Math.min(scene.fog.far,32); }
+  if(typeof weather!=='undefined' && weather.kind==='storm'){ scene.fog.near=Math.min(scene.fog.near,9); scene.fog.far=Math.min(scene.fog.far,24); }
   /* Water shimmers: its opacity breathes slowly instead of sitting flat */
   if(materials[WATER]) materials[WATER].opacity = 0.57 + Math.sin(performance.now()*0.0016)*0.05 + dayF*0.05;
   /* Key light: the sun by day, the moon by night (opposite side, cold
@@ -6370,18 +6769,27 @@ function loop(ts){
     player.inWater=headInWater();
     if(player.inWater && !wasInWater && player.vel.y<-2.5) sndSplash(player.vel.y<-7);   /* you hit the water: splash, bigger the faster you fell */
     wasInWater=player.inWater;
-    var speed=player.inWater?3.6:(sprint?7.9:5.0);   /* a touch faster everywhere: 4.6/7.2/3.2 read as sluggish */
+    var speed=(vehActive?0:(player.inWater?3.6:(sprint?7.9:5.0)))*(playerEff.speed>0?1.35:1);   /* a touch faster everywhere: 4.6/7.2/3.2 read as sluggish; vehicles and the speed potion adjust it */
     var sin=Math.sin(player.yaw), cos=Math.cos(player.yaw);
     var mx=(-sin*f + cos*r), mz=(-cos*f - sin*r);
     var ml=Math.hypot(mx,mz); if(ml>1){ mx/=ml; mz/=ml; }
     animMove = Math.min(1, Math.hypot(mx,mz));   /* drives the player model's walk cycle */
     moveSpeed = speed*Math.min(1,ml);            /* real horizontal speed: sets the stride length & pace */
     var wasFalling=player.vel.y;
-    player.vel.y -= (player.inWater?7:26)*dt;
-    if(player.vel.y< (player.inWater?-3:-46)) player.vel.y= player.inWater?-3:-46;
-    if((keys['Space']||touchJump)){
-      if(player.inWater) player.vel.y=3.4;
-      else if(player.onGround){ player.vel.y=8.6; player.onGround=false; sndJump(); }
+    if(vehActive){
+      player.vel.y=0;   /* seated: the vehicle owns the height */
+    } else if(creativeMode){
+      /* Creative flight: Space rises, Shift sinks, no gravity. */
+      if(keys['Space']||touchJump) player.vel.y=7.5;
+      else if(keys['ShiftLeft']||keys['ShiftRight']) player.vel.y=-7.5;
+      else player.vel.y*=Math.max(0,1-dt*9);
+    } else {
+      player.vel.y -= (player.inWater?7:26)*dt;
+      if(player.vel.y< (player.inWater?-3:-46)) player.vel.y= player.inWater?-3:-46;
+      if((keys['Space']||touchJump)){
+        if(player.inWater) player.vel.y=3.4;
+        else if(player.onGround){ player.vel.y=8.6; player.onGround=false; sndJump(); }
+      }
     }
     swimSndT-=dt;
     if(player.inWater && ml>0.15 && swimSndT<=0){ swimSndT=0.42; sndSwim(); }   /* paddle strokes while you swim */
@@ -6393,13 +6801,14 @@ function loop(ts){
     moveAxis('y', player.vel.y*dt);
     if(player.onGround && wasAirborne && wasFalling<-3.5) sndLand(Math.min(1,(-wasFalling-3.5)/14));   /* every real landing sounds, soft or hard */
     if(player.onGround && wasFalling<-9) landDip=Math.min(0.2,(-wasFalling-9)*0.013);   /* knees bend on landing */
-    if(player.onGround && wasFalling<-16){ damagePlayer(Math.floor((-wasFalling-16)/3)); toast('¡Ay! Caída dura.'); }
-    if(player.pos.y<-4){ player.pos.x=spawnPoint.x; player.pos.z=spawnPoint.z; player.pos.y=surfaceY(Math.floor(spawnPoint.x),Math.floor(spawnPoint.z))+1; player.vel.y=0; damagePlayer(2); }
+    if(!creativeMode && !vehActive && player.onGround && wasFalling<-16){ damagePlayer(Math.floor((-wasFalling-16)/3)); toast('¡Ay! Caída dura.'); }
+    if(player.pos.y<-4){ if(inDim(player.pos.x)){ var dArr=dimArrival(); ensureChunksImmediate(chunkOf(dArr.x), chunkOf(dArr.z)); player.pos.x=dArr.x; player.pos.z=dArr.z; player.pos.y=dArr.y+1; } else { player.pos.x=spawnPoint.x; player.pos.z=spawnPoint.z; player.pos.y=surfaceY(Math.floor(spawnPoint.x),Math.floor(spawnPoint.z))+1; } player.vel.y=0; damagePlayer(2); }
     /* hunger */
-    hungerTimer+=dt*(sprint&&ml>0.1?1.6:1);
+    if(gameDifficulty==='peaceful' || creativeMode){ if(player.hunger<20){ player.hunger=20; renderMeters(); } }   /* peaceful & creative: the food bar simply stays full */
+    else hungerTimer+=dt*(sprint&&ml>0.1?1.6:1);
     if(hungerTimer>22){ hungerTimer=0; player.hunger=Math.max(0,player.hunger-1); renderMeters(); }
     if(player.hunger>=17 && player.hp<20){ regenTimer+=dt; if(regenTimer>3.5){ regenTimer=0; player.hp=Math.min(20,player.hp+1); player.hunger=Math.max(0,player.hunger-1); renderMeters(); } }
-    if(player.hunger<=0){ starveTimer+=dt; if(starveTimer>4){ starveTimer=0; if(player.hp>2) damagePlayer(1); else if(player.hp>1) damagePlayer(1); } }
+    if(player.hunger<=0 && gameDifficulty!=='peaceful' && !creativeMode){ starveTimer+=dt; if(starveTimer>4){ starveTimer=0; if(player.hp>2) damagePlayer(1); else if(player.hp>1) damagePlayer(1); } }
     attackCooldown=Math.max(0,attackCooldown-dt);
     placeCooldown=Math.max(0,placeCooldown-dt);
     updateChunks();   /* queue the terrain ahead as the player advances (built gradually by processChunkQueue) */
@@ -6410,6 +6819,7 @@ function loop(ts){
     updateDrops(dt);
     if(splitActive) updatePlayer2(dt);   /* local player 2 (gamepad) lives in the same world */
     updateFurnaces(dt);
+    tickR2(dt);   /* Round 2 systems: weather, crops, potion effects, fishing, vehicles, portals */
     updatePhysics(dt);   /* falling sand/gravel + flowing water, meshed in batches */
     updateParticles(dt);
     checkObjective();
@@ -6508,7 +6918,7 @@ function seedNumFromText(txt){
 function makeWorld(name, seedText){
   var id=++worldSeq;
   var num=seedNumFromText(seedText);
-  return { id:id, name:(name||'').trim()||('Mundo '+id), seedLabel:(seedText||'').trim()||String(num), seedNum:num, state:null, dbId:0, savedJson:null, savedDay:0 };
+  return { id:id, name:(name||'').trim()||('Mundo '+id), seedLabel:(seedText||'').trim()||String(num), seedNum:num, state:null, dbId:0, savedJson:null, savedDay:0, difficulty:'normal', gameMode:'survival' };
 }
 function captureState(){
   settleFallingBlocks();   /* no block is lost mid-fall when switching worlds */
@@ -6523,7 +6933,10 @@ function captureState(){
     waterLvl:waterLvl, waterFlow:waterFlow, waterFall:waterFall,
     chests:chests, shapeRot:shapeRot, doorOpen:doorOpen, bedSpawn:bedSpawn,
     armorSlots:armorSlots, goalsState:goalsState, xpLevel:player.xpLevel, xpProg:player.xpProg,
-    p2:{ slots:player2.slots, sel:player2.sel, armor:player2.armor, pos:{x:player2.pos.x,y:player2.pos.y,z:player2.pos.z}, yaw:player2.yaw, pitch:player2.pitch, hp:player2.hp, hunger:player2.hunger, active:splitActive }
+    p2:{ slots:player2.slots, sel:player2.sel, armor:player2.armor, pos:{x:player2.pos.x,y:player2.pos.y,z:player2.pos.z}, yaw:player2.yaw, pitch:player2.pitch, hp:player2.hp, hunger:player2.hunger, active:splitActive },
+    crops:crops, weather:{kind:weather.kind}, difficulty:gameDifficulty, gameMode:creativeMode?'creative':'survival', homePortal:homePortal,
+    boats:boats.map(function(b){ return {x:b.pos.x, y:b.pos.y, z:b.pos.z, yaw:b.yaw}; }),
+    horses:mobs.filter(function(m){ return m.kind==='horse' && !m.dead && !m.dying; }).map(function(m){ return {x:m.pos.x, z:m.pos.z, hp:m.hp, tamed:!!m.tamed, saddled:!!m.saddled}; })
   };
 }
 function applyState(st){
@@ -6543,6 +6956,7 @@ function applyState(st){
   armorSlots=st.armorSlots||{ head:null, chest:null, legs:null, feet:null, shield:null };
   goalsState=st.goalsState||{};
   player.xpLevel=st.xpLevel||0; player.xpProg=st.xpProg||0;
+  applyR2State({ crops:st.crops, weather:st.weather, difficulty:st.difficulty, gameMode:st.gameMode, homePortal:st.homePortal, boats:st.boats, horses:st.horses });
   renderXp();
   if(st.p2){ applyP2Data(st.p2); } else { p2Restored=false; }
 }
@@ -6563,8 +6977,8 @@ function clearWorldScene(){
   clearMobs(); clearDrops(); clearParticles(); clearFallingBlocks(); clearArrows();
 }
 function hideAllOverlays(){
-  ['startScreen','deathScreen','pauseScreen','invScreen','craftScreen','skinScreen','settingsScreen','helpScreen','furnaceScreen','chestScreen','enchantScreen','tradeScreen','goalsScreen'].forEach(function(id){ var el=$(id); if(el) el.classList.add('hidden'); });
-  invOpen=false; craftOpen=false; skinOpen=false; furnaceOpen=false; chestOpen=false; enchantOpen=false; tradeOpen=false; goalsOpen=false; hideBossBar();
+  ['startScreen','deathScreen','pauseScreen','invScreen','craftScreen','skinScreen','settingsScreen','helpScreen','furnaceScreen','chestScreen','enchantScreen','tradeScreen','goalsScreen','brewScreen','anvilScreen'].forEach(function(id){ var el=$(id); if(el) el.classList.add('hidden'); });
+  invOpen=false; craftOpen=false; skinOpen=false; furnaceOpen=false; chestOpen=false; enchantOpen=false; tradeOpen=false; goalsOpen=false; brewOpen=false; anvilOpen=false; hideBossBar();
 }
 function showHud(){
   $('topbar').classList.remove('hidden');
@@ -6591,6 +7005,7 @@ function enterWorld(entry){
     chests={}; shapeRot={}; doorOpen={}; bedSpawn=null;
     armorSlots={ head:null, chest:null, legs:null, feet:null, shield:null }; goalsState={};
     player.xpLevel=0; player.xpProg=0;
+    resetR2State(entry);
     slots=freshSlots(); sel=0;
     dayTime=0.10; dayCount=1; daysSurvived=0; objectiveStage=0; cameraMode=0;
     $('objective').innerHTML='<b>Objetivo:</b> pica un árbol, craftea tablas y un pico, y construye un refugio antes de que caiga la noche. ¡Cuidado con los zombis!';
@@ -6666,7 +7081,7 @@ function renderWorldList(){
     var info=document.createElement('div'); info.className='wInfo';
     var nm=document.createElement('div'); nm.className='wName'; nm.textContent=w.name;
     var meta=document.createElement('div'); meta.className='wMeta';
-    meta.textContent='Semilla '+w.seedLabel+' · '+(w.state?('Día '+w.state.dayCount):(w.savedDay?('Día '+w.savedDay):'Sin empezar'));
+    meta.textContent='Semilla '+w.seedLabel+' · '+(w.state?('Día '+w.state.dayCount):(w.savedDay?('Día '+w.savedDay):'Sin empezar'))+' · '+diffLabel(w.state?w.state.difficulty:w.difficulty)+' · '+((w.state?w.state.gameMode:w.gameMode)==='creative'?'🎨 Creativo':'🧭 Supervivencia');
     info.appendChild(nm); info.appendChild(meta);
     var play=document.createElement('button'); play.className='wPlay'; play.textContent='▶ Jugar';
     play.addEventListener('click',function(){ sfx(700,0.08,'sine',0.05); enterWorld(w); });
@@ -6737,6 +7152,8 @@ function closeHelp(){
 }
 $('createWorldBtn').addEventListener('click',function(){
   var w=makeWorld($('nwName').value, $('nwSeed').value);
+  w.difficulty=($('nwDifficulty')||{}).value||'normal';
+  w.gameMode=($('nwMode')||{}).value||'survival';
   $('nwName').value=''; $('nwSeed').value='';
   sfx(700,0.08,'sine',0.05);
   api.createWorld({name:w.name, seedLabel:w.seedLabel, seedNum:w.seedNum}).then(function(res){
@@ -6767,7 +7184,8 @@ function serializeWorldState(w){
       furnaces:st.furnaces, furnaceRot:st.furnaceRot, torchMount:st.torchMount, bosses:st.bosses,
       waterLvl:Array.from(st.waterLvl.entries()), waterFlow:Array.from(st.waterFlow), waterFall:Array.from(st.waterFall),
       chests:st.chests, shapeRot:st.shapeRot, doorOpen:st.doorOpen, bedSpawn:st.bedSpawn,
-      armorSlots:st.armorSlots, goalsState:st.goalsState, xpLevel:st.xpLevel, xpProg:st.xpProg
+      armorSlots:st.armorSlots, goalsState:st.goalsState, xpLevel:st.xpLevel, xpProg:st.xpProg,
+      crops:st.crops, weather:st.weather, difficulty:st.difficulty, gameMode:st.gameMode, homePortal:st.homePortal, boats:st.boats, horses:st.horses
     });
   }
   return null;
@@ -6925,7 +7343,10 @@ function buildSaveJson(){
     waterLvl: Array.from(waterLvl.entries()), waterFlow: Array.from(waterFlow), waterFall: Array.from(waterFall),
     chests:chests, shapeRot:shapeRot, doorOpen:doorOpen, bedSpawn:bedSpawn,
     armorSlots:armorSlots, goalsState:goalsState, xpLevel:player.xpLevel, xpProg:player.xpProg,
-    p2:{ slots:player2.slots, sel:player2.sel, armor:player2.armor, pos:{x:player2.pos.x,y:player2.pos.y,z:player2.pos.z}, yaw:player2.yaw, pitch:player2.pitch, hp:player2.hp, hunger:player2.hunger, active:splitActive }
+    p2:{ slots:player2.slots, sel:player2.sel, armor:player2.armor, pos:{x:player2.pos.x,y:player2.pos.y,z:player2.pos.z}, yaw:player2.yaw, pitch:player2.pitch, hp:player2.hp, hunger:player2.hunger, active:splitActive },
+    crops:crops, weather:{kind:weather.kind}, difficulty:gameDifficulty, gameMode:creativeMode?'creative':'survival', homePortal:homePortal,
+    boats:boats.map(function(b){ return {x:b.pos.x, y:b.pos.y, z:b.pos.z, yaw:b.yaw}; }),
+    horses:mobs.filter(function(m){ return m.kind==='horse' && !m.dead && !m.dying; }).map(function(m){ return {x:m.pos.x, z:m.pos.z, hp:m.hp, tamed:!!m.tamed, saddled:!!m.saddled}; })
   });
 }
 function doSave(){
@@ -6988,6 +7409,7 @@ function restoreFromSave(json){
     chests={}; shapeRot={}; doorOpen={}; bedSpawn=null;
     armorSlots={ head:null, chest:null, legs:null, feet:null, shield:null }; goalsState={};
     player.xpLevel=0; player.xpProg=0;
+    resetR2State(currentWorld);
     slots=freshSlots(); sel=0; dayTime=0.10; dayCount=1; daysSurvived=0; objectiveStage=0; cameraMode=0;
     ensureChunksImmediate(chunkOf(spawnPoint.x), chunkOf(spawnPoint.z));
     resetPlayer();
@@ -7003,6 +7425,7 @@ function restoreFromSave(json){
   armorSlots=sv.armorSlots||{ head:null, chest:null, legs:null, feet:null, shield:null };
   goalsState=sv.goalsState||{};
   player.xpLevel=sv.xpLevel||0; player.xpProg=sv.xpProg||0;
+  applyR2State({ crops:sv.crops, weather:sv.weather, difficulty:sv.difficulty||(currentWorld&&currentWorld.difficulty), gameMode:sv.gameMode||(currentWorld&&currentWorld.gameMode), homePortal:sv.homePortal, boats:sv.boats, horses:sv.horses });
   slots=sv.slots||freshSlots(); sel=sv.sel||0;
   dayTime=sv.dayTime; dayCount=sv.dayCount; daysSurvived=sv.daysSurvived;
   objectiveStage=sv.objectiveStage||0; cameraMode=sv.cameraMode||0;
@@ -7150,6 +7573,655 @@ function recoverWorldsByCode(code, silent){
 $('recoverBtn').addEventListener('click',function(){
   recoverWorldsByCode($('recoverCode').value, false);
 });
+
+/* ================= RONDA 2 (Yume): granja, pociones, dimensión, transporte, chat, clima y modos =================
+   Six systems layered on the existing engine, all saved with the
+   world through the same save JSON (see buildSaveJson / applyR2State):
+   1) Farming & cooking: hoe -> farmland -> seeds -> wheat crops that
+      grow in stages (faster near water and in the rain), bread, a
+      fishing rod with a bite window, and meat/fish that cook in the
+      furnace like iron does.
+   2) Potions & anvil: a brewing stand turns bottles + an ingredient
+      into health / speed / strength potions; an anvil repairs worn
+      tools and armour for XP levels + one material of their kind.
+   3) The final dimension: after the 3 classic bosses, a portal frame
+      (obsidian + diamond) opens a portal to El Abismo — crimson land
+      far east in the same endless world (x >= DIM_OFF, generated by
+      genDimChunk) with its own blocks, gem ore, and a fourth, final
+      boss at his altar.
+   4) Transport: a craftable boat that sails on water, and wild horses
+      you tame with apples/wheat, saddle, and ride.
+   5) Room chat: text chat over the room's Firebase tree (child 'chat'),
+      T or the 💬 button to write; names and messages are only ever
+      written with textContent, never as markup.
+   6) Weather & modes: clear / rain / storm weather (the host's weather
+      rules a room), per-world difficulty (peaceful = no monsters, no
+      hunger) and a creative mode (flight, no damage, infinite blocks
+      with a take-anything palette). */
+var crops={};                       /* "x,y,z" -> {stage:0..3, g:growth seconds banked, need:seconds for next stage} */
+var weather={ kind:'clear', t:150 };
+var gameDifficulty='normal';        /* 'peaceful' | 'easy' | 'normal' | 'hard' — per world */
+var creativeMode=false;
+var playerEff={ speed:0, str:0 };   /* potion effect seconds left */
+var homePortal=null;                /* {x,y,z} of the overworld portal cell that led into the Abyss */
+var boats=[];                       /* {mesh, pos:{x,y,z}, yaw, riding} */
+var rideBoat=null, rideHorse=null, vehActive=false;
+var fishing={ state:'idle', t:0, win:0 };
+var brewOpen=false, anvilOpen=false, chatOpen=false;
+var tintRainSky=new THREE.Color(0x5a6a7d), tintStormSky=new THREE.Color(0x272d3d);
+var portalCd=0, cropTickT=0, horseSyncT=0, modeUiT=0;
+function diffLabel(d){ return d==='peaceful'?'🌿 Pacífico':d==='easy'?'🙂 Fácil':d==='hard'?'💀 Difícil':'⚔️ Normal'; }
+function diffDmgMul(){ return gameDifficulty==='easy'?0.6 : gameDifficulty==='hard'?1.5 : 1; }
+function resetR2State(entry){ applyR2State({ difficulty:(entry&&entry.difficulty)||'normal', gameMode:(entry&&entry.gameMode)||'survival' }); }
+function applyR2State(d){
+  d=d||{};
+  crops=d.crops||{};
+  weather.kind=(d.weather&&d.weather.kind)||'clear'; weather.t=140;
+  gameDifficulty=d.difficulty||'normal';
+  creativeMode=d.gameMode==='creative';
+  homePortal=d.homePortal||null;
+  playerEff={speed:0,str:0}; fishing={state:'idle',t:0,win:0};
+  rideBoat=null; rideHorse=null; vehActive=false;
+  clearBoats();
+  (d.boats||[]).forEach(function(b){ spawnBoat(b.x,b.y,b.z,b.yaw||0); });
+  (d.horses||[]).forEach(function(h){ spawnHorseAt(h.x,h.z,h); });
+  updateModeUI();
+}
+/* ---------- Weather ---------- */
+var rainPts=null, rainPos=null, stormT=6, flashT=0, flashEl=null;
+function buildRain(){
+  if(rainPts || !scene) return;
+  var n=650; rainPos=new Float32Array(n*3);
+  for(var i=0;i<n;i++){ rainPos[i*3]=(Math.random()-0.5)*38; rainPos[i*3+1]=Math.random()*18; rainPos[i*3+2]=(Math.random()-0.5)*38; }
+  var geo=new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(rainPos,3));
+  rainPts=new THREE.Points(geo, new THREE.PointsMaterial({ color:0xa8c4e0, size:0.14, transparent:true, opacity:0.6, depthWrite:false }));
+  rainPts.visible=false; scene.add(rainPts);
+  flashEl=document.createElement('div');
+  flashEl.style.cssText='position:fixed;inset:0;background:#eaf2ff;opacity:0;pointer-events:none;z-index:8;';
+  document.body.appendChild(flashEl);
+}
+function onWeatherChanged(){
+  if(rainPts) rainPts.visible = weather.kind!=='clear' && !inDim(player.pos.x);
+  if(playing) toast(weather.kind==='rain' ? '🌧 Empieza a llover… los cultivos crecen más rápido.' : weather.kind==='storm' ? '⛈ ¡Tormenta! Rayos y truenos sobre el mundo.' : '☀ Se despeja el cielo.', 2600);
+  updateModeUI();
+}
+function pickNextWeather(){
+  var r=Math.random();
+  if(weather.kind==='clear'){ weather.kind = r<0.62?'clear' : r<0.88?'rain' : 'storm'; }
+  else { weather.kind = r<0.55?'clear' : r<0.8?'rain' : 'storm'; }
+  weather.t = weather.kind==='clear' ? 150+Math.random()*120 : weather.kind==='rain' ? 70+Math.random()*60 : 50+Math.random()*40;
+  onWeatherChanged();
+}
+function updateWeather(dt){
+  buildRain();
+  if(mpRole!=='guest'){ weather.t-=dt; if(weather.t<=0) pickNextWeather(); }
+  var raining = weather.kind!=='clear' && !inDim(player.pos.x);
+  if(rainPts){
+    rainPts.visible=raining && playing;
+    if(raining){
+      rainPts.position.set(player.pos.x, player.pos.y, player.pos.z);
+      var n=rainPos.length/3, fall=(weather.kind==='storm'?30:22)*dt;
+      for(var i=0;i<n;i++){
+        rainPos[i*3+1]-=fall*(0.8+((i*37)%10)/22);
+        rainPos[i*3]+= weather.kind==='storm' ? dt*3.5 : dt*0.7;   /* storms slant */
+        if(rainPos[i*3+1]<0){ rainPos[i*3+1]=18; rainPos[i*3]=(Math.random()-0.5)*38; rainPos[i*3+2]=(Math.random()-0.5)*38; }
+        if(rainPos[i*3]>19) rainPos[i*3]=-19;
+      }
+      rainPts.geometry.attributes.position.needsUpdate=true;
+      if(Math.random()<dt*0.25) nz(0.3,0.05,900,'lowpass',0.6);   /* soft rain patter */
+    }
+  }
+  if(weather.kind==='storm' && !inDim(player.pos.x)){
+    stormT-=dt;
+    if(stormT<=0){
+      stormT=7+Math.random()*13; flashT=0.28;
+      setTimeout(function(){ nz(0.9,0.4,110,'lowpass',0.7); nz(0.5,0.25,70,'lowpass',0.7); }, 250+Math.random()*650);   /* thunder rolls in after the flash */
+    }
+  }
+  if(flashEl){ if(flashT>0){ flashT-=dt; flashEl.style.opacity=String(Math.max(0,Math.min(0.75,flashT*3))); } else if(flashEl.style.opacity!=='0') flashEl.style.opacity='0'; }
+}
+/* ---------- Farming ---------- */
+function plantCrop(x,y,z){
+  crops[key(x,y,z)]={ stage:0, g:0, need:16+Math.random()*14 };
+  goalsState.sown=true;
+}
+function harvestCrop(x,y,z,byHand){
+  var k=key(x,y,z), c=crops[k];
+  var stage=c?c.stage:0;
+  if(stage>=3){
+    spawnDrop(WHEAT,2, x+0.5, y+0.7, z+0.5, (Math.random()-0.5)*2, 3.4, (Math.random()-0.5)*2);
+    spawnDrop(SEEDS, Math.random()<0.5?2:1, x+0.5, y+0.7, z+0.5, (Math.random()-0.5)*2, 3.4, (Math.random()-0.5)*2);
+    gainXp(2); goalsState.farmed=true;
+    toast('🌾 ¡Trigo cosechado! Haz pan en el crafteo (3 trigos en fila).');
+  } else {
+    spawnDrop(SEEDS,1, x+0.5, y+0.7, z+0.5, (Math.random()-0.5)*2, 3.4, (Math.random()-0.5)*2);
+    if(byHand) toast('🌱 Aún estaba verde (etapa '+(stage+1)+' de 4): recuperas las semillas.');
+  }
+  delete crops[k];
+  setB(x,y,z,AIR); mpBroadcastEdit(x,y,z,AIR,0);
+  rebuildChunksNearBlock(x,z); markDirty(); checkGoals();
+}
+function updateCrops(dt){
+  cropTickT-=dt; if(cropTickT>0) return; cropTickT=1;
+  var raining = weather.kind!=='clear';
+  for(var k in crops){
+    var c=crops[k]; if(!c || c.stage>=3) continue;
+    var p=k.split(','), x=+p[0], y=+p[1], z=+p[2];
+    if(getB(x,y,z)!==CROP){ delete crops[k]; continue; }
+    var nearWater=false;
+    for(var wx=x-2;wx<=x+2&&!nearWater;wx++) for(var wz=z-2;wz<=z+2;wz++){ if(getB(wx,y-1,wz)===WATER||getB(wx,y,wz)===WATER){ nearWater=true; break; } }
+    c.g += (raining?1.7:1) * (nearWater?1.5:1);
+    if(c.g>=c.need){
+      c.g=0; c.need=16+Math.random()*14; c.stage++;
+      rebuildChunksNearBlock(x,z);
+      mpBroadcastEdit(x,y,z,CROP,c.stage);
+      markDirty();
+      if(c.stage>=3) spawnPoof(x+0.5,y+0.8,z+0.5,4);
+    }
+  }
+}
+/* ---------- Fishing ---------- */
+function findWaterAhead(){
+  var dir=new THREE.Vector3(0,0,-1).applyEuler(new THREE.Euler(player.pitch,player.yaw,0,'YXZ'));
+  for(var d=1.5;d<8;d+=0.5){
+    var cx=Math.floor(player.pos.x+dir.x*d), cy=Math.floor(player.pos.y+EYE+dir.y*d), cz=Math.floor(player.pos.z+dir.z*d);
+    for(var yy=cy;yy>=cy-2;yy--) if(getB(cx,yy,cz)===WATER) return {x:cx,y:yy,z:cz};
+  }
+  return null;
+}
+function castRod(){
+  if(!findWaterAhead()){ toast('🎣 Apunta al agua: la caña necesita un lago o un río delante.'); nz(0.05,0.06,300,'bandpass'); return; }
+  fishing={ state:'cast', t:2.2+Math.random()*3.6, win:0 };
+  toast('🎣 Lanzaste el anzuelo… espera a que pique.');
+  sfx(500,0.08,'sine',0.03,900); nz(0.12,0.06,700,'bandpass',1);
+  startArmSwing();
+}
+function reelRod(){
+  if(fishing.state==='bite'){
+    fishing.state='idle';
+    var r=Math.random();
+    if(r<0.68){ addItem(FISH,1); goalsState.fished=true; toast('🐟 ¡Pescaste un pescado! Cocínalo en el horno.'); }
+    else if(r<0.76){ addItem(FISH,2); goalsState.fished=true; toast('🐟🐟 ¡Dos pescados de una! Cocínalos en el horno.'); }
+    else if(r<0.88){ addItem(STICK,1); toast('🥢 Solo salió un palo empapado…'); }
+    else if(r<0.96){ addItem(BOTTLE,1); toast('🍾 ¡Una botella de vidrio flotando!'); }
+    else { addItem(LEATHER,1); toast('🥾 Una bota vieja de cuero… bueno, cuero es cuero.'); }
+    wearTool(1); gainXp(2); sfx(880,0.1,'sine',0.05); sfx(1174,0.14,'sine',0.04,null,0.07);
+    updateCounts(); checkGoals();
+  } else if(fishing.state==='cast'){
+    fishing.state='idle'; toast('Recogiste el anzuelo.');
+  }
+}
+function updateFishing(dt){
+  if(fishing.state==='cast'){
+    fishing.t-=dt;
+    if(fishing.t<=0){ fishing.state='bite'; fishing.win=1.15; toast('🐟 ¡¡PICA!! Pulsa USAR (clic derecho o F) ¡ahora!', 1100); sfx(1320,0.09,'square',0.05); sfx(1560,0.1,'square',0.045,null,0.1); }
+  } else if(fishing.state==='bite'){
+    fishing.win-=dt;
+    if(fishing.win<=0){ fishing.state='idle'; toast('💨 Se escapó… vuelve a lanzar.'); }
+  }
+}
+/* ---------- Item uses (rod, potions, boat, hoe, seeds) ---------- */
+function useItemR2(t){
+  if(t===ROD){ if(fishing.state!=='idle') reelRod(); else castRod(); return true; }
+  if(t===POT_HEAL || t===POT_SPEED || t===POT_STR){
+    if(t===POT_HEAL){ if(player.hp>=20){ toast('Ya tienes la salud llena.'); return true; } player.hp=Math.min(20,player.hp+10); toast('🧪 Poción de salud: +10 de vida.'); }
+    if(t===POT_SPEED){ playerEff.speed=45; toast('🧪 Poción de velocidad: corres más rápido por 45 s.'); }
+    if(t===POT_STR){ playerEff.str=45; toast('🧪 Poción de fuerza: +3 de daño cuerpo a cuerpo por 45 s.'); }
+    consumeSelected(1); addItem(BOTTLE,1);
+    nz(0.25,0.12,500,'lowpass',1); sfx(660,0.1,'sine',0.04);
+    renderMeters(); updateCounts(); return true;
+  }
+  if(t===BOAT_I){
+    var bx=Math.floor(player.pos.x), bz=Math.floor(player.pos.z), spot=null;
+    for(var dx=-1;dx<=1&&!spot;dx++) for(var dz=-1;dz<=1;dz++) if(getB(bx+dx,WATER_Y,bz+dz)===WATER) spot={x:bx+dx+0.5,z:bz+dz+0.5};
+    if(!spot && getB(bx,WATER_Y,bz)!==WATER && !player.inWater){ toast('⛵ El barco necesita agua: acércate a un lago o al mar.'); return true; }
+    if(!spot) spot={x:player.pos.x, z:player.pos.z};
+    spawnBoat(spot.x, WATER_Y+1, spot.z, player.yaw);
+    consumeSelected(1); markDirty();
+    toast('⛵ Barco al agua. Haz clic derecho sobre él para subir.');
+    sfx(300,0.12,'sine',0.05,150);
+    return true;
+  }
+  if(t===HOE){
+    var hit=raycastVoxel(6);
+    if(hit && (hit.type===GRASS || hit.type===DIRT)){
+      setB(hit.x,hit.y,hit.z,FARMLAND); mpBroadcastEdit(hit.x,hit.y,hit.z,FARMLAND,0);
+      rebuildChunksNearBlock(hit.x,hit.z); wearTool(1); sndDig(hit.type); startArmSwing();
+      toast('🌱 Tierra labrada. Ahora siembra semillas de trigo encima.');
+    } else if(hit && hit.type===FARMLAND){ toast('Esa tierra ya está labrada: siembra semillas encima.'); }
+    else toast('Usa la azada sobre hierba o tierra para labrarla.');
+    return true;
+  }
+  if(t===SEEDS){
+    var hit2=raycastVoxel(6);
+    if(hit2 && hit2.type===FARMLAND){
+      var px2=hit2.x, py2=hit2.y+1, pz2=hit2.z;
+      if(py2<MAXY && (getB(px2,py2,pz2)===AIR || getB(px2,py2,pz2)===WATER)){
+        if(getB(px2,py2,pz2)===WATER){ toast('No puedes sembrar bajo el agua.'); return true; }
+        setB(px2,py2,pz2,CROP); plantCrop(px2,py2,pz2);
+        mpBroadcastEdit(px2,py2,pz2,CROP,0);
+        rebuildChunksNearBlock(px2,pz2); consumeSelected(1); sndPlace(); startArmSwing();
+      } else toast('No hay sitio libre sobre esa tierra para sembrar.');
+    } else toast('Siembra las semillas sobre tierra labrada (azada sobre hierba/tierra).');
+    return true;
+  }
+  return false;
+}
+/* ---------- Portal & the Abyss ---------- */
+function bossesDone3(){ return !!(bossesDefeated.golem && bossesDefeated.king && bossesDefeated.witch); }
+function tryActivatePortal(x,y,z){
+  if(getB(x,y,z)!==PORTAL_FRAME) return;
+  if(!bossesDone3()){
+    var missing=[];
+    if(!bossesDefeated.king) missing.push('el Rey Zombi');
+    if(!bossesDefeated.witch) missing.push('la Bruja de la Niebla');
+    if(!bossesDefeated.golem) missing.push('el Golem de Obsidiana');
+    toast('🌀 El portal está dormido. Solo se abre tras derrotar a los 3 jefes: te falta '+missing.join(', ')+'.', 3600);
+    nz(0.2,0.08,180,'sawtooth',0.5);
+    return;
+  }
+  setB(x,y,z,PORTAL_B); mpBroadcastEdit(x,y,z,PORTAL_B,0);
+  rebuildChunksNearBlock(x,z);
+  goalsState.portalOpened=true; markDirty(); checkGoals();
+  spawnPoof(x+0.5,y+0.9,z+0.5,14);
+  sndFanfare();
+  toast('🌀 ¡El portal al Abismo está abierto! Entra en él para viajar a la dimensión final.', 4200);
+}
+function updatePortal(dt){
+  portalCd-=dt; if(portalCd>0) return;
+  var cx=Math.floor(player.pos.x), cz=Math.floor(player.pos.z);
+  var cy=Math.floor(player.pos.y+0.4), cy2=Math.floor(player.pos.y+1.2);
+  var inPortal = getB(cx,cy,cz)===PORTAL_B || getB(cx,cy2,cz)===PORTAL_B;
+  if(!inPortal) return;
+  portalCd=3.5;
+  dismountVehicle(true);
+  if(inDim(player.pos.x)){
+    var hp2=homePortal||{x:Math.floor(spawnPoint.x), y:Math.floor(spawnPoint.y), z:Math.floor(spawnPoint.z)};
+    ensureChunksImmediate(chunkOf(hp2.x), chunkOf(hp2.z));
+    player.pos.x=hp2.x+0.5; player.pos.z=hp2.z+0.5; player.pos.y=hp2.y+1;
+    toast('🌀 De vuelta en tu mundo.');
+  } else {
+    homePortal={ x:cx, y:cy, z:cz }; markDirty();
+    var da=dimArrival();
+    ensureChunksImmediate(chunkOf(da.x), chunkOf(da.z));
+    player.pos.x=da.x+2.5; player.pos.z=da.z; player.pos.y=da.y+0.2;
+    toast('🌀 ¡El Abismo! Tierra carmesí, gemas en la piedra… y en su altar, al este, te espera el jefe final.', 4600);
+  }
+  player.vel={x:0,y:0,z:0};
+  lastChunkX=chunkOf(player.pos.x); lastChunkZ=chunkOf(player.pos.z);
+  sndFanfare();
+}
+/* ---------- Boats & horses ---------- */
+var boatMatsR2=null;
+function makeBoatMesh(){
+  if(!boatMatsR2) boatMatsR2={ hull:new THREE.MeshLambertMaterial({color:0x8a6134}), dark:new THREE.MeshLambertMaterial({color:0x6b4a26}), seat:new THREE.MeshLambertMaterial({color:0xb08b4f}) };
+  var g=new THREE.Group();
+  var bottom=mobPart(0.95,0.16,1.7,boatMatsR2.dark,0,0.08,0); g.add(bottom);
+  [-0.42,0.42].forEach(function(sx){ var side=mobPart(0.12,0.34,1.7,boatMatsR2.hull,sx,0.3,0); g.add(side); });
+  [-0.78,0.78].forEach(function(sz){ var end=mobPart(0.95,0.34,0.12,boatMatsR2.hull,0,0.3,sz); g.add(end); });
+  g.add(mobPart(0.7,0.08,0.4,boatMatsR2.seat,0,0.3,-0.2));
+  g.traverse(function(o){ if(o.isMesh) o.castShadow=true; });
+  return g;
+}
+function spawnBoat(x,y,z,yaw){
+  var mesh=makeBoatMesh(); mesh.position.set(x,y,z); mesh.rotation.y=yaw||0; scene.add(mesh);
+  var b={ mesh:mesh, pos:{x:x,y:y,z:z}, yaw:yaw||0, riding:false };
+  boats.push(b); return b;
+}
+function clearBoats(){
+  for(var i=0;i<boats.length;i++) scene.remove(boats[i].mesh);
+  boats=[]; rideBoat=null;
+}
+function spawnHorseAt(x,z,data){
+  genChunk(chunkOf(Math.floor(x)),chunkOf(Math.floor(z)));
+  var y=groundY(Math.floor(x),Math.floor(z));
+  var mesh=makeMobMesh('horse'); scene.add(mesh);
+  mesh.traverse(function(o){ if(o.isMesh) o.castShadow=true; });
+  var m={ id:++mobSeq, kind:'horse', mesh:mesh, pos:{x:x,y:y,z:z}, hp:(data&&data.hp)||16, maxHp:16, dead:false, dying:false, deathT:0, tipDir:1, atkT:0, flash:0, knock:null, wander:Math.random()*7, wy:0, animOff:Math.random()*10, tamed:!!(data&&data.tamed), saddled:!!(data&&data.saddled), fed:0 };
+  if(mesh.userData.saddle) mesh.userData.saddle.visible=m.saddled;
+  mobs.push(m); return m;
+}
+function aimAtEntity(cx,cy,cz,range,perpMax){
+  var eye=new THREE.Vector3(player.pos.x,player.pos.y+EYE,player.pos.z);
+  var dir=new THREE.Vector3(0,0,-1).applyEuler(new THREE.Euler(player.pitch,player.yaw,0,'YXZ'));
+  var c=new THREE.Vector3(cx,cy,cz), d=c.clone().sub(eye), proj=d.dot(dir);
+  if(proj<0||proj>range) return false;
+  return c.clone().sub(eye.clone().add(dir.clone().multiplyScalar(proj))).length()<perpMax;
+}
+function tryMountInteract(){
+  var i, m;
+  for(i=0;i<mobs.length;i++){
+    m=mobs[i]; if(m.kind!=='horse'||m.dead||m.dying) continue;
+    if(!aimAtEntity(m.pos.x, m.pos.y+1.0, m.pos.z, 3.8, 1.15)) continue;
+    var held=heldType();
+    if(held===SADDLE){
+      if(!m.tamed){ toast('🐴 Es salvaje: primero dómalo dándole manzanas o trigo.'); return true; }
+      if(m.saddled){ toast('Este caballo ya lleva montura.'); return true; }
+      m.saddled=true; if(m.mesh.userData.saddle) m.mesh.userData.saddle.visible=true;
+      consumeSelected(1); markDirty();
+      toast('🐴 ¡Montura puesta! Haz clic derecho sobre el caballo para cabalgar.');
+      sfx(520,0.09,'sine',0.05);
+      return true;
+    }
+    if(held===APPLE || held===WHEAT){
+      consumeSelected(1);
+      if(!m.tamed){
+        m.fed=(m.fed||0)+1;
+        if(Math.random() < 0.3+0.22*m.fed){
+          m.tamed=true; spawnPoof(m.pos.x, m.pos.y+1.4, m.pos.z, 10);
+          toast('🐴❤ ¡Caballo domado! Ponle una montura (5 cueros) para cabalgar.');
+          sndFanfare();
+        } else { toast('El caballo se lo come… pero aún no se fía de ti.'); sfx(400,0.08,'sine',0.04); }
+      } else { m.hp=Math.min(16, m.hp+4); toast('El caballo come contento (+salud).'); }
+      markDirty(); return true;
+    }
+    if(m.tamed && m.saddled){ mountHorse(m); }
+    else if(m.tamed){ toast('Este caballo es tuyo, pero le falta la montura para cabalgar.'); }
+    else { toast('Un caballo salvaje. Dómalo con manzanas o trigo en la mano.'); }
+    return true;
+  }
+  for(i=0;i<boats.length;i++){
+    var b=boats[i];
+    if(!aimAtEntity(b.pos.x, b.pos.y+0.35, b.pos.z, 3.8, 1.25)) continue;
+    if(rideBoat===b) dismountVehicle(false);
+    else boardBoat(b);
+    return true;
+  }
+  return false;
+}
+function mountHorse(m){
+  dismountVehicle(true);
+  rideHorse=m; m.ridden=true; vehActive=true; goalsState.rode=true; markDirty(); checkGoals();
+  toast('🐴 ¡A cabalgar! WASD para moverte, clic derecho en el caballo para bajar.');
+  sfx(600,0.09,'sine',0.05);
+}
+function boardBoat(b){
+  dismountVehicle(true);
+  rideBoat=b; b.riding=true; vehActive=true; goalsState.rode=true; markDirty(); checkGoals();
+  toast('⛵ ¡A navegar! WASD para moverte por el agua, clic derecho en el barco para bajar.');
+  sfx(420,0.09,'sine',0.05);
+}
+function dismountVehicle(silent){
+  if(rideHorse){
+    var m=rideHorse; m.ridden=false;
+    var gy=groundY(Math.floor(m.pos.x+1.2), Math.floor(m.pos.z));
+    player.pos.x=m.pos.x+1.2; player.pos.z=m.pos.z; player.pos.y=gy;
+    rideHorse=null;
+  }
+  if(rideBoat){
+    var b=rideBoat; b.riding=false;
+    player.pos.x=b.pos.x+1.3; player.pos.z=b.pos.z;
+    player.pos.y=Math.max(b.pos.y, groundY(Math.floor(player.pos.x), Math.floor(player.pos.z)));
+    rideBoat=null;
+  }
+  if(vehActive && !silent) toast('Te bajas.');
+  vehActive=false; player.vel.y=0;
+}
+function tryHitVehicle(){
+  if(vehActive) return false;
+  for(var i=0;i<boats.length;i++){
+    var b=boats[i];
+    if(aimAtEntity(b.pos.x, b.pos.y+0.35, b.pos.z, 3.6, 1.1)){
+      scene.remove(b.mesh); boats.splice(i,1);
+      addItem(BOAT_I,1); markDirty();
+      toast('⛵ Recogiste tu barco.');
+      sndHitMob();
+      return true;
+    }
+  }
+  return false;
+}
+function updateVehicles(dt){
+  horseSyncT-=dt;
+  if(horseSyncT<=0){
+    horseSyncT=0.6;
+    for(var i=0;i<mobs.length;i++){ var hm=mobs[i]; if(hm.kind==='horse' && hm.mesh.userData.saddle) hm.mesh.userData.saddle.visible=!!hm.saddled; }
+  }
+  var f=(keys['KeyW']?1:0)-(keys['KeyS']?1:0) + (-joyVec.y);
+  var r=(keys['KeyD']?1:0)-(keys['KeyA']?1:0) + (joyVec.x);
+  var sin=Math.sin(player.yaw), cos=Math.cos(player.yaw);
+  var mx=(-sin*f + cos*r), mz=(-cos*f - sin*r);
+  var ml=Math.hypot(mx,mz); if(ml>1){ mx/=ml; mz/=ml; }
+  if(rideHorse){
+    var m=rideHorse;
+    if(m.dead || m.dying){ dismountVehicle(true); return; }
+    if(ml>0.05){
+      var sp=(keys['ShiftLeft']||keys['ShiftRight'])?9.2:6.8;
+      mobStep(m, mx, mz, sp*dt*Math.min(1,ml), dt);
+      m.mesh.rotation.y=Math.atan2(mx,mz);
+      var ud=m.mesh.userData, sw=Math.sin(performance.now()*0.014)*0.5;
+      if(ud.legs) for(var li=0;li<ud.legs.length;li++) ud.legs[li].rotation.x=sw*((li===0||li===3)?1:-1);
+    }
+    player.pos.x=m.pos.x; player.pos.z=m.pos.z; player.pos.y=m.pos.y+1.32;
+    m.mesh.position.set(m.pos.x,m.pos.y,m.pos.z);
+    return;
+  }
+  if(rideBoat){
+    var b=rideBoat;
+    if(ml>0.05){
+      var tx=b.pos.x+mx*8.4*dt*Math.min(1,ml), tz=b.pos.z+mz*8.4*dt*Math.min(1,ml);
+      var okX = getB(Math.floor(tx), WATER_Y, Math.floor(b.pos.z))===WATER || getB(Math.floor(tx), Math.floor(b.pos.y), Math.floor(b.pos.z))===WATER;
+      var okZ = getB(Math.floor(b.pos.x), WATER_Y, Math.floor(tz))===WATER || getB(Math.floor(b.pos.x), Math.floor(b.pos.y), Math.floor(tz))===WATER;
+      if(okX) b.pos.x=tx;
+      if(okZ) b.pos.z=tz;
+      var targetYaw=Math.atan2(mx,mz);
+      var dyaw=targetYaw-b.yaw; while(dyaw>Math.PI) dyaw-=Math.PI*2; while(dyaw<-Math.PI) dyaw+=Math.PI*2;
+      b.yaw+=dyaw*Math.min(1,dt*6);
+    }
+    b.pos.y=WATER_Y+1;
+    b.mesh.position.set(b.pos.x, b.pos.y+Math.sin(performance.now()*0.002)*0.045, b.pos.z);
+    b.mesh.rotation.y=b.yaw;
+    player.pos.x=b.pos.x; player.pos.z=b.pos.z; player.pos.y=b.pos.y+0.5;
+    return;
+  }
+  for(var j=0;j<boats.length;j++){
+    var bb=boats[j];
+    bb.mesh.position.set(bb.pos.x, bb.pos.y+Math.sin(performance.now()*0.0016+j*1.7)*0.05, bb.pos.z);
+  }
+}
+/* ---------- Brewing stand & anvil ---------- */
+var BREWS=[
+  { out:POT_HEAL, ing:APPLE, name:'🧪 Poción de salud', desc:'Botella + manzana · +10 de vida al beberla' },
+  { out:POT_SPEED, ing:FEATHER, name:'🧪 Poción de velocidad', desc:'Botella + pluma · corres un 35% más rápido por 45 s' },
+  { out:POT_STR, ing:MEAT, name:'🧪 Poción de fuerza', desc:'Botella + carne cruda · +3 de daño cuerpo a cuerpo por 45 s' }
+];
+function openBrew(){
+  brewOpen=true; paused=true;
+  document.exitPointerLock&&document.exitPointerLock();
+  renderBrew();
+  $('brewScreen').classList.remove('hidden');
+  updateLockHint();
+}
+function closeBrew(){
+  brewOpen=false;
+  $('brewScreen').classList.add('hidden');
+  if(!player.dead){ paused=false; lockPointer(); }
+}
+function renderBrew(){
+  var box=$('brewList'); if(!box) return; box.innerHTML='';
+  BREWS.forEach(function(br){
+    var haveB=countItem(BOTTLE), haveI=countItem(br.ing), can=haveB>=1&&haveI>=1;
+    var row=document.createElement('div'); row.className='brewRow';
+    var tx=document.createElement('div'); tx.className='bText';
+    var bEl=document.createElement('b'); bEl.textContent=br.name; tx.appendChild(bEl);
+    var sm=document.createElement('small'); sm.textContent=br.desc+' · Tienes: '+haveB+' botella(s), '+haveI+' × '+itemName(br.ing); tx.appendChild(sm);
+    row.appendChild(tx);
+    var btn=document.createElement('button'); btn.textContent='Preparar'; btn.disabled=!can;
+    btn.addEventListener('click',function(){
+      if(!removeItemCount(BOTTLE,1)) return;
+      if(!removeItemCount(br.ing,1)){ addItem(BOTTLE,1); return; }
+      addItem(br.out,1);
+      goalsState.brewed=true; markDirty();
+      sndCraft(); toast(br.name+' preparada. Bébelas con clic derecho.');
+      renderBrew(); updateCounts(); checkGoals();
+    });
+    row.appendChild(btn);
+    box.appendChild(row);
+  });
+}
+$('brewClose').addEventListener('click',function(){ closeBrew(); });
+function repairMaterialFor(def, t){
+  if(!def) return IRON_INGOT;
+  if(def.armor){ if(t>=L_HELM&&t<=L_BOOTS) return LEATHER; if(t>=D_HELM&&t<=D_BOOTS) return DIAMOND; return IRON_INGOT; }
+  if(def.shield) return IRON_INGOT;
+  if(def.kind==='bow' || def.kind==='rod') return STICK;
+  if(def.kind==='hoe') return PLANKS;
+  return [PLANKS, STONE, IRON_INGOT, DIAMOND][def.tier||0];
+}
+function openAnvil(){
+  anvilOpen=true; paused=true;
+  document.exitPointerLock&&document.exitPointerLock();
+  renderAnvil();
+  $('anvilScreen').classList.remove('hidden');
+  updateLockHint();
+}
+function closeAnvil(){
+  anvilOpen=false;
+  $('anvilScreen').classList.add('hidden');
+  if(!player.dead){ paused=false; lockPointer(); }
+}
+function renderAnvil(){
+  var box=$('anvilList'); if(!box) return; box.innerHTML='';
+  var lv=$('anvilLevel'); if(lv) lv.textContent=player.xpLevel;
+  var entries=[], i, s, d;
+  for(i=0;i<SLOTS_N;i++){ s=slots[i]; if(s && itemHasDur(s.type)){ d=ITEMS[s.type]; if(s.dur!==undefined && s.dur<d.dur) entries.push({ get:function(ii){ return function(){ return slots[ii]; }; }(i), label:'Barra/mochila · '+d.name, s:s }); } }
+  Object.keys(armorSlots).forEach(function(k){ s=armorSlots[k]; if(s && itemHasDur(s.type)){ d=ITEMS[s.type]; if(s.dur!==undefined && s.dur<d.dur) entries.push({ get:(function(kk){ return function(){ return armorSlots[kk]; }; })(k), label:'Armadura · '+d.name, s:s }); } });
+  if(!entries.length){
+    var p=document.createElement('p'); p.className='invSub';
+    p.textContent='No tienes nada gastado ahora mismo. Usa tus herramientas y tu armadura, y cuando estén a punto de romperse tráelas aquí.';
+    box.appendChild(p); return;
+  }
+  entries.forEach(function(en){
+    var st=en.s, def=ITEMS[st.type];
+    var pct=st.dur/def.dur;
+    var costLv = pct>0.66?1 : pct>0.33?2 : 3;
+    var mat=repairMaterialFor(def, st.type);
+    var can = player.xpLevel>=costLv && countItem(mat)>=1;
+    var row=document.createElement('div'); row.className='anvilRow';
+    var tx=document.createElement('div'); tx.className='bText';
+    var bEl=document.createElement('b'); bEl.textContent=en.label; tx.appendChild(bEl);
+    var sm=document.createElement('small'); sm.textContent='Durabilidad: '+st.dur+'/'+def.dur+' · Reparar cuesta '+costLv+' nivel(es) + 1 × '+itemName(mat)+' (tienes '+countItem(mat)+')'; tx.appendChild(sm);
+    row.appendChild(tx);
+    var btn=document.createElement('button'); btn.textContent='Reparar'; btn.disabled=!can;
+    btn.addEventListener('click',function(){
+      var cur=en.get(); if(!cur) { renderAnvil(); return; }
+      if(player.xpLevel<costLv || !removeItemCount(mat,1)) return;
+      player.xpLevel-=costLv;
+      cur.dur=ITEMS[cur.type].dur;
+      goalsState.repaired=true; markDirty();
+      sndFanfare(); toast('🔨 ¡'+itemName(cur.type)+' reparado como nuevo!');
+      renderAnvil(); renderXp(); updateCounts(); checkGoals();
+    });
+    row.appendChild(btn);
+    box.appendChild(row);
+  });
+}
+$('anvilClose').addEventListener('click',function(){ closeAnvil(); });
+/* ---------- Creative palette & mode UI ---------- */
+var CREATIVE_ITEMS=[GRASS,DIRT,STONE,LOG,LEAVES,SAND,PLANKS,GRAVEL,GLASS,STAIRS,FENCE,DOOR,SLAB,BED,CHEST,FURNACE,CRAFT_TABLE,ENCHANT_TABLE,TORCH,WOOL,WOOL_RED,WOOL_YELLOW,STONE_BRICKS,COAL_BLOCK,IRON_BLOCK,DIAMOND_BLOCK,OBSIDIAN,FARMLAND,ANVIL_B,BREW_B,PORTAL_FRAME,DIM_STONE,DIM_GRASS,DIM_DIRT,DIM_LOG,DIM_LEAVES,APPLE,MEAT,COOKED_MEAT,BREAD,FISH,COOKED_FISH,SEEDS,WHEAT,HOE,ROD,BOW,ARROW,SHIELD,SADDLE,BOAT_I,BOTTLE,POT_HEAL,POT_SPEED,POT_STR,COAL,IRON_INGOT,DIAMOND,DIM_GEM,WOOD_PICK,IRON_PICK,DIAMOND_PICK,IRON_SWORD,DIAMOND_SWORD,I_HELM,I_CHEST,I_LEGS,I_BOOTS,D_HELM,D_CHEST,D_LEGS,D_BOOTS];
+function renderCreativePalette(){
+  var wrap=$('creativePalette'), grid=$('creativeGrid');
+  if(!wrap||!grid) return;
+  if(!creativeMode || invForP2){ wrap.classList.add('hidden'); return; }
+  wrap.classList.remove('hidden');
+  grid.innerHTML='';
+  CREATIVE_ITEMS.forEach(function(t){
+    var b=document.createElement('button'); b.className='invSlot'; b.type='button';
+    b.setAttribute('aria-label','Tomar '+itemName(t));
+    var sw=document.createElement('canvas'); sw.width=sw.height=16; sw.className='swatch';
+    drawItemIcon(sw.getContext('2d'), t);
+    b.appendChild(sw);
+    b.addEventListener('mousedown',function(e){
+      e.preventDefault();
+      addItem(t, itemHasDur(t)?1:64);
+      toast('🎨 + '+itemName(t));
+      renderInvGrid(); renderCursor();
+    });
+    b.addEventListener('contextmenu',function(e){ e.preventDefault(); });
+    grid.appendChild(b);
+  });
+}
+function updateModeUI(){
+  var mb=$('modeBtnPause'); if(mb) mb.textContent = creativeMode ? '🎨 Modo: Creativo (toca para volver a Supervivencia)' : '🧭 Modo: Supervivencia (toca para cambiar a Creativo)';
+  var db=$('diffBtnPause'); if(db) db.textContent='Dificultad: '+diffLabel(gameDifficulty)+' (toca para cambiar)';
+  var wi=$('weatherInfo'); if(wi) wi.textContent='Clima ahora: '+(weather.kind==='rain'?'🌧 Lluvia':weather.kind==='storm'?'⛈ Tormenta':'☀ Despejado')+(inDim(player.pos.x)?' · Estás en El Abismo':'')+(playerEff.speed>0?' · ⚡ Velocidad '+Math.ceil(playerEff.speed)+' s':'')+(playerEff.str>0?' · 💪 Fuerza '+Math.ceil(playerEff.str)+' s':'');
+}
+$('modeBtnPause').addEventListener('click',function(){
+  creativeMode=!creativeMode; markDirty(); updateModeUI();
+  toast(creativeMode ? '🎨 Modo creativo: vuelas (Espacio/Shift), no recibes daño y la mochila creativa está en tu inventario (E).' : '🧭 Modo supervivencia.', 3400);
+});
+$('diffBtnPause').addEventListener('click',function(){
+  var order=['peaceful','easy','normal','hard'];
+  gameDifficulty=order[(order.indexOf(gameDifficulty)+1)%order.length];
+  markDirty(); updateModeUI();
+  toast('Dificultad: '+diffLabel(gameDifficulty)+(gameDifficulty==='peaceful'?' — sin monstruos ni hambre: a construir tranquilo.':''), 3000);
+});
+/* ---------- Room chat ---------- */
+var chatJoinT=0;
+function chatAddLine(name, text, sys){
+  var log=$('chatLog'); if(!log) return;
+  var div=document.createElement('div'); div.className='chatLine'+(sys?' sys':'');
+  if(name){ var nm=document.createElement('span'); nm.className='chatName'; nm.textContent=name; div.appendChild(nm); div.appendChild(document.createTextNode(': ')); }
+  div.appendChild(document.createTextNode(text));
+  log.appendChild(div);
+  while(log.children.length>30) log.removeChild(log.firstChild);
+}
+function openChatInput(){
+  if(!mpRole || !playing || chatOpen) return;
+  chatOpen=true;
+  document.exitPointerLock&&document.exitPointerLock();
+  $('chatPanel').classList.add('open');
+  for(var k in keys) keys[k]=false;
+  setTimeout(function(){ var inp=$('chatInput'); if(inp) inp.focus(); }, 60);
+}
+function closeChatInput(){
+  chatOpen=false;
+  $('chatPanel').classList.remove('open');
+  var inp=$('chatInput'); if(inp){ inp.value=''; inp.blur(); }
+  if(playing && !paused && !player.dead) lockPointer();
+}
+function chatSendFromInput(){
+  var inp=$('chatInput'); if(!inp) return;
+  var text=(inp.value||'').trim().slice(0,120);
+  if(text && mpRoomRef && mpUid){
+    mpRoomRef.child('chat').push({ name:mpNameVal||'Jugador', text:text, uid:mpUid, t:Date.now() }).catch(function(){});
+  }
+  closeChatInput();
+}
+$('chatSend').addEventListener('click',function(){ chatSendFromInput(); });
+$('chatBtnTop').addEventListener('click',function(){ openChatInput(); });
+function mpAttachChat(){
+  if(!mpRoomRef) return;
+  chatJoinT=Date.now();
+  document.body.classList.add('inRoom');
+  var cb=$('chatBtnTop'); if(cb) cb.classList.remove('hidden');
+  chatAddLine(null, '💬 Chat de la sala: pulsa T o el botón 💬 para escribir.', true);
+  mpListen(mpRoomRef.child('chat'), 'child_added', function(snap){
+    var m=snap.val(); if(!m || !m.text) return;
+    if((m.t||0) < chatJoinT-4000) return;   /* joining a room must not replay its whole history */
+    chatAddLine(String(m.name||'Jugador').slice(0,16), String(m.text).slice(0,120), false);
+    if(m.uid!==mpUid) sfx(1180,0.06,'sine',0.03);
+  });
+}
+function mpChatReset(){
+  document.body.classList.remove('inRoom');
+  var cb=$('chatBtnTop'); if(cb) cb.classList.add('hidden');
+  var log=$('chatLog'); if(log) log.innerHTML='';
+  if(chatOpen) closeChatInput();
+  chatOpen=false;
+}
+/* ---------- Round 2 per-frame systems ---------- */
+function tickR2(dt){
+  updateWeather(dt);
+  updateCrops(dt);
+  if(playerEff.speed>0) playerEff.speed-=dt;
+  if(playerEff.str>0) playerEff.str-=dt;
+  updateFishing(dt);
+  updateVehicles(dt);
+  updatePortal(dt);
+  modeUiT-=dt;
+  if(modeUiT<=0){ modeUiT=1; if(!$('pauseScreen').classList.contains('hidden')) updateModeUI(); }
+}
 
 /* ================= MULTIJUGADOR (salas por Firebase) =================
    Rooms live in the same Firebase project as the saves, under
@@ -7375,6 +8447,8 @@ function mpApplyRemoteEdit(e){
     delete doorOpen[k];
   }
   else if(t===STAIRS && e.rot) shapeRot[k]=e.rot*(Math.PI/2);
+  if(t===CROP){ crops[k]={ stage:e.rot||0, g:0, need:20 }; }   /* a remote player's wheat (and its growth) shows at the same stage */
+  if(t===AIR) delete crops[k];
   if(t===AIR){ delete shapeRot[k]; delete doorOpen[k]; }
   if(t===CHEST && e.by!==mpUid) chestAt(x,y,z);
   if(t===TORCH){ var mc=['','px','nx','pz','nz'][e.rot|0]; if(mc) torchMount[k]=mc; else delete torchMount[k]; }   /* a remote torch keeps the wall mount its placer chose */
@@ -7405,6 +8479,8 @@ function mpApplyWorldDiff(json){
   if(sv.furnaces) furnaces=sv.furnaces;
   if(sv.furnaceRot) furnaceRot=sv.furnaceRot;
   if(sv.torchMount) torchMount=sv.torchMount;
+  if(sv.crops) crops=sv.crops;   /* wheat growth stages travel with the host's snapshot too */
+  if(sv.difficulty) gameDifficulty=sv.difficulty;
   if(sv.bosses){ for(var bk in sv.bosses) if(sv.bosses[bk]) bossesDefeated[bk]=true; }
 }
 
@@ -7423,7 +8499,7 @@ function mpMobTarget(m){
 }
 function mpMeleeHit(m, amt){
   if(m._tpUid) mpSendDamage(m._tpUid, amt, m.kind);
-  else damagePlayer(amt);
+  else damagePlayer(amt, 'mob');
 }
 function mpSendDamage(uid, amt, kind){
   if(!mpRoomRef) return;
@@ -7460,7 +8536,7 @@ function mpWriteMobs(){
 }
 function mpWriteClock(){
   if(!mpRoomRef) return;
-  mpRoomRef.child('clock').set({ dt:+dayTime.toFixed(4), dc:dayCount }).catch(function(){});
+  mpRoomRef.child('clock').set({ dt:+dayTime.toFixed(4), dc:dayCount, w:weather.kind }).catch(function(){});   /* the host's weather rules the room too */
 }
 function mpWriteSnapshot(){
   if(!mpRoomRef || !currentWorld) return;
@@ -7527,6 +8603,7 @@ function mpUpdateProxies(dt){
 
 /* ---------- Room lifecycle ---------- */
 function mpAttachCommon(){
+  mpAttachChat();   /* the room's text chat rides the same room tree */
   mpListen(mpRoomRef.child('players'), 'value', function(snap){
     var val=snap.val()||{}, uid;
     for(uid in mpRemotes){
@@ -7555,12 +8632,12 @@ function mpAttachCommon(){
     mpListen(mpRoomRef.child('mobs'), 'value', function(snap){ mpSyncProxies(snap.val()); });
     mpListen(mpRoomRef.child('clock'), 'value', function(snap){
       var c=snap.val();
-      if(c){ dayTime=c.dt; dayCount=c.dc; }
+      if(c){ dayTime=c.dt; dayCount=c.dc; if(c.w && c.w!==weather.kind){ weather.kind=c.w; weather.t=9999; onWeatherChanged(); } }
     });
     mpListen(mpRoomRef.child('dmg/'+mpUid), 'child_added', function(snap){
       var d=snap.val();
       if(d && !player.dead){
-        damagePlayer(d.amt||1);
+        damagePlayer(d.amt||1, 'mob');
         if(d.kind==='witch') toast('🧹 ¡La bruja te acertó con un hechizo!');
       }
       snap.ref.remove();
@@ -7587,6 +8664,7 @@ function mpDetachRoom(){
   mpProxyList=[];
   if(mpRole==='guest') hideBossBar();
   mpRole=null; mpCode=null; mpRoomRef=null; mpUid=null;
+  mpChatReset();
   mpRefreshHud();
 }
 function mpLeaveRoom(){
