@@ -429,7 +429,7 @@ var api = {
     <p><b>⛏ Cuevas y minerales:</b> el mundo es profundo. Baja picando y encontrarás cuevas con <b>carbón</b> (pico de madera), <b>hierro</b> (hace falta pico de piedra) y <b>diamantes</b> en lo más hondo (hace falta pico de hierro). Las cuevas ahora son <b>más grandes</b>: túneles más anchos y altos, y de vez en cuando <b>cavernas enormes</b>, salas subterráneas de decenas de bloques donde cabes de pie y hasta puedes construir. Las herramientas <b>se gastan</b>: madera 59 usos, piedra 131, hierro 250. Craftea un <b>horno</b> con 8 piedras, colócalo, ábrelo con clic derecho y funde el hierro en bruto con carbón.</p>
     <p><b>🏖 Física de verdad:</b> la <b>arena</b> y la <b>grava tienen gravedad</b> — quita el bloque que las sostiene y caen (y se hunden despacio si caen al agua). El <b>agua fluye como agua</b>: si picas la orilla de un lago, el agua se derrama cuesta abajo, se extiende perdiendo fuerza y, si tapas su origen, lo derramado <b>se seca</b>.</p>
     <p><b>🔦 Luz de verdad:</b> las <b>antorchas</b> (carbón sobre un palo, ×4) alumbran el mundo a su alrededor, también llevadas en la mano, y un <b>horno encendido</b> baña lo que le rodea en luz de fuego mientras funde. De noche y en las cuevas se nota muchísimo.</p>
-    <p><b>👑 Los tres jefes:</b> no salen de noche; cada uno guarda su zona. El <b>Rey Zombi</b> espera en un cementerio de ruinas abandonadas, la <b>Bruja de la Niebla</b> en el pantano de niebla, y el <b>Golem de Obsidiana</b> en una cámara de obsidiana en las cuevas más profundas. Las tres zonas están lejos del punto de inicio: explora para encontrarlas. Si derrotas a un jefe, no vuelve jamás a ese mundo.</p>
+    <p><b>👑 Los tres jefes:</b> no salen de noche; cada uno guarda su zona. El <b>Rey Zombi</b> espera en un cementerio de ruinas abandonadas — solo despierta si entras en él, y nunca sale de ahí para perseguirte por el campo —, la <b>Bruja de la Niebla</b> en el pantano de niebla, y el <b>Golem de Obsidiana</b> en una cámara de obsidiana en las cuevas más profundas (el jefe de las cuevas es el Golem, no el Rey). Las tres zonas están lejos del punto de inicio: explora para encontrarlas. Si derrotas a un jefe, no vuelve jamás a ese mundo.</p>
     <p><b>🌐 Multijugador:</b> desde el menú principal, el anfitrión abre uno de sus mundos con el botón <b>«🌐 Sala»</b> y pasa el <b>código de 4 letras</b>; los demás se unen con ese código. Entran hasta <b>4 jugadores</b>: se ven con su <b>skin y su nombre</b>, lo que pica o coloca uno lo ven todos, y los monstruos y jefes persiguen al jugador que tengan más cerca. Cada quien guarda <b>su propio inventario</b> y no hay daño entre jugadores. El mundo se sigue guardando en la cuenta del anfitrión; si el anfitrión sale, la sala se cierra y cada invitado sigue jugando en su copia del mundo.</p>
     <div class="controlsGrid">
       <b>W A S D</b><span>Moverte (Shift: correr)</span>
@@ -2758,9 +2758,24 @@ function updateMobs(dt){
       if(m.kind==='golem'){
         if(dist<26 && dist>0.01){ speed=1.35; mx=dx/dist; mz=dz/dist; }
       } else if(m.kind==='king'){
-        if(dist<30 && dist>0.01){ speed=2.5; mx=dx/dist; mz=dz/dist; }
+        /* The King GUARDS his cemetery — he never leaves it. Before,
+           once woken he chased you up to 30 blocks and, since bosses
+           never despawn, followed you indefinitely across the open
+           field. Now: if his target steps out of the cemetery (or he
+           is somehow already outside it) he stops chasing, walks back
+           to his throne at its centre, and waits there. He only fights
+           and only summons zombies while you are inside his zone. */
+        var kHome=zones().cemetery;
+        var khx=(kHome.x+0.5)-m.pos.x, khz=(kHome.z+0.5)-m.pos.z;
+        var kHomeDist=Math.hypot(khx,khz);
+        var kLeash=kHome.r;
+        var kTargetOut=Math.hypot(tp.x-(kHome.x+0.5), tp.z-(kHome.z+0.5))>kLeash;
+        if(kTargetOut || kHomeDist>kLeash){
+          if(kHomeDist>0.7){ speed=2.5; mx=khx/kHomeDist; mz=khz/kHomeDist; }
+        }
+        else if(dist<30 && dist>0.01){ speed=2.5; mx=dx/dist; mz=dz/dist; }
         m.summonT=(m.summonT===undefined?6:m.summonT)-dt;
-        if(m.summonT<=0 && dist<26){ m.summonT=9; if(zCount<8){ spawnMob('zombie'); toast('👑 El Rey Zombi llama a sus zombis…'); } }
+        if(m.summonT<=0 && dist<26 && !kTargetOut){ m.summonT=9; if(zCount<8){ spawnMob('zombie'); toast('👑 El Rey Zombi llama a sus zombis…'); } }
       } else if(m.kind==='witch'){
         if(dist<9 && dist>0.01){ speed=2.0; mx=-dx/dist; mz=-dz/dist; }        /* she keeps her distance */
         else if(dist>15 && dist>0.01){ speed=2.2; mx=dx/dist; mz=dz/dist; }
@@ -3155,7 +3170,16 @@ function updateBossZones(dt){
   }
   if(!bossesDefeated.king && !hasBoss('king')){
     var C=Z.cemetery;
-    for(pi=0;pi<plist.length;pi++){ pp=plist[pi]; if(Math.hypot(pp.x-C.x, pp.z-C.z)<13){ spawnBoss('king'); break; } }
+    /* The King wakes ONLY inside his cemetery, at its surface level.
+       The old trigger (radius 13, no height check) was wider than the
+       cemetery itself (r=11), so he woke while you were still walking
+       through the open field outside it — and also if you were in a
+       cave underneath it. Now you must be well inside the plaza
+       (radius r-3) and standing at plaza level: passing nearby in the
+       field, flying over it, or mining in a cave below it do not
+       wake him. (The cave boss is the Golem, in its chamber.) */
+    var cgy=heightAt(C.x,C.z);
+    for(pi=0;pi<plist.length;pi++){ pp=plist[pi]; if(Math.hypot(pp.x-(C.x+0.5), pp.z-(C.z+0.5))<C.r-3 && Math.abs(pp.y-(cgy+1))<3.5){ spawnBoss('king'); break; } }
   }
   if(!bossesDefeated.witch && !hasBoss('witch')){
     for(pi=0;pi<plist.length;pi++){ pp=plist[pi]; if(swampFactor(Math.floor(pp.x),Math.floor(pp.z))>0.64 && Math.hypot(pp.x-spawnPoint.x, pp.z-spawnPoint.z)>25){ spawnBoss('witch', pp); break; } }
