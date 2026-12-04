@@ -4,9 +4,9 @@
   "appVersionCode": 2,
   "windowsVersionCode": 2,
   "windowsVersion": "1.1.0",
-  "gameVersion": "1.7.0",
+  "gameVersion": "1.7.1",
   "gameUrl": "https://thedecro3312-ux.github.io/supervivencia-voxel/",
   "apkUrl": "https://thedecro3312-ux.github.io/supervivencia-voxel/SUPERVIVENCIA-VOXEL-v1.1.0.apk",
   "setupUrl": "https://thedecro3312-ux.github.io/supervivencia-voxel/SUPERVIVENCIA-VOXEL-Setup-v1.1.0.exe",
-  "notes": "v1.7.0 del juego: gallinas con 2 patas, puertas de 2 bloques arregladas, vallas y camas ya no invisibilizan bloques, y pantalla dividida local en PC (J1 teclado+mouse, J2 control)."
+  "notes": "v1.7.1 del juego: botón de pantalla dividida ya visible en PC (también en pausa), aldeanos rediseñados sin parecer de Minecraft, y mobs con mejor inteligencia."
 }

@@ -431,8 +431,15 @@ var api = {
   .enchRow button, .tradeRow button{ white-space:nowrap; }
   .wExport{ background:#2c3a26; color:var(--ink); border:2px solid rgba(255,255,255,.25); font-weight:700; padding:8px 10px; }
   /* ---------- Split-screen local 2P (PC only, gamepad for P2) ---------- */
+  #splitBtnTop{ background:var(--accent); border-color:#20331a; color:#12240a; font-weight:800; }
   #splitBtnTop.splitOn{ background:var(--accent-dark); border-color:#20331a; color:#fff; }
-  body.touch #splitBtnTop{ display:none; }   /* no split-screen on touch / Android */
+  /* The split button is hidden ONLY on devices that truly cannot do
+     split-screen (Android / touch-only, marked with body.noSplit at
+     boot by splitAllowed()). It used to hang off body.touch — a class
+     that latches forever after ANY touchstart — so on a PC with a
+     touchscreen (or one stray tap) the button vanished for the whole
+     session even though the player was on keyboard + mouse. */
+  body.noSplit #splitBtnTop, body.noSplit #splitBtnPause{ display:none; }
   #splitDivider{ position:fixed; top:0; bottom:0; left:50%; width:3px; margin-left:-1.5px; background:rgba(0,0,0,.65); box-shadow:0 0 0 1px rgba(255,255,255,.25); z-index:4; display:none; pointer-events:none; }
   body.split #splitDivider{ display:block; }
   body.split #bottomHud{ left:25%; }
@@ -759,6 +766,7 @@ var api = {
     <p>El mundo te espera. Sobreviviste <b id="pauseDays">1</b> día(s).</p>
     <p id="pauseMpInfo"></p>
     <button class="bigBtn" id="resumeBtn">Seguir jugando</button>
+    <button class="ghostBtn" id="splitBtnPause">🖥️ Pantalla dividida 2P (solo PC · J2 con control)</button>
     <button class="ghostBtn hidden" id="leaveRoomBtn">🌐 Salir de la sala</button>
     <button class="ghostBtn" id="settingsBtnPause">⚙ Ajustes</button>
     <button class="ghostBtn" id="menuBtnPause">🏠 Guardar y salir al menú principal</button>
@@ -2958,6 +2966,7 @@ function tryAttackMob(){
     var heldSt=slots[sel]; if(heldSt && heldSt.ench && heldSt.ench.sharp) dmg+=heldSt.ench.sharp*2;   /* Sharpness enchantment */
     wearTool(1);
     best.hp-=dmg; best.flash=0.15; best.knock=dir.clone().multiplyScalar(best.boss?0.7:4);
+    best.fleeT=2.5; best.fleeX=player.pos.x; best.fleeZ=player.pos.z;   /* passive animals bolt from whoever hit them (see updateMobs) */
     sndHitMob();
     if(best.hp<=0) killMob(best);
     return true;
@@ -3188,6 +3197,7 @@ function updateArrows(dt){
     }
     if(hitMob){
       hitMob.hp-=a.dmg; hitMob.flash=0.15;
+      hitMob.fleeT=2.5; hitMob.fleeX=player.pos.x; hitMob.fleeZ=player.pos.z;   /* shot animals run from the archer */
       hitMob.knock=a.vel.clone().multiplyScalar(hitMob.boss?0.02:0.14);
       sndHitMob();
       if(hitMob.hp<=0) killMob(hitMob);
@@ -3423,22 +3433,58 @@ function makeMobMesh(kind){
     });
     g.userData.body=abd; g.userData.head=ceph;
   } else if(kind==='villager'){
-    /* Villager: a long robe to the ground with a green sash, arms
-       folded across the chest, and the classic big nose. He never
+    /* Villager — redesigned from scratch so he is NOT the Minecraft
+       villager: no floor-length robe, no giant nose, no folded arms.
+       He is a round-cheeked neighbour with hair (or a straw hat), a
+       bright tunic with a belt and a work apron, arms hanging at his
+       sides that swing as he walks, trousers, shoes and a satchel on
+       his hip. Skin, tunic and hair colours change from one villager
+       to the next, so the village doesn't look cloned. He never
        fights — right-click him to trade. */
-    [-0.14,0.14].forEach(function(lx){
-      var leg=mobLimb(0.2,0.34,0.22,mobMats.villRobeDark,lx,0.36,0,false);
+    var vSkins=[['#eec39b','#dcab7d','#f8d3ab'],['#c98f5f','#b57f52','#dda06c'],['#96683c','#7d552f','#ab7a49']];
+    var vTunics=[['#2e7d74','#25665f','#3a948a'],['#b3543f','#9c4634','#c96650'],['#c9a227','#ad8a1e','#ddb636'],['#6b4a8a','#573d73','#7f5ba0'],['#4a6b9e','#3d5a85','#5a7cb2']];
+    var vHairs=['#3a2a1a','#6e4a26','#c9c2b4','#232120','#8a4a2a'];
+    var vPick=function(a){ return a[(Math.random()*a.length)|0]; };
+    var vSk=vPick(vSkins), vTu=vPick(vTunics), vSd=300+((Math.random()*80)|0);
+    var mSkinV=mobMat(vSk[0],vSk[1],vSk[2],vSd);
+    var mTunicV=mobMat(vTu[0],vTu[1],vTu[2],vSd+1);
+    var mTunicD=mobMat(vTu[1],vTu[1],vTu[0],vSd+2);
+    var mHairV=new THREE.MeshLambertMaterial({color:new THREE.Color(vPick(vHairs))});
+    var mPantsV=mobMat('#4a4a55','#3a3a44','#5c5c68',vSd+3);
+    var mShoeV=new THREE.MeshLambertMaterial({color:0x4a3421});
+    var mBeltV=new THREE.MeshLambertMaterial({color:0x5d3d20});
+    var mApronV=mobMat('#efe6d0','#ddd2ba','#faf3e2',vSd+4);
+    var mCheekV=new THREE.MeshLambertMaterial({color:0xe08a72});
+    var mEyeV=new THREE.MeshBasicMaterial({color:0x201812});
+    var mMouthV=new THREE.MeshLambertMaterial({color:0x7a4632});
+    var mStrawV=new THREE.MeshLambertMaterial({color:0xe8b93e});
+    [-0.13,0.13].forEach(function(lx){
+      var leg=mobLimb(0.2,0.52,0.22,mPantsV,lx,0.54,0,false);
+      leg.add(mobPart(0.21,0.1,0.32,mShoeV,0,-0.49,0.04));
       legs.push(leg); g.add(leg);
     });
-    var robe=mobPart(0.64,1.06,0.36,mobMats.villRobe,0,0.88,0); g.add(robe);
-    g.add(mobPart(0.65,0.13,0.37,mobMats.villSash,0,1.06,0));
-    var armL=mobPart(0.15,0.15,0.55,mobMats.villRobeDark,-0.13,1.18,0.2); armL.rotation.y=0.5; g.add(armL);
-    var armR=mobPart(0.15,0.15,0.55,mobMats.villRobeDark,0.13,1.18,0.2); armR.rotation.y=-0.5; g.add(armR);
-    var head=mobPart(0.48,0.52,0.46,mobMats.villSkin,0,1.68,0); g.add(head);
-    g.add(mobPart(0.13,0.2,0.12,mobMats.villSkin,0,1.6,0.28));
-    [-0.11,0.11].forEach(function(ex){ g.add(mobPart(0.07,0.06,0.03,mobMats.villEye,ex,1.74,0.24)); });
-    g.add(mobPart(0.4,0.07,0.4,mobMats.villRobeDark,0,1.97,0));
-    g.userData.body=robe; g.userData.head=head;
+    var torsoV=mobPart(0.58,0.6,0.32,mTunicV,0,0.84,0); g.add(torsoV);
+    g.add(mobPart(0.6,0.1,0.34,mBeltV,0,0.58,0));
+    if(Math.random()<0.6) g.add(mobPart(0.4,0.42,0.03,mApronV,0,0.82,0.17));   /* a work apron on most of them */
+    [-0.36,0.36].forEach(function(ax){
+      var arm=mobLimb(0.14,0.56,0.16,mTunicD,ax,1.12,0,false);
+      arm.add(mobPart(0.13,0.12,0.15,mSkinV,0,-0.54,0));
+      arms.push(arm); g.add(arm);
+    });
+    g.add(mobPart(0.22,0.26,0.12,mobMats.cowLeg,0.38,0.68,0));                  /* satchel on the hip */
+    var head=mobPart(0.46,0.48,0.44,mSkinV,0,1.38,0); g.add(head);
+    g.add(mobPart(0.07,0.07,0.05,mSkinV,0,1.34,0.24));                          /* a SMALL nose — not the Minecraft trunk */
+    [-0.1,0.1].forEach(function(ex){ g.add(mobPart(0.06,0.08,0.02,mEyeV,ex,1.42,0.225)); });
+    [-0.17,0.17].forEach(function(cx2){ g.add(mobPart(0.09,0.06,0.02,mCheekV,cx2,1.31,0.225)); });
+    g.add(mobPart(0.14,0.03,0.02,mMouthV,0,1.24,0.225));
+    if(Math.random()<0.45){
+      g.add(mobPart(0.8,0.05,0.8,mStrawV,0,1.63,0));                            /* straw hat: wide brim… */
+      g.add(mobPart(0.4,0.18,0.4,mStrawV,0,1.74,0));                            /* …and crown */
+    } else {
+      g.add(mobPart(0.5,0.13,0.48,mHairV,0,1.66,-0.01));                        /* hair cap */
+      g.add(mobPart(0.5,0.26,0.07,mHairV,0,1.52,-0.2));                         /* hair down the back */
+    }
+    g.userData.body=torsoV; g.userData.head=head;
   } else {
     /* Pig: proper four-legged animal, body horizontal along Z */
     var body=mobPart(0.64,0.54,0.98,mobMats.pigBody,0,0.66,0); g.add(body);
@@ -3744,6 +3790,25 @@ function damagePlayer(dmg){
   renderMeters();
   if(player.hp<=0) die();
 }
+/* One step for a mob: tries to move it `dist` blocks along (dirx,
+   dirz) and returns how far it actually got (0 = blocked). A step is
+   refused when the ground there sits more than a block and a half
+   above or below the mob (a wall, a cliff edge) or when it would
+   wade into deep water — land mobs used to sink and walk along
+   lakebeds. The golem scans around its own height instead of from
+   the sky, because it lives in a cave under the surface. */
+function mobStep(m, dirx, dirz, dist, dt){
+  var nx=m.pos.x+dirx*dist, nz=m.pos.z+dirz*dist, gy;
+  if(m.kind==='golem'){
+    gy=m.pos.y;
+    for(var yy=Math.floor(m.pos.y)+3; yy>Math.max(0,Math.floor(m.pos.y)-4); yy--){ if(isSolid(Math.floor(nx),yy,Math.floor(nz))){ gy=yy+1; break; } }
+  } else gy=groundY(Math.floor(nx),Math.floor(nz));
+  if(gy<=WATER_Y && m.pos.y>WATER_Y) return 0;   /* deep water ahead: turn back instead of sinking */
+  if(Math.abs(gy-m.pos.y)>1.6) return 0;
+  var ox=m.pos.x, oz=m.pos.z;
+  m.pos.x=nx; m.pos.z=nz; m.pos.y+=(gy-m.pos.y)*Math.min(1,dt*10);
+  return Math.hypot(m.pos.x-ox, m.pos.z-oz);
+}
 function updateMobs(dt){
   var night=isNight(), i, m;
   var zCount=0, pCount=0, skCount=0, spCount=0, vilCount=0;
@@ -3757,6 +3822,22 @@ function updateMobs(dt){
   var VIL=zones().village;
   if(Math.hypot(player.pos.x-(VIL.x+0.5), player.pos.z-(VIL.z+0.5))<42 && vilCount<4 && Math.random()<dt*0.5){
     spawnMobAt('villager', VIL.x+((Math.random()*9)|0)-4, VIL.z+((Math.random()*9)|0)-4);
+  }
+  /* Separation: mobs used to stack into a single tile and advance as
+     one overlapping blob. Each close pair gets a gentle push apart,
+     so a horde spreads out like a horde. */
+  for(i=0;i<mobs.length;i++){
+    var sa=mobs[i]; if(sa.dead||sa.dying) continue;
+    for(var sj=i+1;sj<mobs.length;sj++){
+      var sb=mobs[sj]; if(sb.dead||sb.dying) continue;
+      var sx=sb.pos.x-sa.pos.x, sz=sb.pos.z-sa.pos.z;
+      var sd=Math.hypot(sx,sz);
+      if(sd>0.001 && sd<0.85 && Math.abs(sb.pos.y-sa.pos.y)<1.6){
+        var pushF=(0.85-sd)*dt*1.7/sd;
+        sa.pos.x-=sx*pushF; sa.pos.z-=sz*pushF;
+        sb.pos.x+=sx*pushF; sb.pos.z+=sz*pushF;
+      }
+    }
   }
   for(i=mobs.length-1;i>=0;i--){
     m=mobs[i];
@@ -3792,21 +3873,27 @@ function updateMobs(dt){
     var speed=0, mx=0, mz=0;
     if(m.kind==='zombie'){
       if(!night){ m.hp-=dt*3; m.flash=0.1; if(m.hp<=0){ killMob(m); continue; } }
-      else if(dist<22 && dist>0.01){ speed=2.1; mx=dx/dist; mz=dz/dist; }
+      else if(dist<22 && dist>0.01){ speed=1.9+(m.animOff%1)*0.5; mx=dx/dist; mz=dz/dist; }   /* every zombie shambles at its own pace */
     } else if(m.kind==='skeleton'){
       /* The skeleton is a ranged fighter: it closes to bow range,
          backs off if you rush it, burns at dawn like the zombie, and
          looses an arrow every couple of seconds. */
       if(!night){ m.hp-=dt*3; m.flash=0.1; if(m.hp<=0){ killMob(m); continue; } }
       else {
-        if(dist<17 && dist>9.5){ speed=2.0; mx=dx/dist; mz=dz/dist; }
-        else if(dist<=9.5 && dist>0.01){ speed=2.1; mx=-dx/dist; mz=-dz/dist; }
+        if(m.orbitDir===undefined) m.orbitDir=Math.random()<0.5?-1:1;
+        if(dist<17 && dist>12.5){ speed=2.0; mx=dx/dist; mz=dz/dist; }
+        else if(dist<=8.5 && dist>0.01){ speed=2.1; mx=-dx/dist; mz=-dz/dist; }
+        else if(dist<17 && dist>0.01){ speed=1.25; mx=(-dz/dist)*m.orbitDir; mz=(dx/dist)*m.orbitDir; if(Math.random()<dt*0.25) m.orbitDir*=-1; }   /* at bow range it strafes sideways around you while it shoots, changing side now and then — no more standing still trading arrows */
         m.atkT-=dt;
         if(m.atkT<=0 && dist<17 && Math.abs(dy)<3.5){ m.atkT=2.2; castSkeletonArrow(m); }
       }
     } else if(m.kind==='spider'){
       /* Fast and low: it rushes you at night, wanders off by day. */
-      if(night && dist<20 && dist>0.01){ speed=3.4; mx=dx/dist; mz=dz/dist; }
+      m.pounceT=(m.pounceT||0)-dt;
+      if(night && dist<20 && dist>0.01){
+        speed=3.4; mx=dx/dist; mz=dz/dist;
+        if(dist>2.1 && dist<4.6 && m.pounceT<=0){ speed=7.4; m.pounceT=1.7; }   /* pounce: a sudden lunge once it gets close */
+      }
       else {
         m.wander-=dt;
         if(m.wander<=0){ m.wander=2+Math.random()*3; m.wx=(Math.random()-0.5); m.wz=(Math.random()-0.5); }
@@ -3842,24 +3929,85 @@ function updateMobs(dt){
         m.castT-=dt;
         if(m.castT<=0 && dist<17){ m.castT=2.3; castBolt(m); }
       }
+    } else if(m.kind==='villager'){
+      /* Villagers have a life now: by day they stroll around their
+         plaza and drift back if they wander off, at night they hurry
+         home to the plaza, and if a monster comes near they RUN from
+         it instead of strolling into its arms. */
+      var vHome=zones().village;
+      var vhx=(vHome.x+0.5)-m.pos.x, vhz=(vHome.z+0.5)-m.pos.z;
+      var vHomeDist=Math.hypot(vhx,vhz);
+      var threat=null, threatD=9;
+      for(var ti=0;ti<mobs.length;ti++){
+        var tm=mobs[ti];
+        if(tm===m || tm.dead || tm.dying) continue;
+        if(tm.kind==='zombie'||tm.kind==='skeleton'||tm.kind==='spider'||tm.boss){
+          var td=Math.hypot(tm.pos.x-m.pos.x, tm.pos.z-m.pos.z);
+          if(td<threatD){ threatD=td; threat=tm; }
+        }
+      }
+      if(threat){
+        speed=2.7; mx=(m.pos.x-threat.pos.x)/(threatD||1); mz=(m.pos.z-threat.pos.z)/(threatD||1);
+      } else if(night && vHomeDist>5){
+        speed=1.7; mx=vhx/vHomeDist; mz=vhz/vHomeDist;
+      } else if(vHomeDist>20){
+        speed=1.2; mx=vhx/vHomeDist; mz=vhz/vHomeDist;
+      } else {
+        m.wander-=dt;
+        if(m.wander<=0){ m.wander=2+Math.random()*4; if(Math.random()<0.35){ m.wx=0; m.wz=0; } else { m.wx=(Math.random()-0.5); m.wz=(Math.random()-0.5); } }
+        speed=0.65; mx=m.wx||0; mz=m.wz||0;
+      }
     } else {
-      m.wander-=dt;
-      if(m.wander<=0){ m.wander=2+Math.random()*3; m.wx=(Math.random()-0.5); m.wz=(Math.random()-0.5); }
-      speed=0.7; mx=m.wx||0; mz=m.wz||0;
+      /* Passive animals: graze and wander — and FLEE when something
+         hit them recently (m.fleeT is set wherever damage lands), so
+         hunting takes a little aim now instead of walking up and
+         clubbing a statue. */
+      if(m.fleeT>0){
+        m.fleeT-=dt;
+        var fdx=m.pos.x-(m.fleeX!==undefined?m.fleeX:tp.x), fdz=m.pos.z-(m.fleeZ!==undefined?m.fleeZ:tp.z);
+        var fd=Math.hypot(fdx,fdz)||1;
+        speed=(m.kind==='chicken'?3.3:2.6); mx=fdx/fd; mz=fdz/fd;
+      } else {
+        m.wander-=dt;
+        if(m.wander<=0){ m.wander=2+Math.random()*3; if(Math.random()<0.3){ m.wx=0; m.wz=0; } else { m.wx=(Math.random()-0.5); m.wz=(Math.random()-0.5); } }   /* sometimes they just stop and graze */
+        speed=0.7; mx=m.wx||0; mz=m.wz||0;
+      }
     }
     if(m.knock){ mx+=m.knock.x*dt*3; mz+=m.knock.z*dt*3; m.knock.multiplyScalar(Math.max(0,1-dt*8)); if(m.knock.length()<0.2) m.knock=null; }
-    var nx=m.pos.x+mx*speed*dt, nz=m.pos.z+mz*speed*dt;
-    var gy;
-    if(m.kind==='golem'){
-      /* The golem lives underground: ground level for it is scanned
-         around its own height, not from the sky down (surfaceY would
-         find the surface far above its chamber and freeze it). */
-      gy=m.pos.y;
-      for(var yy=Math.floor(m.pos.y)+3; yy>Math.max(0,Math.floor(m.pos.y)-4); yy--){ if(isSolid(Math.floor(nx),yy,Math.floor(nz))){ gy=yy+1; break; } }
-    } else gy=groundY(Math.floor(nx),Math.floor(nz));
-    if(Math.abs(gy-m.pos.y)<=1.6){ m.pos.x=nx; m.pos.z=nz; m.pos.y+=(gy-m.pos.y)*Math.min(1,dt*10); }
+    /* Steering: mobs used to walk in a straight line and press
+       against a wall or a tree forever when it stood between them
+       and their target. Now a blocked step slides along the obstacle
+       (±50°), a repeated block commits the mob to a timed detour
+       around it, and a stuck detector catches the concave corners
+       where even sliding fails. */
+    if(speed>0){
+      var mlen=Math.hypot(mx,mz);
+      if(mlen>0.001){
+        var mdx=mx/mlen, mdz=mz/mlen;
+        var mdist=speed*dt*Math.min(mlen,1.6);
+        if(m.detourT>0){
+          m.detourT-=dt;
+          var dca=Math.cos(m.detourA), dsa=Math.sin(m.detourA);
+          var rdx=mdx*dca-mdz*dsa, rdz=mdx*dsa+mdz*dca; mdx=rdx; mdz=rdz;
+        }
+        var moved=mobStep(m, mdx, mdz, mdist, dt);
+        if(moved<mdist*0.35){
+          var sAng=0.9, sCo=Math.cos(sAng), sSi=Math.sin(sAng);
+          moved=mobStep(m, mdx*sCo-mdz*sSi, mdx*sSi+mdz*sCo, mdist, dt);
+          if(moved<mdist*0.35) moved=mobStep(m, mdx*sCo+mdz*sSi, -mdx*sSi+mdz*sCo, mdist, dt);
+          if(moved<mdist*0.35 && !(m.detourT>0)){ m.detourA=(Math.random()<0.5?-1:1)*(0.9+Math.random()*0.6); m.detourT=0.8; }
+        }
+        if(moved>0.0001){ m.faceX=mdx; m.faceZ=mdz; }
+        if(speed>1.2){
+          if(moved<mdist*0.3){
+            m.stuckT=(m.stuckT||0)+dt;
+            if(m.stuckT>0.7){ m.stuckT=0; m.detourA=(Math.random()<0.5?-1:1)*(1.0+Math.random()*0.5); m.detourT=0.9; if(m.orbitDir!==undefined) m.orbitDir*=-1; }
+          } else m.stuckT=Math.max(0,(m.stuckT||0)-dt*2);
+        }
+      }
+    }
     m.mesh.position.set(m.pos.x,m.pos.y,m.pos.z);
-    if(speed>0||m.kind==='zombie'||m.kind==='skeleton') m.mesh.rotation.y=Math.atan2(mx,mz);
+    if(speed>0||m.kind==='zombie'||m.kind==='skeleton') m.mesh.rotation.y=Math.atan2(m.faceX!==undefined?m.faceX:mx, m.faceZ!==undefined?m.faceZ:mz);
     /* Walk cycle: swing the legs (diagonal pairs for the pig), bob the
        zombie's outstretched arms. Standing mobs settle back to rest. */
     var ud=m.mesh.userData, wt=performance.now()*0.011+m.animOff*7;
@@ -4310,6 +4458,17 @@ function renderGoals(){
 $('goalsClose').addEventListener('click',function(){ closeGoals(); });
 $('goalsBtnTop').addEventListener('click',function(){ if(playing) openGoals(); });
 $('splitBtnTop').addEventListener('click',function(){ toggleSplit(); });
+/* The pause menu carries the same split-screen button, big and
+   labelled, so it can't be missed among the top-bar buttons. */
+$('splitBtnPause').addEventListener('click',function(){
+  $('pauseScreen').classList.add('hidden'); paused=false;
+  toggleSplit();
+  if(!splitActive) lockPointer();   /* turned off (or refused): jump straight back in; turned on, the click-to-lock hint takes over as with the top-bar button */
+});
+/* Mark devices that truly can't split (Android / touch-only) so CSS
+   hides both split buttons there — and ONLY there. On a PC this class
+   is never added, so the button is always visible, touchscreen or not. */
+if(!splitAllowed()) document.body.classList.add('noSplit');
 window.addEventListener('gamepadconnected',function(){ if(splitActive) toast('🎮 ¡Control conectado! El Jugador 2 ya puede jugar.'); });
 
 /* ---------- Armour slots in the inventory screen ---------- */
@@ -5716,7 +5875,11 @@ var p2Mining=null, p2PlaceCd=0, p2PadPrev=[], p2PadSeen=false, p2StatusT=0;
 function splitAllowed(){
   var ua=navigator.userAgent||'';
   if(/Android/i.test(ua)) return false;   /* en Android NO hay pantalla dividida */
-  if(document.body.classList.contains('touch')) return false;
+  /* NOTE: do NOT consult body.touch here. That class latches on the
+     first touchstart anywhere, so a touchscreen PC (or one accidental
+     tap on the screen) used to forbid split-screen for the whole
+     session even with keyboard + mouse in hand. A fine pointer is
+     what makes it a PC; only a coarse-ONLY device is refused. */
   try{
     var coarse=window.matchMedia('(pointer:coarse)').matches, fine=window.matchMedia('(pointer:fine)').matches;
     if(coarse && !fine) return false;   /* touch-only device */
@@ -5945,6 +6108,7 @@ function p2AttackMob(){
   var st=player2.slots[player2.sel]; if(st && st.ench && st.ench.sharp) dmg+=st.ench.sharp*2;
   p2WearTool();
   best.hp-=dmg; best.flash=0.15; best.knock=dir.clone().multiplyScalar(best.boss?0.7:4);
+  best.fleeT=2.5; best.fleeX=player2.pos.x; best.fleeZ=player2.pos.z;   /* animals bolt from player 2 as well */
   sndHitMob();
   if(best.hp<=0) killMob(best);
   return true;
@@ -7275,6 +7439,7 @@ function mpProcessHit(h){
     var m=mobs[i];
     if(m.id===h.mid && !m.dying && !m.dead){
       m.hp-=h.dmg||1; m.flash=0.15;
+      m.fleeT=2.5; m.fleeX=m.pos.x-(h.kx||0); m.fleeZ=m.pos.z-(h.kz||0);   /* flee away from the guest who hit it */
       m.knock=new THREE.Vector3(h.kx||0, 0, h.kz||0);
       sndHitMob();
       if(m.hp<=0) killMob(m);
