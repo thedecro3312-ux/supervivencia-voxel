@@ -4,9 +4,9 @@
   "appVersionCode": 2,
   "windowsVersionCode": 2,
   "windowsVersion": "1.1.0",
-  "gameVersion": "1.8.0",
+  "gameVersion": "1.8.1",
   "gameUrl": "https://thedecro3312-ux.github.io/supervivencia-voxel/",
   "apkUrl": "https://thedecro3312-ux.github.io/supervivencia-voxel/SUPERVIVENCIA-VOXEL-v1.1.0.apk",
   "setupUrl": "https://thedecro3312-ux.github.io/supervivencia-voxel/SUPERVIVENCIA-VOXEL-Setup-v1.1.0.exe",
-  "notes": "v1.8.0 del juego: segunda ronda de Yume (granja y cocina, pociones y yunque, dimensión final El Abismo, barco y caballo, chat en multijugador, clima y modos)."
+  "notes": "v1.8.1 del juego: objetos en la mano con su modelo 3D de verdad y armadura visible al equiparla."
 }

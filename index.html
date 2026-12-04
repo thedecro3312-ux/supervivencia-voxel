@@ -5947,6 +5947,7 @@ var CAMERA_MODES=['Primera persona','Tercera persona (detrás)','Tercera persona
 var skinImg=null, skinScaleF=1, skinNameCurrent='Steve';
 var playerGroup=null, headGroup=null, armRGroup=null, armLGroup=null, legRGroup=null, legLGroup=null;
 var fpGroup=null, heldMesh3=null, heldMeshFP=null, heldShown=-1;
+var armorSetLocal=null;
 var walkPhase=0, animMove=0, lastStepIdx=0;
 var SKPX=1.8/32;   /* one skin pixel in blocks: the model is exactly 1.8 tall */
 var SKIN_REG={
@@ -5993,7 +5994,7 @@ function disposeGroup(gr){
 function buildPlayerMesh(){
   if(playerGroup){ scene.remove(playerGroup); disposeGroup(playerGroup); playerGroup=null; }
   if(fpGroup){ camera.remove(fpGroup); disposeGroup(fpGroup); fpGroup=null; }
-  heldShown=-1;
+  heldShown=-1; armorSetLocal=null;
   if(!skinImg) return;
   var modern=skinIs64();
   var legLReg=modern?SKIN_REG.legL:SKIN_REG.legR, armLReg=modern?SKIN_REG.armL:SKIN_REG.armR;
@@ -6016,10 +6017,13 @@ function buildPlayerMesh(){
   var head=skinBox(8*SKPX,8*SKPX,8*SKPX,SKIN_REG.head,false); head.position.y=4*SKPX; headGroup.add(head);
   var hat=skinBox(8*SKPX+0.035,8*SKPX+0.035,8*SKPX+0.035,SKIN_REG.hat,true); hat.position.y=4*SKPX; headGroup.add(hat);
   playerGroup.add(headGroup);
-  /* Whatever you hold shows in your hand in third person */
-  heldMesh3=new THREE.Mesh(new THREE.BoxGeometry(0.17,0.17,0.17), new THREE.MeshLambertMaterial({color:0xffffff}));
-  heldMesh3.userData.plainGeo=heldMesh3.geometry; heldMesh3.userData.atlasGeo=atlasBoxGeo(0.17); heldMesh3.userData.furnaceGeo=furnaceBoxGeo(0.17);
-  heldMesh3.position.set(0,-12*SKPX-0.02,3*SKPX); heldMesh3.visible=false; armRGroup.add(heldMesh3);
+  /* Whatever you hold shows in your hand in third person: a real
+     little model of the item (see buildHeldModel), not a plain cube */
+  heldMesh3=new THREE.Group();
+  heldMesh3.position.set(0,-12*SKPX-0.02,3*SKPX); heldMesh3.rotation.set(1.05,0,-0.12); heldMesh3.visible=false; armRGroup.add(heldMesh3);
+  /* Equipped armour shows on the body: helmet, chestplate, leggings,
+     boots and the shield on the left forearm (see makeArmorSet) */
+  armorSetLocal=makeArmorSet(SKPX,{helm:4, chest:18, belt:10.6}, headGroup, playerGroup, armRGroup, armLGroup, legRGroup, legLGroup);
   playerGroup.visible=false;
   playerGroup.traverse(function(o){ if(o.isMesh) o.castShadow=true; });   /* your body casts a shadow in third person */
   scene.add(playerGroup);
@@ -6028,13 +6032,128 @@ function buildPlayerMesh(){
   var fpArm=skinBox(4*SKPX,12*SKPX,4*SKPX,SKIN_REG.armR,false);
   fpArm.position.set(0,-4*SKPX,0); fpGroup.add(fpArm);
   if(modern){ var fpOv=skinBox(4*SKPX+0.02,12*SKPX,4*SKPX+0.02,SKIN_REG.armRov,true); fpOv.position.copy(fpArm.position); fpGroup.add(fpOv); }
-  heldMeshFP=new THREE.Mesh(new THREE.BoxGeometry(0.16,0.16,0.16), new THREE.MeshLambertMaterial({color:0xffffff}));
-  heldMeshFP.userData.plainGeo=heldMeshFP.geometry; heldMeshFP.userData.atlasGeo=atlasBoxGeo(0.16); heldMeshFP.userData.furnaceGeo=furnaceBoxGeo(0.16);
-  heldMeshFP.position.set(-0.03,-0.52,-0.10); heldMeshFP.visible=false; fpGroup.add(heldMeshFP);
+  heldMeshFP=new THREE.Group();
+  heldMeshFP.position.set(-0.03,-0.52,-0.10); heldMeshFP.rotation.set(-0.15,0,-0.30); heldMeshFP.visible=false; fpGroup.add(heldMeshFP);
   fpGroup.position.set(0.55,-0.42,-0.72);
   fpGroup.rotation.set(0.35,-0.12,0.08);
   fpGroup.visible=false;
   camera.add(fpGroup);
+}
+/* ---------- Held items & worn armour: real little 3D models ----------
+   Until now anything non-block in your hand was ONE plain coloured
+   cube, so a sword looked like a block. Now every tool and weapon is
+   built from shaped parts (blade, guard and grip for a sword; handle
+   and curved head for a pickaxe; a strung arc for the bow…), blocks
+   keep their textured cube, and everything else is shown as its
+   inventory icon on crossed planes, Minecraft-item style. Equipped
+   armour likewise gets visible pieces on the body. The same builders
+   serve the local player (first & third person), the split-screen
+   second player and the online avatars. */
+function heldShade(hex, f){ var c=new THREE.Color(hex); c.r=Math.min(1,c.r*f); c.g=Math.min(1,c.g*f); c.b=Math.min(1,c.b*f); return '#'+c.getHexString(); }
+var heldTexCache={};
+function heldIconTexture(t){
+  if(heldTexCache[t]) return heldTexCache[t];
+  var c=document.createElement('canvas'); c.width=c.height=32;
+  var g=c.getContext('2d'); g.imageSmoothingEnabled=false; g.scale(2,2);
+  drawItemIcon(g, t);
+  var tex=new THREE.CanvasTexture(c); tex.magFilter=THREE.NearestFilter; tex.minFilter=THREE.NearestFilter;
+  if(THREE.SRGBColorSpace) tex.colorSpace=THREE.SRGBColorSpace;
+  heldTexCache[t]=tex; return tex;
+}
+function heldPart(grp, w, h, d, color, x, y, z, rz){
+  var m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d), new THREE.MeshLambertMaterial({ color:new THREE.Color(color) }));
+  m.position.set(x,y,z); if(rz) m.rotation.z=rz; m.castShadow=true; grp.add(m); return m;
+}
+/* Builds the in-hand model for item/block type t. The grip sits at
+   the group's origin and the model grows along +y; each hand anchor
+   tilts the group so it reads right in that view. */
+function buildHeldModel(t){
+  var grp=new THREE.Group();
+  if(BLOCKS[t]){
+    var geo = t===TORCH ? torchHeldGeo() : (BLOCKS[t].atlas4 ? furnaceBoxGeo(0.17) : (BLOCKS[t].atlas ? atlasBoxGeo(0.17) : new THREE.BoxGeometry(0.17,0.17,0.17)));
+    var bm=new THREE.Mesh(geo, materials[t]);   /* global block material: never dispose it with the model */
+    bm.userData.sharedMat=true; if(t===TORCH) bm.userData.sharedGeo=true;
+    bm.position.y=0.10; bm.castShadow=true; grp.add(bm); return grp;
+  }
+  var def=ITEMS[t]; if(!def) return grp;
+  var col=def.color, dark=heldShade(col,0.6), light=heldShade(col,1.3), wood='#8a6a38', woodD='#6b4a26';
+  if(def.kind==='sword'){
+    heldPart(grp,0.05,0.04,0.05,'#c9a227',0,0.01,0);                 /* pommel */
+    heldPart(grp,0.048,0.17,0.048,woodD,0,0.11,0);                  /* grip */
+    heldPart(grp,0.22,0.04,0.07,dark,0,0.215,0);                    /* crossguard */
+    heldPart(grp,0.082,0.50,0.024,col,0,0.485,0);                   /* blade */
+    heldPart(grp,0.028,0.50,0.026,light,0,0.485,0);                 /* blade shine */
+    var tip=heldPart(grp,0.058,0.115,0.022,col,0,0.775,0); tip.rotation.z=Math.PI/4;   /* pointed tip */
+  } else if(def.kind==='pick'){
+    heldPart(grp,0.05,0.54,0.05,wood,0,0.27,0);                     /* handle */
+    heldPart(grp,0.56,0.075,0.075,col,0,0.545,0);                   /* head bar */
+    heldPart(grp,0.17,0.06,0.06,col,-0.315,0.475,0, 0.6);           /* left point */
+    heldPart(grp,0.17,0.06,0.06,col, 0.315,0.475,0,-0.6);           /* right point */
+    heldPart(grp,0.09,0.10,0.09,dark,0,0.545,0);                    /* centre boss */
+  } else if(def.kind==='axe'){
+    heldPart(grp,0.05,0.56,0.05,wood,0,0.28,0);                     /* handle */
+    heldPart(grp,0.20,0.18,0.038,col,0.085,0.50,0);                 /* head */
+    heldPart(grp,0.05,0.20,0.04,light,0.20,0.50,0);                 /* cutting edge */
+    heldPart(grp,0.07,0.09,0.045,dark,-0.045,0.50,0);               /* poll */
+  } else if(def.kind==='shovel'){
+    heldPart(grp,0.046,0.44,0.046,wood,0,0.22,0);                   /* handle */
+    heldPart(grp,0.11,0.05,0.055,woodD,0,0.02,0);                   /* D-grip */
+    heldPart(grp,0.15,0.22,0.03,col,0,0.55,0);                      /* blade */
+    heldPart(grp,0.10,0.07,0.028,light,0,0.685,0);                  /* blade tip */
+  } else if(def.kind==='hoe'){
+    heldPart(grp,0.05,0.52,0.05,wood,0,0.26,0);                     /* handle */
+    heldPart(grp,0.21,0.05,0.05,col,0.085,0.53,0);                  /* blade arm */
+    heldPart(grp,0.05,0.13,0.05,col,0.175,0.455,0);                 /* blade drop */
+  } else if(def.kind==='bow'){
+    /* Five segments along an arc whose grip is the group origin,
+       plus the string joining the tips. */
+    var cx=-0.36, r=0.36, ai;
+    for(ai=0; ai<5; ai++){
+      var a=(-65+ai*32.5)*Math.PI/180;
+      heldPart(grp,0.05,0.185,0.045,wood, cx+r*Math.cos(a), r*Math.sin(a), 0, a+Math.PI/2);
+    }
+    heldPart(grp,0.014,0.66,0.014,'#e8e4d8', cx+r*Math.cos(65*Math.PI/180), 0, 0);   /* string */
+    heldPart(grp,0.07,0.11,0.06,woodD, 0, 0, 0);                    /* grip wrap */
+  } else if(def.shield){
+    heldPart(grp,0.45,0.57,0.03,dark,0,0.31,0);                     /* rim */
+    heldPart(grp,0.41,0.53,0.045,col,0,0.31,0.012);                 /* board */
+    heldPart(grp,0.13,0.13,0.07,'#c9c9c9',0,0.34,0.03);             /* boss */
+    heldPart(grp,0.41,0.09,0.05,light,0,0.52,0.012);                /* top band */
+  } else if(def.kind==='rod'){
+    var rod=heldPart(grp,0.03,0.64,0.03,wood,0.05,0.34,0); rod.rotation.z=-0.16;   /* rod */
+    heldPart(grp,0.008,0.30,0.008,'#e8e4d8',0.155,0.44,0);          /* line */
+    heldPart(grp,0.05,0.05,0.05,'#d63a2f',0.155,0.27,0);            /* bobber */
+  } else if(t===STICK){
+    heldPart(grp,0.05,0.52,0.05,col,0,0.26,0,0.35);
+  } else if(t===ARROW){
+    heldPart(grp,0.03,0.50,0.03,wood,0,0.28,0);                     /* shaft */
+    var ah=heldPart(grp,0.075,0.11,0.075,'#d8d8d8',0,0.575,0); ah.rotation.z=Math.PI/4;   /* head */
+    heldPart(grp,0.11,0.11,0.016,'#f4f1e6',0,0.06,0);               /* fletching */
+  } else if(def.potion || t===BOTTLE){
+    heldPart(grp,0.125,0.15,0.125,col,0,0.095,0);                   /* body */
+    heldPart(grp,0.05,0.07,0.05,col,0,0.205,0);                     /* neck */
+    heldPart(grp,0.058,0.045,0.058,woodD,0,0.26,0);                 /* cork */
+    heldPart(grp,0.03,0.11,0.128,light,0,0.09,0);                   /* glass shine */
+  } else {
+    /* Everything else (food, materials, armour pieces in hand…):
+       its own inventory icon on two crossed planes. */
+    var pm=new THREE.MeshLambertMaterial({ map:heldIconTexture(t), transparent:true, alphaTest:0.35, side:THREE.DoubleSide });
+    for(var pi=0; pi<2; pi++){
+      var pl=new THREE.Mesh(new THREE.PlaneGeometry(0.36,0.36), pm);
+      pl.position.y=0.20; pl.rotation.y=pi*Math.PI/2; pl.castShadow=true; grp.add(pl);
+    }
+  }
+  return grp;
+}
+function clearHeldGroup(grp){
+  if(!grp) return;
+  for(var i=grp.children.length-1; i>=0; i--){
+    var o=grp.children[i]; grp.remove(o);
+    if(o.isMesh){
+      if(!o.userData.sharedGeo && o.geometry) o.geometry.dispose();
+      if(!o.userData.sharedMat && o.material){ var ms=Array.isArray(o.material)?o.material:[o.material]; for(var j=0;j<ms.length;j++) ms[j].dispose(); }
+    }
+  }
 }
 function refreshHeldMeshes(){
   var t=heldType();
@@ -6042,12 +6161,59 @@ function refreshHeldMeshes(){
   heldShown=t;
   [heldMesh3,heldMeshFP].forEach(function(m){
     if(!m) return;
+    clearHeldGroup(m);
     if(!t){ m.visible=false; return; }
-    m.visible=true;
-    if(BLOCKS[t]){ m.material=materials[t]; m.userData.sharedMat=true; m.geometry = t===TORCH ? torchHeldGeo() : (BLOCKS[t].atlas4 ? m.userData.furnaceGeo : (BLOCKS[t].atlas ? m.userData.atlasGeo : m.userData.plainGeo)); }   /* global block material: never dispose it with the model */
-    else if(ITEMS[t]){ m.material=new THREE.MeshLambertMaterial({ color:new THREE.Color(ITEMS[t].color) }); m.userData.sharedMat=false; m.geometry=m.userData.plainGeo; }
-    else m.visible=false;
+    m.add(buildHeldModel(t)); m.visible=true;
   });
+}
+/* ---------- Worn armour, visible on the body ----------
+   One overlay set per character: helmet shell + brow band + crest,
+   chestplate with shoulder pads riding the arm pivots, a belt and
+   thigh shells for the leggings, boot shells with toes, and the
+   equipped shield strapped to the left forearm. Sizes are in skin
+   pixels (u = one pixel), anchors say where the root-attached
+   pieces sit for that model's proportions. */
+function makeArmorSet(u, anchors, headG, rootG, armRG, armLG, legRG, legLG){
+  function matPair(){ return { main:new THREE.MeshLambertMaterial({color:0xffffff}), trim:new THREE.MeshLambertMaterial({color:0x888888}) }; }
+  var mats={ head:matPair(), chest:matPair(), legs:matPair(), feet:matPair(), shield:matPair() };
+  var parts={ head:[], chest:[], legs:[], feet:[], shield:[] };
+  function P(list, host, w, h, d, mat, x, y, z){
+    var m=new THREE.Mesh(new THREE.BoxGeometry(w*u,h*u,d*u), mat);
+    m.position.set(x*u, y*u, z*u); m.castShadow=true; m.visible=false; host.add(m); list.push(m); return m;
+  }
+  P(parts.head, headG, 9, 9, 9, mats.head.main, 0, anchors.helm, 0);                 /* helmet shell */
+  P(parts.head, headG, 9.5, 1.7, 9.5, mats.head.trim, 0, anchors.helm-3.1, 0);       /* brow band */
+  P(parts.head, headG, 2, 1.7, 9, mats.head.trim, 0, anchors.helm+5.1, 0);           /* crest ridge */
+  P(parts.chest, rootG, 9, 12.6, 5, mats.chest.main, 0, anchors.chest, 0);          /* chestplate */
+  P(parts.chest, rootG, 9.3, 2.1, 5.3, mats.chest.trim, 0, anchors.chest-5.1, 0);    /* waist trim */
+  P(parts.chest, armRG, 5, 4.6, 5, mats.chest.main, 0, -2.1, 0);                    /* shoulder pads */
+  P(parts.chest, armLG, 5, 4.6, 5, mats.chest.main, 0, -2.1, 0);
+  P(parts.legs, rootG, 9, 3.4, 5, mats.legs.main, 0, anchors.belt, 0);               /* belt */
+  P(parts.legs, legRG, 5, 8, 5, mats.legs.main, 0, -4, 0);                           /* thigh shells */
+  P(parts.legs, legLG, 5, 8, 5, mats.legs.main, 0, -4, 0);
+  P(parts.feet, legRG, 5, 3.6, 5, mats.feet.main, 0, -10.2, 0);                      /* boots */
+  P(parts.feet, legLG, 5, 3.6, 5, mats.feet.main, 0, -10.2, 0);
+  P(parts.feet, legRG, 5, 1.8, 2.6, mats.feet.trim, 0, -11.1, 3.4);                  /* toes */
+  P(parts.feet, legLG, 5, 1.8, 2.6, mats.feet.trim, 0, -11.1, 3.4);
+  P(parts.shield, armLG, 8.8, 11.8, 0.7, mats.shield.trim, 1.2, -8.5, 2.35);          /* shield rim */
+  P(parts.shield, armLG, 8, 11, 1.2, mats.shield.main, 1.2, -8.5, 2.9);              /* shield board */
+  P(parts.shield, armLG, 2.6, 2.6, 1.9, mats.shield.trim, 1.2, -8.5, 3.75);          /* shield boss */
+  return { mats:mats, parts:parts, sig:'' };
+}
+/* src maps slot -> stack {type} (local players) or raw item type
+   (online presence). Only rebuilds when the equipped set changes. */
+function refreshArmorSet(set, src){
+  if(!set) return;
+  var keys=['head','chest','legs','feet','shield'], sig='', i, j, k, s, ty;
+  for(i=0;i<keys.length;i++){ s=src?src[keys[i]]:null; ty=s?(typeof s==='object'?s.type:s):0; sig+=ty+','; }
+  if(sig===set.sig) return;
+  set.sig=sig;
+  for(i=0;i<keys.length;i++){
+    k=keys[i]; s=src?src[k]:null; ty=s?(typeof s==='object'?s.type:s):0;
+    var list=set.parts[k];
+    for(j=0;j<list.length;j++) list[j].visible=!!ty;
+    if(ty && ITEMS[ty]){ set.mats[k].main.color.set(ITEMS[ty].color); set.mats[k].trim.color.set(heldShade(ITEMS[ty].color,0.58)); }
+  }
 }
 /* ----- Built-in skins, drawn pixel by pixel in the real 64×64 layout ----- */
 var SKIN_PRESETS={
@@ -6170,6 +6336,7 @@ function strikeCurve(p){
 var camEyeV=new THREE.Vector3(), camDirV=new THREE.Vector3(), camEuler=new THREE.Euler(0,0,0,'YXZ');
 function updateCameraAndPlayer(dt){
   refreshHeldMeshes();
+  refreshArmorSet(armorSetLocal, armorSlots);
   /* Sprint FOV kick: while you sprint the view gently widens, which
      reads as speed far more than the raw velocity does — and eases
      back when you stop, so it never snaps. */
@@ -6270,6 +6437,7 @@ function updateCameraAndPlayer(dt){
    PC only: keyboard+mouse stay player 1's, a gamepad drives P2.
    Android / touch-only devices never get split-screen. */
 var camera2=null, p2Group=null, p2LegR=null, p2LegL=null, p2ArmR=null, p2ArmL=null, p2Head=null, p2Highlight=null;
+var p2ArmorSet=null, p2HeldGroup=null, p2HeldShown=-1, p2FpGroup=null, p2FpHeld=null, p2FpHeldShown=-1;
 var p2Mining=null, p2PlaceCd=0, p2PadPrev=[], p2PadSeen=false, p2StatusT=0;
 function splitAllowed(){
   var ua=navigator.userAgent||'';
@@ -6356,6 +6524,12 @@ function buildP2Mesh(){
   p2Head.add(part(0.50,0.50,0.50,skin,0,0.25,0));
   p2Head.add(part(0.52,0.12,0.52,hair,0,0.53,0));
   p2Group.add(p2Head);
+  /* His held item and worn armour show on his body too, same
+     builders as player 1 (his model is ~1.16× the skin model's
+     pixel, hence u and the anchors) */
+  p2ArmorSet=makeArmorSet(0.065,{helm:3.85, chest:17.4, belt:12.2}, p2Head, p2Group, p2ArmR, p2ArmL, p2LegR, p2LegL);
+  p2HeldGroup=new THREE.Group();
+  p2HeldGroup.position.set(0,-0.70,0.08); p2HeldGroup.rotation.set(1.05,0,-0.12); p2HeldGroup.visible=false; p2ArmR.add(p2HeldGroup);
   try{ var tag=mpMakeNameTag('Jugador 2'); if(tag) p2Group.add(tag); }catch(e){}
   p2Group.visible=false;
   scene.add(p2Group);
@@ -6686,6 +6860,12 @@ function updatePlayer2(dt){
     if(p2LegL) p2LegL.rotation.x=-sw2;
     if(p2ArmR) p2ArmR.rotation.x=-sw2*0.9;
     if(p2ArmL) p2ArmL.rotation.x=sw2*0.9;
+    /* His hand and armour follow his own inventory */
+    refreshArmorSet(p2ArmorSet, player2.armor);
+    if(p2HeldGroup){
+      var p2t=p2HeldType();
+      if(p2t!==p2HeldShown){ p2HeldShown=p2t; clearHeldGroup(p2HeldGroup); if(p2t){ p2HeldGroup.add(buildHeldModel(p2t)); p2HeldGroup.visible=true; } else p2HeldGroup.visible=false; }
+    }
   }
   if(pad){ for(var bi2=0; bi2<pad.buttons.length; bi2++) p2PadPrev[bi2]=!!pad.buttons[bi2].pressed; }
 }
@@ -6703,6 +6883,23 @@ function p2Respawn(){
 function renderSplitFrame(){
   var W=window.innerWidth, H=window.innerHeight, half=Math.floor(W/2);
   if(!camera2) camera2=new THREE.PerspectiveCamera(settings.fov, half/Math.max(1,H), 0.1, 300);
+  /* Player 2's own first-person arm + held item, mirroring player
+     1's fpGroup, so on his half of the screen he sees the real
+     model of what he holds too */
+  if(!p2FpGroup){
+    scene.add(camera2);
+    p2FpGroup=new THREE.Group();
+    var p2FpArm=new THREE.Mesh(new THREE.BoxGeometry(0.22,0.68,0.24), new THREE.MeshLambertMaterial({color:0xc2502e}));
+    p2FpArm.position.set(0,-0.22,0); p2FpGroup.add(p2FpArm);
+    p2FpHeld=new THREE.Group();
+    p2FpHeld.position.set(-0.03,-0.52,-0.10); p2FpHeld.rotation.set(-0.15,0,-0.30); p2FpHeld.visible=false; p2FpGroup.add(p2FpHeld);
+    p2FpGroup.position.set(0.55,-0.42,-0.72); p2FpGroup.rotation.set(0.35,-0.12,0.08);
+    camera2.add(p2FpGroup);
+  }
+  if(p2FpHeld){
+    var p2ft=p2HeldType();
+    if(p2ft!==p2FpHeldShown){ p2FpHeldShown=p2ft; clearHeldGroup(p2FpHeld); if(p2ft){ p2FpHeld.add(buildHeldModel(p2ft)); p2FpHeld.visible=true; } else p2FpHeld.visible=false; }
+  }
   var a1=half/Math.max(1,H);
   if(Math.abs(camera.aspect-a1)>0.01){ camera.aspect=a1; camera.updateProjectionMatrix(); }
   if(Math.abs(camera2.aspect-a1)>0.01){ camera2.aspect=a1; camera2.updateProjectionMatrix(); }
@@ -8290,6 +8487,7 @@ function mpPublishSelf(){
   if(!mpRoomRef || !mpUid) return;
   var d={ name:mpNameVal, x:+player.pos.x.toFixed(2), y:+player.pos.y.toFixed(2), z:+player.pos.z.toFixed(2),
     yaw:+player.yaw.toFixed(3), pitch:+player.pitch.toFixed(3), held:heldType(), hp:player.hp, dead:player.dead?1:0,
+    armor:{ head:armorSlots.head?armorSlots.head.type:0, chest:armorSlots.chest?armorSlots.chest.type:0, legs:armorSlots.legs?armorSlots.legs.type:0, feet:armorSlots.feet?armorSlots.feet.type:0, shield:armorSlots.shield?armorSlots.shield.type:0 },
     skinKind:skinPersist.kind, skinName:skinPersist.name, t:Date.now() };
   if(skinPersist.kind==='upload' && skinPersist.data && skinPersist.data.length<=45000) d.skinData=skinPersist.data;
   mpRoomRef.child('players/'+mpUid).set(d).catch(function(){});
@@ -8334,15 +8532,15 @@ function mpBuildAvatar(rp){
   var head=skinBox(8*SKPX,8*SKPX,8*SKPX,SKIN_REG.head,false); head.position.y=4*SKPX; headG.add(head);
   var hat=skinBox(8*SKPX+0.035,8*SKPX+0.035,8*SKPX+0.035,SKIN_REG.hat,true); hat.position.y=4*SKPX; headG.add(hat);
   grp.add(headG);
-  var hm=new THREE.Mesh(new THREE.BoxGeometry(0.17,0.17,0.17), new THREE.MeshLambertMaterial({color:0xffffff}));
-  hm.userData.plainGeo=hm.geometry; hm.userData.atlasGeo=atlasBoxGeo(0.17); hm.userData.furnaceGeo=furnaceBoxGeo(0.17);
-  hm.position.set(0,-12*SKPX-0.02,3*SKPX); hm.visible=false; armR.add(hm);
+  var hm=new THREE.Group();
+  hm.position.set(0,-12*SKPX-0.02,3*SKPX); hm.rotation.set(1.05,0,-0.12); hm.visible=false; armR.add(hm);
+  var remoteArmor=makeArmorSet(SKPX,{helm:4, chest:18, belt:10.6}, headG, grp, armR, armL, legR, legL);
   skinImg=prevImg; skinScaleF=prevScale;
   grp.traverse(function(o){ if(o.isMesh) o.castShadow=true; });
   grp.position.set(rp.tp.x, rp.tp.y, rp.tp.z);
   scene.add(grp);
   rp.group=grp; rp.legR=legR; rp.legL=legL; rp.armR=armR; rp.armL=armL; rp.headG=headG;
-  rp.heldMesh=hm; rp.heldShown=-1;
+  rp.heldMesh=hm; rp.heldShown=-1; rp.armorSet=remoteArmor;
   rp.nameSprite=mpMakeNameTag(rp.data.name); rp._nameShown=rp.data.name;
   grp.add(rp.nameSprite);
   mpUpdateAvatarHeld(rp);
@@ -8350,13 +8548,15 @@ function mpBuildAvatar(rp){
 function mpUpdateAvatarHeld(rp){
   var m=rp.heldMesh; if(!m || !rp.data) return;
   var t=rp.data.held||0;
-  if(t===rp.heldShown) return;
-  rp.heldShown=t;
-  if(!t){ m.visible=false; return; }
-  m.visible=true;
-  if(BLOCKS[t]){ m.material=materials[t]; m.userData.sharedMat=true; m.geometry=t===TORCH?torchHeldGeo():(BLOCKS[t].atlas4?m.userData.furnaceGeo:(BLOCKS[t].atlas?m.userData.atlasGeo:m.userData.plainGeo)); }
-  else if(ITEMS[t]){ m.material=new THREE.MeshLambertMaterial({ color:new THREE.Color(ITEMS[t].color) }); m.userData.sharedMat=false; m.geometry=m.userData.plainGeo; }
-  else m.visible=false;
+  if(t!==rp.heldShown){
+    rp.heldShown=t;
+    clearHeldGroup(m);
+    if(t){ m.add(buildHeldModel(t)); m.visible=true; }
+    else m.visible=false;
+  }
+  /* Their equipped armour shows on their body too (older clients
+     simply don't send it, and then nothing shows) */
+  if(rp.armorSet) refreshArmorSet(rp.armorSet, rp.data.armor||null);
 }
 function mpResolveSkin(rp){
   var d=rp.data;
