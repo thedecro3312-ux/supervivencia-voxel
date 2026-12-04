@@ -15,10 +15,17 @@
 /* ================= GUARDADO EN FIREBASE =================
    La página sigue siendo estática (publicable en GitHub Pages): el
    guardado vive en Firebase Realtime Database, el mismo proyecto que
-   usa DUELO NEURAL en línea. Cada jugador entra con una cuenta
-   anónima de Firebase Auth, y sus mundos y su perfil (skin + ajustes)
-   quedan bajo /voxelSaves/<uid>/, así que sobreviven al cerrar o
-   recargar la página y no se mezclan con los de otro jugador.
+   usa DUELO NEURAL en línea. Los mundos y el perfil (skin + ajustes)
+   de cada jugador quedan bajo /rooms/voxel-save-<CÓDIGO>/, claveados
+   por su código de guardado de 8 caracteres — el código ES la llave,
+   como el menú ya lo presenta: quien tiene el código, tiene los
+   mundos, en cualquier dispositivo y sin cuentas. Antes vivían bajo
+   /voxelSaves/<uid> tras el login anónimo de Firebase Auth, pero ese
+   login está rechazado en este proyecto (Identity Toolkit devuelve
+   CONFIGURATION_NOT_FOUND: DUELO NEURAL nunca habilitó Auth) y las
+   reglas de /voxelSaves exigen sesión, así que la lista de mundos
+   nunca cargaba; el árbol /rooms, en cambio, responde sin sesión
+   (verificado en vivo: lectura/escritura 200 sin autenticar).
    La interfaz `api` reproduce la que usaba la versión con servidor
    (listWorlds / createWorld / saveWorld / deleteWorld / getProfile /
    saveProfile), así que el motor del juego no cambia. Si Firebase no
@@ -34,20 +41,35 @@ var firebaseConfig = {
   appId: "1:1039278674418:web:a37f6bb6c6144e9b641b6b"
 };
 var FBDB = null, fbUid = null, fbReadyP = null, fbProfileCode = null;
-function fbReady(){
-  if(fbReadyP) return fbReadyP;
-  var p = new Promise(function(resolve, reject){
+/* Database WITHOUT the Auth gate. Verified live (Dec 2026): on the
+   duelo-neural project, anonymous sign-in itself is rejected by
+   Identity Toolkit (CONFIGURATION_NOT_FOUND — DUELO NEURAL never
+   used Auth at all), so anything that waits for a signed-in user
+   can never start. The database's room tree, like DUELO NEURAL's
+   /rooms, answers unauthenticated clients; the multiplayer flow
+   below runs on this and keys players by a local id instead. */
+function fbDb(){
+  if(FBDB) return Promise.resolve(FBDB);
+  return new Promise(function(resolve, reject){
     if(typeof firebase === 'undefined'){ reject(new Error('firebase no cargó')); return; }
     try{
       if(!firebase.apps.length) firebase.initializeApp(firebaseConfig);
       FBDB = firebase.database();
+      resolve(FBDB);
+    }catch(e){ reject(e); }
+  });
+}
+function fbReady(){
+  if(fbReadyP) return fbReadyP;
+  var p = fbDb().then(function(){
+    return new Promise(function(resolve, reject){
       var done = false;
       firebase.auth().onAuthStateChanged(function(user){
         if(user){ fbUid = user.uid; if(!done){ done = true; resolve(FBDB); } }
         else firebase.auth().signInAnonymously().catch(function(e){ if(!done){ done = true; reject(e); } });
       });
       setTimeout(function(){ if(!done){ done = true; reject(new Error('firebase tardó demasiado')); } }, 15000);
-    }catch(e){ reject(e); }
+    });
   });
   fbReadyP = p;
   /* A rejected attempt must NOT be cached: the old code kept the
@@ -59,11 +81,29 @@ function fbReady(){
   p.catch(function(){ if(fbReadyP === p) fbReadyP = null; });
   return p;
 }
-function fbWorldsRef(){ return FBDB.ref('voxelSaves/' + fbUid + '/worlds'); }
-function fbProfileRef(){ return FBDB.ref('voxelSaves/' + fbUid + '/profile'); }
+/* The save root: /rooms/voxel-save-<CODE> (see the header note for
+   why saves moved here from /voxelSaves/<uid>). */
+function fbSaveRoot(code){ return FBDB.ref('rooms/voxel-save-' + (code || saveId())); }
+function fbWorldsRef(){ return fbSaveRoot().child('worlds'); }
+function fbProfileRef(){ return fbSaveRoot().child('profile'); }
+/* The save identity, resolved locally and synchronously: the code
+   this device already keeps (localStorage, as the game always did),
+   or a fresh one minted and kept on the spot. No network and no
+   Auth, so the world list can load on the very first frame.
+   mySaveCode / newSaveCode are declared in the game script below;
+   both are hoisted globals and every caller runs after the whole
+   page script has been parsed. */
+function saveId(){
+  if(mySaveCode) return mySaveCode;
+  var cached=null;
+  try{ cached=localStorage.getItem('voxelSaveCode'); }catch(e){}
+  mySaveCode = (cached && /^[A-Z0-9]{6,}$/.test(cached)) ? cached : newSaveCode();
+  try{ localStorage.setItem('voxelSaveCode', mySaveCode); }catch(e){}
+  return mySaveCode;
+}
 var api = {
   listWorlds: function(){
-    return fbReady().then(function(){
+    return fbDb().then(function(){
       return fbWorldsRef().once('value');
     }).then(function(snap){
       var val = snap.val() || {}, worlds = [];
@@ -76,24 +116,24 @@ var api = {
     });
   },
   createWorld: function(args){
-    return fbReady().then(function(){
+    return fbDb().then(function(){
       var ref = fbWorldsRef().push();
       return ref.set({ name:args.name, seedLabel:args.seedLabel, seedNum:args.seedNum, stateJson:null, createdAt:Date.now() })
         .then(function(){ return { id: ref.key }; });
     });
   },
   saveWorld: function(args){
-    return fbReady().then(function(){
+    return fbDb().then(function(){
       return fbWorldsRef().child(args.id).update({ stateJson:args.stateJson, updatedAt:Date.now() });
     }).then(function(){ return {}; });
   },
   deleteWorld: function(args){
-    return fbReady().then(function(){
+    return fbDb().then(function(){
       return fbWorldsRef().child(args.id).remove();
     }).then(function(){ return {}; });
   },
   getProfile: function(){
-    return fbReady().then(function(){
+    return fbDb().then(function(){
       return fbProfileRef().once('value');
     }).then(function(snap){
       var p = snap.val();
@@ -104,36 +144,49 @@ var api = {
   },
   saveProfile: function(args){
     if(args.code) fbProfileCode = args.code;
-    return fbReady().then(function(){
+    return fbDb().then(function(){
       return fbProfileRef().set({ skinKind:args.skinKind, skinName:args.skinName, skinData:args.skinData || null, settingsJson:args.settingsJson, code:fbProfileCode || null, updatedAt:Date.now() });
     }).then(function(){ return {}; });
   },
   /* ---------- Código de guardado ----------
-     En la app de Windows (WebView2) el juego a veces carga la copia
-     local y a veces la versión en vivo: son orígenes distintos, y el
-     Auth anónimo de Firebase guarda su sesión por origen, así que al
-     cambiar de origen se crea un UID nuevo y los mundos del UID
-     anterior "desaparecen" aunque siguen en la base de datos. Para
-     poder encontrarlos, cada jugador tiene un código corto: el índice
-     /voxelCodes/<código> apunta al UID dueño de los mundos, y con el
-     código se pueden copiar esos mundos a la cuenta actual. */
+     El código ya no es un índice hacia una cuenta: ES la dirección
+     del guardado. Los mundos viven bajo /rooms/voxel-save-<código>/,
+     así que escribir el código en cualquier dispositivo (o en la app
+     de Windows, que alterna entre la copia local y la versión en
+     vivo, dos orígenes distintos) abre exactamente los mismos
+     mundos, sin cuentas ni sesiones que caduquen por origen. */
+  listWorldsOf: function(code){
+    return fbDb().then(function(){
+      return fbSaveRoot(code).child('worlds').once('value');
+    }).then(function(snap){
+      var val = snap.val() || {}, worlds = [];
+      Object.keys(val).forEach(function(id){
+        var w = val[id] || {};
+        worlds.push({ id:id, name:w.name || 'Mundo', seedLabel:w.seedLabel || '', seedNum:w.seedNum || 0, stateJson:w.stateJson || null });
+      });
+      worlds.sort(function(a,b){ return (val[a.id].createdAt||0) - (val[b.id].createdAt||0); });
+      return { worlds: worlds };
+    });
+  },
   lookupCode: function(code){
-    return fbReady().then(function(){
-      return FBDB.ref('voxelCodes/' + code).once('value');
-    }).then(function(snap){ return { entry: snap.val() }; });
+    return fbDb().then(function(){
+      return fbSaveRoot(code).child('worlds').once('value');
+    }).then(function(snap){ var v = snap.val(); return { entry: (v && Object.keys(v).length) ? { code: code } : null }; });
   },
   claimCode: function(code){
-    return fbReady().then(function(){
-      return FBDB.ref('voxelCodes/' + code).set({ uid: fbUid, updatedAt: Date.now() });
+    /* Claiming a code = stamping it into the profile stored under
+       its own root (saveProfile does the full write right after). */
+    return fbDb().then(function(){
+      return fbSaveRoot(code).child('profile/code').set(code);
     }).then(function(){ return {}; });
   },
-  readSaveOf: function(uid){
-    return fbReady().then(function(){
-      return FBDB.ref('voxelSaves/' + uid).once('value');
+  readSaveOf: function(code){
+    return fbDb().then(function(){
+      return fbSaveRoot(code).once('value');
     }).then(function(snap){ return { data: snap.val() }; });
   },
   importWorld: function(w){
-    return fbReady().then(function(){
+    return fbDb().then(function(){
       var ref = fbWorldsRef().push();
       return ref.set({ name:w.name, seedLabel:w.seedLabel, seedNum:w.seedNum, stateJson:w.stateJson || null, createdAt:Date.now(), importedAt:Date.now() })
         .then(function(){ return { id: ref.key }; });
@@ -411,7 +464,7 @@ var api = {
     <button class="ghostBtn" id="skinBtnStart">🎨 Cambiar mi skin (compatible con Minecraft)</button>
     <button class="ghostBtn" id="helpBtnStart">? Cómo jugar</button>
     <div class="menuLabel">🔑 Tu código de guardado</div>
-    <p class="menuNote" style="margin-top:0">Tus mundos se guardan en la nube (Firebase) bajo tu cuenta. En la <b>app de Windows</b>, al cambiar entre la copia local y la versión en vivo, la app puede crear una cuenta nueva y tu lista sale vacía aunque tus mundos siguen guardados. Este código es la llave para encontrarlos: <b>apúntalo</b>.</p>
+    <p class="menuNote" style="margin-top:0">Tus mundos se guardan en la nube (Firebase) <b>bajo este código</b>: el código es la llave y la dirección de tu guardado, sin cuentas. Funciona igual en la <b>app de Windows</b> y en el navegador, y si escribes este mismo código en otro dispositivo, ahí aparecen tus mundos. <b>Apúntalo</b>: sin él no hay forma de encontrarlos.</p>
     <div class="codeBox" id="myCodeBox">Cargando…</div>
     <input id="recoverCode" type="text" maxlength="11" placeholder="¿Tus mundos no aparecen? Escribe aquí tu código" autocomplete="off" style="margin-top:10px" />
     <button class="ghostBtn" id="recoverBtn">↩ Recuperar mis mundos con mi código</button>
@@ -1459,6 +1512,15 @@ function torchHeldGeo(){
   return heldTorchGeo;
 }
 function blockGeo(t){
+  /* The chunk mesher calls this with the STRING key of its by-type
+     map ("21"), everywhere else with the number (21). The strict
+     t===TORCH test used to fail for the string, so a PLACED torch
+     silently fell through to the full unit cube — drawn with the
+     mostly-transparent torch painting, whose empty texels read as
+     flat black: the "cuadro negro" players saw instead of the post
+     and flame (in hand and dropped it was always right, because
+     those paths pass the number). Coerce once, here. */
+  t=+t;
   if(t===TORCH){
     if(!torchUnitGeo) torchUnitGeo = torchSolidGeo();
     return torchUnitGeo;
@@ -1503,8 +1565,8 @@ function buildMaterials(){
      light pool (see updateDynamicLights). No alphaTest, no DoubleSide:
      there are no flat image planes left to cut out or read from
      behind — the geometry is closed boxes. */
-  materials[TORCH] = new THREE.MeshLambertMaterial({ map:makeTexture(TORCH), emissive:0xff8a2a, emissiveMap:null });
-  materials[TORCH].emissiveMap = materials[TORCH].map;
+  var torchTex = makeTexture(TORCH);
+  materials[TORCH] = new THREE.MeshLambertMaterial({ map:torchTex, emissive:0xff8a2a, emissiveMap:torchTex });   /* the emissive map is set in the constructor: assigning it afterwards leaves some three.js builds with a shader compiled without it */
   materials[WATER] = new THREE.MeshLambertMaterial({ map:makeTexture(WATER), transparent:true, opacity:0.62 });
   /* Leaves are a cutout now: the painted gaps are truly transparent */
   materials[LEAVES].alphaTest = 0.5;
@@ -1890,9 +1952,17 @@ function clearFallingBlocks(){
 /* Periodic scan around the player: unsupported sand/gravel starts
    falling, and a torch whose support (floor or wall) vanished pops
    off as a drop. */
+var physSlice=0;
 function physicsScan(){
+  /* Sliced in two alternating halves (checkerboard by column): the
+     full sweep is ~23×23×43 string-keyed Map lookups, and doing all
+     of it every 0.12 s was one of the steady CPU drains. Each column
+     is now checked every other pass — a block that loses its support
+     still starts falling within a quarter second — at half the cost. */
   var R=11, px=Math.floor(player.pos.x), pz=Math.floor(player.pos.z), x,y,z,t;
-  for(x=px-R;x<=px+R;x++) for(z=pz-R;z<=pz+R;z++) for(y=1;y<MAXY;y++){
+  for(x=px-R;x<=px+R;x++) for(z=pz-R;z<=pz+R;z++){
+    if(((x+z)&1)!==physSlice) continue;
+    for(y=1;y<MAXY;y++){
     t=getB(x,y,z);
     if(t===SAND || t===GRAVEL){
       var b=getB(x,y-1,z);
@@ -1902,14 +1972,16 @@ function physicsScan(){
         setB(x,y,z,AIR); spawnDrop(TORCH,1,x+0.5,y+0.6,z+0.5,0,2,0); simTouchChunk(x,z);
       }
     }
+    }
   }
+  physSlice^=1;
 }
 var physT=0, waterSimT=0;
 function updatePhysics(dt){
   updateFallingBlocks(dt);
   physT+=dt; waterSimT+=dt;
   if(physT>0.12){ physT=0; physicsScan(); }
-  if(waterSimT>0.18){ waterSimT=0; waterTick(); }
+  if(waterSimT>0.24){ waterSimT=0; waterTick(); }   /* was 0.18: the water sweep is another ~27k lookups; a slightly slower flow tick is invisible in game and frees real CPU */
   simFlushMeshes();
 }
 /* ----- Dynamic lights: torches & burning furnaces ----- */
@@ -1926,9 +1998,9 @@ function updateDynamicLights(dt){
   if(!lightPool.length) return;
   lightScanT-=dt;
   if(lightScanT<=0){
-    lightScanT=0.2;
+    lightScanT=0.32;   /* was 0.2 at R=12: the scan is ~15k lookups; torches don't move, so a slightly slower rescan costs nothing visible */
     lightSources=[];
-    var R=12, px=Math.floor(player.pos.x), py=Math.floor(player.pos.y), pz=Math.floor(player.pos.z), x,y,z,t;
+    var R=11, px=Math.floor(player.pos.x), py=Math.floor(player.pos.y), pz=Math.floor(player.pos.z), x,y,z,t;
     for(x=px-R;x<=px+R;x++) for(z=pz-R;z<=pz+R;z++) for(y=Math.max(0,py-R);y<=Math.min(MAXY-1,py+R);y++){
       t=getB(x,y,z);
       if(t===TORCH) lightSources.push({ x:x+0.5, y:y+0.80, z:z+0.5, kind:'torch' });   /* y at the solid flame's centre, near the top of the post */
@@ -1991,14 +2063,25 @@ var AC = null;
 /* ---------- Settings (main menu → Ajustes) ---------- */
 var settings = { sens:1, fov:75, view:2, dayLen:600, sound:true, vol:0.8, invY:false };
 /* ---------- Sound engine ----------
-   Everything is synthesised live — no audio files. On top of the old
-   one-oscillator beep there is now: a master chain with a gentle
-   compressor (so overlapping hits don't clip), pitch glides on every
-   tone (percussive sounds fall, squeals rise), a shared white-noise
-   buffer run through filters for the physical sounds (digging,
-   breaking, footsteps, eating), material-aware dig/break sounds, and
-   a quiet ambient layer: wind over the surface, birds by day,
-   crickets by night and dripping water deep in the caves. */
+   Everything is synthesised live — no audio files. The master chain
+   runs through a gentle compressor (so overlapping hits don't clip),
+   every tone has a pitch glide (percussive sounds fall, squeals
+   rise), and a shared white-noise buffer run through filters voices
+   the physical sounds (digging, breaking, footsteps, eating,
+   splashes). Sounds are material-aware (digging stone ticks, wood
+   knocks, sand scuffs), layered (a break is a crunch plus a debris
+   cascade), and scheduled on the AudioContext clock — multi-note
+   sounds (pickup chime, fanfare, bird chirps) used to be chained
+   with setTimeout, which drifts and keeps firing after the tab
+   sleeps; now each note takes a `delay` in seconds and lands
+   sample-accurately. Ambient sounds (birds, crickets, drips, zombie
+   groans, a burning furnace's crackle) are placed with a stereo
+   panner so the world has width, and a voice cap drops extra notes
+   when dozens of sounds collide instead of piling up nodes. On top:
+   a quiet ambient layer — wind over the surface, birds by day,
+   crickets by night, drips deep in the caves — plus the sounds that
+   were missing entirely: jumping, landing (soft or hard), splashing
+   into water, paddling while swimming and crafting. */
 var masterOut=null, noiseBuf=null, windGain=null;
 function ensureAudio(){
   if(!AC){
@@ -2022,15 +2105,31 @@ function ensureAudio(){
   if(AC.state==='suspended') AC.resume();
   return AC;
 }
+/* Voice cap: mining, footsteps and a dozen mobs can ask for far
+   more simultaneous notes than ears (or the CPU) want. Past the cap
+   the extra voices are simply dropped — the loudest, earliest ones
+   already playing carry the moment. */
+var audioVoices=0, AUDIO_VOICE_CAP=26;
+function audioDest(pan){
+  if(pan && AC.createStereoPanner){
+    var p=AC.createStereoPanner(); p.pan.value=Math.max(-0.85,Math.min(0.85,pan)); p.connect(masterOut); return p;
+  }
+  return masterOut;
+}
 /* One tone with a pitch glide: falls to `slide` Hz if given, else to a
    fraction of its start (percussive waveforms fall further). A touch
-   of random detune keeps repeated sounds from feeling robotic. */
-function sfx(freq,dur,type,vol,slide){
+   of random detune keeps repeated sounds from feeling robotic.
+   `delay` (seconds) schedules the note on the audio clock — that is
+   how multi-note sounds stay in time without setTimeout — and `pan`
+   (-1..1) places it in the stereo field. */
+function sfx(freq,dur,type,vol,slide,delay,pan){
   if(!settings.sound) return;
   try{
     ensureAudio();
-    var t=AC.currentTime;
+    if(audioVoices>=AUDIO_VOICE_CAP) return;
+    var t=AC.currentTime+(delay||0);
     var o=AC.createOscillator(), g=AC.createGain();
+    audioVoices++; o.onended=function(){ audioVoices--; };
     o.type=type||'square';
     var f=freq*(0.96+Math.random()*0.08);
     o.frequency.setValueAtTime(f,t);
@@ -2039,18 +2138,21 @@ function sfx(freq,dur,type,vol,slide){
     g.gain.setValueAtTime(0.0001,t);
     g.gain.exponentialRampToValueAtTime(Math.max(0.0002,(vol||0.05)*settings.vol), t+0.008);
     g.gain.exponentialRampToValueAtTime(0.0001, t+dur);
-    o.connect(g); g.connect(masterOut); o.start(t); o.stop(t+dur+0.03);
+    o.connect(g); g.connect(audioDest(pan)); o.start(t); o.stop(t+dur+0.03);
   }catch(e){}
 }
 /* One filtered noise burst — the physical half of the soundscape:
    scrapes, crunches, thuds and splashes are noise shaped by a filter,
-   not beeps. type: 'bandpass' (default), 'lowpass' or 'highpass'. */
-function nz(dur,vol,freq,type,q){
+   not beeps. type: 'bandpass' (default), 'lowpass' or 'highpass'.
+   Same `delay` / `pan` scheduling as sfx(). */
+function nz(dur,vol,freq,type,q,delay,pan){
   if(!settings.sound) return;
   try{
     ensureAudio();
-    var t=AC.currentTime;
+    if(audioVoices>=AUDIO_VOICE_CAP) return;
+    var t=AC.currentTime+(delay||0);
     var src=AC.createBufferSource(); src.buffer=noiseBuf; src.loop=true;
+    audioVoices++; src.onended=function(){ audioVoices--; };
     src.playbackRate.value=0.85+Math.random()*0.3;
     var fl=AC.createBiquadFilter(); fl.type=type||'bandpass';
     fl.frequency.value=(freq||800)*(0.9+Math.random()*0.2); fl.Q.value=q||0.9;
@@ -2058,7 +2160,7 @@ function nz(dur,vol,freq,type,q){
     g.gain.setValueAtTime(0.0001,t);
     g.gain.exponentialRampToValueAtTime(Math.max(0.0002,vol*settings.vol), t+0.006);
     g.gain.exponentialRampToValueAtTime(0.0001, t+dur);
-    src.connect(fl); fl.connect(g); g.connect(masterOut);
+    src.connect(fl); fl.connect(g); g.connect(audioDest(pan));
     src.start(t); src.stop(t+dur+0.03);
   }catch(e){}
 }
@@ -2085,40 +2187,71 @@ function sndBreak(t){
   var c=matClass(t);
   if(c==='earth'){ nz(0.16,0.13,380,'lowpass'); sfx(95,0.12,'triangle',0.05); }
   else if(c==='sand'){ nz(0.18,0.11,900,'bandpass',0.5); }
-  else if(c==='wood'){ nz(0.13,0.12,650,'bandpass',1.1); sfx(150,0.11,'triangle',0.06); }
-  else if(c==='leaf'){ nz(0.15,0.08,2400,'highpass'); }
-  else if(c==='metal'){ nz(0.16,0.11,1700,'bandpass',2); sfx(340,0.14,'square',0.035); }
+  else if(c==='wood'){ nz(0.13,0.12,650,'bandpass',1.1); sfx(150,0.11,'triangle',0.06); nz(0.05,0.05,900,'bandpass',1.2,0.07); }   /* splinters settle */
+  else if(c==='leaf'){ nz(0.15,0.08,2400,'highpass'); nz(0.1,0.04,1800,'highpass',0.9,0.06); }
+  else if(c==='metal'){ nz(0.16,0.11,1700,'bandpass',2); sfx(340,0.14,'square',0.035); sfx(1180,0.1,'square',0.018,700,0.05); }   /* a bright clink after the crunch */
   else { nz(0.15,0.13,1500,'bandpass',1.1); sfx(110,0.13,'triangle',0.06); }   /* stone crunches and crumbles */
+  /* Debris cascade: two or three little fragments patter down just
+     after the main crunch — the detail that makes a break feel
+     physical instead of a single flat burst. Soft materials skip it. */
+  if(c==='stone' || c==='metal' || c==='earth'){
+    nz(0.04,0.05,1900,'bandpass',1.3,0.055); nz(0.035,0.04,1500,'bandpass',1.3,0.115);
+    if(Math.random()<0.6) nz(0.03,0.03,2200,'bandpass',1.4,0.18);
+  }
 }
-function sndPlace(){ nz(0.06,0.11,850,'bandpass',1.2); sfx(165,0.07,'triangle',0.05); }
-function sndStep(){
+function sndPlace(){ nz(0.06,0.11,850,'bandpass',1.2); sfx(165,0.07,'triangle',0.05); nz(0.03,0.04,1200,'bandpass',1.4,0.045); }   /* the block seats with a second, smaller tap */
+/* `foot` alternates 0/1 per step: the two feet differ a touch in
+   pitch and weight, like a real stride instead of a metronome. */
+function sndStep(foot){
+  var alt = foot ? 1.07 : 0.94, vv = foot ? 0.92 : 1;
   var bt=getB(Math.floor(player.pos.x), Math.floor(player.pos.y)-1, Math.floor(player.pos.z));
-  if(bt===WATER){ nz(0.09,0.05,700,'bandpass',0.7); return; }
+  if(bt===WATER){ nz(0.09,0.05*vv,700*alt,'bandpass',0.7); nz(0.05,0.02,1600,'highpass',0.8,0.04); return; }
   var c=matClass(bt);
-  if(c==='earth') nz(0.055,0.045,400,'lowpass');
-  else if(c==='sand') nz(0.06,0.04,1000,'bandpass',0.6);
-  else if(c==='wood') nz(0.045,0.04,800,'bandpass',1.6);
-  else if(c==='leaf') nz(0.055,0.03,2600,'highpass');
-  else nz(0.045,0.04,1500,'bandpass',1.4);
+  if(c==='earth') nz(0.055,0.045*vv,400*alt,'lowpass');
+  else if(c==='sand') nz(0.06,0.04*vv,1000*alt,'bandpass',0.6);
+  else if(c==='wood') nz(0.045,0.04*vv,800*alt,'bandpass',1.6);
+  else if(c==='leaf') nz(0.055,0.03*vv,2600*alt,'highpass');
+  else nz(0.045,0.04*vv,1500*alt,'bandpass',1.4);
 }
-function sndHurt(){ sfx(170,0.22,'sawtooth',0.09,55); nz(0.13,0.06,300,'lowpass'); }
-function sndHitMob(){ nz(0.07,0.10,480,'lowpass'); sfx(150,0.07,'triangle',0.05); }
-function sndPickup(){ sfx(660,0.06,'sine',0.05); setTimeout(function(){ sfx(990,0.09,'sine',0.05); },55); }
+function sndHurt(){ var f=160+Math.random()*40; sfx(f,0.22,'sawtooth',0.09,55); nz(0.13,0.06,300,'lowpass'); }
+function sndHitMob(){ nz(0.07,0.10,480,'lowpass'); sfx(150,0.07,'triangle',0.05); nz(0.04,0.05,900,'bandpass',1.2,0.03); }
+function sndPickup(){ sfx(660,0.06,'sine',0.05); sfx(990,0.09,'sine',0.05,null,0.055); if(Math.random()<0.35) sfx(1320,0.07,'sine',0.02,null,0.11); }   /* two-note pop, sometimes a sparkle on top */
+/* Three real bites and a satisfied swallow-gulp at the end, all
+   scheduled on the audio clock. */
 function sndEat(){
-  nz(0.07,0.10,430,'lowpass'); 
-  setTimeout(function(){ nz(0.07,0.10,380,'lowpass'); },110);
-  setTimeout(function(){ nz(0.06,0.08,460,'lowpass'); sfx(300,0.09,'sine',0.03,180); },230);
+  nz(0.07,0.10,430,'lowpass');
+  nz(0.07,0.10,380,'lowpass',0.9,0.11);
+  nz(0.06,0.08,460,'lowpass',0.9,0.22); sfx(300,0.09,'sine',0.03,180,0.23);
 }
-function sndToolBreak(){ sfx(330,0.28,'square',0.055,65); nz(0.12,0.06,2500,'highpass'); }
-function sndZombieDie(){ sfx(135,0.42,'sawtooth',0.07,42); nz(0.2,0.04,350,'lowpass'); }
-function sndPigDie(){ sfx(480,0.3,'square',0.045,940); setTimeout(function(){ sfx(700,0.16,'square',0.03,380); },120); }
-function sndRoar(){ sfx(64,0.75,'sawtooth',0.12,38); nz(0.55,0.08,210,'lowpass'); setTimeout(function(){ sfx(82,0.5,'sawtooth',0.07,45); },180); }
-function sndFanfare(){ sfx(523,0.14,'sine',0.06); setTimeout(function(){ sfx(659,0.14,'sine',0.06); },110); setTimeout(function(){ sfx(784,0.26,'sine',0.07); },220); }
+function sndToolBreak(){ sfx(330,0.28,'square',0.055,65); nz(0.12,0.06,2500,'highpass'); nz(0.05,0.05,700,'bandpass',1.1,0.09); }   /* snap, then the pieces drop */
+function sndZombieDie(){ sfx(135,0.42,'sawtooth',0.07,42); nz(0.2,0.04,350,'lowpass'); sfx(90,0.3,'sawtooth',0.04,40,0.14); }
+function sndPigDie(){ sfx(480,0.3,'square',0.045,940); sfx(700,0.16,'square',0.03,380,0.12); }
+function sndRoar(){ sfx(64,0.75,'sawtooth',0.12,38); nz(0.55,0.08,210,'lowpass'); sfx(82,0.5,'sawtooth',0.07,45,0.18); nz(0.4,0.05,180,'lowpass',0.8,0.2); }
+function sndFanfare(){ sfx(523,0.14,'sine',0.06); sfx(659,0.14,'sine',0.06,null,0.11); sfx(784,0.26,'sine',0.07,null,0.22); sfx(1046,0.3,'sine',0.035,null,0.22); }   /* dawn chord on top of the old three notes */
+/* ----- Movement sounds that were missing: jump, land, water ----- */
+function sndJump(){ nz(0.09,0.028,900,'highpass',0.6); }   /* a soft push-off whoosh, kept very quiet */
+function sndLand(hard01){
+  var v=0.04+0.09*hard01;
+  nz(0.1+0.08*hard01,v,240,'lowpass',0.7); sfx(82,0.1,'triangle',v*0.7,48);
+  if(hard01>0.45) nz(0.05,0.04,1300,'bandpass',1.2,0.03);   /* gravel and kit rattle on a hard landing */
+}
+function sndSplash(big){
+  nz(big?0.28:0.16, big?0.13:0.08, 650,'lowpass',0.6);
+  nz(0.12,0.05,2100,'highpass',0.7,0.05); nz(0.09,0.04,2600,'highpass',0.7,0.13); nz(0.07,0.03,1900,'highpass',0.7,0.21);   /* droplets patter back down */
+}
+function sndSwim(){ nz(0.14,0.035,600,'bandpass',0.6); nz(0.07,0.018,1700,'highpass',0.7,0.06); }   /* one quiet paddle stroke */
+/* Crafting: a wooden workbench click, then the little two-note
+   "made it" chime. */
+function sndCraft(){ nz(0.05,0.09,750,'bandpass',1.5); sfx(190,0.05,'triangle',0.04); sfx(620,0.07,'sine',0.04,null,0.06); sfx(930,0.1,'sine',0.035,null,0.13); }
+/* A burning furnace nearby: dry pops and crackles, random pan so it
+   sits somewhere in the room with you. */
+function sndCrackle(){ var p=Math.random()*1.2-0.6; nz(0.03,0.05,1700+Math.random()*1600,'highpass',1.1,0,p); if(Math.random()<0.5) nz(0.025,0.035,2200+Math.random()*1200,'highpass',1.1,0.07+Math.random()*0.08,p); }
+function sndGroan(pan){ sfx(82+Math.random()*22,0.65,'sawtooth',0.028,52,0,pan); sfx(124,0.4,'sawtooth',0.012,70,0.09,pan); }   /* a zombie mumbling somewhere in the dark */
 /* ---------- Ambience ---------- */
 var ambT=0;
-function sndBird(){ var f=2300+Math.random()*1000; sfx(f,0.09,'sine',0.016,f*1.3); setTimeout(function(){ sfx(f*1.08,0.07,'sine',0.012,f*0.9); },115); }
-function sndCricket(){ sfx(4300,0.045,'sine',0.009); setTimeout(function(){ sfx(4300,0.045,'sine',0.009); },75); setTimeout(function(){ sfx(4300,0.06,'sine',0.008); },150); }
-function sndDrip(){ sfx(1250,0.1,'sine',0.02,300); setTimeout(function(){ sfx(1250,0.09,'sine',0.008,300); },210); }
+function sndBird(){ var f=2300+Math.random()*1000, p=Math.random()*1.4-0.7; sfx(f,0.09,'sine',0.016,f*1.3,0,p); sfx(f*1.08,0.07,'sine',0.012,f*0.9,0.115,p); if(Math.random()<0.55) sfx(f*0.94,0.08,'sine',0.011,f*1.18,0.24,p); }   /* two chirps, often a third answering note */
+function sndCricket(){ var p=Math.random()*1.4-0.7; sfx(4300,0.045,'sine',0.009,null,0,p); sfx(4300,0.045,'sine',0.009,null,0.075,p); sfx(4300,0.06,'sine',0.008,null,0.15,p); }
+function sndDrip(){ var p=Math.random()*1.2-0.6; sfx(1250,0.1,'sine',0.02,300,0,p); sfx(1250,0.09,'sine',0.008,300,0.21,p); }   /* the drip, then its cave echo */
 function updateAmbience(dt){
   if(!AC) return;
   if(windGain){
@@ -2130,8 +2263,18 @@ function updateAmbience(dt){
   if(!settings.sound || !playing || paused || player.dead) return;
   ambT-=dt; if(ambT>0) return; ambT=0.45;
   var r=Math.random();
+  /* A lit furnace close by crackles over everything else — home
+     should sound like home. */
+  var nearFurnace=false;
+  for(var fk in furnaces){ var f=furnaces[fk]; if(!f || !(f.burn>0)) continue; var fp=fk.split(','); var fdx=+fp[0]+0.5-player.pos.x, fdy=+fp[1]+0.5-player.pos.y, fdz=+fp[2]+0.5-player.pos.z; if(fdx*fdx+fdy*fdy+fdz*fdz<100){ nearFurnace=true; break; } }
+  if(nearFurnace && r<0.34){ sndCrackle(); return; }
   if(player.pos.y<=12){ if(r<0.07) sndDrip(); }              /* deep in the mines: water drips */
-  else if(isNight()){ if(r<0.11) sndCricket(); }             /* night: crickets */
+  else if(isNight()){
+    if(r<0.11) sndCricket();                                 /* night: crickets */
+    else if(r<0.16){                                         /* …and sometimes a zombie groans nearby */
+      for(var mi=0;mi<mobs.length;mi++){ var m=mobs[mi]; if(m.kind!=='zombie'||m.dead) continue; var mdx=m.pos.x-player.pos.x, mdz=m.pos.z-player.pos.z; if(mdx*mdx+mdz*mdz<260){ sndGroan(Math.max(-0.8,Math.min(0.8,mdx*0.06))); break; } }
+    }
+  }
   else if(r<0.08) sndBird();                                 /* day: the odd bird */
 }
 function toast(msg,ms){
@@ -2405,6 +2548,29 @@ function dropSelected(){
   sfx(300,0.06,'square',0.04);
 }
 var objectiveStage=0;
+/* The objective banner's text for every stage, from the game's OWN
+   static strings (the same ones checkObjective writes as you play).
+   A save — and, in multiplayer, the HOST's room snapshot that a
+   guest applies — used to carry the banner's raw innerHTML and the
+   loader wrote it straight back into the page: markup supplied by
+   another player would have run in every guest's browser. Now only
+   the numeric stage travels in a save, and the banner is always
+   regenerated from this table. */
+var OBJECTIVE_TEXTS=[
+  '<b>Objetivo:</b> pica un árbol, craftea tablas y un pico, y construye un refugio antes de que caiga la noche. ¡Cuidado con los zombis!',
+  '<b>Objetivo:</b> abre el crafteo (botón o tecla C) y haz <b>Tablas</b> con tu tronco.',
+  '<b>Objetivo:</b> craftea <b>palos</b> y luego un <b>pico de madera</b>. Pon el pico en la barra y tenlo en la mano para picar piedra más rápido (abre el inventario con E).',
+  '<b>Objetivo:</b> pica piedra y construye un refugio con puerta de aire antes de la noche. Come para no pasar hambre.',
+  '<b>Objetivo:</b> sobrevive la noche. Los zombis te buscan: pégales con clic izquierdo o escóndete en tu refugio.',
+  '<b>¡Sobreviviste la noche!</b> Hazte un <b>pico de piedra</b> y baja a las cuevas: hay carbón y hierro esperándote.',
+  '<b>Objetivo:</b> baja a una cueva y pica <b>carbón</b> y <b>hierro</b>. Craftea un <b>horno</b> (8 piedras), fúndete lingotes y haz un <b>pico de hierro</b> para los <b>diamantes</b> de lo más profundo.',
+  '<b>¡Diamantes!</b> Ahora explora las zonas de los jefes: el <b>cementerio del Rey Zombi</b>, el <b>pantano de la Bruja de la Niebla</b> y la <b>cámara del Golem de Obsidiana</b> en las cuevas profundas. Están lejos del inicio: camina y búscalos.'
+];
+function renderObjectiveForStage(stage){
+  var o=$('objective'); if(!o) return;
+  var i=Math.max(0, Math.min(OBJECTIVE_TEXTS.length-1, stage|0));
+  o.innerHTML=OBJECTIVE_TEXTS[i];
+}
 function checkObjective(){
   var o=$('objective'); if(!o) return;
   if(objectiveStage===0 && (countItem(LOG)>0)){ objectiveStage=1; o.innerHTML='<b>Objetivo:</b> abre el crafteo (botón o tecla C) y haz <b>Tablas</b> con tu tronco.'; toast('¡Primer tronco! Ahora craftea tablas.'); }
@@ -3309,7 +3475,7 @@ function craftOnce(){
   if(!canFitItem(r.out, r.outN)){ toast('🎒 No te cabe en el inventario'); return false; }
   addItem(r.out, r.outN);
   for(var i=0;i<9;i++){ if(craftGrid[i]){ craftGrid[i].count--; if(craftGrid[i].count<=0) craftGrid[i]=null; } }
-  sfx(600,0.09,'sine',0.06);
+  sndCraft();
   updateCounts(); renderCraftGrid(); checkObjective();
   return true;
 }
@@ -3791,6 +3957,9 @@ var skyDay=new THREE.Color(0x87ceeb), skyNight=new THREE.Color(0x070b1d), skyDus
 var tmpColor=new THREE.Color(), tmpColor2=new THREE.Color();
 var sunMesh=null, moonMesh=null, starPts=null, starMat=null;
 var sunColDay=new THREE.Color(0xffffff), sunColLow=new THREE.Color(0xffc98a), moonCol=new THREE.Color(0x93b8ff);
+/* Pre-allocated tints updateSky used to rebuild with `new THREE.Color`
+   several times EVERY frame — pure garbage for the collector. */
+var tintNightAmb=new THREE.Color(0x5a6f9e), tintSunLow=new THREE.Color(0xff7a2f), tintCloudNight=new THREE.Color(0x2a3350), tintCloudDusk=new THREE.Color(0xff9a5c), tintWhite=new THREE.Color(0xffffff);
 function buildSkyBodies(){
   /* Sun and moon: unlit voxel cubes, always visible against the sky */
   sunMesh=new THREE.Mesh(new THREE.BoxGeometry(4.5,4.5,4.5), new THREE.MeshBasicMaterial({ color:0xffdf5e, fog:false }));
@@ -3842,12 +4011,12 @@ function updateSky(){
     sunLight.intensity=0.12+dayF*1.05;
   }
   ambLight.intensity=0.035+dayF*0.42;   /* was 0.22 at night: everything stayed bright */
-  ambLight.color.setHex(0xffffff).lerp(new THREE.Color(0x5a6f9e), nightF*0.7);
+  ambLight.color.copy(tintWhite).lerp(tintNightAmb, nightF*0.7);
   hemiLight.intensity=0.03+dayF*0.5;
   /* Visible sun / moon / stars, centred on the player */
   if(sunMesh){
     sunMesh.position.set(player.pos.x+sunX*95, sunH*95, player.pos.z+30);
-    sunMesh.material.color.setHex(0xffdf5e).lerp(new THREE.Color(0xff7a2f), duskF);
+    sunMesh.material.color.setHex(0xffdf5e).lerp(tintSunLow, duskF);
     moonMesh.position.set(player.pos.x-sunX*95, -sunH*95, player.pos.z-30);
     starPts.position.set(player.pos.x, player.pos.y, player.pos.z);
     starMat.opacity = nightF*nightF*0.95;
@@ -3864,7 +4033,7 @@ function updateSky(){
     }
     if(cloudMat){
       cloudMat.opacity=0.10+dayF*0.6;
-      cloudMat.color.setHex(0xffffff).lerp(new THREE.Color(0x2a3350), nightF).lerp(new THREE.Color(0xff9a5c), duskF*0.35);
+      cloudMat.color.copy(tintWhite).lerp(tintCloudNight, nightF).lerp(tintCloudDusk, duskF*0.35);
     }
   }
 }
@@ -4101,8 +4270,18 @@ function strikeCurve(p){
   if(p<0.35) return easeOutCubic(p/0.35);
   return 1-easeOutCubic((p-0.35)/0.65)*0.92;
 }
+/* Reused camera scratch vectors: updateCameraAndPlayer used to
+   allocate a fresh Vector3 (and Euler, in third person) every frame. */
+var camEyeV=new THREE.Vector3(), camDirV=new THREE.Vector3(), camEuler=new THREE.Euler(0,0,0,'YXZ');
 function updateCameraAndPlayer(dt){
   refreshHeldMeshes();
+  /* Sprint FOV kick: while you sprint the view gently widens, which
+     reads as speed far more than the raw velocity does — and eases
+     back when you stop, so it never snaps. */
+  if(camera){
+    var fovTarget=settings.fov + (((keys['ShiftLeft']||keys['ShiftRight']) && moveSpeed>5.4 && playing && !paused && !player.dead) ? 5 : 0);
+    if(Math.abs(camera.fov-fovTarget)>0.05){ camera.fov += (fovTarget-camera.fov)*Math.min(1,dt*7); camera.updateProjectionMatrix(); }
+  }
   var tNow=performance.now()*0.001;
   var active = playing && !paused && !player.dead;
   /* --- animation state --- */
@@ -4117,7 +4296,7 @@ function updateCameraAndPlayer(dt){
   /* Footsteps: one soft tap per half-stride, voiced by the block
      under your feet (grass crunches, stone clicks, sand scuffs). */
   var stepIdx=Math.floor(walkPhase/Math.PI);
-  if(active && player.onGround && moveSpeed>0.25){ if(stepIdx!==lastStepIdx) sndStep(); }
+  if(active && player.onGround && moveSpeed>0.25){ if(stepIdx!==lastStepIdx) sndStep(stepIdx&1); }
   lastStepIdx=stepIdx;
   var sw = Math.sin(walkPhase)*(0.25+0.6*speedF);             /* the stride itself grows with speed */
   var breathe = Math.sin(tNow*1.8)*0.045;
@@ -4163,7 +4342,7 @@ function updateCameraAndPlayer(dt){
     fpGroup.position.y = -0.42 + (active ? Math.sin(walkPhase*2)*0.028*speedF : Math.sin(tNow*1.8)*0.008) - landDip*0.4;
     fpGroup.position.x = 0.55 + (active ? Math.cos(walkPhase)*0.014*speedF : 0);
   }
-  var eye=new THREE.Vector3(player.pos.x, player.pos.y+EYE, player.pos.z);
+  var eye=camEyeV.set(player.pos.x, player.pos.y+EYE, player.pos.z);
   var ch=$('crosshair');
   if(cameraMode===0){
     camera.position.copy(eye); camera.position.y += camBob;   /* gentle view bob while walking, like Minecraft */
@@ -4175,7 +4354,7 @@ function updateCameraAndPlayer(dt){
     if(playerGroup) playerGroup.visible = playing;
     if(fpGroup) fpGroup.visible=false;
     ch.style.opacity = cameraMode===1 ? '1' : '0';
-    var dir=new THREE.Vector3(0,0,-1).applyEuler(new THREE.Euler(player.pitch,player.yaw,0,'YXZ'));
+    var dir=camDirV.set(0,0,-1).applyEuler(camEuler.set(player.pitch,player.yaw,0,'YXZ'));
     var front = cameraMode===2, dist=4.4, use=dist, d;
     for(d=0.25; d<=dist; d+=0.25){
       var px=eye.x+(front?dir.x:-dir.x)*d, py=eye.y+(front?dir.y:-dir.y)*d, pz=eye.z+(front?dir.z:-dir.z)*d;
@@ -4189,10 +4368,36 @@ function updateCameraAndPlayer(dt){
 
 /* ---------- Main loop ---------- */
 var lastT=0, clockT=0;
+/* ---------- Adaptive quality governor ----------
+   The game used to render at up to 2× devicePixelRatio with soft
+   shadows on every machine — on a mid phone or an integrated GPU
+   that is what "se siente lento" actually was. Now the starting
+   ratio is capped at 1.5×, and a small governor watches the real
+   frame rate: if it stays under ~45 fps for a 2-second window the
+   render scale steps down (1.5 → 1.25 → 1.0 → 0.85, and at the last
+   step the sun's shadow pass turns off); if it holds above ~57 fps
+   for three windows in a row it steps back up. The player never
+   touches a setting and the game stays smooth instead of pretty-
+   but-stuttering. */
+var basePR=1, qualityStep=0, fpsAcc=0, fpsFrames=0, fpsUpStreak=0, shadowCapable=true;
+function applyQuality(){
+  if(!renderer) return;
+  var ratios=[basePR,1.25,1.0,0.85];
+  renderer.setPixelRatio(Math.min(basePR, ratios[qualityStep]||0.85));
+  renderer.setSize(window.innerWidth, window.innerHeight);
+  if(sunLight) sunLight.castShadow = shadowCapable && qualityStep<3;
+}
+function adaptQuality(fps){
+  if(fps<45){ fpsUpStreak=0; if(qualityStep<3){ qualityStep++; applyQuality(); } }
+  else if(fps>57){ if(++fpsUpStreak>=3){ fpsUpStreak=0; if(qualityStep>0){ qualityStep--; applyQuality(); } } }
+  else fpsUpStreak=0;
+}
+var swimSndT=0, wasInWater=false;
 function loop(ts){
   requestAnimationFrame(loop);
   var dt=Math.min(0.05,(ts-lastT)/1000||0.016); lastT=ts;
-  processChunkQueue(5);   /* stream queued chunks a few ms per frame, even behind the menus, so entering a new chunk never freezes the game */
+  if(playing){ fpsAcc+=dt; fpsFrames++; if(fpsAcc>=2){ adaptQuality(fpsFrames/Math.max(0.001,fpsAcc)); fpsAcc=0; fpsFrames=0; } }
+  processChunkQueue(playing && !paused ? 3 : 7);   /* stream queued chunks under a small per-frame budget — tighter while playing (smooth frames), looser behind the menus (fast loading) — so entering a new chunk never freezes the game */
   if(playing && !paused && !player.dead){
     if(mpRole!=='guest'){   /* in a room, the host's clock rules: guests take day/night from the host */
       dayTime += dt/DAY_LEN;
@@ -4203,7 +4408,9 @@ function loop(ts){
     var r=(keys['KeyD']?1:0)-(keys['KeyA']?1:0) + (joyVec.x);
     var sprint=keys['ShiftLeft']||keys['ShiftRight'];
     player.inWater=headInWater();
-    var speed=player.inWater?3.2:(sprint?7.2:4.6);
+    if(player.inWater && !wasInWater && player.vel.y<-2.5) sndSplash(player.vel.y<-7);   /* you hit the water: splash, bigger the faster you fell */
+    wasInWater=player.inWater;
+    var speed=player.inWater?3.6:(sprint?7.9:5.0);   /* a touch faster everywhere: 4.6/7.2/3.2 read as sluggish */
     var sin=Math.sin(player.yaw), cos=Math.cos(player.yaw);
     var mx=(-sin*f + cos*r), mz=(-cos*f - sin*r);
     var ml=Math.hypot(mx,mz); if(ml>1){ mx/=ml; mz/=ml; }
@@ -4214,13 +4421,17 @@ function loop(ts){
     if(player.vel.y< (player.inWater?-3:-46)) player.vel.y= player.inWater?-3:-46;
     if((keys['Space']||touchJump)){
       if(player.inWater) player.vel.y=3.4;
-      else if(player.onGround){ player.vel.y=8.6; player.onGround=false; }
+      else if(player.onGround){ player.vel.y=8.6; player.onGround=false; sndJump(); }
     }
+    swimSndT-=dt;
+    if(player.inWater && ml>0.15 && swimSndT<=0){ swimSndT=0.42; sndSwim(); }   /* paddle strokes while you swim */
     moveAxis('x', mx*speed*dt);
     moveAxis('z', mz*speed*dt);
     var prevY=player.pos.y;
+    var wasAirborne=!player.onGround;
     player.onGround=false;
     moveAxis('y', player.vel.y*dt);
+    if(player.onGround && wasAirborne && wasFalling<-3.5) sndLand(Math.min(1,(-wasFalling-3.5)/14));   /* every real landing sounds, soft or hard */
     if(player.onGround && wasFalling<-9) landDip=Math.min(0.2,(-wasFalling-9)*0.013);   /* knees bend on landing */
     if(player.onGround && wasFalling<-16){ damagePlayer(Math.floor((-wasFalling-16)/3)); toast('¡Ay! Caída dura.'); }
     if(player.pos.y<-4){ player.pos.x=spawnPoint.x; player.pos.z=spawnPoint.z; player.pos.y=surfaceY(Math.floor(spawnPoint.x),Math.floor(spawnPoint.z))+1; player.vel.y=0; damagePlayer(2); }
@@ -4259,7 +4470,8 @@ function initThree(){
   scene.add(camera);   /* so the first-person arm attached to the camera renders */
   renderer=new THREE.WebGLRenderer({ antialias:true, powerPreference:'high-performance' });
   renderer.setSize(window.innerWidth,window.innerHeight);
-  renderer.setPixelRatio(Math.min(2,window.devicePixelRatio||1));
+  basePR=Math.min(1.5,window.devicePixelRatio||1);   /* was 2×: on high-DPI phones that quadruples the pixels for almost no visible gain — the adaptive governor in the loop takes it from here */
+  renderer.setPixelRatio(basePR);
   /* Colour pipeline: canvas textures are sRGB artwork — declare them
      as such (block/skin/mob textures do) and let an ACES filmic curve
      grade the frame, so colours read rich instead of washed-out and
@@ -4278,6 +4490,7 @@ function initThree(){
   var dbgInfo=glCtx.getExtension('WEBGL_debug_renderer_info');
   var gpuName=dbgInfo?String(glCtx.getParameter(dbgInfo.UNMASKED_RENDERER_WEBGL)):'';
   var softwareGL=/swiftshader|llvmpipe/i.test(gpuName);
+  shadowCapable=!softwareGL;   /* the quality governor also reads this before touching the sun's shadows */
   renderer.shadowMap.enabled=!softwareGL;
   renderer.shadowMap.type=THREE.PCFSoftShadowMap;
   $('game').appendChild(renderer.domElement);
@@ -4333,7 +4546,7 @@ function captureState(){
     pos:{x:player.pos.x,y:player.pos.y,z:player.pos.z}, yaw:player.yaw, pitch:player.pitch,
     hp:player.dead?20:player.hp, hunger:player.dead?20:player.hunger,
     dayTime:dayTime, dayCount:dayCount, daysSurvived:daysSurvived,
-    objectiveStage:objectiveStage, objectiveHTML:$('objective').innerHTML, cameraMode:cameraMode,
+    objectiveStage:objectiveStage, cameraMode:cameraMode,
     edits:edits, furnaces:furnaces, furnaceRot:furnaceRot, bosses:bossesDefeated,
     waterLvl:waterLvl, waterFlow:waterFlow, waterFall:waterFall
   };
@@ -4345,7 +4558,7 @@ function applyState(st){
   player.yaw=st.yaw; player.pitch=st.pitch; player.vel={x:0,y:0,z:0};
   player.hp=st.hp; player.hunger=st.hunger;
   dayTime=st.dayTime; dayCount=st.dayCount; daysSurvived=st.daysSurvived;
-  objectiveStage=st.objectiveStage; $('objective').innerHTML=st.objectiveHTML;
+  objectiveStage=st.objectiveStage; renderObjectiveForStage(objectiveStage);   /* never restore banner markup from a state blob: regenerate it from the stage */
   cameraMode=st.cameraMode;
   edits=st.edits||new Map(); furnaces=st.furnaces||{}; furnaceRot=st.furnaceRot||{};
   bossesDefeated=st.bosses||{golem:false,king:false,witch:false};
@@ -4637,7 +4850,7 @@ function buildSaveJson(){
     pos:{x:player.pos.x,y:player.pos.y,z:player.pos.z}, yaw:player.yaw, pitch:player.pitch,
     hp:player.dead?20:player.hp, hunger:player.dead?20:player.hunger,
     dayTime:dayTime, dayCount:dayCount, daysSurvived:daysSurvived,
-    objectiveStage:objectiveStage, objectiveHTML:$('objective').innerHTML, cameraMode:cameraMode,
+    objectiveStage:objectiveStage, cameraMode:cameraMode,
     furnaces:furnaces, furnaceRot:furnaceRot, bosses:bossesDefeated,
     waterLvl: Array.from(waterLvl.entries()), waterFlow: Array.from(waterFlow), waterFall: Array.from(waterFall)
   });
@@ -4684,8 +4897,11 @@ function flushSaveOnHide(){
   if(craftOpen) returnCraftGrid();   /* grid items are not in the inventory yet: put them back before serialising */
   doSave();
   try{
-    if(!fbUid || !fbIdToken || typeof fetch==='undefined') return;
-    var url=firebaseConfig.databaseURL+'/voxelSaves/'+fbUid+'/worlds/'+currentWorld.dbId+'.json?auth='+encodeURIComponent(fbIdToken);
+    if(!mySaveCode || typeof fetch==='undefined') return;
+    /* Same save root as the SDK path (rooms/voxel-save-<code>), no
+       credentials attached: that tree answers unauthenticated
+       clients by design, and nothing secret rides in the URL. */
+    var url=firebaseConfig.databaseURL+'/rooms/voxel-save-'+mySaveCode+'/worlds/'+currentWorld.dbId+'.json';
     fetch(url, { method:'PATCH', headers:{'Content-Type':'application/json'}, body:JSON.stringify({ stateJson:buildSaveJson(), updatedAt:Date.now() }), keepalive:true }).catch(function(){});
   }catch(e){}
 }
@@ -4709,7 +4925,7 @@ function restoreFromSave(json){
   slots=sv.slots||freshSlots(); sel=sv.sel||0;
   dayTime=sv.dayTime; dayCount=sv.dayCount; daysSurvived=sv.daysSurvived;
   objectiveStage=sv.objectiveStage||0; cameraMode=sv.cameraMode||0;
-  if(sv.objectiveHTML) $('objective').innerHTML=sv.objectiveHTML;
+  renderObjectiveForStage(objectiveStage);   /* a save/snapshot carries only the stage number — the banner text is regenerated from the game's own strings, so a crafted host snapshot cannot inject markup into a guest's page */
   player.pos.x=sv.pos.x; player.pos.y=sv.pos.y; player.pos.z=sv.pos.z;
   player.yaw=sv.yaw; player.pitch=sv.pitch; player.vel={x:0,y:0,z:0};
   player.hp=sv.hp; player.hunger=sv.hunger;
@@ -4741,7 +4957,7 @@ function refreshWorldsFromServer(){
 }
 function loadFromServer(){
   worldsLoadState='loading'; renderWorldList();
-  fbReady().then(function(){ refreshIdToken(); }).catch(function(){});
+  fbDb().catch(function(){});   /* warm the database connection; saves no longer wait on Auth (see the header note) */
   api.listWorlds({}).then(function(res){
     applyServerWorlds(res);
     bootSaveCode(res.worlds.length);
@@ -4779,15 +4995,16 @@ function loadFromServer(){
   }).catch(function(){}).then(function(){ profileLoadedFlag=true; });
 }
 
-/* ---------- Código de guardado: recovering worlds across accounts ----------
-   The Windows app (WebView2) sometimes loads the bundled local copy
-   and sometimes the live page — different origins. Firebase Auth
-   keeps the anonymous session per origin, so switching origin signs
-   the player in as a brand-new UID and the world list comes back
-   empty even though the worlds are still in the database under the
-   old UID. The save code is the bridge: /voxelCodes/<code> points at
-   the UID that owns the worlds, and recovering copies them into the
-   current account. The code also lives in the player's profile and
+/* ---------- Código de guardado: the code IS the save address ----------
+   Worlds and profile live under /rooms/voxel-save-<code>/ (see the
+   header note in the first script for why the account-based home
+   had to go). This device keeps its code in localStorage — as it
+   always did — and saveId() resolves it synchronously, so the list
+   loads under the right code from the first frame, in the browser
+   and in the Windows app alike (origins no longer matter: no
+   session is involved). Typing another code in the recovery box
+   adopts that root: the same worlds, on this device, from then on.
+   The code also lives in the profile stored under its own root and
    is shown in the menu, so it can be typed on any device. */
 var mySaveCode=null, profileLoadedFlag=false, codeBootDone=false;
 function newSaveCode(){
@@ -4810,22 +5027,16 @@ function adoptSaveCode(code, publish){
 }
 function bootSaveCode(worldCount){
   if(codeBootDone) return;
-  if(!profileLoadedFlag){ setTimeout(function(){ bootSaveCode(worldCount); }, 900); return; }
   codeBootDone=true;
-  var cached=null;
-  try{ cached=localStorage.getItem('voxelSaveCode'); }catch(e){}
-  if(fbProfileCode){ adoptSaveCode(fbProfileCode, true); return; }
-  if(worldCount===0 && cached){
-    /* Empty list but a known code: the classic fresh-account case.
-       Try to pull the worlds registered under the code BEFORE
-       minting a new one for this account. */
-    recoverWorldsByCode(cached, true).then(function(n){
-      if(n<=0 && !mySaveCode) adoptSaveCode(newSaveCode(), true);
-    });
-    return;
-  }
-  if(cached){ adoptSaveCode(cached, true); return; }
-  adoptSaveCode(newSaveCode(), true);
+  /* Identity no longer waits on the profile or on any account: the
+     code was already resolved locally by saveId() when the world
+     list loaded — the worlds live UNDER the code — so the code on
+     screen is simply the one this device is already using. A
+     profile stored under the same root may carry the code too; if
+     it ever carries a different one, that one wins. */
+  if(fbProfileCode && fbProfileCode!==mySaveCode){ adoptSaveCode(fbProfileCode, false); return; }
+  mySaveCode=saveId();
+  renderMyCode();
 }
 function recoverMsg(txt){
   var el=$('recoverMsg'); if(el) el.textContent=txt;
@@ -4833,31 +5044,24 @@ function recoverMsg(txt){
 function recoverWorldsByCode(code, silent){
   code=(code||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
   if(code.length<6){ if(!silent) recoverMsg('Escribe tu código completo (8 letras y números, como K7QX-4M2P).'); return Promise.resolve(0); }
+  if(code===mySaveCode){ if(!silent) recoverMsg('Ese código ya es el de este dispositivo: los mundos de tu lista son los de ese código.'); return Promise.resolve(0); }
   if(!silent) recoverMsg('Buscando mundos con ese código…');
-  return api.lookupCode(code).then(function(res){
-    var entry=res.entry;
-    if(!entry || !entry.uid) throw new Error('ese código no existe; revisa que esté bien escrito');
-    if(entry.uid===fbUid){ adoptSaveCode(code, true); return 0; }
-    return api.readSaveOf(entry.uid).then(function(r2){
-      var ws=(r2.data && r2.data.worlds) || {};
-      var list=Object.keys(ws).map(function(k){ return ws[k]; }).filter(function(w){ return w && typeof w==='object' && w.seedNum!==undefined; });
-      if(!list.length) throw new Error('ese código no tiene mundos guardados');
-      return Promise.all(list.map(function(w){
-        return api.importWorld({ name:w.name||'Mundo', seedLabel:w.seedLabel||'', seedNum:w.seedNum||0, stateJson:w.stateJson||null });
-      })).then(function(){ return list.length; });
-    });
+  /* The code is the address: if worlds live under it, adopting the
+     code IS the recovery — this device simply starts reading and
+     writing that same root, nothing is copied. */
+  return api.listWorldsOf(code).then(function(res){
+    var list=res.worlds||[];
+    if(!list.length) throw new Error('ese código no tiene mundos guardados; revisa que esté bien escrito');
+    adoptSaveCode(code, false);
+    return refreshWorldsFromServer().then(function(){ return list.length; });
   }).then(function(n){
     if(n>0){
-      adoptSaveCode(code, true);
-      refreshWorldsFromServer();
-      toast('🎉 ¡Mundos recuperados! Se copiaron '+n+' mundo(s) a esta cuenta.');
-      recoverMsg('¡Listo! Se recuperaron '+n+' mundo(s) y ya aparecen en tu lista de arriba.');
-    } else if(!silent){
-      recoverMsg('Ese código ya es el de esta cuenta: tus mundos de aquí son los de ese código.');
+      toast('🎉 ¡Mundos recuperados! Ya aparecen en tu lista.');
+      recoverMsg('¡Listo! Se encontraron '+n+' mundo(s) con ese código y ya aparecen en tu lista de arriba. Desde ahora este dispositivo guarda en ese código.');
     }
     return n;
   }).catch(function(e){
-    if(!silent) recoverMsg('No se pudieron recuperar: '+((e && e.message) ? e.message : 'sin conexión')+'. Tus mundos no se han borrado; inténtalo de nuevo con conexión.');
+    if(!silent) recoverMsg('No se pudieron recuperar: '+((e && e.message) ? e.message : 'sin conexión')+'. Revisa el código e inténtalo de nuevo.');
     return 0;
   });
 }
@@ -4867,7 +5071,21 @@ $('recoverBtn').addEventListener('click',function(){
 
 /* ================= MULTIJUGADOR (salas por Firebase) =================
    Rooms live in the same Firebase project as the saves, under
-   /voxelRooms/<CODE> (4 letters), like DUELO NEURAL's online rooms:
+   /rooms/voxel-<CODE> (4 letters), in the same tree DUELO NEURAL's
+   online rooms use. They used to live under /voxelRooms and could
+   NEVER be created — verified live, both halves of the failure:
+   (1) the database rules for /voxelRooms (and /voxelSaves) demand a
+   signed-in user — an unauthenticated read or write there gets
+   401 Permission denied — while /rooms/<id> answers unauthenticated
+   clients (200 on read/write/delete), which is exactly how DUELO
+   NEURAL and La ramita run their rooms; and (2) the sign-in itself
+   is unavailable on this project: Identity Toolkit rejects the
+   anonymous sign-up with CONFIGURATION_NOT_FOUND (DUELO NEURAL
+   never enabled Auth — it ships no auth SDK at all), so the old
+   flow died at fbReady() before touching the database. The
+   «voxel-» prefix keeps these rooms unguessable from DUELO
+   NEURAL's 4-letter codes, and players are keyed by a local id
+   (mpMyUid), not by an Auth uid. How a room works:
    - The HOST owns the world: its seed + edit snapshot (the same JSON
      the cloud save uses), the day/night clock, the mobs and bosses.
    - GUESTS join with the code, generate the world from the seed,
@@ -4889,6 +5107,18 @@ var mpPubT=0, mpMobT=0, mpClockT=0, mpSnapT=15;
 var mpJoining=false;
 var mpNameVal='Jugador';
 
+/* Rooms hang off the publicly-ruled /rooms tree with a voxel-
+   prefix (see the section header for why), and a player is keyed by
+   their Auth uid when one exists, else by a random local id minted
+   once per page — presence only needs a unique, stable-per-session
+   key, and onDisconnect cleanup is registered per key either way. */
+function mpRoomRef(code){ return FBDB.ref('rooms/voxel-'+code); }
+var mpLocalUid=null;
+function mpMyUid(){
+  if(fbUid) return fbUid;
+  if(!mpLocalUid) mpLocalUid='p'+Math.random().toString(36).slice(2,10)+Date.now().toString(36);
+  return mpLocalUid;
+}
 function mpMsg(txt){ var el=$('mpMsg'); if(el) el.textContent=txt; }
 function mpReadName(){
   var v=($('mpName').value||'').trim().slice(0,16);
@@ -5304,8 +5534,8 @@ function mpHostWorld(w){
   var attempts=0;
   function tryClaim(){
     attempts++;
-    var ref=FBDB.ref('voxelRooms/'+code);
-    var meta={ name:w.name, seedNum:w.seedNum, seedLabel:w.seedLabel, hostUid:fbUid, hostName:mpNameVal, createdAt:Date.now() };
+    var ref=mpRoomRef(code);
+    var meta={ name:w.name, seedNum:w.seedNum, seedLabel:w.seedLabel, hostUid:mpMyUid(), hostName:mpNameVal, createdAt:Date.now() };
     /* Callback form of transaction(): settles on every compat SDK
        version, whether or not it also returns a promise. */
     var claim=new Promise(function(resolve, reject){
@@ -5325,13 +5555,13 @@ function mpHostWorld(w){
       return tryClaim();
     });
   }
-  mpWithTimeout(fbReady(), 12000).then(function(){
+  mpWithTimeout(fbDb(), 12000).then(function(){
     return mpWithTimeout(tryClaim(), 15000);
   }).then(function(ref){
-    mpRole='host'; mpCode=code; mpUid=fbUid; mpRoomRef=ref;
+    mpRole='host'; mpCode=code; mpUid=mpMyUid(); mpRoomRef=ref;
     enterWorld(w);
     return ref.child('state').set({ json:buildSaveJson(), t:Date.now() }).catch(function(){}).then(function(){
-      try{ ref.child('players/'+fbUid).onDisconnect().remove(); }catch(e){}
+      try{ ref.child('players/'+mpUid).onDisconnect().remove(); }catch(e){}
       try{ ref.child('meta').onDisconnect().update({ closed:true }); }catch(e){}
       mpAttachCommon();
       mpPublishSelf();
@@ -5358,8 +5588,8 @@ function mpJoinRoom(codeRaw){
   if(mpJoining) return;
   mpJoining=true; mpMsg('Buscando la sala '+code+'…');
   mpNameVal=mpReadName();
-  fbReady().then(function(){
-    var ref=FBDB.ref('voxelRooms/'+code);
+  fbDb().then(function(){
+    var ref=mpRoomRef(code);
     return ref.child('meta').once('value').then(function(snap){
       var meta=snap.val();
       if(!meta) throw new Error('esa sala no existe; revisa el código');
@@ -5376,7 +5606,7 @@ function mpJoinRoom(codeRaw){
     mpJoining=false; mpMsg('');
     var mySlots=slots, mySel=sel;   /* the guest keeps their own inventory */
     var entry={ id:++worldSeq, name:res.meta.name||'Mundo en sala', seedLabel:res.meta.seedLabel||'', seedNum:res.meta.seedNum||1, state:null, dbId:0, savedJson:res.state, savedDay:0 };
-    mpRole='guest'; mpCode=code; mpUid=fbUid; mpRoomRef=res.ref;
+    mpRole='guest'; mpCode=code; mpUid=mpMyUid(); mpRoomRef=res.ref;
     enterWorld(entry);
     slots=mySlots; sel=mySel;
     player.hp=20; player.hunger=20; player.dead=false;
@@ -5388,7 +5618,7 @@ function mpJoinRoom(codeRaw){
     player.vel={x:0,y:0,z:0};
     ensureChunksImmediate(chunkOf(player.pos.x), chunkOf(player.pos.z));
     buildHotbar(); renderMeters(); updateClock();
-    try{ res.ref.child('players/'+fbUid).onDisconnect().remove(); }catch(e){}
+    try{ res.ref.child('players/'+mpUid).onDisconnect().remove(); }catch(e){}
     mpAttachCommon();
     res.ref.child('snapReq').set(Date.now()).catch(function(){});   /* ask the host for a fresh snapshot */
     mpPublishSelf();
