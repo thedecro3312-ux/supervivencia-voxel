@@ -4,9 +4,9 @@
   "appVersionCode": 2,
   "windowsVersionCode": 2,
   "windowsVersion": "1.1.0",
-  "gameVersion": "1.8.5",
+  "gameVersion": "1.8.6",
   "gameUrl": "https://thedecro3312-ux.github.io/supervivencia-voxel/",
   "apkUrl": "https://thedecro3312-ux.github.io/supervivencia-voxel/SUPERVIVENCIA-VOXEL-v1.1.0.apk",
   "setupUrl": "https://thedecro3312-ux.github.io/supervivencia-voxel/SUPERVIVENCIA-VOXEL-Setup-v1.1.0.exe",
-  "notes": "v1.8.5 del juego: mejora del diseño de animales: el cerdo tiene cola rizada, la vaca tiene orejas caídas y ubre, la oveja tiene gorro de lana, la gallina tiene cresta de 3 lóbulos y picotea, el caballo tiene crin más larga, franja blanca en la cara y calcetines blancos, además de pequeñas animaciones de vida."
+  "notes": "v1.8.6 del juego: enlace de invitación: el anfitrión puede copiar un enlace de invitación con el código de la sala desde el menú de pausa o el menú principal, y quien lo abre se une a la sala directamente sin escribir el código."
 }
