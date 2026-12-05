@@ -4,9 +4,9 @@
   "appVersionCode": 2,
   "windowsVersionCode": 2,
   "windowsVersion": "1.1.0",
-  "gameVersion": "1.8.6",
+  "gameVersion": "1.8.7",
   "gameUrl": "https://thedecro3312-ux.github.io/supervivencia-voxel/",
   "apkUrl": "https://thedecro3312-ux.github.io/supervivencia-voxel/SUPERVIVENCIA-VOXEL-v1.1.0.apk",
   "setupUrl": "https://thedecro3312-ux.github.io/supervivencia-voxel/SUPERVIVENCIA-VOXEL-Setup-v1.1.0.exe",
-  "notes": "v1.8.6 del juego: enlace de invitación: el anfitrión puede copiar un enlace de invitación con el código de la sala desde el menú de pausa o el menú principal, y quien lo abre se une a la sala directamente sin escribir el código."
+  "notes": "v1.8.7 del juego: rendimiento automático en móvil: medidor de FPS en el HUD que se puede desactivar en Ajustes, y calidad automática que baja la distancia de visión, las sombras, las partículas, las luces y la resolución paso a paso cuando el dispositivo tiene dificultades, además de un ajuste manual de Calidad: Automática / Alta / Media / Baja."
 }
