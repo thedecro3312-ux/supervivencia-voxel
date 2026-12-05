@@ -689,7 +689,7 @@ var api = {
     <button class="ghostBtn" id="recoverBtn">↩ Recuperar mis mundos con mi código</button>
     <p class="menuNote" id="recoverMsg" style="margin-top:6px"></p>
     <p class="menuNote">Puedes tener varios mundos y cambiar de uno a otro cuando quieras: cada uno guarda su terreno, tu inventario y el día en el que vas. (Tu skin es de tu perfil y vale para todos tus mundos.) <b>El guardado es de verdad:</b> tus mundos se quedan guardados en la nube (Firebase) aunque cierres o recargues la página.</p>
-    <p class="menuNote" id="gameVersionLabel" style="text-align:center">Versión 1.8.9</p>
+    <p class="menuNote" id="gameVersionLabel" style="text-align:center">Versión 1.8.10</p>
   </div>
 </div>
 
@@ -969,6 +969,12 @@ var api = {
     <button class="ghostBtn hidden" id="leaveRoomBtn">🌐 Salir de la sala</button>
     <button class="ghostBtn hidden" id="copyInviteBtn">🔗 Copiar enlace de invitación</button>
     <button class="ghostBtn" id="settingsBtnPause">⚙ Ajustes</button>
+    <!-- (1.8.10) Ayuda y Crafteo también desde la pausa: en PC con el
+         ratón capturado los botones de arriba no se pueden pulsar
+         (el clic va al mundo), así que sin estos dos la Ayuda no
+         tenía cómo abrirse con el ratón y el Crafteo solo con la C. -->
+    <button class="ghostBtn" id="helpBtnPause">? Ayuda</button>
+    <button class="ghostBtn" id="craftBtnPause">🔨 Crafteo</button>
     <button class="ghostBtn" id="menuBtnPause">🏠 Guardar y salir al menú principal</button>
   </div>
 </div>
@@ -6173,6 +6179,7 @@ document.addEventListener('keydown',function(e){
     else dropSelected();
   }
   if(e.code==='KeyC'){ if(invOpen) closeInventory(); craftOpen?closeCraft():openCraft(2); }
+  if(e.code==='KeyH'){ if($('helpScreen').classList.contains('hidden')) openHelp(true); }   /* (1.8.10) Ayuda también con tecla, como Crafteo con la C */
   if(e.code==='KeyG'){ if(invOpen) closeInventory(); if(craftOpen) closeCraft(); openGoals(); }
   if(e.code==='KeyT'){ if(mpRole && playing && !paused){ e.preventDefault(); openChatInput(); } }
   if(e.code==='KeyF') useItem();
@@ -6435,7 +6442,13 @@ function buildPlayerMesh(){
   if(modern){ var fpOv=skinBox(4*SKPX+0.02,12*SKPX,4*SKPX+0.02,SKIN_REG.armRov,true); fpOv.position.copy(fpArm.position); fpGroup.add(fpOv); }
   heldMeshFP=new THREE.Group();
   heldMeshFP.position.set(-0.03,-0.52,-0.10); heldMeshFP.rotation.set(-0.15,0,-0.30); heldMeshFP.visible=false; fpGroup.add(heldMeshFP);
-  fpGroup.position.set(0.55,-0.42,-0.72);
+  /* (1.8.10) Brazo en primera persona: antes en (0.55,-0.42,-0.72) solo
+     se veía la manga cian y la mano quedaba fuera de la pantalla
+     (el brazo medía el 118% del alto de la pantalla). Ahora más
+     lejos y más arriba, para que se vea la mano y el brazo mida
+     como en Minecraft. La base x/y también vive en el bucle (abajo),
+     mantenlas iguales. */
+  fpGroup.position.set(0.60,-0.15,-1.15);
   fpGroup.rotation.set(0.35,-0.12,0.08);
   fpGroup.visible=false;
   camera.add(fpGroup);
@@ -6802,8 +6815,10 @@ function updateCameraAndPlayer(dt){
   if(fpGroup){
     var fpTargetX = 0.35 - strike*0.55;   /* the first-person arm chops with the same strike */
     fpGroup.rotation.x += (fpTargetX-fpGroup.rotation.x)*Math.min(1,dt*16);
-    fpGroup.position.y = -0.42 + (active ? Math.sin(walkPhase*2)*0.028*speedF : Math.sin(tNow*1.8)*0.008) - landDip*0.4;
-    fpGroup.position.x = 0.55 + (active ? Math.cos(walkPhase)*0.014*speedF : 0);
+    /* (1.8.10) Base del brazo en primera persona: 0.60/-0.15, igual que
+       en buildPlayerMesh (si cambias una, cambia la otra). */
+    fpGroup.position.y = -0.15 + (active ? Math.sin(walkPhase*2)*0.028*speedF : Math.sin(tNow*1.8)*0.008) - landDip*0.4;
+    fpGroup.position.x = 0.60 + (active ? Math.cos(walkPhase)*0.014*speedF : 0);
   }
   var eye=camEyeV.set(player.pos.x, player.pos.y+EYE, player.pos.z);
   var ch=$('crosshair');
@@ -7369,7 +7384,10 @@ function applyQualityMode(){
 }
 function adaptQuality(fps){
   if(settings.quality!=='auto') return;   /* manual: the governor stays out */
-  if(fps<30){ fpsUpStreak=0; if(qualityStep<4){ qualityStep++; applyQuality(); } }
+  /* (1.8.10) Under 15 FPS drop two steps at once: one step per
+     2 s window took 8 s to bottom out on a slow machine, and the
+     first seconds are when a new player decides the game "se siente lento". */
+  if(fps<30){ fpsUpStreak=0; if(qualityStep<4){ qualityStep=Math.min(4, qualityStep + (fps<15?2:1)); applyQuality(); } }
   else if(fps>50){ if(++fpsUpStreak>=3){ fpsUpStreak=0; if(qualityStep>0){ qualityStep--; applyQuality(); } } }
   else fpsUpStreak=0;
 }
@@ -7387,15 +7405,24 @@ function loop(ts){
   /* (1.8.7) rawDt is the REAL frame time for the FPS meter and the
      quality governor — the physics dt below is capped at 50 ms, so
      measuring with it would report "20 FPS" on a device that is
-     really running at 5. Clamped at 250 ms so a tab switch or a
-     hitch can't poison a whole window. */
-  var rawDt = (lastT && ts) ? Math.max(0.001, Math.min(0.25,(ts-lastT)/1000)) : 0.016;
+     really running at 5. (1.8.10) Clamped at 1000 ms, not 250 ms:
+     below 4 real FPS the old 250 ms clamp counted every frame as
+     0.25 s, so the meter read "4 FPS" on a device really running
+     at 0.5 FPS and the governor's 2 s windows took 8+ s of wall
+     time to advance. A tab switch still only costs one low window,
+     and the governor steps back up on its own. */
+  var rawDt = (lastT && ts) ? Math.max(0.001, Math.min(1,(ts-lastT)/1000)) : 0.016;
   var dt=Math.min(0.05,(ts-lastT)/1000||0.016); lastT=ts;
   if(playing){ fpsAcc+=rawDt; fpsFrames++; if(fpsAcc>=2){ adaptQuality(fpsFrames/Math.max(0.001,fpsAcc)); fpsAcc=0; fpsFrames=0; } fpsMeterAcc+=rawDt; fpsMeterFrames++; if(fpsMeterAcc>=0.5){ updateFpsMeter(fpsMeterFrames/Math.max(0.001,fpsMeterAcc)); fpsMeterAcc=0; fpsMeterFrames=0; } }
   processChunkQueue(playing && !paused ? 3 : 7);   /* stream queued chunks under a small per-frame budget — tighter while playing (smooth frames), looser behind the menus (fast loading) — so entering a new chunk never freezes the game */
   if(playing && !paused && !player.dead){
     if(mpRole!=='guest'){   /* in a room, the host's clock rules: guests take day/night from the host */
-      dayTime += dt/DAY_LEN;
+      /* (1.8.10) El reloj usa rawDt (tiempo real), no el dt de física
+         capado a 50 ms: en una máquina lenta el día duraba 2-4 veces
+         más de lo prometido (a 5 FPS la noche tardaba ~17 min reales
+         en llegar), así que quien probaba no veía la noche ni los
+         monstruos. La duración del día es tiempo real. */
+      dayTime += rawDt/DAY_LEN;
       if(dayTime>=1){ dayTime-=1; dayCount++; daysSurvived++; toast('☀ Amanece el día '+dayCount+'. ¡Sobreviviste otra noche!'); }
     }
     /* movement */
@@ -7886,6 +7913,8 @@ $('menuBtnTop').addEventListener('click',function(){
 });
 $('settingsBtnStart').addEventListener('click',function(){ openSettings('menu'); });
 $('settingsBtnPause').addEventListener('click',function(){ openSettings('pause'); });
+$('helpBtnPause').addEventListener('click',function(){ if(playing && !player.dead) openHelp(true); });   /* (1.8.10) openHelp(true) ya esconde la pausa y al cerrar vuelve al juego */
+$('craftBtnPause').addEventListener('click',function(){ if(!playing || player.dead) return; $('pauseScreen').classList.add('hidden'); openCraft(2); });   /* (1.8.10) al cerrar el crafteo se sigue jugando */
 $('settingsClose').addEventListener('click',function(){ closeSettings(); });
 $('helpBtnStart').addEventListener('click',function(){ openHelp(false); });
 $('helpClose').addEventListener('click',function(){ closeHelp(); });
