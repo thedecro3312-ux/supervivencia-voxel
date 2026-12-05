@@ -4,9 +4,9 @@
   "appVersionCode": 2,
   "windowsVersionCode": 2,
   "windowsVersion": "1.1.0",
-  "gameVersion": "1.8.2",
+  "gameVersion": "1.8.3",
   "gameUrl": "https://thedecro3312-ux.github.io/supervivencia-voxel/",
   "apkUrl": "https://thedecro3312-ux.github.io/supervivencia-voxel/SUPERVIVENCIA-VOXEL-v1.1.0.apk",
   "setupUrl": "https://thedecro3312-ux.github.io/supervivencia-voxel/SUPERVIVENCIA-VOXEL-Setup-v1.1.0.exe",
-  "notes": "v1.8.2 del juego: arreglo de la creación de salas multijugador (mpRoomRef)."
+  "notes": "v1.8.3 del juego: arreglos multijugador: se guarda el progreso del invitado, el contenido del horno se sincroniza, los cofres se sincronizan y los paneles de inventario y crafteo caben en la ventana."
 }
