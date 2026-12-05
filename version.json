@@ -4,9 +4,9 @@
   "appVersionCode": 2,
   "windowsVersionCode": 2,
   "windowsVersion": "1.1.0",
-  "gameVersion": "1.8.10",
+  "gameVersion": "1.8.11",
   "gameUrl": "https://thedecro3312-ux.github.io/supervivencia-voxel/",
   "apkUrl": "https://thedecro3312-ux.github.io/supervivencia-voxel/SUPERVIVENCIA-VOXEL-v1.1.0.apk",
   "setupUrl": "https://thedecro3312-ux.github.io/supervivencia-voxel/SUPERVIVENCIA-VOXEL-Setup-v1.1.0.exe",
-  "notes": "v1.8.10 del juego: arregla 3 fallos que Ristu encontró probando la 1.8.9 en PC: Ayuda y Crafteo también están en la pantalla de Pausa (con el ratón capturado los botones de arriba no se podían pulsar) y la Ayuda se abre con la tecla H; el medidor de FPS ya no miente por debajo de 4 FPS reales y la calidad baja dos pasos de golpe por debajo de 15 FPS; y el brazo en primera persona ya se ve con la mano. Además el reloj del día ya usa tiempo real, así que la noche llega cuando toca."
+  "notes": "v1.8.11 del juego: arregla los 2 fallos que quedaban de la prueba de Ristu en PC: el juego iba a unos 3 FPS porque el minimapa re-escaneaba todo 4 veces por segundo, el paso de calidad más bajo dibujaba un anillo extra de chunks y la resolución era alta — ahora el minimapa usa caché, solo se dibujan los chunks de la vista y la calidad baja más; y la mano en primera persona se veía grande y cortada — ahora más pequeña, con la mano visible, también con herramientas en la mano."
 }
