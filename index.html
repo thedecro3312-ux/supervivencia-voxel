@@ -689,7 +689,7 @@ var api = {
     <button class="ghostBtn" id="recoverBtn">↩ Recuperar mis mundos con mi código</button>
     <p class="menuNote" id="recoverMsg" style="margin-top:6px"></p>
     <p class="menuNote">Puedes tener varios mundos y cambiar de uno a otro cuando quieras: cada uno guarda su terreno, tu inventario y el día en el que vas. (Tu skin es de tu perfil y vale para todos tus mundos.) <b>El guardado es de verdad:</b> tus mundos se quedan guardados en la nube (Firebase) aunque cierres o recargues la página.</p>
-    <p class="menuNote" id="gameVersionLabel" style="text-align:center">Versión 1.8.11</p>
+    <p class="menuNote" id="gameVersionLabel" style="text-align:center">Versión 1.8.12</p>
   </div>
 </div>
 
@@ -6327,7 +6327,7 @@ function updateSky(){
   scene.fog.color.copy(tmpColor);
   /* (1.8.7) the fog closes in with the effective view distance, so a
      shorter view never shows the unloaded void past the loaded chunks */
-  var fogQ = VIEW_CHUNKS>=3 ? 1 : (VIEW_CHUNKS===2 ? 0.85 : 0.65);
+  var fogQ = VIEW_CHUNKS>=3 ? 1 : (VIEW_CHUNKS===2 ? 0.85 : (VIEW_CHUNKS===1 ? 0.65 : 0.35));   /* (1.8.12) at view 0 (ultra) the fog closes in to ~16 blocks so the unloaded void reads as fog, not sky */
   scene.fog.near = (20 - nightF*6) * fogQ;
   scene.fog.far  = (46 - nightF*16) * fogQ;      /* inside the loaded-chunk radius, so
                                            new chunks fade in through the fog
@@ -6480,16 +6480,19 @@ function buildPlayerMesh(){
   heldMeshFP=new THREE.Group();
   heldMeshFP.position.set(-0.03,-0.52,-0.10); heldMeshFP.rotation.set(-0.15,0,-0.30); heldMeshFP.visible=false; fpGroup.add(heldMeshFP);
   heldMeshFP.scale.set(0.8,0.8,0.8);   /* (1.8.11) held models were full-size: a pickaxe head stuck out to the screen edge (41% of the width). Minecraft scales the held item down in first person. */
-  /* (1.8.11) Brazo en primera persona, segunda pasada: en 1.8.10 se
-     movió a (0.60,-0.15,-1.15) y se vio la mano, pero Ristu lo sigue
-     viendo grande y azul — medido: 22% del ancho y 53% del alto a
-     800×600, con la mano cortada por abajo y el pico ocupando el 41%
-     del ancho. Ahora más lejos, más abajo y más inclinado hacia
-     adelante (como en Minecraft, que lo enseña en escorzo), para que
-     se vea entero, pequeño y con la mano de piel bien visible. La
-     base x/y también vive en el bucle (abajo), mantenlas iguales. */
-  fpGroup.position.set(0.62,-0.30,-1.55);
-  fpGroup.rotation.set(0.60,-0.30,0.08);
+  /* (1.8.12) Brazo en primera persona, tercera pasada: Ristu lo sigue
+     viendo grande y azul en la 1.8.11 — medido en píxeles, lo visible
+     era 77% manga cian y 23% piel (88% cian en ventana estrecha).
+     Causa: con rotación.x +0.60 la manga (el extremo superior del
+     brazo) quedaba lo más cerca de la cámara y se veía enorme, y la
+     mano quedaba lejos y pequeña. Ahora la inclinación se invierte
+     (rotación.x -0.45): la MANO queda lo más cerca de la cámara y la
+     manga se aleja, como en Minecraft. Además el brazo es un poco más
+     pequeño (escala 0.85) y está más lejos. La base x/y también vive
+     en el bucle (abajo), mantenlas iguales. */
+  fpGroup.position.set(0.66,-0.22,-1.80);
+  fpGroup.rotation.set(-0.45,-0.30,0.08);
+  fpGroup.scale.set(0.85,0.85,0.85);
   fpGroup.visible=false;
   camera.add(fpGroup);
 }
@@ -6853,13 +6856,13 @@ function updateCameraAndPlayer(dt){
     playerGroup.position.y += bob - landDip + Math.sin(tNow*2.1)*0.03*waterBlend;
   }
   if(fpGroup){
-    var fpTargetX = 0.60 - strike*0.55;   /* the first-person arm chops with the same strike */
+    var fpTargetX = -0.45 + strike*0.55;   /* (1.8.12) the first-person arm chops with the same strike: at full strike the arm hangs straight (0.10), the chop */
     fpGroup.rotation.x += (fpTargetX-fpGroup.rotation.x)*Math.min(1,dt*16);
-    /* (1.8.11) Base del brazo en primera persona: 0.62/-0.30, igual que
-       en buildPlayerMesh (si cambias una, cambia la otra). La z (-1.45)
+    /* (1.8.12) Base del brazo en primera persona: 0.66/-0.22, igual que
+       en buildPlayerMesh (si cambias una, cambia la otra). La z (-1.80)
        solo vive en buildPlayerMesh: el bucle no la toca. */
-    fpGroup.position.y = -0.30 + (active ? Math.sin(walkPhase*2)*0.028*speedF : Math.sin(tNow*1.8)*0.008) - landDip*0.4;
-    fpGroup.position.x = 0.62 + (active ? Math.cos(walkPhase)*0.014*speedF : 0);
+    fpGroup.position.y = -0.22 + (active ? Math.sin(walkPhase*2)*0.028*speedF : Math.sin(tNow*1.8)*0.008) - landDip*0.4;
+    fpGroup.position.x = 0.66 + (active ? Math.cos(walkPhase)*0.014*speedF : 0);
   }
   var eye=camEyeV.set(player.pos.x, player.pos.y+EYE, player.pos.z);
   var ch=$('crosshair');
@@ -7395,15 +7398,18 @@ var lastT=0, clockT=0, mmT=0;   /* mmT: minimap refresh timer (1.8.11, was tied 
    the sun's shadow pass. Manual Calidad (Alta/Media/Baja) pins one
    step and the governor stays out of the way. */
 var basePR=1, qualityStep=0, fpsAcc=0, fpsFrames=0, fpsUpStreak=0, shadowCapable=true;
+var isSoftwareGL=false;   /* (1.8.12) true when the WebGL renderer is software (SwiftShader/llvmpipe): set in initThree; the quality governor uses it to allow the ultra step */
 var fpsMeterAcc=0, fpsMeterFrames=0, particleCap=70, activeLights=10;
-var QUALITY_RATIOS=[0,1.25,1.0,0.7,0.5];   /* step 0 uses basePR (up to 1.5x). (1.8.11) step 4 renders at half resolution: the raster cost is per-pixel, and 0.7 was not low enough — Ristu still saw 3 FPS at step 4 */
-var QUALITY_VIEW=[0,0,1,1,2];      /* chunks trimmed off the user's view distance */
-var QUALITY_PARTS=[70,70,50,30,15];
-var QUALITY_LIGHTS=[10,10,8,6,4];  /* never above the pool of 10 (1.8.4): only fewer */
-var QUALITY_SHADOW=[true,true,true,false,false];
+var QUALITY_RATIOS=[0,1.25,1.0,0.7,0.5,0.35];   /* step 0 uses basePR (up to 1.5x). (1.8.11) step 4 renders at half resolution: the raster cost is per-pixel, and 0.7 was not low enough — Ristu still saw 3 FPS at step 4. (1.8.12) step 5 (ultra, software rendering only) renders at 0.35. */
+var QUALITY_VIEW=[0,0,1,1,2,2];      /* chunks trimmed off the user's view distance; step 5 trims 2 so a view-2 world becomes a single chunk */
+var QUALITY_PARTS=[70,70,50,30,15,0];
+var QUALITY_LIGHTS=[10,10,8,6,4,1];  /* never above the pool of 10 (1.8.4): only fewer */
+var QUALITY_SHADOW=[true,true,true,false,false,false];
 var lastKeepR=3;   /* (1.8.11) the chunk keep radius the last pass used (see chunkKeepRadius) */
 function applyViewChunks(){
-  var eff=Math.max(1, settings.view - QUALITY_VIEW[Math.max(0,Math.min(4,qualityStep))]);
+  var eff=settings.view - QUALITY_VIEW[Math.max(0,Math.min(5,qualityStep))];
+  if(qualityStep<5 && eff<1) eff=1;   /* steps 0-4 keep at least 1 chunk around; only step 5 (ultra) goes to a single chunk */
+  if(eff<0) eff=0;
   var kr=chunkKeepRadius();
   /* The keep radius also changes with the step (step 4 drops the +1
      ring) even when the view distance itself does not: step 2 and
@@ -7415,7 +7421,7 @@ function applyViewChunks(){
 }
 function applyQuality(){
   if(!renderer) return;
-  var s=Math.max(0,Math.min(4,qualityStep));
+  var s=Math.max(0,Math.min(5,qualityStep));
   var pr = s===0 ? basePR : QUALITY_RATIOS[s];
   renderer.setPixelRatio(Math.min(basePR, pr));
   renderer.setSize(window.innerWidth, window.innerHeight);
@@ -7436,7 +7442,12 @@ function adaptQuality(fps){
   /* (1.8.10) Under 15 FPS drop two steps at once: one step per
      2 s window took 8 s to bottom out on a slow machine, and the
      first seconds are when a new player decides the game "se siente lento". */
-  if(fps<30){ fpsUpStreak=0; if(qualityStep<4){ qualityStep=Math.min(4, qualityStep + (fps<15?2:1)); applyQuality(); } }
+  /* (1.8.12) Step 5 (ultra: 1 chunk, 0.35x) exists only for software
+     rendering (SwiftShader/llvmpipe): on a real GPU the governor stops
+     at step 4, which is already playable there. A software renderer
+     is triangle-bound, and step 4's 9 chunks still cost ~3 FPS. */
+  var maxStep=isSoftwareGL?5:4;
+  if(fps<30){ fpsUpStreak=0; if(qualityStep<maxStep){ qualityStep=Math.min(maxStep, qualityStep + (fps<15?2:1)); applyQuality(); } }
   else if(fps>50){ if(++fpsUpStreak>=3){ fpsUpStreak=0; if(qualityStep>0){ qualityStep--; applyQuality(); } } }
   else fpsUpStreak=0;
 }
@@ -7597,6 +7608,7 @@ function initThree(){
   var gpuName=dbgInfo?String(glCtx.getParameter(dbgInfo.UNMASKED_RENDERER_WEBGL)):'';
   var softwareGL=/swiftshader|llvmpipe/i.test(gpuName);
   shadowCapable=!softwareGL;   /* the quality governor also reads this before touching the sun's shadows */
+  isSoftwareGL=softwareGL;   /* (1.8.12) publish it globally: the governor allows the ultra step (step 5) only on software renderers */
   renderer.shadowMap.enabled=!softwareGL;
   renderer.shadowMap.type=THREE.PCFSoftShadowMap;
   $('game').appendChild(renderer.domElement);
