@@ -4,9 +4,9 @@
   "appVersionCode": 2,
   "windowsVersionCode": 2,
   "windowsVersion": "1.1.0",
-  "gameVersion": "1.8.8",
+  "gameVersion": "1.8.9",
   "gameUrl": "https://thedecro3312-ux.github.io/supervivencia-voxel/",
   "apkUrl": "https://thedecro3312-ux.github.io/supervivencia-voxel/SUPERVIVENCIA-VOXEL-v1.1.0.apk",
   "setupUrl": "https://thedecro3312-ux.github.io/supervivencia-voxel/SUPERVIVENCIA-VOXEL-Setup-v1.1.0.exe",
-  "notes": "v1.8.8 del juego: controles de anfitrión: expulsar jugadores, activar o desactivar el PvP y permisos de invitados para construir y usar cofres y hornos."
+  "notes": "v1.8.9 del juego: HUD compacto en Android: los botones superiores viven en una hoja de menú (☰), el chat ya no se dibuja sobre el minimapa, el joystick y los botones de acción están reubicados, y el nombre del jugador se oculta de cerca. Controles de anfitrión: expulsar jugadores, activar o desactivar el PvP y permisos de invitados para construir y usar cofres y hornos."
 }
