@@ -4,9 +4,9 @@
   "appVersionCode": 2,
   "windowsVersionCode": 2,
   "windowsVersion": "1.1.0",
-  "gameVersion": "1.8.4",
+  "gameVersion": "1.8.5",
   "gameUrl": "https://thedecro3312-ux.github.io/supervivencia-voxel/",
   "apkUrl": "https://thedecro3312-ux.github.io/supervivencia-voxel/SUPERVIVENCIA-VOXEL-v1.1.0.apk",
   "setupUrl": "https://thedecro3312-ux.github.io/supervivencia-voxel/SUPERVIVENCIA-VOXEL-Setup-v1.1.0.exe",
-  "notes": "v1.8.4 del juego: resto de arreglos de la revisión: en pantalla dividida el Jugador 2 ya es objetivo de los mobs y los jefes, el inventario conserva la durabilidad y los encantamientos, las herramientas no se desgastan en Creativo; arreglos de jefes: el Rey Zombi aparece sobre su trono, el Golem regresa a su cámara, los zombis del Rey aparecen alrededor del Rey y la Bruja tiene una guarida fija, además de arreglos de interfaz."
+  "notes": "v1.8.5 del juego: mejora del diseño de animales: el cerdo tiene cola rizada, la vaca tiene orejas caídas y ubre, la oveja tiene gorro de lana, la gallina tiene cresta de 3 lóbulos y picotea, el caballo tiene crin más larga, franja blanca en la cara y calcetines blancos, además de pequeñas animaciones de vida."
 }
