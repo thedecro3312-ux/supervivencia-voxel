@@ -689,7 +689,7 @@ var api = {
     <button class="ghostBtn" id="recoverBtn">↩ Recuperar mis mundos con mi código</button>
     <p class="menuNote" id="recoverMsg" style="margin-top:6px"></p>
     <p class="menuNote">Puedes tener varios mundos y cambiar de uno a otro cuando quieras: cada uno guarda su terreno, tu inventario y el día en el que vas. (Tu skin es de tu perfil y vale para todos tus mundos.) <b>El guardado es de verdad:</b> tus mundos se quedan guardados en la nube (Firebase) aunque cierres o recargues la página.</p>
-    <p class="menuNote" id="gameVersionLabel" style="text-align:center">Versión 1.8.10</p>
+    <p class="menuNote" id="gameVersionLabel" style="text-align:center">Versión 1.8.11</p>
   </div>
 </div>
 
@@ -1233,6 +1233,7 @@ var genChunkBounds=null;
 function setB(x,y,z,t){
   var sk=key(x,y,z);
   if(t===AIR) world.delete(sk); else world.set(sk,t);
+  if(mmCache) delete mmCache[x+','+z];   /* (1.8.11) the minimap caches this column's top block: drop it */
   if(t===TORCH) torchCells.add(sk); else { torchCells.delete(sk); delete torchMount[sk]; }   /* the light registry and the wall-mount record follow every block change, whoever made it (mining, water, falling sand, a remote player's edit…) */
   if(!genChunkBounds || x<genChunkBounds.x0 || x>=genChunkBounds.x0+CHUNK || z<genChunkBounds.z0 || z>=genChunkBounds.z0+CHUNK){
     edits.set(key(x,y,z), t); markDirty();
@@ -2549,6 +2550,18 @@ function sortChunkQueue(ccx,ccz){
     return da-db;
   });
 }
+function chunkKeepRadius(){
+  /* (1.8.11) At the lowest quality step the game was still drawing
+     the +1 ring of chunks around the view (VIEW_CHUNKS+1): at step 4
+     that meant ~22 chunk meshes (~217k triangles) instead of the 9
+     the view distance asks for, and in software rendering the frame
+     rate is triangle-bound — the ring alone cost most of the FPS.
+     So at step 4 the ring is dropped (9 meshes, ~90k tris); walking
+     across a chunk edge then rebuilds one chunk (~25 ms) instead,
+     which the queue budget spreads out. Higher steps keep the +1
+     buffer so walking stays smooth there. */
+  return qualityStep>=4 ? VIEW_CHUNKS : VIEW_CHUNKS+1;
+}
 function ensureChunksAround(ccx,ccz){
   var dcx,dcz,cx,cz;
   for(dcx=-VIEW_CHUNKS;dcx<=VIEW_CHUNKS;dcx++) for(dcz=-VIEW_CHUNKS;dcz<=VIEW_CHUNKS;dcz++){
@@ -2556,9 +2569,10 @@ function ensureChunksAround(ccx,ccz){
     if(!chunkMeshes[cx+','+cz]) enqueueChunk(cx,cz);
   }
   sortChunkQueue(ccx,ccz);
+  var keepR=chunkKeepRadius();
   Object.keys(chunkMeshes).forEach(function(k){
     var p=k.split(','); cx=+p[0]; cz=+p[1];
-    if(Math.abs(cx-ccx)>VIEW_CHUNKS+1 || Math.abs(cz-ccz)>VIEW_CHUNKS+1) removeChunkMesh(cx,cz);
+    if(Math.abs(cx-ccx)>keepR || Math.abs(cz-ccz)>keepR) removeChunkMesh(cx,cz);
   });
 }
 /* Builds one queued chunk: generate its data if needed, mesh it, and
@@ -2566,7 +2580,7 @@ function ensureChunksAround(ccx,ccz){
 function buildQueuedChunk(task){
   var cx=task.cx, cz=task.cz, ck=cx+','+cz;
   var pcx=chunkOf(player.pos.x), pcz=chunkOf(player.pos.z);
-  if(Math.abs(cx-pcx)>VIEW_CHUNKS+1 || Math.abs(cz-pcz)>VIEW_CHUNKS+1) return;  /* walked away before it loaded */
+  if(Math.abs(cx-pcx)>chunkKeepRadius() || Math.abs(cz-pcz)>chunkKeepRadius()) return;  /* walked away before it loaded */
   if(!generatedChunks[ck]) genChunk(cx,cz);
   buildChunkMesh(cx,cz);
   enqueueRebuild(cx-1,cz); enqueueRebuild(cx+1,cz); enqueueRebuild(cx,cz-1); enqueueRebuild(cx,cz+1);
@@ -2800,8 +2814,8 @@ var physT=0, waterSimT=0;
 function updatePhysics(dt){
   updateFallingBlocks(dt);
   physT+=dt; waterSimT+=dt;
-  if(physT>0.12){ physT=0; physicsScan(); }
-  if(waterSimT>0.24){ waterSimT=0; waterTick(); }   /* was 0.18: the water sweep is another ~27k lookups; a slightly slower flow tick is invisible in game and frees real CPU */
+  if(physT>0.25){ physT=0; physicsScan(); }   /* (1.8.11) was 0.12: the scan is ~12 ms a call; slower is invisible */
+  if(waterSimT>0.5){ waterSimT=0; waterTick(); }   /* (1.8.11) was 0.24 (and 0.18 before that): the water sweep is ~35 ms a call; a slower flow tick is invisible in game and frees real CPU */
   simFlushMeshes();
 }
 /* ----- Dynamic lights: torches & burning furnaces ----- */
@@ -5212,7 +5226,10 @@ function handleArmorClick(k){
    The minimap samples the real top block of every column around the
    player (falling back to the terrain function where a chunk isn't
    generated yet) and paints it top-down, with the bed, the village
-   and the player marked. It refreshes with the clock, 4× a second. */
+   and the player marked. It refreshes once a second (1.8.11, was 4×)
+   and caches each column's top block, so a redraw while standing
+   still costs almost nothing (see drawMinimap). */
+var mmCache={}, mmCacheN=0, mmWorld=null;   /* (1.8.11) minimap column cache: key "x,z" -> {t, h} */
 function minimapColor(t, h){
   if(t===WATER) return '#3d7bd6';
   if(t===AIR) return h<=WATER_Y ? '#3d7bd6' : '#57a639';
@@ -5234,15 +5251,35 @@ function compassDir(){
 }
 function drawMinimap(){
   var c=$('minimap'); if(!c || !playing) return;
+  /* (1.8.11) Column cache: the top block of a column only changes
+     when a block is set there (setB drops that column's entry) or
+     the world changes (mmWorld guards the switch). Columns of
+     chunks that aren't generated yet are NOT cached — their top
+     block is still unknown and would go stale on generation. */
+  if(mmWorld!==currentWorld){ mmCache={}; mmCacheN=0; mmWorld=currentWorld; }
   var g=c.getContext('2d'), S=c.width, step=2, R=40;
   var px=player.pos.x, pz=player.pos.z;
   for(var sy=0;sy<S;sy+=step) for(var sx=0;sx<S;sx+=step){
     var wx=Math.floor(px + (sx-S/2)/ (S/2) * R), wz=Math.floor(pz + (sy-S/2)/(S/2)*R);
-    var t=AIR, y;
-    if(generatedChunks[chunkOf(wx)+','+chunkOf(wz)]){
-      for(y=MAXY-1;y>0;y--){ var b=getB(wx,y,wz); if(b!==AIR){ t=b; break; } }
+    var ck=wx+','+wz, ent=mmCache[ck], t, h;
+    if(ent && ent.gen){ t=ent.t; h=ent.h; }
+    else {
+      /* heightAt is pure noise (same seed, same column, same height
+         forever), so cache it even for ungenerated columns; only the
+         top BLOCK type needs a generated chunk, and it is re-scanned
+         the moment the chunk appears. Without this, the ~900 columns
+         outside the generated area re-ran 3 noise calls every redraw. */
+      t=AIR;
+      var gen=generatedChunks[chunkOf(wx)+','+chunkOf(wz)];
+      if(gen){
+        var y;
+        for(y=MAXY-1;y>0;y--){ var b=getB(wx,y,wz); if(b!==AIR){ t=b; break; } }
+      }
+      h = ent ? ent.h : heightAt(wx,wz);
+      if(mmCacheN>30000){ mmCache={}; mmCacheN=0; }
+      if(gen || !ent){ mmCache[ck]={t:t,h:h,gen:!!gen}; mmCacheN++; }
     }
-    g.fillStyle=minimapColor(t, heightAt(wx,wz));
+    g.fillStyle=minimapColor(t, h);
     g.fillRect(sx,sy,step,step);
   }
   function mark(wx,wz,col){
@@ -6442,14 +6479,17 @@ function buildPlayerMesh(){
   if(modern){ var fpOv=skinBox(4*SKPX+0.02,12*SKPX,4*SKPX+0.02,SKIN_REG.armRov,true); fpOv.position.copy(fpArm.position); fpGroup.add(fpOv); }
   heldMeshFP=new THREE.Group();
   heldMeshFP.position.set(-0.03,-0.52,-0.10); heldMeshFP.rotation.set(-0.15,0,-0.30); heldMeshFP.visible=false; fpGroup.add(heldMeshFP);
-  /* (1.8.10) Brazo en primera persona: antes en (0.55,-0.42,-0.72) solo
-     se veía la manga cian y la mano quedaba fuera de la pantalla
-     (el brazo medía el 118% del alto de la pantalla). Ahora más
-     lejos y más arriba, para que se vea la mano y el brazo mida
-     como en Minecraft. La base x/y también vive en el bucle (abajo),
-     mantenlas iguales. */
-  fpGroup.position.set(0.60,-0.15,-1.15);
-  fpGroup.rotation.set(0.35,-0.12,0.08);
+  heldMeshFP.scale.set(0.8,0.8,0.8);   /* (1.8.11) held models were full-size: a pickaxe head stuck out to the screen edge (41% of the width). Minecraft scales the held item down in first person. */
+  /* (1.8.11) Brazo en primera persona, segunda pasada: en 1.8.10 se
+     movió a (0.60,-0.15,-1.15) y se vio la mano, pero Ristu lo sigue
+     viendo grande y azul — medido: 22% del ancho y 53% del alto a
+     800×600, con la mano cortada por abajo y el pico ocupando el 41%
+     del ancho. Ahora más lejos, más abajo y más inclinado hacia
+     adelante (como en Minecraft, que lo enseña en escorzo), para que
+     se vea entero, pequeño y con la mano de piel bien visible. La
+     base x/y también vive en el bucle (abajo), mantenlas iguales. */
+  fpGroup.position.set(0.62,-0.30,-1.55);
+  fpGroup.rotation.set(0.60,-0.30,0.08);
   fpGroup.visible=false;
   camera.add(fpGroup);
 }
@@ -6813,12 +6853,13 @@ function updateCameraAndPlayer(dt){
     playerGroup.position.y += bob - landDip + Math.sin(tNow*2.1)*0.03*waterBlend;
   }
   if(fpGroup){
-    var fpTargetX = 0.35 - strike*0.55;   /* the first-person arm chops with the same strike */
+    var fpTargetX = 0.60 - strike*0.55;   /* the first-person arm chops with the same strike */
     fpGroup.rotation.x += (fpTargetX-fpGroup.rotation.x)*Math.min(1,dt*16);
-    /* (1.8.10) Base del brazo en primera persona: 0.60/-0.15, igual que
-       en buildPlayerMesh (si cambias una, cambia la otra). */
-    fpGroup.position.y = -0.15 + (active ? Math.sin(walkPhase*2)*0.028*speedF : Math.sin(tNow*1.8)*0.008) - landDip*0.4;
-    fpGroup.position.x = 0.60 + (active ? Math.cos(walkPhase)*0.014*speedF : 0);
+    /* (1.8.11) Base del brazo en primera persona: 0.62/-0.30, igual que
+       en buildPlayerMesh (si cambias una, cambia la otra). La z (-1.45)
+       solo vive en buildPlayerMesh: el bucle no la toca. */
+    fpGroup.position.y = -0.30 + (active ? Math.sin(walkPhase*2)*0.028*speedF : Math.sin(tNow*1.8)*0.008) - landDip*0.4;
+    fpGroup.position.x = 0.62 + (active ? Math.cos(walkPhase)*0.014*speedF : 0);
   }
   var eye=camEyeV.set(player.pos.x, player.pos.y+EYE, player.pos.z);
   var ch=$('crosshair');
@@ -7340,7 +7381,7 @@ function renderSplitFrame(){
 }
 
 /* ---------- Main loop ---------- */
-var lastT=0, clockT=0;
+var lastT=0, clockT=0, mmT=0;   /* mmT: minimap refresh timer (1.8.11, was tied to the 0.25 s clock) */
 /* ---------- Adaptive quality governor (1.8.7) ----------
    The game used to render at up to 2× devicePixelRatio with soft
    shadows on every machine — on a mid phone or an integrated GPU
@@ -7355,14 +7396,22 @@ var lastT=0, clockT=0;
    step and the governor stays out of the way. */
 var basePR=1, qualityStep=0, fpsAcc=0, fpsFrames=0, fpsUpStreak=0, shadowCapable=true;
 var fpsMeterAcc=0, fpsMeterFrames=0, particleCap=70, activeLights=10;
-var QUALITY_RATIOS=[0,1.25,1.0,0.85,0.7];   /* step 0 uses basePR (up to 1.5x) */
+var QUALITY_RATIOS=[0,1.25,1.0,0.7,0.5];   /* step 0 uses basePR (up to 1.5x). (1.8.11) step 4 renders at half resolution: the raster cost is per-pixel, and 0.7 was not low enough — Ristu still saw 3 FPS at step 4 */
 var QUALITY_VIEW=[0,0,1,1,2];      /* chunks trimmed off the user's view distance */
 var QUALITY_PARTS=[70,70,50,30,15];
 var QUALITY_LIGHTS=[10,10,8,6,4];  /* never above the pool of 10 (1.8.4): only fewer */
 var QUALITY_SHADOW=[true,true,true,false,false];
+var lastKeepR=3;   /* (1.8.11) the chunk keep radius the last pass used (see chunkKeepRadius) */
 function applyViewChunks(){
   var eff=Math.max(1, settings.view - QUALITY_VIEW[Math.max(0,Math.min(4,qualityStep))]);
-  if(eff!==VIEW_CHUNKS){ VIEW_CHUNKS=eff; lastChunkX=null; lastChunkZ=null; }
+  var kr=chunkKeepRadius();
+  /* The keep radius also changes with the step (step 4 drops the +1
+     ring) even when the view distance itself does not: step 2 and
+     step 4 both have VIEW_CHUNKS=1, so watching only the view
+     distance missed the 2→4 transition and the ring stayed drawn
+     (~22 meshes instead of 9). Watching the radius too forces the
+     removal pass on every step change. */
+  if(eff!==VIEW_CHUNKS || kr!==lastKeepR){ VIEW_CHUNKS=eff; lastKeepR=kr; lastChunkX=null; lastChunkZ=null; }
 }
 function applyQuality(){
   if(!renderer) return;
@@ -7487,7 +7536,12 @@ function loop(ts){
     updateParticles(dt);
     checkObjective();
     mpTick(dt);
-    clockT+=dt; if(clockT>0.25){ clockT=0; updateClock(); updateLockHint(); drawMinimap(); checkGoals(); }
+    clockT+=dt; if(clockT>0.25){ clockT=0; updateClock(); updateLockHint(); checkGoals(); }
+    /* (1.8.11) The minimap used to redraw with the 0.25 s clock: every
+       redraw re-scanned ~4,400 columns top-to-bottom (~125 ms a call
+       here). Now it refreshes once a second and caches each column's
+       top block (see drawMinimap), so standing still costs ~nothing. */
+    mmT+=dt; if(mmT>1){ mmT=0; drawMinimap(); }
   }
   /* While P2's inventory/craft screen is open the game is paused, so
      updatePlayer2 doesn't run — poll just his Y/B here so HE can
@@ -7512,7 +7566,15 @@ function initThree(){
   scene.fog=new THREE.Fog(0x87ceeb, 26, 60);
   camera=new THREE.PerspectiveCamera(75, window.innerWidth/window.innerHeight, 0.1, 300);
   scene.add(camera);   /* so the first-person arm attached to the camera renders */
-  renderer=new THREE.WebGLRenderer({ antialias:true, powerPreference:'high-performance' });
+  /* (1.8.11) On software renderers (SwiftShader/llvmpipe) MSAA is
+     paid for in software for every fragment — probe with a throwaway
+     context first and create the renderer without antialias there.
+     Real GPUs keep antialias. The later softwareGL check (for the
+     shadow pass) computes the same thing from the real context. */
+  var _probe=null, _swGL=false;
+  try{ _probe=document.createElement('canvas').getContext('webgl'); }catch(e){ _probe=null; }
+  if(_probe){ var _pdbg=_probe.getExtension('WEBGL_debug_renderer_info'); if(_pdbg){ try{ _swGL=/swiftshader|llvmpipe/i.test(String(_probe.getParameter(_pdbg.UNMASKED_RENDERER_WEBGL))); }catch(e){} } var _lose=_probe.getExtension('WEBGL_lose_context'); if(_lose) _lose.loseContext(); }
+  renderer=new THREE.WebGLRenderer({ antialias:!_swGL, powerPreference:'high-performance' });
   renderer.setSize(window.innerWidth,window.innerHeight);
   basePR=Math.min(1.5,window.devicePixelRatio||1);   /* was 2×: on high-DPI phones that quadruples the pixels for almost no visible gain — the adaptive governor in the loop takes it from here */
   renderer.setPixelRatio(basePR);
