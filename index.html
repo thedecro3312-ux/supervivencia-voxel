@@ -689,7 +689,7 @@ var api = {
     <button class="ghostBtn" id="recoverBtn">↩ Recuperar mis mundos con mi código</button>
     <p class="menuNote" id="recoverMsg" style="margin-top:6px"></p>
     <p class="menuNote">Puedes tener varios mundos y cambiar de uno a otro cuando quieras: cada uno guarda su terreno, tu inventario y el día en el que vas. (Tu skin es de tu perfil y vale para todos tus mundos.) <b>El guardado es de verdad:</b> tus mundos se quedan guardados en la nube (Firebase) aunque cierres o recargues la página.</p>
-    <p class="menuNote" id="gameVersionLabel" style="text-align:center">Versión 1.8.12</p>
+    <p class="menuNote" id="gameVersionLabel" style="text-align:center">Versión 1.8.13</p>
   </div>
 </div>
 
@@ -995,7 +995,7 @@ if(!booted){ booted = true; }
 var $ = function(id){ return document.getElementById(id); };
 
 /* ---------- Block types ---------- */
-var AIR=0, GRASS=1, DIRT=2, STONE=3, LOG=4, LEAVES=5, SAND=6, PLANKS=7, WATER=8, BEDROCK=9, GRAVEL=10, COAL_ORE=11, IRON_ORE=12, DIAMOND_ORE=13, FURNACE=14, OBSIDIAN=15, CRAFT_TABLE=16, COAL_BLOCK=17, IRON_BLOCK=18, DIAMOND_BLOCK=19, STONE_BRICKS=20, TORCH=21, GLASS=22, STAIRS=23, FENCE=24, DOOR=25, SLAB=26, BED=27, CHEST=28, ENCHANT_TABLE=29, WOOL=30, WOOL_RED=31, WOOL_YELLOW=32, APPLE=100, MEAT=101, STICK=102, WOOD_PICK=103, WOOD_SWORD=104, COAL=105, RAW_IRON=106, IRON_INGOT=107, DIAMOND=108, STONE_PICK=109, IRON_PICK=110, STONE_SWORD=111, IRON_SWORD=112, STONE_AXE=113, IRON_AXE=114, WOOD_AXE=115, DIAMOND_PICK=116, DIAMOND_AXE=117, DIAMOND_SWORD=118, WOOD_SHOVEL=119, STONE_SHOVEL=120, IRON_SHOVEL=121, DIAMOND_SHOVEL=122, LEATHER=123, ARROW=124, BOW=125, SHIELD=126, EGG=127, FLOWER_RED=128, FLOWER_YELLOW=129, DYE_RED=130, DYE_YELLOW=131, L_HELM=132, L_CHEST=133, L_LEGS=134, L_BOOTS=135, I_HELM=136, I_CHEST=137, I_LEGS=138, I_BOOTS=139, D_HELM=140, D_CHEST=141, D_LEGS=142, D_BOOTS=143, FEATHER=144, FARMLAND=33, CROP=34, ANVIL_B=35, BREW_B=36, PORTAL_FRAME=37, PORTAL_B=38, DIM_STONE=39, DIM_GRASS=40, DIM_DIRT=41, DIM_LOG=42, DIM_LEAVES=43, DIM_ORE=44, SEEDS=145, WHEAT=146, BREAD=147, COOKED_MEAT=148, FISH=149, COOKED_FISH=150, ROD=151, POT_HEAL=152, POT_SPEED=153, POT_STR=154, BOTTLE=155, BOAT_I=156, SADDLE=157, HOE=158, DIM_GEM=159;
+var AIR=0, GRASS=1, DIRT=2, STONE=3, LOG=4, LEAVES=5, SAND=6, PLANKS=7, WATER=8, BEDROCK=9, GRAVEL=10, COAL_ORE=11, IRON_ORE=12, DIAMOND_ORE=13, FURNACE=14, OBSIDIAN=15, CRAFT_TABLE=16, COAL_BLOCK=17, IRON_BLOCK=18, DIAMOND_BLOCK=19, STONE_BRICKS=20, TORCH=21, GLASS=22, STAIRS=23, FENCE=24, DOOR=25, SLAB=26, BED=27, CHEST=28, ENCHANT_TABLE=29, WOOL=30, WOOL_RED=31, WOOL_YELLOW=32, APPLE=100, MEAT=101, STICK=102, WOOD_PICK=103, WOOD_SWORD=104, COAL=105, RAW_IRON=106, IRON_INGOT=107, DIAMOND=108, STONE_PICK=109, IRON_PICK=110, STONE_SWORD=111, IRON_SWORD=112, STONE_AXE=113, IRON_AXE=114, WOOD_AXE=115, DIAMOND_PICK=116, DIAMOND_AXE=117, DIAMOND_SWORD=118, WOOD_SHOVEL=119, STONE_SHOVEL=120, IRON_SHOVEL=121, DIAMOND_SHOVEL=122, LEATHER=123, ARROW=124, BOW=125, SHIELD=126, EGG=127, FLOWER_RED=128, FLOWER_YELLOW=129, DYE_RED=130, DYE_YELLOW=131, L_HELM=132, L_CHEST=133, L_LEGS=134, L_BOOTS=135, I_HELM=136, I_CHEST=137, I_LEGS=138, I_BOOTS=139, D_HELM=140, D_CHEST=141, D_LEGS=142, D_BOOTS=143, FEATHER=144, FARMLAND=33, CROP=34, ANVIL_B=35, BREW_B=36, PORTAL_FRAME=37, PORTAL_B=38, DIM_STONE=39, DIM_GRASS=40, DIM_DIRT=41, DIM_LOG=42, DIM_LEAVES=43, DIM_ORE=44, LAVA=45, SEEDS=145, WHEAT=146, BREAD=147, COOKED_MEAT=148, FISH=149, COOKED_FISH=150, ROD=151, POT_HEAL=152, POT_SPEED=153, POT_STR=154, BOTTLE=155, BOAT_I=156, SADDLE=157, HOE=158, DIM_GEM=159;
 var BLOCKS = {};
 BLOCKS[GRASS]  = { name:'Hierba',  hard:0.45, drop:DIRT,  colors:['#6abe30','#57a639','#7ed34a'], side:['#8a5a2b','#79501f','#96682f','#6abe30'], atlas:true };
 BLOCKS[DIRT]   = { name:'Tierra',  hard:0.4,  drop:DIRT,  colors:['#8a5a2b','#79501f','#96682f'] };
@@ -1012,6 +1012,7 @@ BLOCKS[DIAMOND_ORE] = { name:'Mineral de diamante', hard:3.4, drop:DIAMOND, colo
 BLOCKS[FURNACE] = { name:'Horno', hard:2.2, drop:FURNACE, colors:['#8d8d8d','#7a7a7a','#9c9c9c','#6e6e6e'], stone:true, atlas4:true };
 BLOCKS[OBSIDIAN] = { name:'Obsidiana', hard:7, drop:OBSIDIAN, colors:['#17102a','#120b21','#1f1638'], stone:true, needTier:2 };
 BLOCKS[WATER]  = { name:'Agua', hard:Infinity, drop:0, colors:['#3d7bd6'], water:true };
+BLOCKS[LAVA]   = { name:'Lava', hard:Infinity, drop:0, colors:['#ff6a00','#ff8a1e','#ffb347'], lava:true };   /* (1.8.13) molten rock: unmineable, not solid (you wade into it), glows and burns */
 BLOCKS[CRAFT_TABLE] = { name:'Mesa de crafteo', hard:0.8, drop:CRAFT_TABLE, colors:['#b08b4f','#a37e42','#bd9a5e'], atlas:true };
 BLOCKS[COAL_BLOCK]  = { name:'Bloque de carbón', hard:2.2, drop:COAL_BLOCK, colors:['#26262b','#17171c','#3a3a46'], stone:true };
 BLOCKS[IRON_BLOCK]  = { name:'Bloque de hierro', hard:3.0, drop:IRON_BLOCK, colors:['#d8d8d8','#c2c2c2','#ececec'], stone:true };
@@ -1218,6 +1219,7 @@ var world = new Map();
 var generatedChunks = {};      /* "cx,cz" -> true */
 var torchMount = {};   /* "x,y,z" -> 'px'|'nx'|'pz'|'nz': the wall a wall-placed torch hangs on (direction from the torch toward its wall); absent = standing on the floor. Saved with the world, like furnaceRot */
 var torchCells = new Set();   /* keys of every placed torch, kept in step by setB: the dynamic-light pass reads this registry instead of rescanning the whole volume around the player, so a torch keeps its light from much farther away (see updateDynamicLights) */
+var lavaCells = new Set();   /* (1.8.13) keys of every lava cell, kept in step by setB/setGen: the dynamic-light pass reads this registry so a lava pool glows from far away, like a torch. Generated lava is terrain (not an edit), so it is NOT saved — it repopulates from the seed whenever its chunk generates. */
 function rebuildTorchCells(ed){ var s=new Set(); if(ed) ed.forEach(function(t,k){ if(t===TORCH) s.add(k); }); return s; }
 function key(x,y,z){ return x+','+y+','+z; }
 function getB(x,y,z){ var v = world.get(key(x,y,z)); return v===undefined?AIR:v; }
@@ -1235,6 +1237,7 @@ function setB(x,y,z,t){
   if(t===AIR) world.delete(sk); else world.set(sk,t);
   if(mmCache) delete mmCache[x+','+z];   /* (1.8.11) the minimap caches this column's top block: drop it */
   if(t===TORCH) torchCells.add(sk); else { torchCells.delete(sk); delete torchMount[sk]; }   /* the light registry and the wall-mount record follow every block change, whoever made it (mining, water, falling sand, a remote player's edit…) */
+  if(t===LAVA) lavaCells.add(sk); else lavaCells.delete(sk);   /* (1.8.13) the lava-light registry follows the same rule */
   if(!genChunkBounds || x<genChunkBounds.x0 || x>=genChunkBounds.x0+CHUNK || z<genChunkBounds.z0 || z>=genChunkBounds.z0+CHUNK){
     edits.set(key(x,y,z), t); markDirty();
   }
@@ -1244,10 +1247,10 @@ function applyEditsInChunk(cx,cz){
   var x0=cx*CHUNK, z0=cz*CHUNK;
   edits.forEach(function(t,k){
     var p=k.split(','); var x=+p[0], z=+p[2];
-    if(x>=x0 && x<x0+CHUNK && z>=z0 && z<z0+CHUNK){ if(t===AIR) world.delete(k); else world.set(k,t); if(t===TORCH) torchCells.add(k); else torchCells.delete(k); }
+    if(x>=x0 && x<x0+CHUNK && z>=z0 && z<z0+CHUNK){ if(t===AIR) world.delete(k); else world.set(k,t); if(t===TORCH) torchCells.add(k); else torchCells.delete(k); if(t===LAVA) lavaCells.add(k); else lavaCells.delete(k); }
   });
 }
-function isSolid(x,y,z){ var t=getB(x,y,z); if(t===DOOR && typeof doorOpen!=='undefined' && doorOpen[key(x,y,z)]) return false; return t!==AIR && t!==WATER && t!==TORCH && t!==CROP && t!==PORTAL_B; }   /* torches don't collide: you walk through them, like Minecraft; an open door doesn't collide either */
+function isSolid(x,y,z){ var t=getB(x,y,z); if(t===DOOR && typeof doorOpen!=='undefined' && doorOpen[key(x,y,z)]) return false; return t!==AIR && t!==WATER && t!==LAVA && t!==TORCH && t!==CROP && t!==PORTAL_B; }   /* torches don't collide: you walk through them, like Minecraft; an open door doesn't collide either; lava doesn't collide — you wade into it and it burns (1.8.13) */
 function hash2(x,z){ var n = Math.sin(x*127.1+z*311.7)*43758.5453; return n-Math.floor(n); }
 function smoothNoise(x,z){
   var xi=Math.floor(x), zi=Math.floor(z), xf=x-xi, zf=z-zi;
@@ -1282,7 +1285,7 @@ var spawnPoint = { x:0.5, y:16, z:0.5 };
 function chunkOf(v){ return Math.floor(v/CHUNK); }
 /* Generation writes only into AIR, so leaves/trunks that spilled over
    from a neighbouring chunk's tree are never overwritten by terrain. */
-function setGen(x,y,z,t){ var k=key(x,y,z); if(world.get(k)===undefined) world.set(k,t); }
+function setGen(x,y,z,t){ var k=key(x,y,z); if(world.get(k)===undefined){ world.set(k,t); if(t===LAVA) lavaCells.add(k); } }   /* (1.8.13) generated lava joins the light registry as it is written */
 function hash3i(x,y,z){
   var n=Math.sin((x+seedOffset*3.1)*127.1+(y)*311.7+(z+seedOffset*1.7)*74.7)*43758.5453;
   return n-Math.floor(n);
@@ -1374,6 +1377,30 @@ function genChunk(cx,cz){
         if(nb!==AIR && nb!==WATER){ supported=true; break; }
       }
       if(!supported) world.delete(key(x,y,z));
+    }
+  }
+  /* Lava pools (1.8.13): deep caves sometimes hold a small pool of
+     lava on their floor, like Minecraft — a few glowing orange cells
+     that light the dark and hurt to touch (see the lava damage tick
+     in the player update). Only below y=12, only where the cave
+     actually opens (air above a solid floor), and picked by a pure
+     hash of the chunk, so a pool is identical on every rebuild and
+     never moves between visits. No surface pools: the top stone
+     layers are never breached, and the structures below are built
+     after this pass, so they can still overwrite a pool. */
+  for(var pi=0;pi<2;pi++){
+    var ph=hash2(cx*17.3+pi*11.1, cz*7.7+pi*5.3);
+    if(ph<0.55) continue;   /* ~45% of chunks try one pool per slot */
+    var lx=x0+2+Math.floor(hash2(cx*3.3+pi, cz*9.7)*12);
+    var lz=z0+2+Math.floor(hash2(cx*5.1, cz*3.9+pi*7.7)*12);
+    for(var ly=11;ly>=2;ly--){
+      if(getB(lx,ly,lz)===AIR && isCaveCell(lx,ly,lz) && getB(lx,ly-1,lz)!==AIR && getB(lx,ly-1,lz)!==WATER && getB(lx,ly+1,lz)===AIR){
+        for(var dx2=-1;dx2<=1;dx2++) for(var dz2=-1;dz2<=1;dz2++){
+          var ax=lx+dx2, az=lz+dz2;
+          if(getB(ax,ly,az)===AIR && isCaveCell(ax,ly,az) && getB(ax,ly-1,az)!==AIR && getB(ax,ly-1,az)!==WATER) setGen(ax,ly,az,LAVA);
+        }
+        break;
+      }
     }
   }
   /* Trees whose trunk stands in this chunk; the canopy may spill up to
@@ -1870,6 +1897,13 @@ function paintWaterTex(g,ox,r){
   tSpeck(g,ox,r,'#dcefff',3);   /* the brightest glints */
   tSpeck(g,ox,r,'#2a5aa0',5);
 }
+/* (1.8.13) Lava: bright molten orange with yellow-hot and dark-red
+   flecks, so a pool reads as glowing rock, not a flat orange tile. */
+function paintLava(g,ox,r){
+  tFill(g,ox,'#ff6a00');
+  tSpeck(g,ox,r,'#ff8a1e',40); tSpeck(g,ox,r,'#ffb347',26);
+  tSpeck(g,ox,r,'#e84e00',18); tSpeck(g,ox,r,'#ffd23e',8);
+}
 /* Torch painting: a slim wooden stick in the middle columns with bark
    shading, a wrapped head and a bright teardrop flame on top. This
    canvas is the inventory icon AND the colour source of the solid 3D
@@ -2090,6 +2124,7 @@ function paintFace(g,ox,type,face,r){
     else paintFurnaceSide(g,ox,r);
   }
   else if(type===WATER) paintWaterTex(g,ox,r);
+  else if(type===LAVA) paintLava(g,ox,r);
   else if(type===TORCH) paintTorch(g,ox,r);
   else if(type===CRAFT_TABLE){ if(face==='top') paintCraftTop(g,ox,r); else if(face==='bottom') paintPlanks(g,ox,r); else paintCraftSide(g,ox,r); }
   else if(type===COAL_BLOCK) paintCoalBlock(g,ox,r);
@@ -2369,6 +2404,10 @@ function buildMaterials(){
   var torchTex = makeTexture(TORCH);
   materials[TORCH] = new THREE.MeshLambertMaterial({ map:torchTex, emissive:0xff8a2a, emissiveMap:torchTex });   /* the emissive map is set in the constructor: assigning it afterwards leaves some three.js builds with a shader compiled without it */
   materials[WATER] = new THREE.MeshLambertMaterial({ map:makeTexture(WATER), transparent:true, opacity:0.62 });
+  /* (1.8.13) Lava: a solid glowing orange block — the emissive tint
+     makes it shine in the dark like molten rock. Its real light comes
+     from the dynamic light pool (see updateDynamicLights). */
+  materials[LAVA] = new THREE.MeshLambertMaterial({ map:makeTexture(LAVA), emissive:0xff5a00, emissiveIntensity:0.85 });
   /* Leaves are a cutout now: the painted gaps are truly transparent */
   materials[LEAVES].alphaTest = 0.5;
 }
@@ -2875,6 +2914,16 @@ function updateDynamicLights(dt){
         lightSources.push({ x:x+0.5, y:y+0.80, z:z+0.5, kind:'torch' });   /* y at the solid flame's centre, near the top of the post */
       }
     });
+    /* (1.8.13) Lava pools glow: one light per pool, not per cell, or
+       a single pool would eat the whole 10-light budget and the
+       player's own torch would go dark. A lava cell only adds a light
+       if no other lava light is already within ~2 blocks. */
+    lavaCells.forEach(function(k){
+      var p=k.split(','), x=+p[0], y=+p[1], z=+p[2];
+      if(nearD2(x+0.5,y+0.5,z+0.5)>484) return;
+      for(var li2=0;li2<lightSources.length;li2++){ var s2=lightSources[li2]; if(s2.kind==='lava' && Math.abs(s2.x-(x+0.5))<2.5 && Math.abs(s2.y-(y+0.5))<2.5 && Math.abs(s2.z-(z+0.5))<2.5) return; }
+      lightSources.push({ x:x+0.5, y:y+0.9, z:z+0.5, kind:'lava' });
+    });
     for(var fk in furnaces){
       var ff=furnaces[fk]; if(!ff || !(ff.burn>0)) continue;
       var fp=fk.split(','), fx=+fp[0]+0.5, fy=+fp[1]+0.5, fz=+fp[2]+0.5;
@@ -2894,8 +2943,8 @@ function updateDynamicLights(dt){
     L.position.set(s.x,s.y,s.z);
     /* Flame flicker: two detuned sines so it breathes instead of strobing */
     var fl=0.9 + 0.10*Math.sin(now*11+i*1.7) + 0.06*Math.sin(now*23+i*3.1);
-    L.intensity = (s.kind==='furnace' ? 11 : (s.kind==='held' ? 7 : 8.5)) * fl;
-    L.color.setHex(s.kind==='furnace' ? 0xff8a3c : 0xffa845);
+    L.intensity = (s.kind==='furnace' ? 11 : (s.kind==='held' ? 7 : (s.kind==='lava' ? 9 : 8.5))) * fl;
+    L.color.setHex(s.kind==='furnace' ? 0xff8a3c : (s.kind==='lava' ? 0xff5a00 : 0xffa845));
   }
 }
 
@@ -3308,6 +3357,12 @@ function moveAxis(axis, amt){
 function headInWater(){
   var bx=Math.floor(player.pos.x), bz=Math.floor(player.pos.z);
   return getB(bx,Math.floor(player.pos.y+0.4),bz)===WATER || getB(bx,Math.floor(player.pos.y+EYE),bz)===WATER;
+}
+/* (1.8.13) Lava check, same shape as headInWater: feet or waist in
+   lava means you are standing in it. */
+function feetInLava(){
+  var bx=Math.floor(player.pos.x), bz=Math.floor(player.pos.z);
+  return getB(bx,Math.floor(player.pos.y+0.2),bz)===LAVA || getB(bx,Math.floor(player.pos.y+1.0),bz)===LAVA;
 }
 
 /* ---------- Voxel raycast ---------- */
@@ -3852,7 +3907,7 @@ function makeMobMesh(kind){
          plan gave them (the "gallinas con 4 patas" players laughed at). */
       [-0.09,0.09].forEach(function(lx){
         var leg=mobLimb(0.07,CFG.legH,0.07,lm, lx, CFG.legH, 0, false);
-        var foot=mobPart(0.09,0.04,0.16,mobMats.chickenLeg,0,-CFG.legH+0.02,0.04); leg.add(foot);
+        var foot=mobPart(0.09,0.04,0.12,mobMats.chickenLeg,0,-CFG.legH+0.02,0.03); leg.add(foot);   /* (1.8.13) shorter feet: the old 0.16-long feet read as extra legs when the hen walked */
         legs.push(leg); g.add(leg);
       });
       /* Little wings flat on both sides of the body, so she reads as
@@ -4701,7 +4756,7 @@ function updateMobs(dt){
     /* Walk cycle: swing the legs (diagonal pairs for the pig), bob the
        zombie's outstretched arms. Standing mobs settle back to rest. */
     var ud=m.mesh.userData, wt=performance.now()*0.011+m.animOff*7;
-    var swing=(speed>0.05)?Math.sin(wt)*(m.kind==='zombie'?0.55:0.45):0;
+    var swing=(speed>0.05)?Math.sin(wt)*(m.kind==='zombie'?0.55:(m.kind==='chicken'?0.25:0.45)):0;   /* (1.8.13) the hen's legs swing half as wide: at 0.45 her two thin legs and long feet splayed into what players read as four legs */
     if(ud.legs) for(var li=0;li<ud.legs.length;li++){
       var pair=(m.kind==='zombie'||m.kind==='skeleton'||m.kind==='villager') ? (li===0?1:-1) : ((li===0||li===3)?1:-1);
       ud.legs[li].rotation.x += ((swing*pair)-ud.legs[li].rotation.x)*Math.min(1,dt*14);
@@ -5232,6 +5287,7 @@ function handleArmorClick(k){
 var mmCache={}, mmCacheN=0, mmWorld=null;   /* (1.8.11) minimap column cache: key "x,z" -> {t, h} */
 function minimapColor(t, h){
   if(t===WATER) return '#3d7bd6';
+  if(t===LAVA) return '#ff6a00';   /* (1.8.13) lava pools show orange on the map */
   if(t===AIR) return h<=WATER_Y ? '#3d7bd6' : '#57a639';
   switch(t){
     case GRASS: return '#57a639'; case LEAVES: return '#3f7d26'; case DIRT: return '#8a5a2b';
@@ -6478,7 +6534,7 @@ function buildPlayerMesh(){
   fpArm.position.set(0,-4*SKPX,0); fpGroup.add(fpArm);
   if(modern){ var fpOv=skinBox(4*SKPX+0.02,12*SKPX,4*SKPX+0.02,SKIN_REG.armRov,true); fpOv.position.copy(fpArm.position); fpGroup.add(fpOv); }
   heldMeshFP=new THREE.Group();
-  heldMeshFP.position.set(-0.03,-0.52,-0.10); heldMeshFP.rotation.set(-0.15,0,-0.30); heldMeshFP.visible=false; fpGroup.add(heldMeshFP);
+  heldMeshFP.position.set(-0.02,-0.30,0.10); heldMeshFP.rotation.set(0.30,0,0.45);   /* (1.8.13) Minecraft grip: the item sits AT the hand (the arm's bottom end) and IN FRONT of the arm, leaning up-left toward the crosshair. Before, it hung below the hand (-0.52) and behind the arm (-0.10) and leaned right, so the arm hid it — a sword or block was invisible and only a pickaxe head poked out sideways. */ heldMeshFP.visible=false; fpGroup.add(heldMeshFP);
   heldMeshFP.scale.set(0.8,0.8,0.8);   /* (1.8.11) held models were full-size: a pickaxe head stuck out to the screen edge (41% of the width). Minecraft scales the held item down in first person. */
   /* (1.8.12) Brazo en primera persona, tercera pasada: Ristu lo sigue
      viendo grande y azul en la 1.8.11 — medido en píxeles, lo visible
@@ -6769,7 +6825,7 @@ function closeSkin(){
    proper strike arc (quick raise, fast chop) in both third person
    and the first-person arm. Every limb eases toward its target pose,
    so transitions never snap. */
-var moveSpeed=0, airBlend=0, waterBlend=0, landDip=0, hurtT=0, playerFlashOn=false, camBob=0;
+var moveSpeed=0, airBlend=0, waterBlend=0, landDip=0, hurtT=0, lavaHurtT=0, playerFlashOn=false, camBob=0;
 var swingArmT=1, strikePhase=0;
 function startArmSwing(){ if(swingArmT>=1) swingArmT=0; }
 function easeOutCubic(x){ return 1-Math.pow(1-x,3); }
@@ -7492,6 +7548,13 @@ function loop(ts){
     player.inWater=headInWater();
     if(player.inWater && !wasInWater && player.vel.y<-2.5) sndSplash(player.vel.y<-7);   /* you hit the water: splash, bigger the faster you fell */
     wasInWater=player.inWater;
+    /* (1.8.13) Lava burns: standing in it hurts, like Minecraft — a
+       heart every half second while your feet or waist are in lava.
+       damagePlayer already refuses in creative mode, so builders are safe. */
+    if(feetInLava()){
+      lavaHurtT-=rawDt;
+      if(lavaHurtT<=0){ lavaHurtT=0.5; damagePlayer(2,'lava'); }
+    } else lavaHurtT=0;
     var speed=(vehActive?0:(player.inWater?3.6:(sprint?7.9:5.0)))*(playerEff.speed>0?1.35:1);   /* a touch faster everywhere: 4.6/7.2/3.2 read as sluggish; vehicles and the speed potion adjust it */
     var sin=Math.sin(player.yaw), cos=Math.cos(player.yaw);
     var mx=(-sin*f + cos*r), mz=(-cos*f - sin*r);
@@ -7687,6 +7750,7 @@ function applyState(st){
   cameraMode=st.cameraMode;
   edits=st.edits||new Map(); furnaces=st.furnaces||{}; furnaceRot=st.furnaceRot||{};
   torchMount=st.torchMount||{}; torchCells=st.torchCells||rebuildTorchCells(st.edits);
+  lavaCells=new Set();   /* (1.8.13) generated lava repopulates from the seed when its chunks generate */
   bossesDefeated=st.bosses||{golem:false,king:false,witch:false};
   waterLvl=st.waterLvl||new Map(); waterFlow=st.waterFlow||new Set(); waterFall=st.waterFall||new Set();
   chests=st.chests||{}; shapeRot=st.shapeRot||{}; doorOpen=st.doorOpen||{}; bedSpawn=st.bedSpawn||null;
@@ -7737,7 +7801,7 @@ function enterWorld(entry){
     ensureChunksImmediate(chunkOf(player.pos.x), chunkOf(player.pos.z));
   } else {
     resetWorldData(entry.seedNum);
-    edits=new Map(); furnaces={}; furnaceRot={}; torchMount={}; torchCells=new Set(); bossesDefeated={golem:false,king:false,witch:false};
+    edits=new Map(); furnaces={}; furnaceRot={}; torchMount={}; torchCells=new Set(); lavaCells=new Set(); bossesDefeated={golem:false,king:false,witch:false};
     waterLvl=new Map(); waterFlow=new Set(); waterFall=new Set();
     chests={}; shapeRot={}; doorOpen={}; bedSpawn=null;
     armorSlots={ head:null, chest:null, legs:null, feet:null, shield:null }; goalsState={};
@@ -8158,7 +8222,7 @@ function restoreFromSave(json){
   try{ sv=JSON.parse(json); }catch(e){ sv=null; }
   if(!sv){
     resetWorldData(currentWorld.seedNum);
-    edits=new Map(); furnaces={}; furnaceRot={}; torchMount={}; torchCells=new Set(); bossesDefeated={golem:false,king:false,witch:false};
+    edits=new Map(); furnaces={}; furnaceRot={}; torchMount={}; torchCells=new Set(); lavaCells=new Set(); bossesDefeated={golem:false,king:false,witch:false};
     waterLvl=new Map(); waterFlow=new Set(); waterFall=new Set();
     chests={}; shapeRot={}; doorOpen={}; bedSpawn=null;
     armorSlots={ head:null, chest:null, legs:null, feet:null, shield:null }; goalsState={};
@@ -8174,6 +8238,7 @@ function restoreFromSave(json){
   waterLvl=new Map(sv.waterLvl||[]); waterFlow=new Set(sv.waterFlow||[]); waterFall=new Set(sv.waterFall||[]);
   furnaces=sv.furnaces||{}; furnaceRot=sv.furnaceRot||{};
   torchMount=sv.torchMount||{}; torchCells=rebuildTorchCells(edits);
+  lavaCells=new Set();   /* (1.8.13) generated lava repopulates from the seed when its chunks generate */
   bossesDefeated=sv.bosses||{golem:false,king:false,witch:false};
   chests=sv.chests||{}; shapeRot=sv.shapeRot||{}; doorOpen=sv.doorOpen||{}; bedSpawn=sv.bedSpawn||null;
   armorSlots=sv.armorSlots||{ head:null, chest:null, legs:null, feet:null, shield:null };
