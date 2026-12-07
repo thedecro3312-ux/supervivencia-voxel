@@ -4,9 +4,9 @@
   "appVersionCode": 2,
   "windowsVersionCode": 2,
   "windowsVersion": "1.1.0",
-  "gameVersion": "1.8.26",
+  "gameVersion": "1.8.27",
   "gameUrl": "https://thedecro3312-ux.github.io/supervivencia-voxel/",
   "apkUrl": "https://thedecro3312-ux.github.io/supervivencia-voxel/SUPERVIVENCIA-VOXEL-v1.1.0.apk",
   "setupUrl": "https://thedecro3312-ux.github.io/supervivencia-voxel/SUPERVIVENCIA-VOXEL-Setup-v1.1.0.exe",
-  "notes": "1.8.26: el hambre ahora se nota y mata. (1) Los muslitos de la barra de hambre ya se apagan de verdad conforme baja el hambre (antes el emoji a color ignoraba el color y siempre se veían llenos, así que no había forma de darse cuenta), con medio muslito, temblor y brillo rojo cuando el hambre está baja, y avisos «¡Tienes hambre!» y «¡Te estás muriendo de hambre!». (2) Con el hambre a cero la vida sigue bajando hasta morir en Normal y Difícil (antes te dejaba sin corazones pero nunca morías); en Fácil te quedas con un corazón. La pantalla de muerte dice si moriste de hambre, y tiras tus objetos como siempre (o los conservas si activaste la opción). (3) El hambre del Jugador 2 en pantalla dividida ahora también baja, regenera vida y puede matarlo, como la del Jugador 1."
+  "notes": "1.8.27: animales nuevos, árboles por bioma y pesca de verdad. (1) Cuatro animales nuevos según el bioma: el lobo gris en la pradera y la tundra (suelta huesos y te sigue si llevas carne), el conejo que salta en la pradera y la sabana, el zorro naranja de cola enorme en la selva y el pantano, y el pingüino que se balancea en la tundra (suelta pescado). Los de siempre se ven mejor: la vaca lleva cencerro, el cerdo mofletes, la oveja copos de lana, las gallinas abanico de cola y el caballo cincha en la montura. (2) Cada bioma tiene su árbol: abedul blanco en la pradera (y un cerezo rosa rarísimo), abeto oscuro en la tundra, acacia de copa paraguas en la sabana, árbol de selva altísimo con lianas, mangle con raíces en el pantano, palmera inclinada en la orilla y cactus en la mesa. Todos los troncos hacen las mismas tablas y carbón vegetal. (3) Pesca completa: ahora se ve el flotador en el agua con su sedal, salpica cuando pica, y además de peces puede salir basura o un tesoro raro (esmeralda, manzana dorada, montura o poción). El Jugador 2 también puede pescar."
 }
