@@ -4,9 +4,9 @@
   "appVersionCode": 2,
   "windowsVersionCode": 2,
   "windowsVersion": "1.1.0",
-  "gameVersion": "1.8.23",
+  "gameVersion": "1.8.24",
   "gameUrl": "https://thedecro3312-ux.github.io/supervivencia-voxel/",
   "apkUrl": "https://thedecro3312-ux.github.io/supervivencia-voxel/SUPERVIVENCIA-VOXEL-v1.1.0.apk",
   "setupUrl": "https://thedecro3312-ux.github.io/supervivencia-voxel/SUPERVIVENCIA-VOXEL-Setup-v1.1.0.exe",
-  "notes": "v1.8.23 del juego: la mano en primera persona ya se ajusta al ancho de la ventana — en ventanas estrechas o verticales ya no se ve gigante ni se sale de la pantalla (en pantalla ancha queda igual que antes)."
+  "notes": "v1.8.24 del juego: (1) el Golem de Obsidiana tiene su propia mazmorra en las cuevas profundas, con sala de jefe, pilares con antorchas, cofre con botín y una escalera de entrada que sale a la superficie; despierta sobre su plataforma, ya no enterrado. (2) Al morir tiras todos tus objetos donde caigas, como en Minecraft, y reapareces vacío; en Ajustes puedes activar «Conservar objetos al morir» para conservarlos. También vale para el Jugador 2. (3) La mano en primera persona ya no se ve al revés: manga junto a la cámara y mano de piel agarrando el objeto. (4) El inventario ya trae la zona de crafteo 2×2 y el libro de recetas en la misma pantalla, sin segundo menú; la mesa sigue dando la 3×3."
 }
