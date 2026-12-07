@@ -700,7 +700,7 @@ var api = {
     <button class="ghostBtn" id="recoverBtn">↩ Recuperar mis mundos con mi código</button>
     <p class="menuNote" id="recoverMsg" style="margin-top:6px"></p>
     <p class="menuNote">Puedes tener varios mundos y cambiar de uno a otro cuando quieras: cada uno guarda su terreno, tu inventario y el día en el que vas. (Tu skin es de tu perfil y vale para todos tus mundos.) <b>El guardado es de verdad:</b> tus mundos se quedan guardados en la nube (Firebase) aunque cierres o recargues la página.</p>
-    <p class="menuNote" id="gameVersionLabel" style="text-align:center">Versión 1.8.22</p>
+    <p class="menuNote" id="gameVersionLabel" style="text-align:center">Versión 1.8.23</p>
   </div>
 </div>
 
@@ -7106,6 +7106,20 @@ var CAMERA_MODES=['Primera persona','Tercera persona (detrás)','Tercera persona
 var skinImg=null, skinScaleF=1, skinNameCurrent='Steve';
 var playerGroup=null, headGroup=null, armRGroup=null, armLGroup=null, legRGroup=null, legLGroup=null;
 var fpGroup=null, heldMesh3=null, heldMeshFP=null, heldShown=-1;
+/* (1.8.23) Mano responsiva: el FOV vertical es fijo, así que al
+   estrechar la ventana el FOV horizontal se cierra y la mano ocupa
+   cada vez más ancho (medido: pico 29% del ancho a 1280×720, 39% a
+   640×480, y en vertical 390×844 la mano vacía quedaba FUERA de
+   pantalla). Este factor escala la mano con el aspecto para que
+   ocupe la misma fracción del ancho que en 16:9; en pantallas
+   anchas vale 1 y nada cambia. En pantalla partida manda el aspecto
+   de cada mitad. */
+function fpAspectFactor(){
+  var w=window.innerWidth;
+  if(typeof splitActive!=='undefined' && splitActive) w=Math.floor(w/2);
+  var a=w/Math.max(1,window.innerHeight);
+  return Math.max(0.24,Math.min(1,a/1.55));   /* 1.55 y no 1.778: escalar el grupo también aleja las partes cercanas a la cámara, así que el factor lineal puro dejaba la mano un ~20% más pequeña de lo buscado (medido en píxeles) */
+}
 var armorSetLocal=null;
 var walkPhase=0, animMove=0, lastStepIdx=0;
 var SKPX=1.8/32;   /* one skin pixel in blocks: the model is exactly 1.8 tall */
@@ -7199,9 +7213,10 @@ function buildPlayerMesh(){
      más cerca). Ahora z=-1.05 y escala 0.95: la mano queda cerca,
      abajo a la derecha, estilo Minecraft, sin tapar el centro. La
      base x/y también vive en el bucle (abajo), mantenlas iguales. */
-  fpGroup.position.set(0.60,-0.28,-1.05);
+  var fpF=fpAspectFactor();   /* (1.8.23) ver fpAspectFactor: x y escala siguen al aspecto, y baja para anclar la mano abajo */
+  fpGroup.position.set(0.60*fpF,-0.28-(1-fpF)*0.30,-1.05);
   fpGroup.rotation.set(-0.45,-0.30,0.08);
-  fpGroup.scale.set(0.95,0.95,0.95);
+  fpGroup.scale.set(0.95*fpF,0.95*fpF,0.95*fpF);
   fpGroup.visible=false;
   camera.add(fpGroup);
 }
@@ -7570,9 +7585,14 @@ function updateCameraAndPlayer(dt){
     if(heldMeshFP) heldMeshFP.rotation.x = 0.30 + strike*0.55;   /* (1.8.20) el objeto baja con el golpe, como la mano */
     /* (1.8.20) Base del brazo en primera persona: 0.60/-0.28, igual que
        en buildPlayerMesh (si cambias una, cambia la otra). La z (-1.05)
-       solo vive en buildPlayerMesh: el bucle no la toca. */
-    fpGroup.position.y = -0.28 + (active ? Math.sin(walkPhase*2)*0.028*speedF : Math.sin(tNow*1.8)*0.008) - landDip*0.4;
-    fpGroup.position.x = 0.60 + (active ? Math.cos(walkPhase)*0.014*speedF : 0);
+       solo vive en buildPlayerMesh: el bucle no la toca.
+       (1.8.23) La base se multiplica por fpAspectFactor() cada
+       fotograma, así redimensionar la ventana reencuadra la mano al
+       momento sin reconstruir el modelo. */
+    var fpF=fpAspectFactor();
+    fpGroup.scale.set(0.95*fpF,0.95*fpF,0.95*fpF);
+    fpGroup.position.y = -0.28-(1-fpF)*0.30 + ((active ? Math.sin(walkPhase*2)*0.028*speedF : Math.sin(tNow*1.8)*0.008) - landDip*0.4)*fpF;
+    fpGroup.position.x = 0.60*fpF + (active ? Math.cos(walkPhase)*0.014*speedF : 0)*fpF;
   }
   var eye=camEyeV.set(player.pos.x, player.pos.y+effEye(), player.pos.z);
   var ch=$('crosshair');
