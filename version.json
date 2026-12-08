@@ -4,9 +4,9 @@
   "appVersionCode": 2,
   "windowsVersionCode": 2,
   "windowsVersion": "1.1.0",
-  "gameVersion": "1.8.33",
+  "gameVersion": "1.8.34",
   "gameUrl": "https://thedecro3312-ux.github.io/supervivencia-voxel/",
   "apkUrl": "https://thedecro3312-ux.github.io/supervivencia-voxel/SUPERVIVENCIA-VOXEL-v1.1.0.apk",
   "setupUrl": "https://thedecro3312-ux.github.io/supervivencia-voxel/SUPERVIVENCIA-VOXEL-Setup-v1.1.0.exe",
-  "notes": "1.8.33: la aldea del gremio crece, rutinas de aldeanos, guardias y arreglo del brillo rojo. ALDEA MÁS GRANDE: la aldea principal pasa de 4 a 8 casas con plaza amplia, calles que conectan cada casa, pozo, dos puestos de mercado con toldo, un huerto cercado y más farolas. La taberna del gremio, los cofres con botín y el Mapa de Jefes garantizado siguen donde estaban. RUTINAS: de día los aldeanos hacen su vida por la plaza, el pozo, el mercado y el huerto y visitan casas; al atardecer cada uno vuelve a SU casa, abre la puerta, entra, la cierra y duerme hasta el amanecer, cuando sale otra vez. Si un monstruo se acerca, corren a casa. La taberna del gremio sigue abierta de noche. GUARDIAS: la aldea del gremio tiene 3 guardias con casco de penacho rojo, escudo y espada que patrullan la plaza y las calles y atacan a los zombis, esqueletos y arañas que entren en la aldea. No atacan al jugador, a los aldeanos ni a los animales; si un guardia cae, otro ocupa su puesto en un rato. ARREGLO: al golpear un mob brillaban rojos todos los de su especie; ahora solo brilla el que golpeas."
+  "notes": "1.8.34: sonidos reales. Pasos según el suelo, picar y romper bloques, salpicadura y nado, burbujas, gorgoteo de lava, comer, golpe y daño, vaca, cerdo, oveja, gallina, caballo y aullido de lobo, gruñido y muerte de zombi, rugido de jefe, pájaros de día y grillos de noche ahora son grabaciones de verdad, no sonidos generados por computadora. La puerta y el cofre suenan al abrirse y cerrarse, y al cobrar en el gremio suenan las monedas. Los sonidos van incrustados en el juego, así que funcionan sin internet; si tu navegador no puede reproducirlos, suenan los de siempre. Fuentes gratuitas con licencia clara: Kenney.nl y OpenGameArt (CC0) y Mixkit (licencia gratuita de efectos)."
 }
