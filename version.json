@@ -4,9 +4,9 @@
   "appVersionCode": 2,
   "windowsVersionCode": 2,
   "windowsVersion": "1.1.0",
-  "gameVersion": "1.8.38",
+  "gameVersion": "1.8.39",
   "gameUrl": "https://thedecro3312-ux.github.io/supervivencia-voxel/",
   "apkUrl": "https://thedecro3312-ux.github.io/supervivencia-voxel/SUPERVIVENCIA-VOXEL-v1.1.0.apk",
   "setupUrl": "https://thedecro3312-ux.github.io/supervivencia-voxel/SUPERVIVENCIA-VOXEL-Setup-v1.1.0.exe",
-  "notes": "1.8.38: 🎒 si tu inventario está lleno, los objetos tirados ya no te siguen ni intentan recogerse: se quedan quietos en el suelo hasta que hagas hueco (si cabe parte de una pila, se recoge esa parte). ⭐ La experiencia de los monstruos solo se paga si el golpe final es tuyo: los zombis y esqueletos que se queman con el sol de día (o mueren por lava, caída, guardias o tu lobo) ya no regalan XP, aunque su botín cae igual; con flecha de fuego sí cuenta como tuya. 🗺️ El Mapa de Jefes ya no sale en cofres de aldea: es la recompensa del Gremio de Aventureros al subir al rango D (si ya tenías ese rango, lo recibes al entrar) y ahora solo marca la mazmorra del Golem de Obsidiana 🗿 en el minimapa y el mapa completo; 👑 Los 4 jefes se ven más imponentes: más grandes, con coronas, capas, armaduras, ojos brillantes y animaciones propias (el núcleo del Golem late, las alas del Rey del Abismo baten, la escoba de la Bruja flota). 🧭 Y para los otros dos jefes, dos brújulas crafteables: la Brújula del Rey 👑 (4 lingotes de oro en cruz y un hueso) y la Brújula de la Niebla 🧙 (2 ojos de araña en diagonal y una botella de vidrio); al llevarlas marcan a su jefe en el minimapa y el mapa completo, con la distancia."
+  "notes": "1.8.39: 🕷️ Las arañas ya tienen su propio sonido: chasquidos suaves de patitas cuando corretean cerca y cuando atacan, y al morir un correteo que se apaga. Ya no gruñen como zombis. El sonido va bajito y con pausa entre arañas para que un grupo no suene a coro."
 }
