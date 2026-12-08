@@ -4,9 +4,9 @@
   "appVersionCode": 2,
   "windowsVersionCode": 2,
   "windowsVersion": "1.1.0",
-  "gameVersion": "1.8.35",
+  "gameVersion": "1.8.36",
   "gameUrl": "https://thedecro3312-ux.github.io/supervivencia-voxel/",
   "apkUrl": "https://thedecro3312-ux.github.io/supervivencia-voxel/SUPERVIVENCIA-VOXEL-v1.1.0.apk",
   "setupUrl": "https://thedecro3312-ux.github.io/supervivencia-voxel/SUPERVIVENCIA-VOXEL-Setup-v1.1.0.exe",
-  "notes": "1.8.35: arreglos de sonido. El ambiente ya no se corta: pájaros de día y grillos de noche suenan en continuo con fundido suave al amanecer y al atardecer. Nuevos sonidos de salto (roce suave), de recibir daño (quejido corto y más suave) y de la lava (burbujeo grave de verdad). Fuentes gratuitas con licencia clara: Kenney.nl y OpenGameArt (CC0) y Mixkit (licencia gratuita de efectos)."
+  "notes": "1.8.36: el arco suena a arco de verdad (cuerda y flecha), el gancho y el planeador con un whoosh suave, el relincho del caballo corto como debe ser y el mugido sin espera. La mazmorra del Golem mejorada: boca con pilares, oro y antorchas, escalera con antorchas y alcoba con cofre, arena con estandartes, pozas de lava, paredes agrietadas y plataforma de oro y diamante. Cada jefe suelta su tesoro único encantado (Pico del Golem, Espada del Rey, Arco de la Bruja, Pechera del Abismo) más esmeraldas y riquezas. Camas con diseño de verdad: patas, armazón, colchón, manta con franjas, almohada y cabecera. Y el agachado ya se ve natural: el tronco se inclina desde la cadera, también en multijugador."
 }
