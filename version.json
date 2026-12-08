@@ -4,9 +4,9 @@
   "appVersionCode": 2,
   "windowsVersionCode": 2,
   "windowsVersion": "1.1.0",
-  "gameVersion": "1.8.36",
+  "gameVersion": "1.8.37",
   "gameUrl": "https://thedecro3312-ux.github.io/supervivencia-voxel/",
   "apkUrl": "https://thedecro3312-ux.github.io/supervivencia-voxel/SUPERVIVENCIA-VOXEL-v1.1.0.apk",
   "setupUrl": "https://thedecro3312-ux.github.io/supervivencia-voxel/SUPERVIVENCIA-VOXEL-Setup-v1.1.0.exe",
-  "notes": "1.8.36: el arco suena a arco de verdad (cuerda y flecha), el gancho y el planeador con un whoosh suave, el relincho del caballo corto como debe ser y el mugido sin espera. La mazmorra del Golem mejorada: boca con pilares, oro y antorchas, escalera con antorchas y alcoba con cofre, arena con estandartes, pozas de lava, paredes agrietadas y plataforma de oro y diamante. Cada jefe suelta su tesoro único encantado (Pico del Golem, Espada del Rey, Arco de la Bruja, Pechera del Abismo) más esmeraldas y riquezas. Camas con diseño de verdad: patas, armazón, colchón, manta con franjas, almohada y cabecera. Y el agachado ya se ve natural: el tronco se inclina desde la cadera, también en multijugador."
+  "notes": "1.8.37: las camas ocupan 2 bloques de largo como en Minecraft (cabecera con almohada y pie con manta; las de las casas, la taberna y el iglú también, y picar una mitad quita la cama entera). 🌕 Luna de sangre: algunas noches la luna sale roja y grande, salen más monstruos y más fuertes, y aguantar hasta el amanecer sin dormir paga 6 esmeraldas y 20 puntos del gremio. 🎒 Mochila crafteable (7 cueros y 1 lana): equipada da 18 casillas extra y se te ve en la espalda. 🏆 Logros: 16 hazañas con recompensa de esmeraldas (jefes, rango S, las 4 aldeas, luna de sangre, lobo, tesoro de pesca…), tecla L o botón; los ya cumplidos se reconocen solos. 🏹 Flechas especiales de fuego, veneno y hielo (tecla B para elegir; el ojo de araña lo sueltan las arañas). 🗺️ Mapa completo con la tecla M o tocando el minimapa: terreno, aldeas descubiertas, jefes con el Mapa de Jefes, zoom y arrastre. 📍 Marcas con nombre (tecla N o desde el mapa), brújula que te guía a la elegida y marca 💀 Aquí moriste al morir para volver por tus cosas."
 }
