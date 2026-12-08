@@ -4,9 +4,9 @@
   "appVersionCode": 2,
   "windowsVersionCode": 2,
   "windowsVersion": "1.1.0",
-  "gameVersion": "1.8.28",
+  "gameVersion": "1.8.29",
   "gameUrl": "https://thedecro3312-ux.github.io/supervivencia-voxel/",
   "apkUrl": "https://thedecro3312-ux.github.io/supervivencia-voxel/SUPERVIVENCIA-VOXEL-v1.1.0.apk",
   "setupUrl": "https://thedecro3312-ux.github.io/supervivencia-voxel/SUPERVIVENCIA-VOXEL-Setup-v1.1.0.exe",
-  "notes": "1.8.28: mobs que se queman, esqueleto nuevo y tu propio lobo. (1) Los mobs también se queman con lava, como tú: dentro pierden vida con llamas y humo, al salir siguen ardiendo unos segundos y el agua los apaga. Un foso de lava ahora defiende tu casa, y si un animal muere ardiendo su carne sale ya cocinada. El Golem de Obsidiana es inmune, porque es de obsidiana. (2) El esqueleto tiene modelo nuevo: cráneo con cuencas hondas y mandíbula que castañetea, costillas de verdad, huesos con articulaciones y dedos, arco curvo con cuerda y flecha puesta, y carcaj con plumas a la espalda. (3) Novedad: domestica lobos con huesos. Ten un hueso en la mano y haz clic derecho (o USAR) sobre un lobo salvaje; cada hueso puede ganártelo. Tu lobo lleva collar (se tiñe con tinte rojo o amarillo), te sigue, ataca a quien te pegue o a quien tú pegues, se sienta a esperarte con clic derecho y se cura comiendo carne de tu mano. Se guarda con tu mundo, y el Jugador 2 también puede tener el suyo."
+  "notes": "1.8.29: el Gremio de Aventureros. Al norte de la plaza de la aldea hay una taberna del gremio de dos pisos, como en los animes de fantasía: estandarte rojo, chimenea, mesas con aventureros, el tablón de encargos y la recepcionista tras el mostrador. Habla con ella (clic derecho) o toca el tablón para aceptar encargos: traer objetos, acabar con monstruos, pescar o minar. Al completarlos vuelves a cobrar en esmeraldas (y a veces un objeto extra) y tu rango de aventurero sube de F a S, desbloqueando encargos más difíciles y mejor pagados. El tablón se renueva cada día, puedes llevar hasta 3 encargos a la vez (se ven en pantalla) y tu rango se guarda con tu mundo. El Jugador 2 lleva su propio rango y encargos."
 }
