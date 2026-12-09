@@ -4,9 +4,9 @@
   "appVersionCode": 2,
   "windowsVersionCode": 2,
   "windowsVersion": "1.1.0",
-  "gameVersion": "1.8.41",
+  "gameVersion": "1.8.42",
   "gameUrl": "https://thedecro3312-ux.github.io/supervivencia-voxel/",
   "apkUrl": "https://thedecro3312-ux.github.io/supervivencia-voxel/SUPERVIVENCIA-VOXEL-v1.1.0.apk",
   "setupUrl": "https://thedecro3312-ux.github.io/supervivencia-voxel/SUPERVIVENCIA-VOXEL-Setup-v1.1.0.exe",
-  "notes": "1.8.41: 🚂 ¡Curvas de verdad! Los rieles en esquina ahora se dibujan como un arco suave que se ajusta a la vuelta, con las traviesas girando siguiendo la curva, y el carrito toma la vuelta progresivamente en vez de girar de golpe."
+  "notes": "1.8.42: 🧳 ¡Comerciante viajero! Cada pocos días aparece cerca de ti un comerciante de túnica morada con cosas raras por esmeraldas (huevos, flechas especiales, pociones, etiqueta con nombre, farol del viajero) y stock limitado; búscalo con la marca 🧳 del minimapa. ⚙️ ¡Mecanismos! Palancas, botones y pistones (también pegajosos) para puertas secretas, puentes y trampas. 🐾 ¡Mascotas compañeras! Domestica gatos con pescado crudo (y lobos con huesos): te siguen, te defienden de los monstruos, llevan collar o pañuelo y su nombre sobre la cabeza; máximo 3 por jugador."
 }
