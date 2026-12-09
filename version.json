@@ -4,9 +4,9 @@
   "appVersionCode": 2,
   "windowsVersionCode": 2,
   "windowsVersion": "1.1.0",
-  "gameVersion": "1.8.47",
+  "gameVersion": "1.8.48",
   "gameUrl": "https://thedecro3312-ux.github.io/supervivencia-voxel/",
   "apkUrl": "https://thedecro3312-ux.github.io/supervivencia-voxel/SUPERVIVENCIA-VOXEL-v1.1.0.apk",
   "setupUrl": "https://thedecro3312-ux.github.io/supervivencia-voxel/SUPERVIVENCIA-VOXEL-Setup-v1.1.0.exe",
-  "notes": "1.8.47: 💧 Superficie del agua limpia vista desde abajo: fuera los puntos de luz con pasillos que se veían a lo lejos bajo el agua. El agua se ve como una lámina luminosa y suave, y desde arriba sigue brillando con el sol."
+  "notes": "1.8.48: 🚂 Rieles en rampa inclinada: el vagón sube y baja inclinándose, sin saltos, y puedes caminar por encima de los rieles sin saltar. 🚂🚃 ¡Trenes! Los vagones se enganchan solos al acercarse (hasta 6) y el nuevo vagón con cofre lleva 27 casillas de carga. 🪵 Las vallas de madera se unen entre sí y 🏮 el farol del viajero se enciende y apaga con clic derecho alumbrando de verdad. 🎨 Rieles, vagón y pistones con más detalle y ruedas que giran. 🐺 Aullido del lobo nuevo. 🛡️ Y algunas noches… ¡defiende la aldea del gremio de la horda y cobra esmeraldas y puntos de rango!"
 }
