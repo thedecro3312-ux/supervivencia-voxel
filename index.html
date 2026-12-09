@@ -259,6 +259,9 @@ var api = {
      había forma de darse cuenta del hambre. Ahora el estado se marca
      con opacidad + escala de grises, que sí afectan al emoji. */
   .foodI.half{ opacity:.55; filter:grayscale(.65); }
+  #effBar{ display:flex; gap:6px; justify-content:center; margin-bottom:4px; flex-wrap:wrap; }
+  .effChip{ background:rgba(20,16,10,.72); color:#ffe9b8; border:1px solid rgba(255,210,110,.55); border-radius:999px; padding:2px 9px; font-size:13px; font-weight:700; }
+  .effChip.effBad{ color:#b8ffb8; border-color:rgba(120,255,120,.6); }
   .foodI.off{ opacity:.16; filter:grayscale(1) brightness(.75); }
   /* Hambre baja: la barra tiembla con brillo rojo para que se note
      sin tener que mirar el HUD fijamente. */
@@ -703,6 +706,7 @@ var api = {
 <div id="wpMarker" class="hidden"><span id="wpArrow">➤</span> <span id="wpText"></span></div>
 <div id="bottomHud" class="hidden">
   <div id="selName"></div>
+  <div id="effBar" style="display:none"></div>
   <div id="meters"><div class="meter" id="hearts"></div><div class="meter" id="armorMeter" title="Defensa de tu armadura"></div><div class="meter" id="hungerBar"></div></div>
   <div id="xpWrap"><div id="xpFill"></div><span id="xpLevel">0</span></div>
   <div id="hotbarRow"><div class="offhandSlot" id="offhandSlot" title="Segunda mano (F: usar · R: intercambiar manos)"></div><div id="hotbar"></div></div>
@@ -776,7 +780,7 @@ var api = {
     <button class="ghostBtn" id="recoverBtn">↩ Recuperar mis mundos con mi código</button>
     <p class="menuNote" id="recoverMsg" style="margin-top:6px"></p>
     <p class="menuNote">Puedes tener varios mundos y cambiar de uno a otro cuando quieras: cada uno guarda su terreno, tu inventario y el día en el que vas. (Tu skin es de tu perfil y vale para todos tus mundos.) <b>El guardado es de verdad:</b> tus mundos se quedan guardados en la nube (Firebase) aunque cierres o recargues la página.</p>
-    <p class="menuNote" id="gameVersionLabel" style="text-align:center">Versión 1.8.42</p>
+    <p class="menuNote" id="gameVersionLabel" style="text-align:center">Versión 1.8.43</p>
   </div>
 </div>
 
@@ -817,6 +821,9 @@ var api = {
     <p><b>🧳 Comerciante viajero:</b> cada pocos días, de día, puede aparecer cerca de ti un comerciante de túnica morada con su mochila: el juego te avisa y el minimapa y el mapa completo lo marcan con 🧳 mientras esté. Se queda paseando hasta el anochecer siguiente. Haz <b>clic derecho</b> en él para comerciar con <b>esmeraldas</b>: trae cosas raras que rotan en cada visita (huevos de aparición, flechas especiales, pociones, montura, etiqueta con nombre, farol del viajero…) con <b>stock limitado</b>. Si lo golpeas, se asusta y se va sin soltar nada: cuídalo.</p>
     <p><b>⚙️ Mecanismos:</b> craftea <b>palancas</b> (palo sobre piedra), <b>botones</b> (1 piedra) y <b>pistones</b> (tablas, piedra y hierro); el <b>pistón pegajoso</b> es un pistón con cuero como pegamento. Coloca la palanca o el botón sobre un bloque sólido y actívalos con <b>clic derecho</b>: la palanca queda encendida y el botón pulsa ~1 segundo. Un pistón que recibe la señal de una palanca o botón <b>adyacente</b> (o a través de 1 bloque sólido) <b>empuja el bloque de enfrente</b> 1 espacio; al quitar la señal se retrae, y el pegajoso además <b>jala el bloque de vuelta</b>: perfecto para puertas secretas, puentes y trampas. El pistón mira hacia donde apuntas al colocarlo (también arriba y abajo). No empuja obsidiana, cofres, camas, puertas, rieles ni otros pistones. La arena y la grava empujadas siguen cayendo por gravedad.</p>
     <p><b>🐾 Mascotas compañeras:</b> además del <b>lobo con huesos</b>, ahora hay <b>gatos</b> salvajes (de varios colores) que se domestican con <b>pescado crudo</b> en la mano y clic derecho (cada intento tiene 1 de 3 de ganártelo). Tu mascota lleva <b>collar o pañuelo</b> (se tiñe con tinte rojo o amarillo) y su <b>nombre sobre la cabeza</b>; con una <b>etiqueta con nombre</b> (la vende el comerciante) puedes renombrarla. Te sigue a todas partes (si se queda a más de 24 bloques aparece junto a ti), <b>ataca a los monstruos que te peguen o que tú pegues</b> — nunca a aldeanos, guardias ni animales de granja — y si da el golpe final no te roba la XP: simplemente no hay XP, como con el lobo. Clic derecho la <b>sienta</b> a esperarte o la levanta; dale <b>carne</b> (lobo) o <b>pescado</b> (gato) para curarla. Máximo <b>3 mascotas por jugador</b> (el Jugador 2 puede tener las suyas) y se guardan con tu mundo.</p>
+    <p><b>🎨 Mobs con más vida:</b> todos los animales y monstruos se ven mejor: ojos con brillo que <b>parpadean</b>, manchas, rayas, mofletes, pezuñas, crines con mechones, el zombi con cinturón y dedos, el esqueleto con pupilas que brillan, la araña con bandas en las patas, y los <b>aldeanos con oficio</b> — granjero, herrero, bibliotecario con gafas o panadero con gorro. Los <b>bebés</b> ahora son cabezones y tiernos.</p>
+    <p><b>🍲 Cocina con efectos:</b> craftea <b>cuencos</b> (3 tablas en V = 4) y cocina platos que dan poderes temporales, con su icono y tiempo sobre la barra de vida: <b>sopa de champiñones</b> (cuenco + 2 champiñones, que caen al picar hierba) da <b>visión nocturna</b> 90 s; <b>guiso de carne</b> (cuenco + carne cocinada + trigo) <b>regenera</b> vida 45 s; <b>pastel</b> (trigo, huevo y miel) da <b>velocidad</b> 60 s; <b>galletas de miel</b> dan <b>salto alto</b> 45 s; y el <b>pan con miel</b> velocidad 30 s. La sopa y el guiso te <b>devuelven el cuenco</b>. Los efectos distintos se combinan; repetir el mismo solo renueva su tiempo.</p>
+    <p><b>🐝 Abejas y panales:</b> en los árboles de la pradera y la selva cuelgan <b>panales</b> (también se craftean con tablas y lana). De día las <b>abejas</b> salen, visitan las flores y tus cultivos — de paso los <b>polinizan</b> y crecen más rápido — y vuelven al panal, que se va <b>dorando</b> hasta llenarse de miel (5/5). Entonces cosecha con una <b>botella de vidrio</b> en la mano y clic derecho: obtienes un <b>tarro de miel</b> que se come (cura, quita el veneno y da resistencia al fuego) y sirve para galletas, pastel y pan con miel. Ojo: cosechar o romper el panal <b>sin humo</b> enfada a las abejas y te persiguen picando con veneno; pon una <b>antorcha debajo del panal</b> y el humo las calma. De noche duermen dentro.</p>
     <p><b>⏸️ Sin pausa al abrir menús:</b> abrir el <b>chat</b>, el <b>inventario</b>, el <b>crafteo</b>, la <b>ayuda</b> o cualquier menú ya <b>no pausa</b> el mundo: el tiempo, los mobs y la física siguen corriendo detrás — ten cuidado de abrir el inventario con un zombi cerca. La pausa de verdad es solo con <b>Esc</b> o el botón <b>☰ Menú</b>. En multijugador el mundo tampoco se pausa nunca.</p>
     <p><b>🥚 Huevos y 🪣 cubetas:</b> en <b>Creativo</b> el inventario trae <b>huevos de aparición</b> de zombi, esqueleto, araña, cerdo, vaca, oveja, gallina, gallina de 4 patas, caballo y aldeano: con clic derecho (o USAR) aparece el mob donde apuntas. Los <b>3 jefes de zona no tienen huevo</b>: el Rey, la Bruja y el Golem solo se despiertan en sus zonas. También trae la <b>cubeta de agua</b> y la <b>cubeta de lava</b>, que colocan su líquido donde apuntas. En <b>Supervivencia</b> la <b>cubeta vacía</b> se craftea en la <b>mesa 3×3</b> con 3 lingotes de hierro en V; con clic derecho sobre agua o lava se llena, y al vaciarla donde quieras vuelve a quedar vacía. <b>🔥 La lava ya tiene gravedad:</b> cae hacia abajo y se extiende despacio por el suelo, como en Minecraft — si picas el suelo debajo de una poza de lava, la lava cae por el hueco. Las pozas de las cuevas no se vacían solas: son lava de poza y se quedan en su sitio.</p>
     <p><b>🔥 Nadar en lava:</b> la lava es un líquido como el agua: te metes y <b>nadas</b> en ella (Espacio o SALTAR para subir nadando), pero <b>te quema hasta morir</b> — 2 de daño cada medio segundo, así que con vida llena aguantas unos 5 segundos. En Creativo no te quema, pero nadas igual salvo que estés volando. Con la cabeza bajo el agua la pantalla se tiñe de azul y la niebla se cierra; bajo la lava, de naranja.</p>
@@ -1176,7 +1183,8 @@ var AIR=0, GRASS=1, DIRT=2, STONE=3, LOG=4, LEAVES=5, SAND=6, PLANKS=7, WATER=8,
     GRAPPLE=193, GLIDER=194,   /* (1.8.30) gancho y planeador: movilidad para las montañas */
     BACKPACK=195, ARROW_FIRE=196, ARROW_POISON=197, ARROW_ICE=198, SPIDER_EYE=199, BED_FOOT=67,
     COMPASS_KING=200, COMPASS_WITCH=201, RAIL=68, MINECART=202,
-    LEVER=69, BUTTON=70, PISTON=71, STICKY_PISTON=72, PISTON_HEAD=73, LANTERN_B=74, EGG_CAT=203, NAME_TAG=204;   /* (1.8.42) mecanismos, farol del viajero, huevo de gato y etiqueta con nombre */   /* (1.8.40) riel (bloque) y carrito */   /* (1.8.38) brújulas de jefes crafteables */   /* (1.8.37) mochila, flechas especiales, ojo de araña y el pie de la cama de 2 bloques */
+    LEVER=69, BUTTON=70, PISTON=71, STICKY_PISTON=72, PISTON_HEAD=73, LANTERN_B=74, EGG_CAT=203, NAME_TAG=204,
+    BEEHIVE=75, BOWL=205, MUSHROOM=206, SOUP_MUSH=207, STEW_MEAT=208, CAKE=209, COOKIE=210, HONEY_JAR=211, HONEY_BREAD=212, EGG_BEE=213;   /* (1.8.43) panal, cocina y abeja */   /* (1.8.42) mecanismos, farol del viajero, huevo de gato y etiqueta con nombre */   /* (1.8.40) riel (bloque) y carrito */   /* (1.8.38) brújulas de jefes crafteables */   /* (1.8.37) mochila, flechas especiales, ojo de araña y el pie de la cama de 2 bloques */
 var BLOCKS = {};
 BLOCKS[GRASS]  = { name:'Hierba',  hard:0.45, drop:DIRT,  colors:['#6abe30','#57a639','#7ed34a'], side:['#8a5a2b','#79501f','#96682f','#6abe30'], atlas:true };
 BLOCKS[DIRT]   = { name:'Tierra',  hard:0.4,  drop:DIRT,  colors:['#8a5a2b','#79501f','#96682f'] };
@@ -1218,7 +1226,8 @@ BLOCKS[BUTTON] = { name:'Botón de piedra', hard:0.3, drop:BUTTON, colors:['#8d8
 BLOCKS[PISTON] = { name:'Pistón', hard:0.9, drop:PISTON, colors:['#a87c3a','#8d8d8d','#c9c9c9'] };
 BLOCKS[STICKY_PISTON] = { name:'Pistón pegajoso', hard:0.9, drop:STICKY_PISTON, colors:['#a87c3a','#8d8d8d','#63c74d'] };
 BLOCKS[PISTON_HEAD] = { name:'Cabeza de pistón', hard:0.9, drop:0, colors:['#c9c9c9','#a87c3a','#8d8d8d'] };
-BLOCKS[LANTERN_B] = { name:'Farol del viajero', hard:0.5, drop:LANTERN_B, colors:['#3a2a1a','#ffb347','#ffe98a'] };   /* (1.8.40) vía para carritos: se conecta sola con los rieles vecinos */   /* (1.8.37) mitad del pie: picarla quita la cama entera y suelta 1 cama */
+BLOCKS[LANTERN_B] = { name:'Farol del viajero', hard:0.5, drop:LANTERN_B, colors:['#3a2a1a','#ffb347','#ffe98a'] };
+BLOCKS[BEEHIVE] = { name:'Panal', hard:0.6, drop:BEEHIVE, colors:['#e8b93e','#d9a62e','#f7d154'] };   /* (1.8.43) cuelga de los árboles; su miel sube de 0 a 5 */   /* (1.8.40) vía para carritos: se conecta sola con los rieles vecinos */   /* (1.8.37) mitad del pie: picarla quita la cama entera y suelta 1 cama */
 BLOCKS[CHEST]  = { name:'Cofre', hard:0.9, drop:CHEST, colors:['#a87c3a','#96682c','#bd9046'] };
 BLOCKS[ENCHANT_TABLE] = { name:'Mesa de encantamientos', hard:2.6, drop:ENCHANT_TABLE, colors:['#17102a','#120b21','#1f1638'], stone:true };
 BLOCKS[WOOL]   = { name:'Lana', hard:0.25, drop:WOOL, colors:['#ece7da','#ddd6c6','#f6f2e8'] };
@@ -1318,7 +1327,20 @@ ITEMS[COMPASS_KING] = { name:'Brújula del Rey', color:'#f5c542' };   /* (1.8.38
 ITEMS[COMPASS_WITCH] = { name:'Brújula de la Niebla', color:'#c77dff' };
 ITEMS[MINECART] = { name:'Carrito', color:'#8a8f96' };
 ITEMS[EGG_CAT] = { name:'Huevo de gato', color:'#e8a33d', egg:'cat', eggSpot:'#8a5a2b' };   /* (1.8.42) */
-ITEMS[NAME_TAG] = { name:'Etiqueta con nombre', color:'#e8dcc0' };   /* (1.8.40) se coloca sobre un riel y se viaja en él */   /* (1.8.38) apunta a la Bruja */   /* (1.8.38) no se craftea ni sale en cofres: recompensa del gremio al rango D; marca solo al Golem */
+ITEMS[NAME_TAG] = { name:'Etiqueta con nombre', color:'#e8dcc0' };
+/* (1.8.43) Cocina: platos con efecto temporal (fx), sopa/guiso
+   devuelven el cuenco (bowl) y la miel quita el veneno de abeja.
+   Sin champiñones/papa/leche en el juego: el champiñón cae al picar
+   hierba y el pastel se hace con miel en vez de leche. */
+ITEMS[BOWL] = { name:'Cuenco', color:'#a87c3a' };
+ITEMS[MUSHROOM] = { name:'Champiñón', food:2, color:'#c0392b' };
+ITEMS[SOUP_MUSH] = { name:'Sopa de champiñones', food:10, color:'#b85c50', bowl:true, fx:{k:'night',t:90} };
+ITEMS[STEW_MEAT] = { name:'Guiso de carne', food:14, color:'#8a4a30', bowl:true, fx:{k:'regen',t:45} };
+ITEMS[CAKE] = { name:'Pastel', food:12, color:'#f6e8f0', fx:{k:'speed',t:60} };
+ITEMS[COOKIE] = { name:'Galleta de miel', food:4, color:'#d9a62e', fx:{k:'jump',t:45} };
+ITEMS[HONEY_JAR] = { name:'Tarro de miel', food:6, heal:2, color:'#ffb52e', curePoison:true, fx:{k:'fire',t:30} };
+ITEMS[HONEY_BREAD] = { name:'Pan con miel', food:12, color:'#e8b93e', fx:{k:'speed',t:30} };
+ITEMS[EGG_BEE] = { name:'Huevo de abeja', color:'#f2c230', egg:'bee', eggSpot:'#2e2a33' };   /* (1.8.40) se coloca sobre un riel y se viaja en él */   /* (1.8.38) apunta a la Bruja */   /* (1.8.38) no se craftea ni sale en cofres: recompensa del gremio al rango D; marca solo al Golem */
 /* (1.8.16) Cubetas: la vacía se craftea con 3 lingotes en V; la llena
    se consigue con clic derecho sobre agua o lava, y se vacía donde
    quieras. Huevos de aparición: en Creativo invocas el mob con clic
@@ -1541,6 +1563,13 @@ function drawItemIcon(g, t){
   else if(def.arrowKind){ g.save(); g.translate(8,8); g.rotate(-0.7); g.fillStyle='#8a6a38'; g.fillRect(-0.8,-7,1.6,12); g.fillStyle=def.color; g.fillRect(-1.8,4.4,3.6,3); g.fillRect(-1,-8.6,2,2.4); g.restore(); g.fillStyle=def.color; if(t===ARROW_FIRE){ g.fillRect(11,1,3,4); g.fillRect(12,0,1,2); } else if(t===ARROW_POISON){ g.fillRect(11,2,3,3); g.fillRect(12,5,1,2); } else { g.fillRect(12,0,1,5); g.fillRect(10,2,5,1); } }
   else if(t===MINECART){ g.fillStyle='#4a4e54'; g.fillRect(2,12,3,3); g.fillRect(11,12,3,3); g.fillStyle=def.color; g.fillRect(2,5,12,7); g.fillStyle='#b9bfc7'; g.fillRect(1,4,14,2); g.fillStyle='rgba(0,0,0,.3)'; g.fillRect(4,7,8,3); }
   else if(t===NAME_TAG){ g.fillStyle='#e8dcc0'; g.fillRect(3,5,9,7); g.fillRect(11,6,3,5); g.strokeStyle='#8a6a38'; g.lineWidth=1; g.beginPath(); g.arc(12,4,2.4,0,7); g.stroke(); g.fillStyle='#5d4423'; g.fillRect(5,8,6,1); g.fillRect(5,10,4,1); }
+  else if(t===BOWL){ g.fillStyle='#8a6134'; g.fillRect(2,7,12,2); g.fillRect(3,9,10,3); g.fillRect(5,12,6,2); g.fillStyle='#c9a35f'; g.fillRect(3,7,10,1); }
+  else if(t===MUSHROOM){ g.fillStyle='#e8dcc4'; g.fillRect(7,8,2,6); g.fillStyle=def.color; g.fillRect(3,4,10,3); g.fillRect(4,2,8,2); g.fillStyle='#fff'; g.fillRect(5,4,2,2); g.fillRect(10,3,2,2); }
+  else if(t===SOUP_MUSH || t===STEW_MEAT){ g.fillStyle='#8a6134'; g.fillRect(2,7,12,2); g.fillRect(3,9,10,3); g.fillRect(5,12,6,2); g.fillStyle=def.color; g.fillRect(3,5,10,2); g.fillStyle='rgba(255,255,255,.45)'; g.fillRect(5,5,3,1); g.fillStyle='#e8dcc4'; g.fillRect(10,2,2,4); }
+  else if(t===CAKE){ g.fillStyle='#f6e8f0'; g.fillRect(2,7,12,6); g.fillStyle='#e88cae'; g.fillRect(2,5,12,3); g.fillStyle='#d63a2f'; g.fillRect(4,3,2,2); g.fillRect(10,3,2,2); g.fillStyle='#fff'; g.fillRect(2,10,12,1); }
+  else if(t===COOKIE){ g.beginPath(); g.arc(8,8,5.6,0,7); g.fill(); g.fillStyle='#8a5a1e'; g.fillRect(5,6,2,2); g.fillRect(10,9,2,2); g.fillRect(7,11,2,2); }
+  else if(t===HONEY_JAR){ g.fillStyle='#cfeef5'; g.fillRect(5,4,6,10); g.fillStyle=def.color; g.fillRect(6,7,4,6); g.fillStyle='#8a6134'; g.fillRect(5,2,6,2); g.fillStyle='rgba(255,255,255,.5)'; g.fillRect(6,8,1,4); }
+  else if(t===HONEY_BREAD){ g.fillStyle='#d99a4e'; g.fillRect(3,6,10,6); g.fillRect(4,4,8,2); g.fillStyle='#ffb52e'; g.fillRect(4,4,8,3); g.fillRect(6,7,2,3); g.fillRect(10,7,2,2); }
   else if(t===SPIDER_EYE){ g.beginPath(); g.arc(8,8,5.4,0,7); g.fill(); g.fillStyle='#c01818'; g.beginPath(); g.arc(8,8,2.6,0,7); g.fill(); g.fillStyle='#1a0505'; g.fillRect(7,7,2,2); g.fillStyle='rgba(255,255,255,.5)'; g.fillRect(5,5,2,2); }
   else { g.beginPath(); g.arc(8,8,6,0,7); g.fill(); }
   if(t===APPLE||t===MEAT){ g.fillStyle='rgba(255,255,255,.35)'; g.fillRect(5,4,3,3); }
@@ -2027,6 +2056,13 @@ function genChunk(cx,cz,phase,scratch){
           if(getB(lx5,ly5,lz5)===AIR) setB(lx5,ly5,lz5,leafT);
         }
         if(getB(cx2,top+2,cz2)===AIR) setB(cx2,top+2,cz2,leafT);
+        /* (1.8.43) Panal colgando bajo la copa, de vez en cuando, en
+           roble/abedul/selva/cerezo (chunks nuevos; los mundos viejos
+           los encuentran explorando y también se craftea). */
+        if((treeKind==='oak'||treeKind==='birch'||treeKind==='jungle'||treeKind==='cherry') && hash2(x*9.7+4.2,z*6.1+8.8)>0.86){
+          var hvx=cx2+1, hvy=top-2, hvz=cz2;
+          if(getB(hvx,hvy,hvz)===AIR && getB(hvx,hvy+1,hvz)!==AIR) setB(hvx,hvy,hvz,BEEHIVE);
+        }
         if(treeKind==='jungle'){
           /* Lianas: dos columnas de hojas colgando de la copa */
           [[-2,0],[2,1]].forEach(function(p){
@@ -3669,6 +3705,17 @@ function paintFace(g,ox,type,face,r){
   else if(type===BUTTON){ paintStone(g,ox,r); g.fillStyle='#5f5f5f'; g.fillRect(ox+3,6,10,6); g.fillStyle='#a8a8a8'; g.fillRect(ox+4,5,8,5); g.fillStyle='#c9c9c9'; g.fillRect(ox+4,5,8,2); }
   else if(type===PISTON||type===STICKY_PISTON){ paintPlanks(g,ox,r); g.fillStyle='#6e5327'; g.fillRect(ox,0,16,2); g.fillRect(ox,14,16,2); g.fillStyle='#8d8d8d'; g.fillRect(ox+2,4,12,8); g.fillStyle=type===STICKY_PISTON?'#63c74d':'#c9c9c9'; g.fillRect(ox+4,6,8,4); g.fillStyle='rgba(255,255,255,.4)'; g.fillRect(ox+4,6,8,1); }
   else if(type===PISTON_HEAD){ paintStone(g,ox,r); g.fillStyle='#c9c9c9'; g.fillRect(ox+2,2,12,12); g.fillStyle='#8a6134'; g.fillRect(ox+6,6,4,4); }
+  else if(type===BEEHIVE){   /* (1.8.43) panal: celdas doradas y agujero de entrada */
+    tFill(g,ox,'#d9a62e');
+    var hx2,hy2;
+    for(hy2=0;hy2<4;hy2++) for(hx2=0;hx2<4;hx2++){
+      var cxh=ox+hx2*4+(hy2%2?2:0), cyh=hy2*4;
+      g.fillStyle='#b8841e'; g.fillRect(cxh,cyh,4,1); g.fillRect(cxh,cyh,1,4);
+      g.fillStyle='#f7d154'; g.fillRect(cxh+1,cyh+1,2,2);
+    }
+    g.fillStyle='#5d4423'; g.fillRect(ox+6,10,4,4); g.fillRect(ox+7,9,2,6);
+    g.fillStyle='#3a2a12'; g.fillRect(ox+7,11,2,2);
+  }
   else if(type===LANTERN_B){ tFill(g,ox,'#241a10'); g.fillStyle='#3a2a1a'; g.fillRect(ox+4,1,8,2); g.fillRect(ox+4,13,8,2); g.fillRect(ox+4,1,2,14); g.fillRect(ox+10,1,2,14); g.fillStyle='#ffb347'; g.fillRect(ox+6,4,4,8); g.fillStyle='#ffe98a'; g.fillRect(ox+7,6,2,4); }
   /* (1.8.16) Luz cenital horneada en las caras laterales de los
      bloques más vistos: arriba un poco más claro (les da el sol),
@@ -3830,6 +3877,7 @@ function blockGeo(t){
   if(typeof t==='string' && t==='25o') return doorOpenUnitGeo();   /* the mesher's open-door bucket */
   if(typeof t==='string' && t.indexOf('34s')===0) return cropGeo(+t.substring(3)||0);
   if(typeof t==='string' && t.indexOf('68r')===0) return railGeo(+t.substring(3)||0);   /* (1.8.40) riel según conexiones */
+  if(typeof t==='string' && t.indexOf('75h')===0) t=BEEHIVE;   /* (1.8.43) panal: cubo normal, el nivel tiñe el material */
   if(typeof t==='string' && t.indexOf('mech')===0) return mechGeo(t.substring(4));   /* (1.8.42) palanca/botón/pistón/cabeza/farol por estado */
   if(t===RAIL) return railGeo(3);
   if(t===LEVER||t===BUTTON||t===PISTON||t===STICKY_PISTON||t===PISTON_HEAD||t===LANTERN_B) return mechGeo(mechBucketFor(t,null));   /* (1.8.42) en mano/suelo */   /* wheat crop stage bucket: "34s" + stage */
@@ -3954,7 +4002,7 @@ function mobMat(base, dark, light, seed, patchCol, patches){
 var materials = {};
 var cropMats = null;
 function buildMaterials(){
-  [GRASS,DIRT,STONE,LOG,LEAVES,SAND,DRY_GRASS,SNOW,ICE,RED_SAND,PLANKS,BEDROCK,GRAVEL,COAL_ORE,IRON_ORE,DIAMOND_ORE,FURNACE,OBSIDIAN,CRAFT_TABLE,COAL_BLOCK,IRON_BLOCK,DIAMOND_BLOCK,STONE_BRICKS,STAIRS,FENCE,DOOR,SLAB,BED,CHEST,ENCHANT_TABLE,WOOL,WOOL_RED,WOOL_YELLOW,FARMLAND,ANVIL_B,BREW_B,PORTAL_FRAME,DIM_STONE,DIM_GRASS,DIM_DIRT,DIM_LOG,DIM_LEAVES,DIM_ORE,COPPER_ORE,GOLD_ORE,EMERALD_ORE,COPPER_BLOCK,GOLD_BLOCK,EMERALD_BLOCK,BIRCH_LOG,BIRCH_LEAVES,SPRUCE_LOG,SPRUCE_LEAVES,ACACIA_LOG,ACACIA_LEAVES,JUNGLE_LOG,JUNGLE_LEAVES,CHERRY_LOG,CHERRY_LEAVES,CACTUS].forEach(function(t){
+  [GRASS,DIRT,STONE,LOG,LEAVES,SAND,DRY_GRASS,SNOW,ICE,RED_SAND,PLANKS,BEDROCK,GRAVEL,COAL_ORE,IRON_ORE,DIAMOND_ORE,FURNACE,OBSIDIAN,CRAFT_TABLE,COAL_BLOCK,IRON_BLOCK,DIAMOND_BLOCK,STONE_BRICKS,STAIRS,FENCE,DOOR,SLAB,BED,CHEST,ENCHANT_TABLE,WOOL,WOOL_RED,WOOL_YELLOW,FARMLAND,ANVIL_B,BREW_B,PORTAL_FRAME,DIM_STONE,DIM_GRASS,DIM_DIRT,DIM_LOG,DIM_LEAVES,DIM_ORE,COPPER_ORE,GOLD_ORE,EMERALD_ORE,COPPER_BLOCK,GOLD_BLOCK,EMERALD_BLOCK,BIRCH_LOG,BIRCH_LEAVES,SPRUCE_LOG,SPRUCE_LEAVES,ACACIA_LOG,ACACIA_LEAVES,JUNGLE_LOG,JUNGLE_LEAVES,CHERRY_LOG,CHERRY_LEAVES,CACTUS,BEEHIVE].forEach(function(t){   /* (1.8.43) panal */
     materials[t] = new THREE.MeshLambertMaterial({ map:makeTexture(t) });
   });
   materials[DIM_LEAVES].alphaTest = 0.5;
@@ -4149,6 +4197,7 @@ function buildChunkMesh(cx,cz){
     if(t===DOOR && doorOpen[key(cx*CHUNK+x,y,cz*CHUNK+z)]) bk='25o';
     if(t===RAIL) bk='68r'+railMask(cx*CHUNK+x,y,cz*CHUNK+z);
     if(t===LEVER||t===BUTTON||t===PISTON||t===STICKY_PISTON||t===PISTON_HEAD||t===LANTERN_B) bk='mech'+mechBucketFor(t, (typeof mechState!=='undefined'?mechState[key(cx*CHUNK+x,y,cz*CHUNK+z)]:null));   /* (1.8.42) */   /* (1.8.40) la forma sale de los vecinos: rectas y curvas solas */   /* open doors mesh from the swung-open panel geometry */
+    if(t===BEEHIVE) bk='75h'+(typeof hiveLevelAt==='function'?hiveLevelAt(cx*CHUNK+x,y,cz*CHUNK+z):3);   /* (1.8.43) el panal se dora al llenarse de miel */
     if(t===BED && meshGrid[gridIdx(x,y,z+1)]!==BED_FOOT && meshGrid[gridIdx(x+2,y,z+1)]!==BED_FOOT && meshGrid[gridIdx(x+1,y,z)]!==BED_FOOT && meshGrid[gridIdx(x+1,y,z+2)]!==BED_FOOT) bk='27s';   /* (1.8.37) cama vieja de 1 bloque sin pareja: entera, como antes */
     if(!byType[bk]) byType[bk]=byTypePool[bk]||(byTypePool[bk]=[]);
     byType[bk].push(cx*CHUNK+x, y, cz*CHUNK+z);
@@ -4157,7 +4206,7 @@ function buildChunkMesh(cx,cz){
   if(foam.length){ buildDecoAssets(); decoInst(decoGeos.foam, decoMats.foam, foam, 0, meshes, cx, cz, chunkSphere); }
   Object.keys(byType).forEach(function(tt){
     var arr = byType[tt], count = arr.length/3;
-    var meshMat = (tt==='25o'||tt==='27s') ? materials[tt==='27s'?BED:DOOR] : ((typeof tt==='string' && tt.indexOf('21w')===0) ? materials[TORCH] : ((typeof tt==='string' && tt.indexOf('34s')===0) ? cropMats[+tt.substring(3)||0] : ((typeof tt==='string' && tt.indexOf('68r')===0) ? materials[RAIL] : ((typeof tt==='string' && tt.indexOf('mech')===0) ? mechMat : (materials[+tt]||materials[tt]||materials[TORCH])))));   /* wall-torch buckets ("21w..") share the torch material; the open-door bucket ("25o") MUST use the door material — +tt is NaN for "25o", so the old lookup fell through to the TORCH material and open doors rendered as a black panel with a flame painted on them */
+    var meshMat = (tt==='25o'||tt==='27s') ? materials[tt==='27s'?BED:DOOR] : ((typeof tt==='string' && tt.indexOf('21w')===0) ? materials[TORCH] : ((typeof tt==='string' && tt.indexOf('34s')===0) ? cropMats[+tt.substring(3)||0] : ((typeof tt==='string' && tt.indexOf('68r')===0) ? materials[RAIL] : ((typeof tt==='string' && tt.indexOf('75h')===0) ? hiveMatFor(+tt.substring(3)||0) : ((typeof tt==='string' && tt.indexOf('mech')===0) ? mechMat : (materials[+tt]||materials[tt]||materials[TORCH]))))));   /* wall-torch buckets ("21w..") share the torch material; the open-door bucket ("25o") MUST use the door material — +tt is NaN for "25o", so the old lookup fell through to the TORCH material and open doors rendered as a black panel with a flame painted on them */
     var mesh = new THREE.InstancedMesh(blockGeo(tt), meshMat, count);
     for(var i=0;i<count;i++){
       dummy.position.set(arr[i*3]+0.5, arr[i*3+1]+0.5, arr[i*3+2]+0.5);
@@ -5779,7 +5828,8 @@ function updateMining(dt){
     /* Mining either half of a 2-tall door removes BOTH halves (one
        door item drops, from the clicked half below). */
     var doorMateY = hit.type===DOOR ? doorPartnerY(hit.x,hit.y,hit.z) : -1;
-    mechOnBroken(hit.x,hit.y,hit.z,hit.type);   /* (1.8.42) cabeza/estado del mecanismo */
+    mechOnBroken(hit.x,hit.y,hit.z,hit.type);
+    if(hit.type===BEEHIVE){ var hiveSmoked=hiveSmoked(hit.x,hit.y,hit.z); delete hives[k]; if(!hiveSmoked) angerBees(hit.x,hit.y,hit.z,'p1'); }   /* (1.8.43) romper el panal sin humo enfada a las abejas */   /* (1.8.42) cabeza/estado del mecanismo */
     setB(hit.x,hit.y,hit.z,AIR);
     mechSupportCheck(hit.x,hit.y+1,hit.z);   /* palanca/botón de arriba sin soporte */
     mechUpdatePistonsNear(hit.x,hit.y,hit.z);
@@ -5803,6 +5853,7 @@ function updateMining(dt){
     if(hit.type===CROP){ var cst2=cropStageAtHit; if(cst2>=3){ spawnDrop(WHEAT,2, hit.x+0.5, hit.y+0.7, hit.z+0.5, (Math.random()-0.5)*2, 3.4, (Math.random()-0.5)*2); spawnDrop(SEEDS, Math.random()<0.5?2:1, hit.x+0.5, hit.y+0.7, hit.z+0.5, (Math.random()-0.5)*2, 3.4, (Math.random()-0.5)*2); gainXp(2); toast('🌾 ¡Trigo cosechado! Haz pan en el crafteo o cocínalo todo en el horno.'); } else { spawnDrop(SEEDS,1, hit.x+0.5, hit.y+0.7, hit.z+0.5, (Math.random()-0.5)*2, 3.4, (Math.random()-0.5)*2); toast('🌱 Todavía estaba verde: solo recuperas las semillas.'); } }
     else if((hit.type===LEAVES||hit.type===BIRCH_LEAVES||hit.type===CHERRY_LEAVES) && Math.random()<0.16){ spawnDrop(APPLE,1, hit.x+0.5, hit.y+0.7, hit.z+0.5, (Math.random()-0.5)*2, 3.4, (Math.random()-0.5)*2); toast('¡Una manzana cayó de las hojas! 🍎'); }   /* (1.8.27) el abedul y el cerezo también dan manzanas */
     else if(hit.type===GRASS && Math.random()<0.12){ spawnDrop(SEEDS,1, hit.x+0.5, hit.y+0.7, hit.z+0.5, (Math.random()-0.5)*2, 3.4, (Math.random()-0.5)*2); toast('🌱 ¡Semillas de trigo! Labra tierra con la azada y siémbralas.'); }
+    else if(hit.type===GRASS && Math.random()<0.07){ spawnDrop(MUSHROOM,1, hit.x+0.5, hit.y+0.7, hit.z+0.5, (Math.random()-0.5)*2, 3.4, (Math.random()-0.5)*2); toast('🍄 ¡Un champiñón! Con un cuenco haces sopa de champiñones.'); }   /* (1.8.43) */
     else if(hit.type===GRASS && Math.random()<0.10){ var fl=Math.random()<0.5?FLOWER_RED:FLOWER_YELLOW; spawnDrop(fl,1, hit.x+0.5, hit.y+0.7, hit.z+0.5, (Math.random()-0.5)*2, 3.4, (Math.random()-0.5)*2); toast('¡Una flor! Haz tinte con ella para teñir lana 🌸'); }
     else if(drop){ spawnDrop(drop,1, hit.x+0.5, hit.y+0.7, hit.z+0.5, (Math.random()-0.5)*2, 3.4, (Math.random()-0.5)*2); }
     sndBreak(hit.type);
@@ -5835,6 +5886,7 @@ function placeBlock(){
   if(hitF && hitF.type===CHEST){ openChest(hitF.x,hitF.y,hitF.z); return; }
   if(hitF && hitF.type===ENCHANT_TABLE){ openEnchant(); return; }
   if(hitF && hitF.type===DOOR){ toggleDoor(hitF.x,hitF.y,hitF.z); return; }
+  if(hitF && hitF.type===BEEHIVE){ tryHarvestHive(hitF,'p1'); return; }   /* (1.8.43) cosechar miel con botella */
   if(hitF && tryMechInteract(hitF)) return;   /* (1.8.42) palanca y botón */
   var s=slots[sel];
   if(!s){ return; }
@@ -5921,6 +5973,7 @@ function placeBlock(){
   else mpBroadcastEdit(x,y,z,t, brot);   /* the room sees the block appear too */
   if(t===DOOR) mpBroadcastEdit(x,y+1,z,t, brot);   /* …and the door's top half too */
   mechOnPlaced(x,y,z,t,player);   /* (1.8.42) estado del mecanismo y señal inicial */
+  if(t===BEEHIVE){ hives[key(x,y,z)]=0; toast('🐝 Panal colocado: las abejas vendrán de día y lo llenarán de miel si hay flores cerca.'); }   /* (1.8.43) */
   mechUpdatePistonsNear(x,y,z);
   consumeSelected(1); rebuildChunksNearBlock(x,z); if(bedHead) rebuildChunksNearBlock(bedHead.x,bedHead.z);
   startArmSwing();
@@ -6000,9 +6053,10 @@ function useItem(){
   if(t===BOW){ shootArrow(); return; }
   if(useItemR2(t)) return;   /* fishing rod, potions, boat, hoe, seeds (Round 2) */
   if(ITEMS[t] && ITEMS[t].food){
-    if(player.hunger>=20 && !(ITEMS[t].heal && player.hp<20)){ toast('Ya estás lleno.'); return; }   /* (1.8.25) la manzana dorada también se come herido aunque estés lleno: cura */
+    if(player.hunger>=20 && !(ITEMS[t].heal && player.hp<20) && !(ITEMS[t].curePoison && playerPoisonT>0) && !ITEMS[t].fx){ toast('Ya estás lleno.'); return; }   /* (1.8.43) los platos con efecto se pueden comer lleno */   /* (1.8.25) la manzana dorada también se come herido aunque estés lleno: cura */
     consumeSelected(1); player.hunger=Math.min(20,player.hunger+ITEMS[t].food);
-    if(ITEMS[t].heal){ player.hp=Math.min(20,player.hp+ITEMS[t].heal); toast('🍎✨ La manzana dorada te cura.'); }
+    if(ITEMS[t].heal){ player.hp=Math.min(20,player.hp+ITEMS[t].heal); if(t===GOLDEN_APPLE) toast('🍎✨ La manzana dorada te cura.'); }
+    afterEat(t,'p1');   /* (1.8.43) efectos de cocina y cuenco de vuelta */
     sndEat();
     renderMeters(); checkObjective();
   }
@@ -6287,7 +6341,11 @@ var mobMats = {
   merchRobe:mobMat('#4a2d6b','#3a2254','#5c3a82',286,'#2e1a42',2),
   merchRobeDark:mobMat('#38204f','#2c183e','#462a63',287),
   merchTrim:new THREE.MeshLambertMaterial({color:0xf2c230}),
-  merchPack:mobMat('#7a5230','#684526','#8c603a',288)
+  merchPack:mobMat('#7a5230','#684526','#8c603a',288),
+  /* (1.8.43) Abeja */
+  beeYellow:mobMat('#f2c230','#d9a62e','#ffd95e',601),
+  beeDark:mobMat('#2e2a33','#211e26','#3d3844',602),
+  beeWing:new THREE.MeshLambertMaterial({color:0xeaf6ff,transparent:true,opacity:0.55,side:THREE.DoubleSide})
 };
 function mobPart(w,h,d,mat,x,y,z){
   var m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);
@@ -6442,8 +6500,8 @@ function makeGuildMesh(kind){
   return g;
 }
 function makeMobMesh(kind){
-  if(kind==='guild'||kind==='patron') return ownMobMaterials(makeGuildMesh(kind));   /* (1.8.29) la gente del gremio */
-  if(kind==='guard') return ownMobMaterials(makeGuardMesh());   /* (1.8.33) guardias del gremio */
+  if(kind==='guild'||kind==='patron') return ownMobMaterials(polishMob(kind,makeGuildMesh(kind)));   /* (1.8.43) pulido */   /* (1.8.29) la gente del gremio */
+  if(kind==='guard') return ownMobMaterials(polishMob(kind,makeGuardMesh()));   /* (1.8.43) pulido */   /* (1.8.33) guardias del gremio */
   var g=new THREE.Group();
   var legs=[], arms=[];
   if(kind==='zombie'){
@@ -6920,6 +6978,38 @@ function makeMobMesh(kind){
     var ctail=mobPart(0.09,0.52,0.09,cBody,0,0.22,-0.08); ctail.rotation.x=-0.35; tailG.add(ctail);
     tailG.add(mobPart(0.1,0.14,0.1,mobMats.catLight,0,0.48,-0.18));   /* punta clara */
     g.userData.body=body; g.userData.head=headG; g.userData.tail=tailG; g.userData.ears=ears;
+  } else if(kind==='bee'){
+    /* (1.8.43) Abeja: cuerpo rayado amarillo y negro, cabeza con ojos
+       grandes brillantes, antenas, alas translúcidas que aletean,
+       patitas y aguijón. Vuela entre flores y su panal. */
+    var body=mobPart(0.34,0.32,0.52,mobMats.beeYellow,0,0.32,-0.05); g.add(body);
+    g.add(mobPart(0.36,0.34,0.11,mobMats.beeDark,0,0.32,-0.16));   /* rayas */
+    g.add(mobPart(0.36,0.34,0.11,mobMats.beeDark,0,0.32,0.08));
+    var sting=mobPart(0.08,0.08,0.16,mobMats.beeDark,0,0.32,-0.38); sting.rotation.x=0.2; g.add(sting);
+    var headG=new THREE.Group(); headG.position.set(0,0.36,0.26); g.add(headG);
+    headG.add(mobPart(0.3,0.28,0.26,mobMats.beeYellow,0,0,0));
+    [-0.09,0.09].forEach(function(ex){
+      headG.add(mobPart(0.09,0.13,0.03,polishMats.eye,ex,0.03,0.135));
+      headG.add(mobPart(0.03,0.04,0.02,polishMats.shine,ex+0.02,0.07,0.15));
+    });
+    headG.add(mobPart(0.1,0.04,0.02,polishMats.dark,0,-0.09,0.135));   /* boquita */
+    [-1,1].forEach(function(s){
+      headG.add(mobPart(0.05,0.05,0.02,polishMats.cheek,s*0.13,-0.05,0.13));
+      var ant=mobPart(0.025,0.2,0.025,mobMats.beeDark,s*0.08,0.22,0.05); ant.rotation.z=s*-0.4; headG.add(ant);
+      headG.add(mobPart(0.06,0.06,0.06,mobMats.beeDark,s*0.16,0.31,0.05));
+    });
+    var wings=[];
+    [-1,1].forEach(function(side){
+      var wingG=new THREE.Group(); wingG.position.set(side*0.1,0.5,0.02); g.add(wingG);
+      var wing=mobPart(0.34,0.02,0.2,mobMats.beeWing,side*0.19,0,0); wingG.add(wing);
+      wings.push(wingG);
+    });
+    g.userData.wings=wings;
+    [[-0.12,0.12],[0.12,0.12],[-0.12,-0.12],[0.12,-0.12]].forEach(function(p){
+      var leg=mobLimb(0.045,0.16,0.045,mobMats.beeDark,p[0],0.18,p[1],false);
+      legs.push(leg); g.add(leg);
+    });
+    g.userData.body=body; g.userData.head=headG;
   } else if(kind==='merchant'){
     /* (1.8.42) Comerciante viajero: túnica morada con ribete dorado,
        sombrero ancho, barba y una mochila enorme de mercancías. */
@@ -7004,6 +7094,7 @@ function makeMobMesh(kind){
     g.userData.body=body; g.userData.head=headG; g.userData.tail=tailG;
   }
   g.userData.legs=legs; g.userData.arms=arms;
+  polishMob(kind,g);   /* (1.8.43) ojos con brillo, patrones y personalidad */
   return ownMobMaterials(g);   /* (1.8.33) materiales propios: el flash rojo solo tiñe a este mob */
 }
 function surfaceY(x,z){
@@ -7063,7 +7154,7 @@ function spawnMob(kind){
   if(kind==='passive') kind=pickPassiveKind(x,z);   /* (1.8.27) el animal lo elige el bioma */
   var mesh=makeMobMesh(kind); scene.add(mesh);
   mesh.traverse(function(o){ if(o.isMesh) o.castShadow=true; });
-  var MOB_HP={ zombie:12, pig:8, skeleton:14, spider:11, cow:10, sheep:8, chicken:4, chicken4:6, villager:20, horse:16, wolf:10, cat:8, merchant:20, rabbit:3, fox:8, penguin:6 };
+  var MOB_HP={ zombie:12, pig:8, skeleton:14, spider:11, cow:10, sheep:8, chicken:4, chicken4:6, villager:20, horse:16, wolf:10, cat:8, merchant:20, rabbit:3, fox:8, penguin:6, bee:4 };
   var hpMul=(bloodMoon.active && (kind==='zombie'||kind==='skeleton'||kind==='spider'))?1.5:1;   /* (1.8.37) más duros en luna de sangre */
   mobs.push({ id:++mobSeq, kind:kind, mesh:mesh, pos:{x:x+0.5,y:y,z:z+0.5}, hp:Math.round((MOB_HP[kind]||8)*hpMul), dead:false, dying:false, deathT:0, tipDir:1, atkT:0, flash:0, knock:null, wander:Math.random()*7, wy:0, animOff:Math.random()*10, vy:0, onGround:true });
 }
@@ -7156,6 +7247,10 @@ function killMob(m, killer){
   else if(m.kind==='cat'){
     if(m.tamed){ toast('💔 Tu gato'+(m.petName?' «'+m.petName+'»':'')+' ha muerto…'); sndAnimalDie('cat'); markDirty(); }   /* (1.8.42) sin botín */
     else { if(xpOk) gainXp(1); toast('El gato se ha ido… 🐱'); sndAnimalDie('cat'); }
+  }
+  else if(m.kind==='bee'){
+    if(xpOk) gainXp(1);
+    sndAnimalDie('bee');
   }
   else if(m.kind==='merchant'){
     toast('🧳 El comerciante viajero se ha ido…');   /* (1.8.42) sin botín: no es una granja */
@@ -7486,6 +7581,7 @@ function wearArmorRandom(){
   if(worn.length) wearArmorPiece(worn[(Math.random()*worn.length)|0]);
 }
 function damagePlayer(dmg, src){
+  if(src==='lava' && typeof playerEff!=='undefined' && playerEff.fire>0) return;   /* (1.8.43) la miel protege del fuego */
   if(player.dead) return;
   if(creativeMode) return;   /* creative mode: no damage at all */
   if(src==='mob'){
@@ -7524,6 +7620,7 @@ function p2WearArmorPiece(k){
   markDirty(); renderMeters2(); renderHotbar2();
 }
 function damagePlayer2(dmg, quiet, cause){
+  if(cause==='lava' && typeof player2Eff!=='undefined' && player2Eff.fire>0) return;   /* (1.8.43) */
   if(player2.dead) return;
   if(creativeMode) return;   /* creative mode: no damage at all */
   if(gameDifficulty==='peaceful') return;
@@ -7830,6 +7927,7 @@ function updateMobs(dt){
        air because only the horizontal distance was checked). */
     var dy=tp.y-m.pos.y;
     if(dist>64 && !m.boss && !m.tamed && m.kind!=='merchant'){ scene.remove(m.mesh); mobs.splice(i,1); continue; }  /* left behind in the endless world: despawn (bosses never despawn; (1.8.28) tu lobo tampoco) */
+    if(m.kind==='bee'){ updateBee(m,dt); continue; }   /* (1.8.43) la abeja vuela por su cuenta */
     var speed=0, mx=0, mz=0;
     var calm = creativeMode && (m.kind==='zombie'||m.kind==='skeleton'||m.kind==='spider'||m.boss);   /* (1.8.21) en Creativo los hostiles NO te atacan: sin objetivo, deambulan tranquilos; al cambiar a Creativo sueltan la persecución en este mismo cuadro */
     if(calm){
@@ -8311,6 +8409,7 @@ function updateMobs(dt){
     }
     /* Animal life signs (1.8.5): tails, heads, wings, ears — see animAnimal. */
     if(m.kind==='pig'||m.kind==='cow'||m.kind==='sheep'||m.kind==='chicken'||m.kind==='chicken4'||m.kind==='horse'||m.kind==='wolf'||m.kind==='rabbit'||m.kind==='fox'||m.kind==='penguin'||m.kind==='cat') animAnimal(m, ud, wt, speed, dt);
+    blinkMob(m, ud, dt);   /* (1.8.43) parpadeo y bebés cabezones */
     /* (1.8.30) Todo lo que anda bota un poco con el paso, y la gente
        del pueblo y del gremio se balancea suave en su sitio: nadie
        parece una estatua. */
@@ -10291,6 +10390,14 @@ var RECIPES=[
   { out:LEVER, outN:1, name:'Palanca', desc:'1 Palo sobre 1 Piedra · colócala sobre un bloque sólido y actívala con clic derecho: queda encendida y da señal a los pistones de al lado', pat:['S','C'], key:{S:STICK,C:STONE} },
   { out:BUTTON, outN:1, name:'Botón de piedra', desc:'1 Piedra, en cualquier casilla · al presionarlo con clic derecho da señal durante ~1 segundo y se apaga solo', shapeless:[STONE] },
   { out:PISTON, outN:1, name:'Pistón', desc:'Tablas arriba, piedra e hierro en el centro y piedra abajo · con señal de palanca o botón empuja el bloque de enfrente 1 espacio; mira hacia donde apuntas al colocarlo', pat:['PPP','CIC','CCC'], key:{P:PLANKS,C:STONE,I:IRON_INGOT} },
+  /* (1.8.43) Cocina con efectos y panal */
+  { out:BOWL, outN:4, name:'Cuencos', desc:'3 Tablas en V · para sopas y guisos; al comerlos te devuelve el cuenco', pat:['   ','P P',' P '], key:{P:PLANKS} },
+  { out:SOUP_MUSH, outN:1, name:'Sopa de champiñones', desc:'Cuenco + 2 Champiñones, sin forma · los champiñones caen al picar hierba · alimenta y da VISIÓN NOCTURNA 90 s', shapeless:[BOWL,MUSHROOM,MUSHROOM] },
+  { out:STEW_MEAT, outN:1, name:'Guiso de carne', desc:'Cuenco + Carne cocinada + Trigo, sin forma · alimenta mucho y REGENERA vida 45 s', shapeless:[BOWL,COOKED_MEAT,WHEAT] },
+  { out:CAKE, outN:1, name:'Pastel', desc:'2 Trigos + Huevo + Tarro de miel, sin forma · dulce y VELOCIDAD 60 s', shapeless:[WHEAT,WHEAT,EGG,HONEY_JAR] },
+  { out:COOKIE, outN:4, name:'Galletas de miel', desc:'2 Trigos + Tarro de miel, sin forma · SALTO alto 45 s', shapeless:[WHEAT,WHEAT,HONEY_JAR] },
+  { out:HONEY_BREAD, outN:1, name:'Pan con miel', desc:'Pan + Tarro de miel, sin forma · VELOCIDAD 30 s', shapeless:[BREAD,HONEY_JAR] },
+  { out:BEEHIVE, outN:1, name:'Panal', desc:'6 Tablas y 3 Lanas en filas · colócalo cerca de flores: las abejas lo llenan de miel de día; cosecha con botella de vidrio cuando esté 5/5', pat:['PPP','WWW','PPP'], key:{P:PLANKS,W:WOOL} },
   { out:STICKY_PISTON, outN:1, name:'Pistón pegajoso', desc:'1 Pistón + 1 Cuero como pegamento, sin forma · empuja como el normal y al retraerse jala el bloque de vuelta: puertas secretas de verdad', shapeless:[PISTON,LEATHER] },
 ];
 function trimMatrix(m){
@@ -11002,9 +11109,9 @@ function updateSky(){
     sunLight.color.copy(tmpColor2);
     sunLight.intensity=(0.12+dayF*1.05)*seasonNow().sun;   /* (1.8.40) verano más brillante, invierno más tenue */
   }
-  ambLight.intensity=0.035+dayF*0.42;   /* was 0.22 at night: everything stayed bright */
+  ambLight.intensity=0.035+dayF*0.42+(((typeof playerEff!=='undefined'&&playerEff.night>0)||(typeof player2Eff!=='undefined'&&player2Eff.night>0))?0.5:0);   /* (1.8.43) visión nocturna de la sopa */   /* was 0.22 at night: everything stayed bright */
   ambLight.color.copy(tintWhite).lerp(tintNightAmb, nightF*0.7);
-  hemiLight.intensity=0.03+dayF*0.5;
+  hemiLight.intensity=0.03+dayF*0.5+(((typeof playerEff!=='undefined'&&playerEff.night>0)||(typeof player2Eff!=='undefined'&&player2Eff.night>0))?0.35:0);
   /* Visible sun / moon / stars, centred on the player */
   if(sunMesh){
     sunMesh.position.set(player.pos.x+sunX*95, sunH*95, player.pos.z+30);
@@ -11924,6 +12031,7 @@ function p2UseOrPlace(){
   if(tryCartInteract('p2')) return;   /* (1.8.40) y se sube a los carritos */
   var hitF=raycastFor(player2,6);
   if(hitF && hitF.type===DOOR){ toggleDoor(hitF.x,hitF.y,hitF.z); return; }
+  if(hitF && hitF.type===BEEHIVE){ tryHarvestHive(hitF,'p2'); return; }   /* (1.8.43) el J2 también cosecha miel */
   if(hitF && tryMechInteract(hitF)) return;   /* (1.8.42) el J2 también acciona palancas y botones */
   if(hitF && (hitF.type===BED||hitF.type===BED_FOOT)){ useBed(hitF.x,hitF.y,hitF.z); return; }
   var s=player2.slots[player2.sel]; if(!s) return;
@@ -11937,9 +12045,10 @@ function p2UseOrPlace(){
   }
   if(!BLOCKS[t]){
     if(ITEMS[t] && ITEMS[t].food){
-      if(player2.hunger>=20 && !(ITEMS[t].heal && player2.hp<20)){ toast('🎮 El Jugador 2 ya está lleno.'); return; }
+      if(player2.hunger>=20 && !(ITEMS[t].heal && player2.hp<20) && !(ITEMS[t].curePoison && player2PoisonT>0) && !ITEMS[t].fx){ toast('🎮 El Jugador 2 ya está lleno.'); return; }
       p2ConsumeSelected(1); player2.hunger=Math.min(20,player2.hunger+ITEMS[t].food);
       if(ITEMS[t].heal) player2.hp=Math.min(20,player2.hp+ITEMS[t].heal);
+      afterEat(t,'p2');   /* (1.8.43) */
       sndEat(); renderMeters2();
     }
     return;
@@ -12050,7 +12159,7 @@ function updatePlayer2(dt){
   var sprint = p2Btn(pad,10) || Math.hypot(ax0,ax1)>0.94;
   player2.inWater = headInWaterFor(player2);
   player2.inLava = feetInLavaFor(player2);   /* (1.8.18) el Jugador 2 también nada en lava… */
-  if(player2.inLava){ player2.lavaT=(player2.lavaT||0)-dt; if(player2.lavaT<=0){ player2.lavaT=0.5; damagePlayer2(2, true); if(player2.hp<=0) return; } } else player2.lavaT=0;   /* …y también le quema hasta morir, como al Jugador 1 */
+  if(player2.inLava){ player2.lavaT=(player2.lavaT||0)-dt; if(player2.lavaT<=0){ player2.lavaT=0.5; damagePlayer2(2, true, 'lava'); if(player2.hp<=0) return; } } else player2.lavaT=0;   /* …y también le quema hasta morir, como al Jugador 1 */
   var speed = (player2.inWater||player2.inLava)?3.6:(sprint?7.9:5.0);
   var f=-ax1, r=ax0; p2CartInput=f;   /* (1.8.40) la palanca del J2 empuja su carrito */
   var sin=Math.sin(player2.yaw), cos=Math.cos(player2.yaw);
@@ -12097,7 +12206,7 @@ function updatePlayer2(dt){
     if(player2.vel.y < ((player2.inWater||player2.inLava)?-3:-46)) player2.vel.y = (player2.inWater||player2.inLava)?-3:-46;
     if(p2Btn(pad,0) && !p2ui){
       if(player2.inWater||player2.inLava) player2.vel.y=3.4;
-      else if(player2.onGround){ player2.vel.y=8.6; player2.onGround=false; sndJump(); }
+      else if(player2.onGround){ player2.vel.y=8.6*(player2Eff.jump>0?1.38:1); player2.onGround=false; sndJump(); }
     }
   }
   if(pull2){
@@ -12542,7 +12651,7 @@ function loop(ts){
       if(player.vel.y< (inLiquid?-3:-46)) player.vel.y= inLiquid?-3:-46;
       if(!ui && (keys['Space']||touchJump)){
         if(inLiquid) player.vel.y=3.4;
-        else if(player.onGround){ player.vel.y=8.6; player.onGround=false; sndJump(); }
+        else if(player.onGround){ player.vel.y=8.6*(playerEff.jump>0?1.38:1);   /* (1.8.43) galletas de miel */ player.onGround=false; sndJump(); }
       }
     }
     swimSndT-=dt;
@@ -12739,7 +12848,7 @@ function captureState(){
     boats:boats.map(function(b){ return {x:b.pos.x, y:b.pos.y, z:b.pos.z, yaw:b.yaw}; }),
     carts:serializeCarts(), farm:serializeFarm(),   /* (1.8.40) carritos y bebés/padres en enfriamiento */
     horses:mobs.filter(function(m){ return (m.kind==='horse'||m.kind==='chicken4') && !m.dead && !m.dying; }).map(function(m){ return {kind:m.kind, uid:m.uid, x:m.pos.x, z:m.pos.z, hp:m.hp, tamed:!!m.tamed, saddled:!!m.saddled, age:m.age, breedCd:Math.max(0,m.breedCd||0)};   /* (1.8.40) potros y enfriamiento */ }),   /* (1.8.15) mounts saved with kind + uid: horses and 4-legged hens */
-    pets:serializePets(), mech:serializeMechState(), merchant:{ nextDay:merchantState.nextDay||0, lastDay:merchantState.lastDay||0 }   /* (1.8.42) mascotas, mecanismos y próxima visita del comerciante */
+    pets:serializePets(), mech:serializeMechState(), merchant:{ nextDay:merchantState.nextDay||0, lastDay:merchantState.lastDay||0 }, hives:serializeHives()   /* (1.8.42) mascotas, mecanismos y comerciante; (1.8.43) panales */
   };
 }
 function applyState(st){
@@ -12769,7 +12878,7 @@ function applyState(st){
   arrowSel=st.arrowSel||ARROW; bloodMoon=st.bloodMoon||{active:false,announcedDay:0,rewardedDay:0,sleptDay:0}; mmLastKey='';
   guildState=guildNorm(st.guild);   /* (1.8.29) */
   player.xpLevel=st.xpLevel||0; player.xpProg=st.xpProg||0;
-  applyR2State({ crops:st.crops, weather:st.weather, difficulty:st.difficulty, gameMode:st.gameMode, homePortal:st.homePortal, boats:st.boats, horses:st.horses, pets:st.pets, carts:st.carts, farm:st.farm, mech:st.mech, merchant:st.merchant });
+  applyR2State({ crops:st.crops, weather:st.weather, difficulty:st.difficulty, gameMode:st.gameMode, homePortal:st.homePortal, boats:st.boats, horses:st.horses, pets:st.pets, carts:st.carts, farm:st.farm, mech:st.mech, merchant:st.merchant, hives:st.hives });
   renderXp();
   if(st.p2){ applyP2Data(st.p2); } else { p2Restored=false; }
 }
@@ -13012,7 +13121,7 @@ function serializeWorldState(w){
       chests:st.chests, shapeRot:st.shapeRot, doorOpen:st.doorOpen, bedSpawn:st.bedSpawn,
       armorSlots:st.armorSlots, goalsState:st.goalsState, guild:st.guild, xpLevel:st.xpLevel, xpProg:st.xpProg,
       achState:st.achState, waypoints:st.waypoints, selectedWp:st.selectedWp, arrowSel:st.arrowSel, bloodMoon:st.bloodMoon,
-      crops:st.crops, weather:st.weather, difficulty:st.difficulty, gameMode:st.gameMode, homePortal:st.homePortal, boats:st.boats, horses:st.horses, carts:st.carts, farm:st.farm, pets:st.pets, mech:st.mech, merchant:st.merchant
+      crops:st.crops, weather:st.weather, difficulty:st.difficulty, gameMode:st.gameMode, homePortal:st.homePortal, boats:st.boats, horses:st.horses, carts:st.carts, farm:st.farm, pets:st.pets, mech:st.mech, merchant:st.merchant, hives:st.hives
     });
   }
   return null;
@@ -13183,7 +13292,7 @@ function buildSaveJson(){
     boats:boats.map(function(b){ return {x:b.pos.x, y:b.pos.y, z:b.pos.z, yaw:b.yaw}; }),
     carts:serializeCarts(), farm:serializeFarm(),   /* (1.8.40) carritos y bebés/padres en enfriamiento */
     horses:mobs.filter(function(m){ return (m.kind==='horse'||m.kind==='chicken4') && !m.dead && !m.dying; }).map(function(m){ return {kind:m.kind, uid:m.uid, x:m.pos.x, z:m.pos.z, hp:m.hp, tamed:!!m.tamed, saddled:!!m.saddled, age:m.age, breedCd:Math.max(0,m.breedCd||0)};   /* (1.8.40) potros y enfriamiento */ }),   /* (1.8.15) mounts saved with kind + uid: horses and 4-legged hens */
-    pets:serializePets(), mech:serializeMechState(), merchant:{ nextDay:merchantState.nextDay||0, lastDay:merchantState.lastDay||0 }   /* (1.8.42) mascotas, mecanismos y próxima visita del comerciante */
+    pets:serializePets(), mech:serializeMechState(), merchant:{ nextDay:merchantState.nextDay||0, lastDay:merchantState.lastDay||0 }, hives:serializeHives()   /* (1.8.42) mascotas, mecanismos y comerciante; (1.8.43) panales */
   });
 }
 function doSave(){
@@ -13280,7 +13389,7 @@ function restoreFromSave(json){
   arrowSel=sv.arrowSel||ARROW; bloodMoon=sv.bloodMoon||{active:false,announcedDay:0,rewardedDay:0,sleptDay:0}; mmLastKey='';
   guildState=guildNorm(sv.guild);   /* (1.8.29) guardados viejos sin gremio: rango F */
   player.xpLevel=sv.xpLevel||0; player.xpProg=sv.xpProg||0;
-  applyR2State({ crops:migObj(sv.crops), weather:sv.weather, difficulty:sv.difficulty||(currentWorld&&currentWorld.difficulty), gameMode:sv.gameMode||(currentWorld&&currentWorld.gameMode), homePortal:sv.homePortal, boats:sv.boats, horses:sv.horses, pets:sv.pets, carts:sv.carts, farm:sv.farm, mech:migObj(sv.mech), merchant:sv.merchant });
+  applyR2State({ crops:migObj(sv.crops), weather:sv.weather, difficulty:sv.difficulty||(currentWorld&&currentWorld.difficulty), gameMode:sv.gameMode||(currentWorld&&currentWorld.gameMode), homePortal:sv.homePortal, boats:sv.boats, horses:sv.horses, pets:sv.pets, carts:sv.carts, farm:sv.farm, mech:migObj(sv.mech), merchant:sv.merchant, hives:migObj(sv.hives) });
   slots=normSlots(sv.slots); sel=sv.sel||0;
   bossMapHad=countItem(BOSS_MAP)>0;   /* (1.8.14) no avisar del mapa al cargar un mundo donde ya lo tenías */
   checkBossMapReward();   /* (1.8.38) retroactivo: rango D o más sin mapa = se entrega al entrar */
@@ -13467,7 +13576,7 @@ var crops={};                       /* "x,y,z" -> {stage:0..3, g:growth seconds 
 var weather={ kind:'clear', t:150 };
 var gameDifficulty='normal';        /* 'peaceful' | 'easy' | 'normal' | 'hard' — per world */
 var creativeMode=false;
-var playerEff={ speed:0, str:0 };   /* potion effect seconds left */
+var playerEff={ speed:0, str:0, regen:0, night:0, fire:0, jump:0 };   /* (1.8.43) pociones y cocina: segundos restantes */
 var homePortal=null;                /* {x,y,z} of the overworld portal cell that led into the Abyss */
 var boats=[];                       /* {mesh, pos:{x,y,z}, yaw, riding} */
 var rideBoat=null, rideMount=null, vehActive=false;
@@ -13487,7 +13596,7 @@ function applyR2State(d){
   gameDifficulty=d.difficulty||'normal';
   creativeMode=d.gameMode==='creative';
   homePortal=d.homePortal||null;
-  playerEff={speed:0,str:0}; clearBobber(fishing); fishing={state:'idle',t:0,win:0}; clearBobber(fishing2); fishing2={state:'idle',t:0,win:0};
+  playerEff={speed:0,str:0,regen:0,night:0,fire:0,jump:0}; player2Eff={speed:0,str:0,regen:0,night:0,fire:0,jump:0}; playerPoisonT=0; player2PoisonT=0; if(typeof renderEffHud==='function') renderEffHud();   /* (1.8.43) los efectos no viajan entre mundos */ clearBobber(fishing); fishing={state:'idle',t:0,win:0}; clearBobber(fishing2); fishing2={state:'idle',t:0,win:0};
   rideBoat=null; rideMount=null; vehActive=false;
   clearBoats();
   (d.boats||[]).forEach(function(b){ spawnBoat(b.x,b.y,b.z,b.yaw||0); });
@@ -13498,7 +13607,8 @@ function applyR2State(d){
   (d.horses||[]).forEach(function(h){ spawnMountAt(h.kind||'horse', h.x, h.z, h); });   /* (1.8.15) mounts restore with kind + uid */
   for(var pi=mobs.length-1;pi>=0;pi--){ var pm=mobs[pi]; if(pm.tamed&&(pm.kind==='wolf'||pm.kind==='cat')){ scene.remove(pm.mesh); mobs.splice(pi,1); } }   /* restaurar es idempotente: sin mascotas duplicadas */
   (d.pets||[]).forEach(function(p){ spawnPet(p); });   /* (1.8.42) tus mascotas vuelven contigo */
-  restoreMechState(d.mech);   /* (1.8.42) palancas/pistones; guardados viejos sin mech = vacío */
+  restoreMechState(d.mech);
+  restoreHives(d.hives);   /* (1.8.43) miel de los panales; guardados viejos sin hives = natural por hash */   /* (1.8.42) palancas/pistones; guardados viejos sin mech = vacío */
   merchantState={ nextDay:(d.merchant&&d.merchant.nextDay)||0, lastDay:(d.merchant&&d.merchant.lastDay)||0 };
   merchantMob=null; guestMerchantOffers=null;   /* si guardaste con él presente, se fue: volverá según el contador */
   updateModeUI();
@@ -13587,7 +13697,9 @@ function updateCrops(dt){
     if(getB(x,y,z)!==CROP){ delete crops[k]; continue; }
     var nearWater=false;
     for(var wx=x-2;wx<=x+2&&!nearWater;wx++) for(var wz=z-2;wz<=z+2;wz++){ if(getB(wx,y-1,wz)===WATER||getB(wx,y,wz)===WATER){ nearWater=true; break; } }
-    c.g += (raining?1.7:1) * (nearWater?1.5:1) * seasonCropMul();   /* (1.8.40) primavera ×1.5, otoño ×0.7, invierno ×0.4 */
+    var beeNear=false;
+    for(var bi2=0;bi2<mobs.length;bi2++){ var bm2=mobs[bi2]; if(bm2.kind==='bee'&&!bm2.dead&&Math.abs(bm2.pos.x-x)<7&&Math.abs(bm2.pos.z-z)<7){ beeNear=true; break; } }
+    c.g += (raining?1.7:1) * (nearWater?1.5:1) * seasonCropMul() * (beeNear?1.35:1);   /* (1.8.43) polinización: abejas cerca = cultivo más rápido */   /* (1.8.40) primavera ×1.5, otoño ×0.7, invierno ×0.4 */
     if(c.g>=c.need){
       c.g=0; c.need=16+Math.random()*14; c.stage++;
       rebuildChunksNearBlock(x,z);
@@ -14502,7 +14614,7 @@ function renderAnvil(){
 }
 $('anvilClose').addEventListener('click',function(){ closeAnvil(); });
 /* ---------- Creative palette & mode UI ---------- */
-var CREATIVE_ITEMS=[GRASS,DIRT,STONE,LOG,LEAVES,BIRCH_LOG,BIRCH_LEAVES,SPRUCE_LOG,SPRUCE_LEAVES,ACACIA_LOG,ACACIA_LEAVES,JUNGLE_LOG,JUNGLE_LEAVES,CHERRY_LOG,CHERRY_LEAVES,CACTUS,SAND,DRY_GRASS,SNOW,ICE,RED_SAND,PLANKS,GRAVEL,GLASS,STAIRS,FENCE,DOOR,SLAB,BED,CHEST,FURNACE,CRAFT_TABLE,ENCHANT_TABLE,TORCH,WOOL,WOOL_RED,WOOL_YELLOW,STONE_BRICKS,COAL_BLOCK,IRON_BLOCK,DIAMOND_BLOCK,COPPER_ORE,GOLD_ORE,EMERALD_ORE,COPPER_BLOCK,GOLD_BLOCK,EMERALD_BLOCK,OBSIDIAN,FARMLAND,ANVIL_B,BREW_B,PORTAL_FRAME,DIM_STONE,DIM_GRASS,DIM_DIRT,DIM_LOG,DIM_LEAVES,APPLE,MEAT,COOKED_MEAT,BREAD,FISH,COOKED_FISH,SEEDS,WHEAT,HOE,ROD,GRAPPLE,GLIDER,BOW,ARROW,ARROW_FIRE,ARROW_POISON,ARROW_ICE,SPIDER_EYE,BACKPACK,SHIELD,SADDLE,BOAT_I,BOTTLE,POT_HEAL,POT_SPEED,POT_STR,COAL,RAW_COPPER,COPPER_INGOT,RAW_GOLD,GOLD_INGOT,EMERALD,IRON_INGOT,DIAMOND,GOLDEN_APPLE,DIM_GEM,BOSS_MAP,COMPASS_KING,COMPASS_WITCH,RAIL,MINECART,LEVER,BUTTON,PISTON,STICKY_PISTON,LANTERN_B,NAME_TAG,BUCKET,BUCKET_WATER,BUCKET_LAVA,BONE,EGG_ZOMBIE,EGG_SKELETON,EGG_SPIDER,EGG_PIG,EGG_COW,EGG_SHEEP,EGG_CHICKEN,EGG_CHICKEN4,EGG_HORSE,EGG_VILLAGER,EGG_WOLF,EGG_RABBIT,EGG_FOX,EGG_PENGUIN,EGG_CAT,WOOD_PICK,COPPER_PICK,IRON_PICK,DIAMOND_PICK,COPPER_SWORD,IRON_SWORD,DIAMOND_SWORD,C_HELM,C_CHEST,C_LEGS,C_BOOTS,I_HELM,I_CHEST,I_LEGS,I_BOOTS,D_HELM,D_CHEST,D_LEGS,D_BOOTS];
+var CREATIVE_ITEMS=[GRASS,DIRT,STONE,LOG,LEAVES,BIRCH_LOG,BIRCH_LEAVES,SPRUCE_LOG,SPRUCE_LEAVES,ACACIA_LOG,ACACIA_LEAVES,JUNGLE_LOG,JUNGLE_LEAVES,CHERRY_LOG,CHERRY_LEAVES,CACTUS,SAND,DRY_GRASS,SNOW,ICE,RED_SAND,PLANKS,GRAVEL,GLASS,STAIRS,FENCE,DOOR,SLAB,BED,CHEST,FURNACE,CRAFT_TABLE,ENCHANT_TABLE,TORCH,WOOL,WOOL_RED,WOOL_YELLOW,STONE_BRICKS,COAL_BLOCK,IRON_BLOCK,DIAMOND_BLOCK,COPPER_ORE,GOLD_ORE,EMERALD_ORE,COPPER_BLOCK,GOLD_BLOCK,EMERALD_BLOCK,OBSIDIAN,FARMLAND,ANVIL_B,BREW_B,PORTAL_FRAME,DIM_STONE,DIM_GRASS,DIM_DIRT,DIM_LOG,DIM_LEAVES,APPLE,MEAT,COOKED_MEAT,BREAD,FISH,COOKED_FISH,SEEDS,WHEAT,HOE,ROD,GRAPPLE,GLIDER,BOW,ARROW,ARROW_FIRE,ARROW_POISON,ARROW_ICE,SPIDER_EYE,BACKPACK,SHIELD,SADDLE,BOAT_I,BOTTLE,POT_HEAL,POT_SPEED,POT_STR,COAL,RAW_COPPER,COPPER_INGOT,RAW_GOLD,GOLD_INGOT,EMERALD,IRON_INGOT,DIAMOND,GOLDEN_APPLE,DIM_GEM,BOSS_MAP,COMPASS_KING,COMPASS_WITCH,RAIL,MINECART,LEVER,BUTTON,PISTON,STICKY_PISTON,LANTERN_B,NAME_TAG,BEEHIVE,BOWL,MUSHROOM,SOUP_MUSH,STEW_MEAT,CAKE,COOKIE,HONEY_JAR,HONEY_BREAD,BUCKET,BUCKET_WATER,BUCKET_LAVA,BONE,EGG_ZOMBIE,EGG_SKELETON,EGG_SPIDER,EGG_PIG,EGG_COW,EGG_SHEEP,EGG_CHICKEN,EGG_CHICKEN4,EGG_HORSE,EGG_VILLAGER,EGG_WOLF,EGG_RABBIT,EGG_FOX,EGG_PENGUIN,EGG_CAT,EGG_BEE,WOOD_PICK,COPPER_PICK,IRON_PICK,DIAMOND_PICK,COPPER_SWORD,IRON_SWORD,DIAMOND_SWORD,C_HELM,C_CHEST,C_LEGS,C_BOOTS,I_HELM,I_CHEST,I_LEGS,I_BOOTS,D_HELM,D_CHEST,D_LEGS,D_BOOTS];
 function renderCreativePalette(){
   var wrap=$('creativePalette'), grid=$('creativeGrid');
   if(!wrap||!grid) return;
@@ -15656,6 +15768,451 @@ function spawnPet(data){
 }
 function spawnPetWolf(data){ return spawnPet(data); }   /* compatibilidad */
 
+/* ================= (1.8.43) Diseños pulidos, cocina y abejas =================
+   Tres cosas pedidas por Decro: (1) mobs y animales con más detalle
+   y personalidad (ojos con brillo y parpadeo, patrones, oficios de
+   aldeano, bebés cabezones), (2) cocina con recetas y efectos
+   temporales, y (3) abejas y panales con miel. Todo con cajas y
+   materiales clonados por mob como siempre (1.8.33): el destello de
+   daño sigue siendo individual y no hay luces nuevas. */
+
+/* ---------- 1. Pulido de diseños ---------- */
+var polishMats={
+  eye:new THREE.MeshBasicMaterial({color:0x1c1410}),
+  shine:new THREE.MeshBasicMaterial({color:0xffffff}),
+  pink:new THREE.MeshLambertMaterial({color:0xe8a0b4}),
+  cheek:new THREE.MeshLambertMaterial({color:0xf0a8a0}),
+  dark:new THREE.MeshLambertMaterial({color:0x3a2e26}),
+  white:new THREE.MeshLambertMaterial({color:0xf6f1e2}),
+  gold:new THREE.MeshLambertMaterial({color:0xf2c230}),
+  red:new THREE.MeshLambertMaterial({color:0xd83a2e}),
+  greenEye:new THREE.MeshBasicMaterial({color:0x2e7d32}),
+  glowEye:new THREE.MeshBasicMaterial({color:0xffa02e}),
+  brown:new THREE.MeshLambertMaterial({color:0x6e4a26}),
+  grey:new THREE.MeshLambertMaterial({color:0x8a8f96})
+};
+/* Ojo con pupila y brillo sobre el ojo que ya trae el modelo; se
+   guarda en ud.eyes para parpadear (blinkMob). */
+function polishEye(g,parent,x,y,z,w,h,mat){
+  var eg=new THREE.Group(); eg.position.set(x,y,z);
+  eg.add(mobPart(w,h,0.02,mat||polishMats.eye,0,0,0));
+  eg.add(mobPart(w*0.36,h*0.36,0.012,polishMats.shine,w*0.18,h*0.22,0.014));
+  parent.add(eg);
+  if(!g.userData.eyes) g.userData.eyes=[];
+  g.userData.eyes.push(eg);
+  return eg;
+}
+function polishEyes(g,parent,x,y,z,w,h,mat){
+  polishEye(g,parent,-x,y,z,w,h,mat); polishEye(g,parent,x,y,z,w,h,mat);
+}
+function blinkMob(m,ud,dt){
+  if(!ud.eyes || !ud.eyes.length) return;
+  var ph=((performance.now()*0.00013)+(m.animOff||0)*0.37)%1;
+  var sy=ph<0.014?0.12:1;
+  for(var i=0;i<ud.eyes.length;i++) ud.eyes[i].scale.y=sy;
+  /* (1.8.43) Bebés cabezones: la cabeza crece al nacer y vuelve a
+     su tamaño al hacerse adulto. */
+  if(ud.head && ud.head.isGroup){
+    var want=(typeof isBaby==='function' && isBaby(m))?1.38:1;
+    var cur=ud.head.scale.x;
+    if(Math.abs(cur-want)>0.01){ var ns=cur+(want-cur)*Math.min(1,dt*4); ud.head.scale.set(ns,ns,ns); }
+  }
+}
+function polishMob(kind,g){
+  var ud=g.userData, head=ud.head, i, side;
+  if(kind==='zombie' && head){
+    polishEyes(g,head,0.11,0.05,0.262,0.07,0.09,polishMats.glowEye);
+    [-1,1].forEach(function(s){ var brow=mobPart(0.11,0.035,0.02,polishMats.dark,s*0.11,0.14,0.26); brow.rotation.z=s*0.45; head.add(brow); });
+    head.add(mobPart(0.07,0.1,0.05,mobMats.zombieSkin,0,-0.04,0.27));   /* nariz */
+    [-1,1].forEach(function(s){ head.add(mobPart(0.05,0.3,0.4,mobMats.zombieHair,s*0.26,0.08,-0.03)); });   /* pelo a los lados */
+    g.add(mobPart(0.64,0.09,0.36,polishMats.brown,0,0.8,0));   /* cinturón */
+    g.add(mobPart(0.12,0.09,0.02,polishMats.gold,0,0.8,0.185));   /* hebilla */
+    if(ud.legs) ud.legs.forEach(function(leg){ leg.add(mobPart(0.16,0.14,0.02,mobMats.zombieShirtDark,0.03,-0.42,0.14)); });   /* remiendo en la rodilla */
+    if(ud.arms) ud.arms.forEach(function(arm){ [-0.06,0,0.06].forEach(function(fx){ arm.add(mobPart(0.045,0.05,0.12,mobMats.zombieSkin,fx,-0.02,0.8)); }); });   /* dedos */
+  } else if(kind==='cow' && head){
+    polishEyes(g,head,0.15,0.08,0.44,0.065,0.085);
+    [-1,1].forEach(function(s){ head.add(mobPart(0.1,0.06,0.02,polishMats.pink,s*0.33,0.1,0.24)); });   /* interior rosa de la oreja */
+    g.add(mobPart(0.3,0.03,0.36,mobMats.cowLeg,-0.14,1.19,-0.12));   /* manchas del lomo */
+    g.add(mobPart(0.24,0.03,0.28,mobMats.cowLeg,0.16,1.19,0.22));
+    if(ud.legs) ud.legs.forEach(function(leg){ leg.add(mobPart(0.15,0.09,0.15,polishMats.dark,0,-0.62,0)); });   /* pezuñas */
+  } else if(kind==='sheep' && head){
+    polishEyes(g,head,0.11,0.07,0.385,0.06,0.08);
+    [-1,1].forEach(function(s){ head.add(mobPart(0.1,0.05,0.02,polishMats.pink,s*0.26,0.16,0.2)); });
+    [[-0.2,0.18],[0.2,0.18],[-0.2,-0.24],[0.2,-0.24],[0,0]].forEach(function(p){
+      g.add(mobPart(0.24,0.16,0.24,mobMats.sheepWool,p[0],1.06,p[1]));   /* copos de lana */
+    });
+    if(ud.legs) ud.legs.forEach(function(leg){ leg.add(mobPart(0.15,0.08,0.15,polishMats.dark,0,-0.46,0)); });
+  } else if((kind==='chicken'||kind==='chicken4') && head){
+    polishEyes(g,head,0.09,0.08,0.282,0.055,0.07);
+    [-1,1].forEach(function(s){ head.add(mobPart(0.05,0.05,0.02,polishMats.cheek,s*0.13,-0.03,0.27)); });   /* mofletes */
+    head.add(mobPart(0.1,0.05,0.06,new THREE.MeshLambertMaterial({color:0xd97a1e}),0,-0.09,0.42));   /* punta del pico */
+    if(ud.wings) ud.wings.forEach(function(w){ w.add(mobPart(0.045,0.03,0.3,polishMats.grey,0,0.04,-0.02)); });   /* línea de plumas */
+  } else if(kind==='skeleton' && head){
+    [-1,1].forEach(function(s){ head.add(mobPart(0.05,0.06,0.02,polishMats.glowEye,s*0.12,0.05,0.245)); });   /* pupilas que brillan */
+    var strap=mobPart(0.1,0.62,0.03,polishMats.brown,0,1.26,0.19); strap.rotation.z=0.6; g.add(strap);   /* correa del carcaj */
+    g.add(mobPart(0.14,0.1,0.04,polishMats.gold,0,1.02,0.16));   /* hebilla vieja */
+  } else if(kind==='spider'){
+    [-1,1].forEach(function(s){ g.add(mobPart(0.03,0.03,0.02,polishMats.shine,s*0.09+0.02,0.55,0.53)); });
+    [[-0.16,-0.42],[0.16,-0.42],[-0.2,-0.14],[0.2,-0.14]].forEach(function(p){
+      g.add(mobPart(0.09,0.03,0.09,mobMats.spiderMark,p[0],0.87,p[1]));   /* puntos del abdomen */
+    });
+    if(ud.legs) ud.legs.forEach(function(leg){ leg.add(mobPart(0.1,0.1,0.09,mobMats.spiderMark,0,-0.05,0.3)); });   /* banda en cada pata */
+  } else if(kind==='villager' && head){
+    polishEyes(g,head,0.1,0.04,0.232,0.06,0.085);
+    [-1,1].forEach(function(s){ head.add(mobPart(0.09,0.03,0.02,polishMats.dark,s*0.1,0.13,0.23)); });   /* cejas */
+    /* (1.8.43) Oficio al azar: granjero, herrero, bibliotecario o
+       panadero, cada uno con su ropa y su herramienta. */
+    var oficio=(Math.random()*4)|0; ud.oficio=oficio;
+    var armR=ud.arms&&ud.arms[1];
+    if(oficio===0){   /* granjero: delantal verde y trigo en la mano */
+      g.add(mobPart(0.42,0.44,0.03,new THREE.MeshLambertMaterial({color:0x4a7d2e}),0,0.82,0.175));
+      if(armR){ armR.add(mobPart(0.05,0.3,0.05,new THREE.MeshLambertMaterial({color:0xe3c34f}),0,-0.72,0.05)); armR.add(mobPart(0.12,0.14,0.08,new THREE.MeshLambertMaterial({color:0xc9a227}),0,-0.58,0.05)); }
+    } else if(oficio===1){   /* herrero: delantal oscuro, banda y martillo */
+      g.add(mobPart(0.44,0.5,0.03,new THREE.MeshLambertMaterial({color:0x3a3230}),0,0.8,0.175));
+      head.add(mobPart(0.48,0.09,0.46,polishMats.red,0,0.19,0));
+      if(armR){ armR.add(mobPart(0.05,0.34,0.05,polishMats.brown,0,-0.72,0.05)); armR.add(mobPart(0.2,0.11,0.11,polishMats.grey,0,-0.9,0.05)); }
+    } else if(oficio===2){   /* bibliotecario: gafas y libro */
+      [-1,1].forEach(function(s){
+        head.add(mobPart(0.13,0.02,0.02,polishMats.dark,s*0.1,0.1,0.24));
+        head.add(mobPart(0.13,0.02,0.02,polishMats.dark,s*0.1,-0.02,0.24));
+        head.add(mobPart(0.02,0.14,0.02,polishMats.dark,s*0.17,0.04,0.24));
+      });
+      head.add(mobPart(0.08,0.02,0.02,polishMats.dark,0,0.08,0.24));
+      if(armR){ armR.add(mobPart(0.22,0.28,0.07,new THREE.MeshLambertMaterial({color:0x7a2e3a}),0,-0.7,0.08)); armR.add(mobPart(0.18,0.24,0.02,polishMats.white,0,-0.7,0.12)); }
+    } else {   /* panadero: gorro blanco y rodillo */
+      head.add(mobPart(0.46,0.14,0.44,polishMats.white,0,0.3,0));
+      head.add(mobPart(0.4,0.2,0.38,polishMats.white,0,0.46,0));
+      g.add(mobPart(0.42,0.42,0.03,polishMats.white,0,0.82,0.175));
+      if(armR){ var roll=mobPart(0.34,0.07,0.07,new THREE.MeshLambertMaterial({color:0xd9b878}),0,-0.66,0.06); roll.rotation.z=Math.PI/2; armR.add(roll); }
+    }
+  } else if(kind==='horse' && head){
+    polishEyes(g,head,0.12,0.14,0.28,0.055,0.075);
+    for(i=0;i<4;i++){ var tuft=mobPart(0.09,0.3,0.16,mobMats.cowLeg,0,1.86-i*0.22,0.42-i*0.1); tuft.rotation.x=-0.5; g.add(tuft); }   /* mechones de crin */
+    if(ud.saddle) ud.saddle.add(mobPart(0.7,0.3,0.72,new THREE.MeshLambertMaterial({color:0xb03028}),0,1.3,0));   /* manta bajo la montura */
+    g.add(mobPart(0.05,0.3,0.05,polishMats.dark,0,0.72,-0.78));   /* punta de la cola */
+  } else if(kind==='wolf' && head){
+    polishEyes(g,head,0.11,0.06,0.278,0.06,0.08);
+    [-1,1].forEach(function(s){ head.add(mobPart(0.05,0.11,0.02,polishMats.pink,s*0.12,0.25,0.05)); });
+    g.add(mobPart(0.36,0.3,0.14,mobMats.wolfLight,0,0.44,0.42));   /* babero esponjoso */
+    if(ud.collar) ud.collar.add(mobPart(0.09,0.11,0.03,polishMats.gold,0,-0.1,0.2));   /* chapa dorada */
+    if(ud.legs) ud.legs.forEach(function(leg){ [-0.04,0.04].forEach(function(tx){ leg.add(mobPart(0.04,0.06,0.06,mobMats.wolfDark,tx,-0.4,0.1)); }); });
+  } else if(kind==='rabbit' && head){
+    polishEyes(g,head,0.1,0.05,0.198,0.055,0.075);
+    [-1,1].forEach(function(s){ head.add(mobPart(0.05,0.05,0.02,polishMats.cheek,s*0.12,-0.04,0.19)); });
+    head.add(mobPart(0.06,0.08,0.02,polishMats.white,0,-0.13,0.22));   /* dientecitos */
+  } else if(kind==='fox' && head){
+    polishEyes(g,head,0.1,0.06,0.238,0.055,0.075);
+    [-1,1].forEach(function(s){
+      head.add(mobPart(0.09,0.14,0.03,mobMats.foxLight,s*0.14,-0.08,0.2));   /* mofletes blancos */
+      head.add(mobPart(0.05,0.1,0.02,polishMats.pink,s*0.11,0.24,0.03));
+    });
+    g.add(mobPart(0.3,0.26,0.12,mobMats.foxLight,0,0.42,0.42));   /* babero */
+  } else if(kind==='cat' && head){
+    polishEyes(g,head,0.09,0.04,0.208,0.055,0.085,polishMats.greenEye);
+    [-0.16,0,0.16].forEach(function(bz){ g.add(mobPart(0.37,0.03,0.07,polishMats.dark,0,0.61,bz)); });   /* rayas del lomo */
+    if(ud.tail){ ud.tail.add(mobPart(0.1,0.07,0.1,polishMats.dark,0,0.3,-0.13)); ud.tail.add(mobPart(0.1,0.07,0.1,polishMats.dark,0,0.42,-0.17)); }
+    [-1,1].forEach(function(s){ for(i=0;i<2;i++){ var wh=mobPart(0.2,0.012,0.012,polishMats.white,s*0.2,-0.05-i*0.04,0.24); wh.rotation.z=s*(0.12-i*0.2); head.add(wh); } });   /* bigotes */
+    if(ud.collar) ud.collar.add(mobPart(0.08,0.09,0.08,polishMats.gold,0,-0.1,0.18));   /* cascabel */
+  } else if(kind==='merchant' && head){
+    polishEyes(g,head,0.1,0.05,0.232,0.06,0.085);
+    [-1,1].forEach(function(s){ head.add(mobPart(0.1,0.035,0.02,polishMats.white,s*0.1,0.14,0.23)); });   /* cejas blancas */
+    head.add(mobPart(0.3,0.07,0.06,polishMats.white,0,-0.1,0.24));   /* bigote sobre la barba */
+    g.add(mobPart(0.12,0.14,0.04,new THREE.MeshBasicMaterial({color:0x4fe3d0}),0,1.06,0.2));   /* broche de gema */
+    [-1,1].forEach(function(s){   /* botellitas colgando de la mochila */
+      g.add(mobPart(0.09,0.16,0.09,new THREE.MeshLambertMaterial({color:s<0?0xe5484d:0x4fc3e3}),s*0.34,0.86,-0.36));
+      g.add(mobPart(0.05,0.06,0.05,polishMats.brown,s*0.34,0.97,-0.36));
+    });
+    if(ud.arms&&ud.arms[1]){ var staff=mobPart(0.05,1.15,0.05,polishMats.brown,0.06,-0.75,0.1); ud.arms[1].add(staff); ud.arms[1].add(mobPart(0.1,0.12,0.1,polishMats.gold,0.06,-0.16,0.1)); }   /* bastón de camino */
+  } else if(kind==='penguin' && head){
+    polishEyes(g,head,0.09,0.14,0.188,0.055,0.07);
+    [-1,1].forEach(function(s){ head.add(mobPart(0.05,0.05,0.02,polishMats.cheek,s*0.13,0.05,0.18)); });
+    [-1,1].forEach(function(s){ var bow=mobPart(0.11,0.07,0.03,polishMats.red,s*0.07,0.78,0.2); bow.rotation.z=s*0.5; g.add(bow); });   /* pajarita */
+    g.add(mobPart(0.06,0.06,0.03,polishMats.red,0,0.78,0.2));
+  } else if(kind==='pig' && head){
+    polishEyes(g,head,0.17,0.1,0.448,0.065,0.085);
+    [-1,1].forEach(function(s){ head.add(mobPart(0.08,0.1,0.02,polishMats.pink,s*0.16,0.3,0.19)); });
+    g.add(mobPart(0.03,0.18,0.28,mobMats.pigEar,-0.33,0.72,0.14));   /* mancha de barro al otro lado */
+    g.add(mobPart(0.03,0.12,0.18,mobMats.pigEar,0.33,0.82,0.24));
+  } else if(kind==='guard' && head){
+    polishEyes(g,head,0.1,0.03,0.222,0.06,0.08);
+    [-1,1].forEach(function(s){ head.add(mobPart(0.09,0.03,0.02,polishMats.dark,s*0.1,0.11,0.22)); });
+    for(i=0;i<3;i++) head.add(mobPart(0.11,0.1,0.12,polishMats.red,0,0.5+i*0.07,-0.14+i*0.14));   /* penacho con volumen */
+    if(ud.arms&&ud.arms[0]){   /* cruz dorada en el escudo */
+      ud.arms[0].add(mobPart(0.03,0.44,0.1,polishMats.gold,-0.15,-0.42,0.05));
+      ud.arms[0].add(mobPart(0.03,0.1,0.34,polishMats.gold,-0.15,-0.36,0.05));
+    }
+    var cape=mobPart(0.52,0.78,0.05,polishMats.red,0,0.82,-0.22); cape.rotation.x=0.08; g.add(cape);   /* capa */
+  } else if(kind==='guild' && head){
+    polishEyes(g,head,0.1,0.03,0.222,0.06,0.09);
+    head.add(mobPart(0.3,0.04,0.02,new THREE.MeshLambertMaterial({color:0xa8743c}),0,0.3,0.2));   /* brillo del pelo */
+    g.add(mobPart(0.09,0.11,0.03,new THREE.MeshBasicMaterial({color:0x4fe3d0}),0,1.02,0.19));   /* colgante */
+  } else if(kind==='patron' && head){
+    polishEyes(g,head,0.1,0.03,0.222,0.06,0.08);
+    if(Math.random()<0.6) head.add(mobPart(0.34,0.22,0.08,polishMats.brown,0,-0.2,0.19));   /* barba de aventurero */
+    g.add(mobPart(0.12,0.09,0.02,polishMats.gold,0,0.66,0.18));   /* hebilla */
+  }
+  return g;
+}
+
+/* ---------- 2. Cocina con recetas y efectos ---------- */
+var player2Eff={ speed:0, str:0, regen:0, night:0, fire:0, jump:0 };
+var playerPoisonT=0, player2PoisonT=0, effHudT=0, regenTickT=0, regenTick2T=0;
+var EFF_INFO={
+  speed:{icon:'💨',name:'Velocidad'}, str:{icon:'💪',name:'Fuerza'},
+  regen:{icon:'💚',name:'Regeneración'}, night:{icon:'🌙',name:'Visión nocturna'},
+  fire:{icon:'🔥',name:'Resistencia al fuego'}, jump:{icon:'🦘',name:'Salto'}
+};
+function effOf(who){ return who==='p2'?player2Eff:playerEff; }
+function applyFoodFx(who,def){
+  if(!def || !def.fx) return;
+  var eff=effOf(who), k=def.fx.k;
+  eff[k]=Math.max(eff[k]||0, def.fx.t);   /* renueva, no se acumula consigo mismo */
+  toast((who==='p2'?'🎮 ':'')+EFF_INFO[k].icon+' '+EFF_INFO[k].name+' por '+def.fx.t+' s.');
+  renderEffHud();
+}
+function afterEat(t,who){
+  var def=ITEMS[t]; if(!def) return;
+  if(def.curePoison){
+    if(who==='p2'){ if(player2PoisonT>0){ player2PoisonT=0; toast('🎮🍯 La miel le quitó el veneno al Jugador 2.'); } }
+    else if(playerPoisonT>0){ playerPoisonT=0; toast('🍯 La miel te quitó el veneno.'); }
+  }
+  applyFoodFx(who,def);
+  if(def.bowl){   /* la sopa y el guiso devuelven el cuenco */
+    if(who==='p2') p2AddItem(BOWL,1); else addItem(BOWL,1);
+  }
+}
+function renderEffHud(){
+  var el=$('effBar'); if(!el) return;
+  var html='';
+  for(var k in EFF_INFO){
+    var t=Math.max(playerEff[k]||0, player2Eff[k]||0);
+    if(t>0) html+='<span class="effChip" title="'+EFF_INFO[k].name+'">'+EFF_INFO[k].icon+' '+Math.ceil(t)+'s</span>';
+  }
+  if(playerPoisonT>0||player2PoisonT>0) html+='<span class="effChip effBad" title="Veneno de abeja">☠️ '+Math.ceil(Math.max(playerPoisonT,player2PoisonT))+'s</span>';
+  el.innerHTML=html;
+  el.style.display=html?'flex':'none';
+}
+function updateEffects(dt){
+  var keys=['speed','str','regen','night','fire','jump'], i, k;
+  for(i=0;i<keys.length;i++){ k=keys[i];
+    if(playerEff[k]>0) playerEff[k]-=dt;
+    if(player2Eff[k]>0) player2Eff[k]-=dt;
+  }
+  if(playerEff.regen>0 && !player.dead && player.hp<20){
+    regenTickT-=dt; if(regenTickT<=0){ regenTickT=2.5; player.hp=Math.min(20,player.hp+1); renderMeters(); }
+  }
+  if(player2Eff.regen>0 && splitActive && !player2.dead && player2.hp<20){
+    regenTick2T-=dt; if(regenTick2T<=0){ regenTick2T=2.5; player2.hp=Math.min(20,player2.hp+1); renderMeters2(); }
+  }
+  /* Veneno de abeja: 1 de daño por segundo, sin bajar del último corazón */
+  if(playerPoisonT>0 && !player.dead){
+    playerPoisonT-=dt;
+    if(Math.random()<dt*6) spawnAmbientParticle(poisonMat, player.pos.x, player.pos.y+1.2, player.pos.z, 0, 0.4, 0, 0.5, 0.16);
+    player._poisTick=(player._poisTick||0)-dt;
+    if(player._poisTick<=0){ player._poisTick=1; if(player.hp>1 && !creativeMode && gameDifficulty!=='peaceful'){ player.hp-=1; renderMeters(); } }
+  }
+  if(player2PoisonT>0 && splitActive && !player2.dead){
+    player2PoisonT-=dt;
+    player2._poisTick=(player2._poisTick||0)-dt;
+    if(player2._poisTick<=0){ player2._poisTick=1; if(player2.hp>1 && !creativeMode && gameDifficulty!=='peaceful'){ player2.hp-=1; renderMeters2(); } }
+  }
+  effHudT-=dt; if(effHudT<=0){ effHudT=0.25; renderEffHud(); }
+}
+
+/* ---------- 3. Abejas y panales con miel ---------- */
+var hives={};   /* clave empaquetada -> nivel de miel 0..5 (solo los tocados/colocados; los naturales salen del hash) */
+var hiveMats=null, beeScanT=0, beeBuzzT=0;
+function hiveLevelAt(x,y,z){
+  var v=(typeof hives!=='undefined'&&hives)?hives[key(x,y,z)]:undefined;   /* initThree malla antes de que este bloque se ejecute */
+  if(v!==undefined) return v;
+  return 2+Math.floor(hash2(x*5.3+9.1,z*7.7+3.3)*4);   /* panal natural: 2..5 según el sitio */
+}
+function setHiveLevel(x,y,z,lvl){
+  if(typeof hives==='undefined'||!hives) hives={};
+  hives[key(x,y,z)]=Math.max(0,Math.min(5,lvl));
+  rebuildChunksNearBlock(x,z); markDirty();
+}
+function hiveMatFor(lvl){
+  if(!hiveMats){
+    hiveMats=[];
+    var tints=[0xcfc4ae,0xe0d0a4,0xeed488,0xf7c95e,0xffb52e,0xffa812];
+    for(var i=0;i<6;i++){
+      var m=materials[BEEHIVE].clone(); m.color=new THREE.Color(tints[i]); hiveMats.push(m);
+    }
+  }
+  return hiveMats[Math.max(0,Math.min(5,lvl))];
+}
+function hiveSmoked(x,y,z){
+  for(var dx=-1;dx<=1;dx++) for(var dz=-1;dz<=1;dz++) for(var dy=-3;dy<=-1;dy++)
+    if(getB(x+dx,y+dy,z+dz)===TORCH) return true;
+  return false;
+}
+function angerBees(x,y,z,who){
+  var n=0;
+  for(var i=0;i<mobs.length;i++){
+    var m=mobs[i];
+    if(m.kind!=='bee'||m.dead||m.dying) continue;
+    if(Math.hypot(m.pos.x-x,m.pos.z-z)<14){ m.angryT=12; m.beeState='angry'; n++; }
+  }
+  if(n>0) toast('🐝 ¡Las abejas se enfadaron! Corre o métete al agua. (Con una antorcha bajo el panal, el humo las calma.)',4200);
+  return n;
+}
+function tryHarvestHive(hit,who){
+  var x=hit.x,y=hit.y,z=hit.z, lvl=hiveLevelAt(x,y,z);
+  var held = who==='p2' ? (player2.slots[player2.sel]&&player2.slots[player2.sel].type) : heldType();
+  if(held!==BOTTLE){
+    toast('🐝 Panal con miel '+lvl+'/5. '+(lvl>=5?'Ten una botella de vidrio en la mano y haz clic derecho para cosechar el tarro de miel.':'Aún no está lleno: las abejas lo llenan visitando flores.'));
+    return true;
+  }
+  if(lvl<5){ toast('🍯 Aún no hay miel suficiente ('+lvl+'/5). Espera a que las abejas lo llenen.'); return true; }
+  if(who==='p2'){ p2ConsumeSelected(1); p2AddItem(HONEY_JAR,1); }
+  else { consumeSelected(1); addItem(HONEY_JAR,1); }
+  setHiveLevel(x,y,z,0);
+  mpBroadcastEdit(x,y,z,BEEHIVE,0);
+  toast('🍯 ¡Tarro de miel cosechado! Se come (cura, quita el veneno y da resistencia al fuego) y sirve para galletas, pastel y pan con miel.');
+  sndEat();
+  if(!hiveSmoked(x,y,z)) angerBees(x,y,z,who);
+  return true;
+}
+function spawnBeeAt(x,y,z,hive){
+  var mesh=makeMobMesh('bee'); scene.add(mesh);
+  mesh.traverse(function(o){ if(o.isMesh) o.castShadow=true; });
+  var m={ id:++mobSeq, kind:'bee', mesh:mesh, pos:{x:x,y:y,z:z}, hp:4, dead:false, dying:false, deathT:0, tipDir:1,
+    atkT:0, flash:0, knock:null, wander:Math.random()*7, wy:0, animOff:Math.random()*10, vy:0, onGround:false,
+    beeState:'seek', beeT:0, hive:hive||null, target:null, angryT:0, stingCd:0 };
+  mobs.push(m);
+  return m;
+}
+function flowerAtColumn(x,z){
+  if(hash2(x*3.71+31.7,z*9.13+7.3)>=0.055) return null;
+  var gy=groundY(x,z);
+  if(getB(x,gy-1,z)!==GRASS) return null;
+  if(getB(x,gy,z)!==AIR) return null;
+  return {x:x+0.5,y:gy+0.55,z:z+0.5};
+}
+function findBeeFlower(m){
+  var bx=Math.floor(m.pos.x), bz=Math.floor(m.pos.z), best=null, bd=1e9;
+  for(var dx=-13;dx<=13;dx++) for(var dz=-13;dz<=13;dz++){
+    var f=flowerAtColumn(bx+dx,bz+dz);
+    if(f){ var d=dx*dx+dz*dz; if(d<bd){ bd=d; best=f; } }
+  }
+  /* También le valen tus cultivos: de paso los poliniza */
+  for(var k in crops){
+    var kn=+k, cx=keyX(kn), cy=keyY(kn), cz=keyZ(kn);
+    var dd=(cx-bx)*(cx-bx)+(cz-bz)*(cz-bz);
+    if(dd<169 && dd<bd){ bd=dd; best={x:cx+0.5,y:cy+0.7,z:cz+0.5,crop:k}; }
+  }
+  return best;
+}
+function beeCount(){ var n=0; for(var i=0;i<mobs.length;i++) if(mobs[i].kind==='bee'&&!mobs[i].dead&&!mobs[i].dying) n++; return n; }
+function updateBeeSpawner(dt){
+  beeScanT-=dt; if(beeScanT>0) return; beeScanT=3;
+  if(!playing || mpRole==='guest') return;
+  if(isNight() || inDim(player.pos.x)) return;
+  if(beeCount()>=8) return;
+  var px=Math.floor(player.pos.x), pz=Math.floor(player.pos.z);
+  for(var dx=-18;dx<=18;dx++) for(var dz=-18;dz<=18;dz++){
+    var x=px+dx, z=pz+dz, gy=groundY(x,z);
+    for(var y=gy;y<=gy+9 && y<MAXY;y++){
+      if(getB(x,y,z)!==BEEHIVE) continue;
+      var mine=0;
+      for(var i=0;i<mobs.length;i++){ var m=mobs[i]; if(m.kind==='bee'&&m.hive&&m.hive.x===x&&m.hive.y===y&&m.hive.z===z&&!m.dead&&!m.dying) mine++; }
+      if(mine<3 && beeCount()<8){
+        spawnBeeAt(x+0.5,y-0.4,z+1.1,{x:x,y:y,z:z});
+      }
+    }
+  }
+}
+function updateBee(m,dt){
+  var ud=m.mesh.userData;
+  var tp=mpMobTarget(m);
+  var pdist=Math.hypot(tp.x-m.pos.x,tp.z-m.pos.z);
+  if(pdist>64 && !m.angryT){ scene.remove(m.mesh); m.dead=true; return; }
+  /* Aleteo rápido y balanceo */
+  var lt=performance.now()*0.001+m.animOff*7;
+  if(ud.wings) for(var wi=0;wi<ud.wings.length;wi++){
+    var sd=wi===0?-1:1;
+    ud.wings[wi].rotation.z=sd*(0.5+Math.sin(lt*46)*0.75);
+  }
+  blinkMob(m,ud,dt);
+  if(m.flash>0){ m.flash-=dt; if(!m._flashOn){ m._flashOn=true; m.mesh.traverse(function(o){ if(o.isMesh&&o.material.emissive) o.material.emissive.setHex(0x771111); }); } }
+  else if(m._flashOn){ m._flashOn=false; m.mesh.traverse(function(o){ if(o.isMesh&&o.material.emissive) o.material.emissive.setHex(0x000000); }); }
+  if(m.stingCd>0) m.stingCd-=dt;
+  var target=null, speed=3.1;
+  m.beeT-=dt;
+  if(m.angryT>0){
+    m.angryT-=dt; m.beeState='angry';
+    target={x:tp.x,y:tp.y+1.25,z:tp.z}; speed=4.3;
+    if(m.angryT<=0) m.beeState='seek';
+    /* Picotazo: daño pequeño + veneno, y la abeja muere tras picar */
+    if(pdist<0.95 && Math.abs(tp.y+1.1-m.pos.y)<1.5 && m.stingCd<=0 && !creativeMode && gameDifficulty!=='peaceful'){
+      m.stingCd=1;
+      mpMeleeHit(m,1);
+      if(m._tpUid==='p2') player2PoisonT=4; else if(!m._tpUid) playerPoisonT=4;
+      toast('🐝 ¡Te picó una abeja! La miel quita el veneno.');
+      killMob(m,null);
+      return;
+    }
+  } else if(isNight() && m.hive){
+    m.beeState='return';
+    target={x:m.hive.x+0.5,y:m.hive.y-0.3,z:m.hive.z+0.5};
+    if(Math.hypot(target.x-m.pos.x,target.z-m.pos.z)<0.8 && Math.abs(target.y-m.pos.y)<0.8){
+      scene.remove(m.mesh); m.dead=true; return;   /* duerme dentro del panal */
+    }
+  } else if(m.beeState==='sip'){
+    target=m.target;
+    if(m.beeT<=0){
+      if(m.target&&m.target.crop&&crops[m.target.crop]) crops[m.target.crop].g+=6;   /* poliniza el cultivo */
+      m.beeState=m.hive?'return':'seek'; m.target=null;
+    }
+  } else if(m.beeState==='return' && m.hive){
+    target={x:m.hive.x+0.5,y:m.hive.y-0.3,z:m.hive.z+1.0};
+    if(Math.hypot(target.x-m.pos.x,target.z-m.pos.z)<0.9 && Math.abs(target.y-m.pos.y)<0.9){
+      if(getB(m.hive.x,m.hive.y,m.hive.z)===BEEHIVE){
+        var lvl=hiveLevelAt(m.hive.x,m.hive.y,m.hive.z);
+        if(lvl<5) setHiveLevel(m.hive.x,m.hive.y,m.hive.z,lvl+1);
+      } else m.hive=null;
+      m.beeState='seek'; m.target=null;
+    }
+  } else {
+    m.beeState='seek';
+    if(!m.target || m.beeT<=0){ m.target=findBeeFlower(m); m.beeT=6; }
+    target=m.target;
+    if(target && Math.hypot(target.x-m.pos.x,target.z-m.pos.z)<0.55 && Math.abs(target.y-m.pos.y)<0.6){
+      m.beeState='sip'; m.beeT=2.2;
+    }
+    if(!target){   /* sin flores cerca: ronda su panal o donde esté */
+      var cx=m.hive?m.hive.x+0.5:m.pos.x, cz=m.hive?m.hive.z+0.5:m.pos.z;
+      target={x:cx+Math.sin(lt*0.7)*3,y:m.pos.y+Math.sin(lt*1.3)*0.4,z:cz+Math.cos(lt*0.7)*3};
+      speed=1.6;
+    }
+  }
+  if(target){
+    var dx=target.x-m.pos.x, dy=target.y-m.pos.y, dz=target.z-m.pos.z;
+    var d=Math.hypot(dx,dy,dz);
+    if(d>0.05){
+      var step=Math.min(d,speed*dt);
+      var nx=m.pos.x+dx/d*step, ny=m.pos.y+dy/d*step+Math.sin(lt*9)*0.35*dt, nz=m.pos.z+dz/d*step;
+      if(isSolid(Math.floor(nx),Math.floor(ny),Math.floor(nz))) ny+=dt*2.2;   /* sube si hay bloque */
+      m.faceX=dx/d; m.faceZ=dz/d;
+      m.pos.x=nx; m.pos.y=ny; m.pos.z=nz;
+    }
+  }
+  m.mesh.position.set(m.pos.x,m.pos.y+Math.sin(lt*7)*0.05,m.pos.z);
+  if(m.faceX!==undefined) m.mesh.rotation.y=Math.atan2(m.faceX,m.faceZ);
+  m.mesh.rotation.x=0.25;
+  /* Zumbido procedural suave según distancia, con tope */
+  beeBuzzT-=dt;
+  if(pdist<9 && beeBuzzT<=0 && typeof sfx==='function'){
+    beeBuzzT=0.55;
+    var vol=0.028*(1-pdist/9);
+    if(vol>0.003) sfx(m.angryT>0?210:165,0.32,'sawtooth',vol,150,0,Math.max(-0.8,Math.min(0.8,(m.pos.x-player.pos.x)*0.08)));
+  }
+}
+function updateBees(dt){ updateBeeSpawner(dt); }
+function serializeHives(){ return hives; }
+function restoreHives(obj){ hives=(obj&&typeof obj==='object')?obj:{}; }
+
 function tickR2(dt){
   updateSeason(dt);   /* (1.8.40) */
   updateBreeding(dt);   /* (1.8.40) */
@@ -15664,8 +16221,8 @@ function tickR2(dt){
   updateMerchant(dt);   /* (1.8.42) comerciante viajero */
   updateWeather(dt);
   updateCrops(dt);
-  if(playerEff.speed>0) playerEff.speed-=dt;
-  if(playerEff.str>0) playerEff.str-=dt;
+  updateEffects(dt);   /* (1.8.43) cocina, veneno de abeja y HUD de efectos */
+  updateBees(dt);   /* (1.8.43) aparición de abejas junto a panales */
   updateFishing(dt); updateFishing2(dt);   /* (1.8.27) pesca de los dos jugadores */
   updateVehicles(dt);
   updatePortal(dt);
@@ -16124,7 +16681,8 @@ function mpApplyRemoteEdit(e){
   }
   else if((t===STAIRS||t===BED||t===BED_FOOT) && e.rot) shapeRot[k]=e.rot*(Math.PI/2);   /* (1.8.37) la cama remota llega con su giro */
   if(mechApplyRemoteEdit(x,y,z,t,e.rot||0)){ markDirty(); return; }   /* (1.8.42) toggle remoto de palanca/botón */
-  if(t===CROP){ crops[k]={ stage:e.rot||0, g:0, need:20 }; }   /* a remote player's wheat (and its growth) shows at the same stage */
+  if(t===CROP){ crops[k]={ stage:e.rot||0, g:0, need:20 }; }
+  if(t===BEEHIVE){ hives[k]=Math.max(0,Math.min(5,e.rot||0)); }   /* (1.8.43) nivel de miel que viaja en la edición */   /* a remote player's wheat (and its growth) shows at the same stage */
   if(t===AIR) delete crops[k];
   if(t===AIR){ delete shapeRot[k]; delete doorOpen[k]; }
   if(t===AIR && bedSpawn && Math.floor(bedSpawn.x)===x && Math.floor(bedSpawn.z)===z && Math.floor(bedSpawn.y)===y+1) bedSpawn=null;   /* someone else mined the bed you slept in: the respawn point goes back to the start */
