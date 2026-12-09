@@ -4,9 +4,9 @@
   "appVersionCode": 2,
   "windowsVersionCode": 2,
   "windowsVersion": "1.1.0",
-  "gameVersion": "1.8.39",
+  "gameVersion": "1.8.40",
   "gameUrl": "https://thedecro3312-ux.github.io/supervivencia-voxel/",
   "apkUrl": "https://thedecro3312-ux.github.io/supervivencia-voxel/SUPERVIVENCIA-VOXEL-v1.1.0.apk",
   "setupUrl": "https://thedecro3312-ux.github.io/supervivencia-voxel/SUPERVIVENCIA-VOXEL-Setup-v1.1.0.exe",
-  "notes": "1.8.39: 🕷️ Las arañas ya tienen su propio sonido: chasquidos suaves de patitas cuando corretean cerca y cuando atacan, y al morir un correteo que se apaga. Ya no gruñen como zombis. El sonido va bajito y con pausa entre arañas para que un grupo no suene a coro."
+  "notes": "1.8.40: 🍂 ¡Estaciones del año! El año dura 28 días: primavera con pétalos y cultivos rápidos, verano brillante, otoño naranja y invierno con nieve. 🍼 Cría de animales: alimenta a dos adultos iguales (trigo, manzana o semillas) y nace un bebé que crece contigo. 🚂 Vías y carritos: craftea rieles que se conectan solos con curvas y pendientes, y viaja en carrito con W/S."
 }
