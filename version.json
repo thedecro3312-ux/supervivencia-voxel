@@ -4,9 +4,9 @@
   "appVersionCode": 2,
   "windowsVersionCode": 2,
   "windowsVersion": "1.1.0",
-  "gameVersion": "1.8.45",
+  "gameVersion": "1.8.46",
   "gameUrl": "https://thedecro3312-ux.github.io/supervivencia-voxel/",
   "apkUrl": "https://thedecro3312-ux.github.io/supervivencia-voxel/SUPERVIVENCIA-VOXEL-v1.1.0.apk",
   "setupUrl": "https://thedecro3312-ux.github.io/supervivencia-voxel/SUPERVIVENCIA-VOXEL-Setup-v1.1.0.exe",
-  "notes": "1.8.45: 💧 ¡Agua viva! Olas con brillo del sol y la luna, somera cristalina y profunda azul oscuro, niebla submarina según el agua y nado más suave. Ojo: ahora te puedes AHOGAR 🫧 (15 s de aire con barra de burbujas). Y 4 cosas nuevas de agua: 🐟 peces que nadan en cardúmenes y se cazan, 🪸 corales de colores y 🐚 conchas cosechables, 🏺 ruinas submarinas con tesoro custodiadas por un ahogado, y 🤿 casco de buceo crafteable (aire x3 y visión clara). En mundos existentes, corales, conchas y ruinas aparecen en el terreno nuevo que explores."
+  "notes": "1.8.46: 💧 ¡Bajo el agua ahora se ve claro y cristalino! La niebla submarina se abrió muchísimo (antes se veía borroso): peces, corales, ruinas y el fondo se distinguen a lo lejos, con solo un velo azul suave al fondo. El casco de buceo sigue dando la visión más clara de todas."
 }

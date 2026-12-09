@@ -783,7 +783,7 @@ var api = {
     <button class="ghostBtn" id="recoverBtn">↩ Recuperar mis mundos con mi código</button>
     <p class="menuNote" id="recoverMsg" style="margin-top:6px"></p>
     <p class="menuNote">Puedes tener varios mundos y cambiar de uno a otro cuando quieras: cada uno guarda su terreno, tu inventario y el día en el que vas. (Tu skin es de tu perfil y vale para todos tus mundos.) <b>El guardado es de verdad:</b> tus mundos se quedan guardados en la nube (Firebase) aunque cierres o recargues la página.</p>
-    <p class="menuNote" id="gameVersionLabel" style="text-align:center">Versión 1.8.45</p>
+    <p class="menuNote" id="gameVersionLabel" style="text-align:center">Versión 1.8.46</p>
   </div>
 </div>
 
@@ -11410,18 +11410,23 @@ function updateSky(){
   /* (1.8.18) Con la cabeza bajo el agua o la lava, la niebla se cierra: no se ve más allá de unos bloques. */
   if(playing && headInLava()){ scene.fog.near=0.5; scene.fog.far=5; scene.fog.color.setHex(0x881800); }
   else if(playing && eyeInWaterFor(player)){
-    /* (1.8.45) Niebla submarina según el agua: mar oscuro y cerrado,
-       laguna turquesa y clara; más hondo, más oscura; el casco de
-       buceo la abre casi al doble. */
+    /* (1.8.46) Niebla submarina MUY abierta (Decro: «se ve muy
+       borroso / con mucha niebla» en la 1.8.45): distancias x4 y
+       pico, near lejos para que lo cercano se vea nítido y la
+       niebla sea solo un velo azul suave al fondo (30-50 bloques
+       claros en mar de día). Colores claros, casi sin oscurecer
+       por profundidad; de noche se cierra un poco, sin volver a
+       la niebla cerrada. El casco sigue abriéndola más. */
     var wk45=waterKindAt(player.pos.x,player.pos.z);
     var dep45=Math.max(0,(WATER_Y+1)-(player.pos.y+1.62));
-    var far45 = wk45==='lagoon'?16 : wk45==='lake'?13.5 : wk45==='river'?12 : 10.5;
-    far45=Math.max(5.5, far45-dep45*0.55);
-    if(diveHelmetOn('p1')) far45*=1.9;
-    if(playerEff.night>0) far45*=1.5;   /* la sopa de visión nocturna también ayuda bajo el agua */
-    scene.fog.near=0.5; scene.fog.far=far45;
-    scene.fog.color.setHex(wk45==='lagoon'?0x177d8c : wk45==='river'?0x14665e : wk45==='lake'?0x14507e : 0x0a3a6e);
-    if(dep45>4) scene.fog.color.multiplyScalar(Math.max(0.45,1-(dep45-4)*0.07));
+    var far45 = wk45==='lagoon'?68 : wk45==='lake'?58 : wk45==='river'?52 : 46;
+    far45=Math.max(30, far45-dep45*0.3);
+    far45*=1-nightF*0.25;
+    if(diveHelmetOn('p1')) far45*=1.6;
+    if(playerEff.night>0) far45*=1.4;   /* la sopa de visión nocturna también ayuda bajo el agua */
+    scene.fog.near=far45*0.45; scene.fog.far=far45;
+    scene.fog.color.setHex(wk45==='lagoon'?0x3fb8c4 : wk45==='river'?0x35a08e : wk45==='lake'?0x2f83c4 : 0x2e7fc4);
+    if(dep45>4) scene.fog.color.multiplyScalar(Math.max(0.82,1-(dep45-4)*0.02));
     if(diveHelmetOn('p1')) scene.fog.color.lerp(tintWhite,0.18);
   }
   /* Water shimmers: its opacity breathes slowly instead of sitting flat */
@@ -11429,7 +11434,7 @@ function updateSky(){
     /* (1.8.45) Con la cabeza sumergida el agua se aclara mucho: se ven
        los peces, los corales y las ruinas sin el ruido de las caras
        de los cubos; en superficie vuelve su cuerpo y su brillo. */
-    materials[WATER].opacity = (playing && eyeInWaterFor(player)) ? 0.16 : 0.54 + Math.sin(performance.now()*0.0016)*0.045 + dayF*0.05;
+    materials[WATER].opacity = (playing && eyeInWaterFor(player)) ? 0.08 : 0.54 + Math.sin(performance.now()*0.0016)*0.045 + dayF*0.05;
     materials[WATER].shininess = 70+dayF*90;
   }   /* (1.8.45) de día el sol destella más */
   /* Key light: the sun by day, the moon by night (opposite side, cold
@@ -12947,7 +12952,7 @@ function loop(ts){
       if(lavaHurtT<=0){ lavaHurtT=0.5; damagePlayer(2,'lava'); }
     } else lavaHurtT=0;
     /* (1.8.18) Tinte de pantalla al sumergir la cabeza: azul en agua, naranja en lava. */
-    var lt = headInLava() ? 'rgba(255,70,0,0.42)' : (eyeInWaterFor(player) ? waterScreenTint() : (player.inWater ? 'rgba(10,70,150,0.16)' : ''));   /* (1.8.45) tinte según tipo y profundidad */
+    var lt = headInLava() ? 'rgba(255,70,0,0.42)' : (eyeInWaterFor(player) ? waterScreenTint() : (player.inWater ? 'rgba(45,130,205,0.08)' : ''));   /* (1.8.45) tinte según tipo y profundidad */
     if(lt!==lastLiquidTint){ lastLiquidTint=lt; var ltd=$('liquidTint'); if(ltd){ ltd.style.background=lt; ltd.style.opacity=lt?1:0; } }
     var inLiquid = player.inWater || player.inLava;   /* (1.8.18) nadar en lava es nadar, como en el agua */
     var speed=(vehActive?0:(inLiquid?(sprint?4.7:(diveHelmetOn('p1')?4.4:3.6)):(sprint?7.9:5.0)))   /* (1.8.45) Shift nada rápido; el casco también */*(playerEff.speed>0?1.35:1)*(crouching?0.45:1);   /* a touch faster everywhere: 4.6/7.2/3.2 read as sluggish; vehicles and the speed potion adjust it; (1.8.15) agachado se anda a menos de la mitad */
@@ -16683,9 +16688,9 @@ function updateBreathing(dt){
 function waterScreenTint(){
   var kind=waterKindAt(player.pos.x,player.pos.z);
   var depth=Math.max(0,(WATER_Y+1)-(player.pos.y+1.62));
-  var a=Math.min(0.5, 0.26+depth*0.045);
+  var a=Math.min(0.16, 0.07+depth*0.012);   /* (1.8.46) velo apenas visible: antes 0.26-0.5 oscurecía todo */
   if(diveHelmetOn('p1')) a*=0.55;
-  var rgb = kind==='lagoon' ? '16,140,150' : kind==='river' ? '14,110,105' : kind==='lake' ? '16,80,150' : '10,58,130';
+  var rgb = kind==='lagoon' ? '60,190,200' : kind==='river' ? '50,165,150' : kind==='lake' ? '50,140,210' : '45,130,205';
   return 'rgba('+rgb+','+a.toFixed(2)+')';
 }
 /* Paleta de tintes del agua por tipo y profundidad (1.8.45): la
