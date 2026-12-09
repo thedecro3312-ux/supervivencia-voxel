@@ -783,7 +783,7 @@ var api = {
     <button class="ghostBtn" id="recoverBtn">↩ Recuperar mis mundos con mi código</button>
     <p class="menuNote" id="recoverMsg" style="margin-top:6px"></p>
     <p class="menuNote">Puedes tener varios mundos y cambiar de uno a otro cuando quieras: cada uno guarda su terreno, tu inventario y el día en el que vas. (Tu skin es de tu perfil y vale para todos tus mundos.) <b>El guardado es de verdad:</b> tus mundos se quedan guardados en la nube (Firebase) aunque cierres o recargues la página.</p>
-    <p class="menuNote" id="gameVersionLabel" style="text-align:center">Versión 1.8.46</p>
+    <p class="menuNote" id="gameVersionLabel" style="text-align:center">Versión 1.8.47</p>
   </div>
 </div>
 
@@ -3528,17 +3528,25 @@ function paintWaterTex(g,ox,r){
      updateLiquidAnim) las ondas derivan y el brillo especular del
      material Phong pone el reflejo del sol/luna encima. */
   var y, x, i, k;
-  for(y=0;y<16;y++){ var base = y<4 ? '#4a90e2' : (y<10 ? '#3f80d8' : (y<13 ? '#3772c6' : '#3068ba')); g.fillStyle=base; g.fillRect(ox,y,16,1); }
+  /* (1.8.47) Base casi uniforme: las bandas de gradiente por cubo se
+     alineaban en filas y desde abajo formaban franjas/pasillos que
+     convergían en el horizonte. Solo una variación mínima. */
+  for(y=0;y<16;y++){ var base = y<8 ? '#4183da' : '#3d7cd4'; g.fillStyle=base; g.fillRect(ox,y,16,1); }
+  /* (1.8.47) Contraste bajo a propósito: con crestas blancas y valles
+     oscuros, la textura repetida en ángulo rasante (desde abajo, a lo
+     lejos) aliasaba en rayos que convergían en «puntos con pasillos»
+     que Decro vio en la captura de la 1.8.46. Ondas suaves = lámina
+     luminosa limpia desde abajo y brillo tranquilo desde arriba. */
   for(i=0;i<9;i++){ var wy=1+((r()*14)|0), wx=(r()*8)|0, len=5+((r()*5)|0);
-    for(k=0;k<len&&wx+k<16;k++){ var yy=wy+((k/3)|0); if(yy<16){ tPx(g,ox,wx+k,yy,'#7ab5f0'); if(yy+1<16) tPx(g,ox,wx+k,yy+1,'#2a5aa0'); } } }
+    for(k=0;k<len&&wx+k<16;k++){ var yy=wy+((k/3)|0); if(yy<16){ tPx(g,ox,wx+k,yy,'#5b9ae4'); if(yy+1<16) tPx(g,ox,wx+k,yy+1,'#3a76c8'); } } }
   for(i=0;i<6;i++){ var cy=(r()*13)|0, cx=(r()*12)|0;   /* cáusticas: arcos claros */
-    for(k=0;k<4;k++){ tPx(g,ox,cx+k,cy+(k===0||k===3?1:0),'#9fd0f7'); } }
+    for(k=0;k<4;k++){ tPx(g,ox,cx+k,cy+(k===0||k===3?1:0),'#74b2ec'); } }
   for(i=0;i<5;i++){ var dy=2+((r()*13)|0), dx=(r()*10)|0, dlen=3+((r()*4)|0);
-    for(k=0;k<dlen&&dx+k<16;k++) tPx(g,ox,dx+k,dy,'#2f66b8'); }
-  tSpeck(g,ox,r,'#7ab5f0',10);
-  tSpeck(g,ox,r,'#b8dcfa',9);
-  tSpeck(g,ox,r,'#eef8ff',6);   /* destellos más brillantes: el sol en el agua */
-  tSpeck(g,ox,r,'#2a5aa0',5);
+    for(k=0;k<dlen&&dx+k<16;k++) tPx(g,ox,dx+k,dy,'#3a74c4'); }
+  tSpeck(g,ox,r,'#6aa8e8',8);
+  tSpeck(g,ox,r,'#a8d2f6',5);
+  tSpeck(g,ox,r,'#dcefff',2);   /* apenas dos destellos: el sol en el agua, sin puntos duros */
+  tSpeck(g,ox,r,'#356fc0',4);
 }
 /* (1.8.13) Lava: bright molten orange with yellow-hot and dark-red
    flecks, so a pool reads as glowing rock, not a flat orange tile. */
@@ -4036,8 +4044,17 @@ function torchWallGeo(dir){
   torchWallGeos[dir]=g;
   return g;
 }
-var coralGeos={}, shellUnitGeo=null;   /* (1.8.45) */
+var coralGeos={}, shellUnitGeo=null, waterSurfGeo=null;   /* (1.8.45) / (1.8.47) lámina de superficie */
 function blockGeo(t){
+  if(typeof t==='string' && t==='waterSurf'){
+    /* (1.8.47) Superficie del agua como lámina plana, no cubo: las
+       caras laterales de la fila de cubos superficiales, vistas desde
+       abajo en ángulo rasante, formaban franjas/pasillos radiales.
+       Un plano por bloque con la misma textura y tinte se lee como
+       una sola lámina luminosa. */
+    if(!waterSurfGeo){ waterSurfGeo=new THREE.PlaneGeometry(1,1); waterSurfGeo.rotateX(-Math.PI/2); waterSurfGeo.translate(0,0.5,0); }
+    return waterSurfGeo;
+  }
   if(typeof t==='string' && t==='25o') return doorOpenUnitGeo();   /* the mesher's open-door bucket */
   if(typeof t==='string' && t.indexOf('34s')===0) return cropGeo(+t.substring(3)||0);
   if(typeof t==='string' && t.indexOf('68r')===0) return railGeo(+t.substring(3)||0);   /* (1.8.40) riel según conexiones */
@@ -4216,7 +4233,17 @@ function buildMaterials(){
      sin costuras. Es gratis: un offset por frame, sin shaders. */
   var waterTex=makeTexture(WATER);
   waterTex.wrapS=waterTex.wrapT=THREE.RepeatWrapping;
-  materials[WATER] = new THREE.MeshPhongMaterial({ map:waterTex, transparent:true, opacity:0.6, shininess:110, specular:0xcfe8ff, depthWrite:false });   /* (1.8.45) brillo especular del sol/luna sobre las olas */
+  /* (1.8.47) El agua es la única textura con filtro lineal + mipmaps +
+     anisotropía: con Nearest y sin mipmaps, su patrón repetido en
+     ángulo rasante producía los rayos/pasillos que se veían desde
+     abajo tras abrir la niebla en la 1.8.46. El resto del mundo
+     conserva su píxel nítido. */
+  waterTex.magFilter=THREE.LinearFilter;
+  waterTex.minFilter=THREE.LinearMipmapLinearFilter;
+  waterTex.generateMipmaps=true;
+  if(renderer && renderer.capabilities && renderer.capabilities.getMaxAnisotropy)
+    waterTex.anisotropy=Math.min(8, renderer.capabilities.getMaxAnisotropy());
+  materials[WATER] = new THREE.MeshPhongMaterial({ map:waterTex, transparent:true, opacity:0.6, shininess:55, specular:0x9fc4e8, depthWrite:false, side:THREE.DoubleSide });   /* DoubleSide: la lámina de superficie se ve también desde abajo */   /* (1.8.45) brillo del sol/luna; (1.8.47) especular más ancho y suave, sin puntos duros */
   WATER_TINT_SEA=new THREE.Color(0.55,0.72,1.0); WATER_TINT_LAGOON=new THREE.Color(0.45,1.0,0.9);
   WATER_TINT_LAKE=new THREE.Color(0.82,0.94,1.0); WATER_TINT_RIVER=new THREE.Color(0.75,1.0,0.92);
   WATER_TINT_NONE=new THREE.Color(1,1,1);   /* (1.8.44) */
@@ -4369,6 +4396,19 @@ function buildChunkMesh(cx,cz){
       if(((fn1!==AIR&&fn1!==WATER&&fn1!==LAVA)||(fn2!==AIR&&fn2!==WATER&&fn2!==LAVA)||(fn3!==AIR&&fn3!==WATER&&fn3!==LAVA)||(fn4!==AIR&&fn4!==WATER&&fn4!==LAVA))
          && getWaterLvl(cx*CHUNK+x,y,cz*CHUNK+z)>=8) foam.push([cx*CHUNK+x+0.5, y+0.99, cz*CHUNK+z+0.5, 0]);
     }
+    if(t===WATER){
+      /* (1.8.47) Cubo de agua interior (los 6 vecinos también agua):
+         no se dibuja. Antes se dibujaban TODOS (~49 mil instancias
+         en la escena de la captura) y mirar en horizontal a través
+         de decenas de capas transparentes con textura repetida
+         formaba los «tres puntos que parecen pasillos» de Decro.
+         Solo queda la piel del agua: superficie, orillas y fondo,
+         que es lo único que se ve. De paso, mucho menos overdraw. */
+      if(meshGrid[gridIdx(x,y,z+1)]===WATER && meshGrid[gridIdx(x+2,y,z+1)]===WATER &&
+         meshGrid[gridIdx(x+1,y,z)]===WATER && meshGrid[gridIdx(x+1,y,z+2)]===WATER &&
+         (y===0 || meshGrid[gridIdx(x+1,y-1,z+1)]===WATER) &&
+         (y>=MAXY-1 || meshGrid[gridIdx(x+1,y+1,z+1)]===WATER)) continue;
+    }
     if(t!==WATER){ colTopY[x*CHUNK+z]=y; colTopT[x*CHUNK+z]=t; }
     if(t!==WATER && t!==TORCH && t!==RAIL && t!==LEVER && t!==BUTTON && t!==PISTON_HEAD && t!==LANTERN_B){   /* (1.8.42) piezas parciales nunca se ocultan */
       /* Hidden only when ALL six neighbours are full opaque cubes
@@ -4385,6 +4425,11 @@ function buildChunkMesh(cx,cz){
       if(hidden) continue;
     }
     var bk=t;
+    if(t===WATER && meshGrid[gridIdx(x+1,y+1,z+1)]!==WATER &&
+       meshGrid[gridIdx(x,y,z+1)]===WATER && meshGrid[gridIdx(x+2,y,z+1)]===WATER &&
+       meshGrid[gridIdx(x+1,y,z)]===WATER && meshGrid[gridIdx(x+1,y,z+2)]===WATER &&
+       !waterFall.has(key(cx*CHUNK+x,y,cz*CHUNK+z)) &&
+       getWaterLvl(cx*CHUNK+x,y,cz*CHUNK+z)>=8) bk='waterSurf';   /* (1.8.47) lámina plana solo en superficie interior; el borde de orilla sigue cubo para que se vea el corte del agua */
     if(t===CROP){ var cst=(typeof crops!=='undefined' && crops[key(cx*CHUNK+x,y,cz*CHUNK+z)]) ? crops[key(cx*CHUNK+x,y,cz*CHUNK+z)].stage : 0; bk='34s'+cst; }   /* wheat grows: the mesher picks the geometry of its current stage */
     if(t===TORCH){ var tmd2=torchMount[key(cx*CHUNK+x,y,cz*CHUNK+z)]; if(tmd2) bk='21w'+tmd2; }   /* wall torches mesh from their own leaning geometry; floor torches from the upright post */
     if(t===DOOR && doorOpen[key(cx*CHUNK+x,y,cz*CHUNK+z)]) bk='25o';
@@ -4399,7 +4444,7 @@ function buildChunkMesh(cx,cz){
   if(foam.length){ buildDecoAssets(); decoInst(decoGeos.foam, decoMats.foam, foam, 0, meshes, cx, cz, chunkSphere); }
   Object.keys(byType).forEach(function(tt){
     var arr = byType[tt], count = arr.length/3;
-    var meshMat = (tt==='25o'||tt==='27s') ? materials[tt==='27s'?BED:DOOR] : ((typeof tt==='string' && tt.indexOf('21w')===0) ? materials[TORCH] : ((typeof tt==='string' && tt.indexOf('34s')===0) ? cropMats[+tt.substring(3)||0] : ((typeof tt==='string' && tt.indexOf('68r')===0) ? materials[RAIL] : ((typeof tt==='string' && tt.indexOf('75h')===0) ? hiveMatFor(+tt.substring(3)||0) : ((typeof tt==='string' && tt.indexOf('mech')===0) ? mechMat : (materials[+tt]||materials[tt]||materials[TORCH]))))));   /* wall-torch buckets ("21w..") share the torch material; the open-door bucket ("25o") MUST use the door material — +tt is NaN for "25o", so the old lookup fell through to the TORCH material and open doors rendered as a black panel with a flame painted on them */
+    var meshMat = (tt==='waterSurf') ? materials[WATER] : ((tt==='25o'||tt==='27s') ? materials[tt==='27s'?BED:DOOR] : ((typeof tt==='string' && tt.indexOf('21w')===0) ? materials[TORCH] : ((typeof tt==='string' && tt.indexOf('34s')===0) ? cropMats[+tt.substring(3)||0] : ((typeof tt==='string' && tt.indexOf('68r')===0) ? materials[RAIL] : ((typeof tt==='string' && tt.indexOf('75h')===0) ? hiveMatFor(+tt.substring(3)||0) : ((typeof tt==='string' && tt.indexOf('mech')===0) ? mechMat : (materials[+tt]||materials[tt]||materials[TORCH])))))));   /* wall-torch buckets ("21w..") share the torch material; the open-door bucket ("25o") MUST use the door material — +tt is NaN for "25o", so the old lookup fell through to the TORCH material and open doors rendered as a black panel with a flame painted on them */
     var mesh = new THREE.InstancedMesh(blockGeo(tt), meshMat, count);
     for(var i=0;i<count;i++){
       dummy.position.set(arr[i*3]+0.5, arr[i*3+1]+0.5, arr[i*3+2]+0.5);
@@ -4424,7 +4469,7 @@ function buildChunkMesh(cx,cz){
       }
       dummy.updateMatrix();
       mesh.setMatrixAt(i, dummy.matrix);
-      if(+tt===WATER && mesh.setColorAt){   /* (1.8.45) color por tipo Y profundidad: somero cristalino, fondo azul oscuro */
+      if((+tt===WATER||tt==='waterSurf') && mesh.setColorAt){   /* (1.8.45) color por tipo Y profundidad: somero cristalino, fondo azul oscuro */
         mesh.setColorAt(i, waterTintFor(waterKindAt(arr[i*3],arr[i*3+2]), WATER_Y-arr[i*3+1]));
       }
       dummy.scale.set(1,1,1);
@@ -4432,7 +4477,7 @@ function buildChunkMesh(cx,cz){
     dummy.rotation.y = 0;
     mesh.instanceMatrix.needsUpdate = true;
     if(mesh.instanceColor) mesh.instanceColor.needsUpdate = true;   /* (1.8.44) */
-    mesh.castShadow = (+tt!==WATER);   /* water doesn't cast; the torch is a slim solid post now, so it casts its thin shadow like any small object */
+    mesh.castShadow = (+tt!==WATER && tt!=='waterSurf');   /* water doesn't cast; the torch is a slim solid post now, so it casts its thin shadow like any small object */
     mesh.receiveShadow = true;
     mesh.matrixAutoUpdate=false; mesh.updateMatrix();   /* (1.8.25) static: instances carry world positions, the mesh itself never moves */
     mesh.boundingSphere=chunkSphere;   /* (1.8.31) esfera ajustada al techo real del chunk: el culling descarta de verdad los chunks tras la cámara */
@@ -11435,7 +11480,7 @@ function updateSky(){
        los peces, los corales y las ruinas sin el ruido de las caras
        de los cubos; en superficie vuelve su cuerpo y su brillo. */
     materials[WATER].opacity = (playing && eyeInWaterFor(player)) ? 0.08 : 0.54 + Math.sin(performance.now()*0.0016)*0.045 + dayF*0.05;
-    materials[WATER].shininess = 70+dayF*90;
+    materials[WATER].shininess = 35+dayF*45;   /* (1.8.47) antes 70+90: el destello duro formaba puntos de luz desde abajo */
   }   /* (1.8.45) de día el sol destella más */
   /* Key light: the sun by day, the moon by night (opposite side, cold
      blue and weak). At night almost no light is left — that's the point. */
