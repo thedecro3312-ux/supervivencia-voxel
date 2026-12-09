@@ -4,9 +4,9 @@
   "appVersionCode": 2,
   "windowsVersionCode": 2,
   "windowsVersion": "1.1.0",
-  "gameVersion": "1.8.43",
+  "gameVersion": "1.8.44",
   "gameUrl": "https://thedecro3312-ux.github.io/supervivencia-voxel/",
   "apkUrl": "https://thedecro3312-ux.github.io/supervivencia-voxel/SUPERVIVENCIA-VOXEL-v1.1.0.apk",
   "setupUrl": "https://thedecro3312-ux.github.io/supervivencia-voxel/SUPERVIVENCIA-VOXEL-Setup-v1.1.0.exe",
-  "notes": "1.8.43: 🎨 ¡Mobs y animales rediseñados! Ojos con brillo que parpadean, manchas, rayas, mofletes, pezuñas, aldeanos con oficio (granjero, herrero, bibliotecario, panadero) y bebés cabezones. 🍲 ¡Cocina con efectos! Cuencos, sopa de champiñones (visión nocturna), guiso de carne (regeneración), pastel (velocidad), galletas de miel (salto alto) y pan con miel, con icono y tiempo en pantalla. 🐝 ¡Abejas y panales! Cuelgan de los árboles, las abejas visitan flores y polinizan tus cultivos, el panal se dora al llenarse y cosechas tarros de miel con una botella — con antorcha debajo, que sin humo se enfadan y pican con veneno."
+  "notes": "1.8.44: 🌊 ¡Lagos, lagunas, ríos y mares! Mares grandes y profundos con playas, algas e islas para navegar en barco; lagos interiores con nenúfares y fondo de arcilla; lagunas someras turquesa con juncos; y ríos que serpentean con corriente que te empuja al nadar o navegar. Cada agua con su color, visible en el minimapa y el mapa completo. En mundos existentes aparecen en el terreno nuevo que explores: tu casa y la aldea no se inundan."
 }
