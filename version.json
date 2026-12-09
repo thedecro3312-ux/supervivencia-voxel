@@ -4,9 +4,9 @@
   "appVersionCode": 2,
   "windowsVersionCode": 2,
   "windowsVersion": "1.1.0",
-  "gameVersion": "1.8.40",
+  "gameVersion": "1.8.41",
   "gameUrl": "https://thedecro3312-ux.github.io/supervivencia-voxel/",
   "apkUrl": "https://thedecro3312-ux.github.io/supervivencia-voxel/SUPERVIVENCIA-VOXEL-v1.1.0.apk",
   "setupUrl": "https://thedecro3312-ux.github.io/supervivencia-voxel/SUPERVIVENCIA-VOXEL-Setup-v1.1.0.exe",
-  "notes": "1.8.40: 🍂 ¡Estaciones del año! El año dura 28 días: primavera con pétalos y cultivos rápidos, verano brillante, otoño naranja y invierno con nieve. 🍼 Cría de animales: alimenta a dos adultos iguales (trigo, manzana o semillas) y nace un bebé que crece contigo. 🚂 Vías y carritos: craftea rieles que se conectan solos con curvas y pendientes, y viaja en carrito con W/S."
+  "notes": "1.8.41: 🚂 ¡Curvas de verdad! Los rieles en esquina ahora se dibujan como un arco suave que se ajusta a la vuelta, con las traviesas girando siguiendo la curva, y el carrito toma la vuelta progresivamente en vez de girar de golpe."
 }

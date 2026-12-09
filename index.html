@@ -776,7 +776,7 @@ var api = {
     <button class="ghostBtn" id="recoverBtn">↩ Recuperar mis mundos con mi código</button>
     <p class="menuNote" id="recoverMsg" style="margin-top:6px"></p>
     <p class="menuNote">Puedes tener varios mundos y cambiar de uno a otro cuando quieras: cada uno guarda su terreno, tu inventario y el día en el que vas. (Tu skin es de tu perfil y vale para todos tus mundos.) <b>El guardado es de verdad:</b> tus mundos se quedan guardados en la nube (Firebase) aunque cierres o recargues la página.</p>
-    <p class="menuNote" id="gameVersionLabel" style="text-align:center">Versión 1.8.40</p>
+    <p class="menuNote" id="gameVersionLabel" style="text-align:center">Versión 1.8.41</p>
   </div>
 </div>
 
@@ -813,7 +813,7 @@ var api = {
     <p><b>🌦 Clima y modos:</b> el mundo tiene <b>lluvia</b> y <b>tormentas</b> con rayos (la lluvia acelera los cultivos). Cada mundo nace con <b>dificultad elegible</b> — <b>Pacífico</b> (sin monstruos ni hambre, para construir tranquilo), Fácil, Normal o Difícil — y modo <b>Supervivencia o Creativo</b> (doble toque de <b>Espacio</b> para <b>volar o caminar</b> como en Minecraft: volando, Espacio sube y Shift o Ctrl baja; en celular, el botón <b>VOLAR</b>; sin daño, bloques infinitos y paleta para tomar de todo en el inventario). El Jugador 2 también vuela en Creativo: doble toque de <b>A</b>, A sube y la cruceta abajo baja. Ambos se pueden cambiar luego desde el menú de pausa.</p>
     <p><b>🍂 Estaciones del año:</b> el año dura <b>28 días</b> (7 por estación): <b>🌸 primavera</b> con pétalos y cultivos que crecen <b>×1,5</b>, <b>☀️ verano</b> de luz cálida y brillante, <b>🍂 otoño</b> con las hojas naranjas cayendo y cultivos a <b>×0,7</b>, y <b>❄️ invierno</b> con nieve, luz fría y cultivos a <b>×0,4</b>. La estación se ve junto al día en el reloj y te avisa cuando cambia.</p>
     <p><b>🍼 Cría de animales:</b> alimenta a dos adultos de la misma especie y se pondrán en <b>modo amor ❤️</b>; al juntarse nace un <b>bebé</b> que te sigue y crece en unos 10 minutos (alimentarlo lo acelera). Comidas: <b>vaca, oveja y caballo domado con trigo</b>, <b>cerdo con manzana</b> y <b>gallina con semillas</b>. Los padres descansan unos minutos antes de criar otra vez, y los bebés no sueltan botín.</p>
-    <p><b>🚂 Vías y carritos:</b> craftea <b>rieles</b> (6 lingotes de hierro + 1 palo = 16) y colócalos sobre bloques sólidos: se <b>conectan solos</b>, con curvas automáticas y escalones de 1 bloque para subir y bajar. El <b>carrito</b> (5 lingotes en U) se coloca sobre la vía; clic derecho para subir, <b>W/S</b> o la palanca para avanzar y frenar (en bajada acelera solo), y clic derecho, X o el botón BAJAR para bajar. Golpéalo para recogerlo.</p>
+    <p><b>🚂 Vías y carritos:</b> craftea <b>rieles</b> (6 lingotes de hierro + 1 palo = 16) y colócalos sobre bloques sólidos: se <b>conectan solos</b>, con curvas suaves automáticas que se ajustan a la vuelta y escalones de 1 bloque para subir y bajar. El <b>carrito</b> (5 lingotes en U) se coloca sobre la vía; clic derecho para subir, <b>W/S</b> o la palanca para avanzar y frenar (en bajada acelera solo), y clic derecho, X o el botón BAJAR para bajar. Golpéalo para recogerlo.</p>
     <p><b>⏸️ Sin pausa al abrir menús:</b> abrir el <b>chat</b>, el <b>inventario</b>, el <b>crafteo</b>, la <b>ayuda</b> o cualquier menú ya <b>no pausa</b> el mundo: el tiempo, los mobs y la física siguen corriendo detrás — ten cuidado de abrir el inventario con un zombi cerca. La pausa de verdad es solo con <b>Esc</b> o el botón <b>☰ Menú</b>. En multijugador el mundo tampoco se pausa nunca.</p>
     <p><b>🥚 Huevos y 🪣 cubetas:</b> en <b>Creativo</b> el inventario trae <b>huevos de aparición</b> de zombi, esqueleto, araña, cerdo, vaca, oveja, gallina, gallina de 4 patas, caballo y aldeano: con clic derecho (o USAR) aparece el mob donde apuntas. Los <b>3 jefes de zona no tienen huevo</b>: el Rey, la Bruja y el Golem solo se despiertan en sus zonas. También trae la <b>cubeta de agua</b> y la <b>cubeta de lava</b>, que colocan su líquido donde apuntas. En <b>Supervivencia</b> la <b>cubeta vacía</b> se craftea en la <b>mesa 3×3</b> con 3 lingotes de hierro en V; con clic derecho sobre agua o lava se llena, y al vaciarla donde quieras vuelve a quedar vacía. <b>🔥 La lava ya tiene gravedad:</b> cae hacia abajo y se extiende despacio por el suelo, como en Minecraft — si picas el suelo debajo de una poza de lava, la lava cae por el hueco. Las pozas de las cuevas no se vacían solas: son lava de poza y se quedan en su sitio.</p>
     <p><b>🔥 Nadar en lava:</b> la lava es un líquido como el agua: te metes y <b>nadas</b> en ella (Espacio o SALTAR para subir nadando), pero <b>te quema hasta morir</b> — 2 de daño cada medio segundo, así que con vida llena aguantas unos 5 segundos. En Creativo no te quema, pero nadas igual salvo que estés volando. Con la cabeza bajo el agua la pantalla se tiñe de azul y la niebla se cierra; bajo la lava, de naranja.</p>
@@ -14616,11 +14616,51 @@ function mergeColorGeos(parts){   /* parts: {geo, color} — como mergePlaneGeos
   geo.setIndex(idx);
   return geo;
 }
+/* Esquina de curva: exactamente 2 conexiones perpendiculares.
+   Devuelve [dirA, dirB] o null (recta, T, X, extremo suelto). */
+function railCurveDirs(mask){
+  var dirs=[], i;
+  for(i=0;i<4;i++) if(mask&RAIL_DIRS[i].bit) dirs.push(RAIL_DIRS[i]);
+  if(dirs.length!==2) return null;
+  if(dirs[0].dx*dirs[1].dx+dirs[0].dz*dirs[1].dz!==0) return null;   /* opuestas = recta */
+  return dirs;
+}
 function railGeo(mask){
   if(railGeos[mask]) return railGeos[mask];
   var parts=[], i, d;
   var STEEL=0x9aa2ab, WOOD=0x6b4a26;
   function box(w,h,dep,x,y,z,color){ var g=new THREE.BoxGeometry(w,h,dep); g.translate(x,y,z); parts.push({geo:g,color:color}); }
+  function boxRot(w,h,dep,x,y,z,color,yaw){ var g=new THREE.BoxGeometry(w,h,dep); g.rotateY(yaw); g.translate(x,y,z); parts.push({geo:g,color:color}); }
+  var curve=railCurveDirs(mask);
+  if(curve){
+    /* (1.8.41) curva de verdad: arco de cuarto de círculo de radio 0,5
+       centrado en la esquina de la celda hacia las dos conexiones.
+       Los raíles de acero van a radios 0,5±0,28, así sus extremos
+       coinciden exactos con los raíles rectos vecinos (±0,28). */
+    var A=curve[0], B=curve[1];
+    var ccx=(A.dx+B.dx)*0.5, ccz=(A.dz+B.dz)*0.5;   /* centro del arco */
+    function arcPoint(r,t){   /* t 0..1: de la salida A a la salida B */
+      var th=t*Math.PI/2, co=Math.cos(th), si=Math.sin(th);
+      return { x:ccx+r*(-B.dx*co-A.dx*si), z:ccz+r*(-B.dz*co-A.dz*si),
+               ux:-B.dx*co-A.dx*si, uz:-B.dz*co-A.dz*si };
+    }
+    var SEG=8, si2;
+    [0.22,0.78].forEach(function(r){
+      for(si2=0;si2<SEG;si2++){
+        var p0=arcPoint(r,si2/SEG), p1=arcPoint(r,(si2+1)/SEG);
+        var mx=(p0.x+p1.x)/2, mz=(p0.z+p1.z)/2;
+        var dx=p1.x-p0.x, dz=p1.z-p0.z, len=Math.sqrt(dx*dx+dz*dz);
+        boxRot(0.09,0.09,len+0.03, mx,-0.40,mz, STEEL, Math.atan2(dx,dz));
+      }
+    });
+    /* traviesas radiales siguiendo el arco */
+    [0.125,0.375,0.625,0.875].forEach(function(t){
+      var p=arcPoint(0.5,t);
+      boxRot(0.22,0.07,0.8, p.x,-0.465,p.z, WOOD, Math.atan2(p.ux,p.uz));
+    });
+    railGeos[mask]=mergeColorGeos(parts);
+    return railGeos[mask];
+  }
   /* traviesas: centro + una hacia cada conexión */
   box(0.8,0.07,0.8, 0,-0.465,0, WOOD);
   var dirs=[];
@@ -14656,6 +14696,7 @@ function makeCartMesh(){
 function spawnCart(x,y,z,dirx,dirz){
   var mesh=makeCartMesh(); mesh.position.set(x,y,z); scene.add(mesh);
   var c={ mesh:mesh, pos:{x:x,y:y,z:z}, dirx:(dirx===undefined?0:dirx), dirz:(dirz===undefined?1:dirz), speed:0, rider:null, sndT:0 };
+  c.headx=c.dirx; c.headz=c.dirz;   /* (1.8.41) rumbo continuo: en curva gira suave siguiendo el arco */
   if(!c.dirx && !c.dirz) c.dirz=1;
   mesh.rotation.y=Math.atan2(c.dirx,c.dirz);
   carts.push(c); return c;
@@ -14690,7 +14731,7 @@ function updateCart(c, dt, input, riderYaw){
   /* empuje del jugador según hacia dónde mira respecto al eje del carrito */
   if(c.rider && input){
     var fx=-Math.sin(riderYaw), fz=-Math.cos(riderYaw);
-    var dot=fx*c.dirx+fz*c.dirz;
+    var dot=fx*(c.headx!==undefined?c.headx:c.dirx)+fz*(c.headz!==undefined?c.headz:c.dirz);   /* (1.8.41) rumbo continuo en curva */
     var push=input*(dot<-0.15?-1:1);
     c.speed+=push*7*dt;
   }
@@ -14705,6 +14746,41 @@ function updateCart(c, dt, input, riderYaw){
   if(Math.abs(c.speed)<0.04 && !input) c.speed=0;
   c.speed=Math.max(-9,Math.min(9,c.speed));
   if(c.speed!==0){
+    var curveDirs=railCurveDirs(mask);
+    if(curveDirs){
+      /* (1.8.41) seguir el arco dibujado: centro en la esquina de la
+         celda, radio 0,5. El rumbo (head) es la tangente y gira
+         progresivamente; dirx/dirz pasa a la salida tras media curva. */
+      var cA=curveDirs[0], cB=curveDirs[1];
+      var acx=cell.x+0.5+(cA.dx+cB.dx)*0.5, acz=cell.z+0.5+(cA.dz+cB.dz)*0.5;
+      if(c.headx===undefined){ c.headx=c.dirx; c.headz=c.dirz; }
+      var subN=Math.max(1,Math.ceil(Math.abs(c.speed)*dt/0.07)), sdt=dt/subN, subi;
+      for(subi=0;subi<subN;subi++){
+        c.pos.x+=c.headx*c.speed*sdt;
+        c.pos.z+=c.headz*c.speed*sdt;
+        var rx=c.pos.x-acx, rz=c.pos.z-acz, rl=Math.sqrt(rx*rx+rz*rz)||0.5;
+        var ux=rx/rl, uz=rz/rl;
+        /* pegarse al arco (al entrar desde la recta ya viene sobre él) */
+        var blend=Math.min(1,sdt*14), targetR=rl+(0.5-rl)*blend;
+        c.pos.x=acx+ux*targetR; c.pos.z=acz+uz*targetR;
+        /* tangente con la orientación del rumbo actual */
+        var tx=-uz, tz=ux;
+        if(tx*c.headx+tz*c.headz<0){ tx=-tx; tz=-tz; }
+        c.headx=tx; c.headz=tz;
+      }
+      /* eje lógico = conexión más cercana al rumbo (para pendiente,
+         guardado y al salir a la recta) */
+      var cand=[cA,cB,{dx:-cA.dx,dz:-cA.dz},{dx:-cB.dx,dz:-cB.dz}], best=cand[0], bd=-2, ci;
+      for(ci=0;ci<4;ci++){ var dd=cand[ci].dx*c.headx+cand[ci].dz*c.headz; if(dd>bd){ bd=dd; best=cand[ci]; } }
+      c.dirx=best.dx; c.dirz=best.dz;
+    } else {
+    if(c.headx!==undefined && (c.headx!==c.dirx||c.headz!==c.dirz)){
+      /* fuera de curva el rumbo vuelve al eje (p. ej. vía editada) */
+      var hb=Math.min(1,dt*10);
+      c.headx+=(c.dirx-c.headx)*hb; c.headz+=(c.dirz-c.headz)*hb;
+      var hl=Math.sqrt(c.headx*c.headx+c.headz*c.headz)||1; c.headx/=hl; c.headz/=hl;
+      if(Math.abs(c.headx-c.dirx)<0.01&&Math.abs(c.headz-c.dirz)<0.01){ c.headx=c.dirx; c.headz=c.dirz; }
+    }
     var vx=c.dirx*Math.sign(c.speed), vz=c.dirz*Math.sign(c.speed);
     var cxp=cell.x+0.5, czp=cell.z+0.5;
     var along=(c.pos.x-cxp)*vx+(c.pos.z-czp)*vz;
@@ -14722,6 +14798,7 @@ function updateCart(c, dt, input, riderYaw){
       var chosen=straight||exits[0];
       if(chosen && (chosen.dx!==vx || chosen.dz!==vz)){
         c.dirx=chosen.dx; c.dirz=chosen.dz; c.speed=Math.abs(c.speed);
+        c.headx=c.dirx; c.headz=c.dirz;
         vx=c.dirx; vz=c.dirz;
       }
     }
@@ -14735,6 +14812,7 @@ function updateCart(c, dt, input, riderYaw){
       if(c.dirx!==0) c.pos.z+=(czp-c.pos.z)*Math.min(1,dt*8);
       else c.pos.x+=(cxp-c.pos.x)*Math.min(1,dt*8);
     }
+    }   /* fin rama recta/T/X */
     /* sonido de rodadura suave, procedural */
     c.sndT-=dt;
     if(c.rider && Math.abs(c.speed)>1.2 && c.sndT<=0){
@@ -14747,10 +14825,11 @@ function updateCart(c, dt, input, riderYaw){
   var targetY=(cell2?cell2.y:cell.y)+0.12;
   c.pos.y+=(targetY-c.pos.y)*Math.min(1,dt*7);   /* sube/baja la pendiente suave */
   c.mesh.position.set(c.pos.x,c.pos.y,c.pos.z);
-  var targetYaw=Math.atan2(c.dirx,c.dirz);
+  var targetYaw=Math.atan2(c.headx!==undefined?c.headx:c.dirx, c.headz!==undefined?c.headz:c.dirz);   /* (1.8.41) giro progresivo en curva */
   var dyaw=targetYaw-c.mesh.rotation.y;
   while(dyaw>Math.PI) dyaw-=Math.PI*2; while(dyaw<-Math.PI) dyaw+=Math.PI*2;
-  c.mesh.rotation.y+=dyaw*Math.min(1,dt*8);
+  if(railCurveDirs(mask)) c.mesh.rotation.y=targetYaw;   /* (1.8.41) en curva el carrito mira a la tangente */
+  else c.mesh.rotation.y+=dyaw*Math.min(1,dt*8);
 }
 function updateCarts(dt){
   var f=(keys['KeyW']?1:0)-(keys['KeyS']?1:0)+(-joyVec.y);
