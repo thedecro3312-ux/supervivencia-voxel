@@ -254,6 +254,9 @@ var api = {
   #meters{ display:flex; justify-content:space-between; width:100%; padding:0 2px; }
   .meter{ display:flex; gap:1px; font-size:17px; line-height:1; text-shadow:0 2px 2px rgba(0,0,0,.7); }
   .heart{ color:var(--danger); } .heart.off{ color:#3d3d3d; } .heart.half{ opacity:.45; }
+  .airMeter{ font-size:13px; } .airBub.off{ opacity:.22; filter:grayscale(1); }
+  .airMeter.low .airBub{ animation:airPulse .45s infinite alternate; }
+  @keyframes airPulse{ from{ filter:none; } to{ filter:drop-shadow(0 0 3px #ff3b30) hue-rotate(-70deg) saturate(3); } }
   /* (1.8.26) El 🍗 es un emoji a color: el `color` de CSS no lo tiñe,
      así que los muslitos gastados se veían igual que los llenos y no
      había forma de darse cuenta del hambre. Ahora el estado se marca
@@ -671,7 +674,7 @@ var api = {
 <div class="splitTag" id="splitTag2">🎮 J2 · Control · <span id="padState">sin control…</span></div>
 <div id="splitHud2">
   <div id="selName2"></div>
-  <div id="meters2"><div class="meter" id="hearts2"></div><div class="meter" id="hungerBar2"></div></div>
+  <div id="meters2"><div class="meter" id="hearts2"></div><div class="meter airMeter" id="airBar2" title="Aire del Jugador 2"></div><div class="meter" id="hungerBar2"></div></div>
   <div id="hotbarRow2"><div class="offhandSlot" id="offhandSlot2" title="Segunda mano del Jugador 2 (cruceta derecha: usar · cruceta izquierda: intercambiar)"></div><div id="hotbar2"></div></div>
 </div>
 <div id="mineWrap"><div id="mineBar"></div></div>
@@ -707,7 +710,7 @@ var api = {
 <div id="bottomHud" class="hidden">
   <div id="selName"></div>
   <div id="effBar" style="display:none"></div>
-  <div id="meters"><div class="meter" id="hearts"></div><div class="meter" id="armorMeter" title="Defensa de tu armadura"></div><div class="meter" id="hungerBar"></div></div>
+  <div id="meters"><div class="meter" id="hearts"></div><div class="meter airMeter" id="airBar" title="Tu aire bajo el agua"></div><div class="meter" id="armorMeter" title="Defensa de tu armadura"></div><div class="meter" id="hungerBar"></div></div>
   <div id="xpWrap"><div id="xpFill"></div><span id="xpLevel">0</span></div>
   <div id="hotbarRow"><div class="offhandSlot" id="offhandSlot" title="Segunda mano (F: usar · R: intercambiar manos)"></div><div id="hotbar"></div></div>
 </div>
@@ -780,7 +783,7 @@ var api = {
     <button class="ghostBtn" id="recoverBtn">↩ Recuperar mis mundos con mi código</button>
     <p class="menuNote" id="recoverMsg" style="margin-top:6px"></p>
     <p class="menuNote">Puedes tener varios mundos y cambiar de uno a otro cuando quieras: cada uno guarda su terreno, tu inventario y el día en el que vas. (Tu skin es de tu perfil y vale para todos tus mundos.) <b>El guardado es de verdad:</b> tus mundos se quedan guardados en la nube (Firebase) aunque cierres o recargues la página.</p>
-    <p class="menuNote" id="gameVersionLabel" style="text-align:center">Versión 1.8.44</p>
+    <p class="menuNote" id="gameVersionLabel" style="text-align:center">Versión 1.8.45</p>
   </div>
 </div>
 
@@ -825,6 +828,9 @@ var api = {
     <p><b>🍲 Cocina con efectos:</b> craftea <b>cuencos</b> (3 tablas en V = 4) y cocina platos que dan poderes temporales, con su icono y tiempo sobre la barra de vida: <b>sopa de champiñones</b> (cuenco + 2 champiñones, que caen al picar hierba) da <b>visión nocturna</b> 90 s; <b>guiso de carne</b> (cuenco + carne cocinada + trigo) <b>regenera</b> vida 45 s; <b>pastel</b> (trigo, huevo y miel) da <b>velocidad</b> 60 s; <b>galletas de miel</b> dan <b>salto alto</b> 45 s; y el <b>pan con miel</b> velocidad 30 s. La sopa y el guiso te <b>devuelven el cuenco</b>. Los efectos distintos se combinan; repetir el mismo solo renueva su tiempo.</p>
     <p><b>🐝 Abejas y panales:</b> en los árboles de la pradera y la selva cuelgan <b>panales</b> (también se craftean con tablas y lana). De día las <b>abejas</b> salen, visitan las flores y tus cultivos — de paso los <b>polinizan</b> y crecen más rápido — y vuelven al panal, que se va <b>dorando</b> hasta llenarse de miel (5/5). Entonces cosecha con una <b>botella de vidrio</b> en la mano y clic derecho: obtienes un <b>tarro de miel</b> que se come (cura, quita el veneno y da resistencia al fuego) y sirve para galletas, pastel y pan con miel. Ojo: cosechar o romper el panal <b>sin humo</b> enfada a las abejas y te persiguen picando con veneno; pon una <b>antorcha debajo del panal</b> y el humo las calma. De noche duermen dentro.</p>
     <p><b>🌊 Lagos, lagunas, ríos y mares:</b> el mundo ahora tiene <b>mares</b> grandes y profundos con playas de arena, algas e islas para navegar en <b>barco</b>; <b>lagos</b> interiores con nenúfares y fondo de arcilla; <b>lagunas</b> someras de agua turquesa con juncos cerca de la costa y en la sabana; y <b>ríos</b> que serpentean por el terreno con su <b>corriente</b>, que te empuja suave si nadas o navegas en ellos. Cada agua tiene su color y salen en el minimapa y el mapa completo. En mundos que ya tenías, aparecen en el <b>terreno nuevo que explores</b>: tu casa y la aldea no se inundan.</p>
+    <p><b>💧 Agua viva y ahogamiento:</b> el agua se ve mejor que nunca: olas que se mueven con <b>brillo del sol y la luna</b>, somera casi cristalina y profunda azul oscuro, espuma en las orillas y estela al nadar o ir en barco. Bajo el agua la niebla se tiñe según el sitio (mar oscuro, laguna turquesa clara) y se oye todo amortiguado. Nadar es más suave: <b>Espacio</b> para subir, suelta para hundirte despacio, <b>Ctrl</b> para bucear hacia abajo y Shift para nadar rápido; las cascadas empujan hacia abajo y las antorchas <b>se apagan bajo el agua</b>. Ojo: ahora <b>te puedes ahogar</b> 🫧 — al sumergir la cabeza aparece tu barra de burbujas con <b>15 segundos de aire</b>; si se acaban pierdes <b>1 corazón por segundo</b> hasta salir a respirar. En Creativo no te ahogas.</p>
+    <p><b>🐟 Peces, 🪸 corales y 🐚 conchas:</b> en mares, lagos y ríos nadan <b>peces</b> azules, naranjas y plateados en cardúmenes: huyen si te acercas nadando, se cazan golpeándolos (sueltan pescado crudo) y pescar con caña cerca de ellos pica mucho más rápido. En el fondo de mares cálidos y lagunas crecen <b>corales</b> rosas, morados, naranjas y azules: se cosechan y se colocan como decoración también bajo el agua. En playas y fondos someros hay <b>conchas</b>: se colocan de adorno y con arena se funden en <b>vidrio</b> (concha + arena = 2 vidrios).</p>
+    <p><b>🏺 Ruinas submarinas y 🤿 casco de buceo:</b> en el fondo del mar (y a veces de un lago profundo), lejos del inicio, hay <b>ruinas</b> de columnas musgosas con un <b>cofre del tesoro</b> (esmeraldas, oro, flechas especiales y a veces una gema del Abismo o un casco de buceo) custodiado por un <b>ahogado</b> que nada hacia ti. El <b>casco de buceo</b> se craftea con <b>5 lingotes de cobre y 1 vidrio</b> (y a veces lo trae el comerciante viajero): puesto en la ranura de casco da <b>aire ×3 (45 s)</b>, visión bajo el agua mucho más clara y nado más rápido, con burbujitas saliendo del casco.</p>
     <p><b>⏸️ Sin pausa al abrir menús:</b> abrir el <b>chat</b>, el <b>inventario</b>, el <b>crafteo</b>, la <b>ayuda</b> o cualquier menú ya <b>no pausa</b> el mundo: el tiempo, los mobs y la física siguen corriendo detrás — ten cuidado de abrir el inventario con un zombi cerca. La pausa de verdad es solo con <b>Esc</b> o el botón <b>☰ Menú</b>. En multijugador el mundo tampoco se pausa nunca.</p>
     <p><b>🥚 Huevos y 🪣 cubetas:</b> en <b>Creativo</b> el inventario trae <b>huevos de aparición</b> de zombi, esqueleto, araña, cerdo, vaca, oveja, gallina, gallina de 4 patas, caballo y aldeano: con clic derecho (o USAR) aparece el mob donde apuntas. Los <b>3 jefes de zona no tienen huevo</b>: el Rey, la Bruja y el Golem solo se despiertan en sus zonas. También trae la <b>cubeta de agua</b> y la <b>cubeta de lava</b>, que colocan su líquido donde apuntas. En <b>Supervivencia</b> la <b>cubeta vacía</b> se craftea en la <b>mesa 3×3</b> con 3 lingotes de hierro en V; con clic derecho sobre agua o lava se llena, y al vaciarla donde quieras vuelve a quedar vacía. <b>🔥 La lava ya tiene gravedad:</b> cae hacia abajo y se extiende despacio por el suelo, como en Minecraft — si picas el suelo debajo de una poza de lava, la lava cae por el hueco. Las pozas de las cuevas no se vacían solas: son lava de poza y se quedan en su sitio.</p>
     <p><b>🔥 Nadar en lava:</b> la lava es un líquido como el agua: te metes y <b>nadas</b> en ella (Espacio o SALTAR para subir nadando), pero <b>te quema hasta morir</b> — 2 de daño cada medio segundo, así que con vida llena aguantas unos 5 segundos. En Creativo no te quema, pero nadas igual salvo que estés volando. Con la cabeza bajo el agua la pantalla se tiñe de azul y la niebla se cierra; bajo la lava, de naranja.</p>
@@ -1185,7 +1191,7 @@ var AIR=0, GRASS=1, DIRT=2, STONE=3, LOG=4, LEAVES=5, SAND=6, PLANKS=7, WATER=8,
     BACKPACK=195, ARROW_FIRE=196, ARROW_POISON=197, ARROW_ICE=198, SPIDER_EYE=199, BED_FOOT=67,
     COMPASS_KING=200, COMPASS_WITCH=201, RAIL=68, MINECART=202,
     LEVER=69, BUTTON=70, PISTON=71, STICKY_PISTON=72, PISTON_HEAD=73, LANTERN_B=74, EGG_CAT=203, NAME_TAG=204,
-    BEEHIVE=75, CLAY=76, BOWL=205, MUSHROOM=206, SOUP_MUSH=207, STEW_MEAT=208, CAKE=209, COOKIE=210, HONEY_JAR=211, HONEY_BREAD=212, EGG_BEE=213;   /* (1.8.43) panal, cocina y abeja */   /* (1.8.42) mecanismos, farol del viajero, huevo de gato y etiqueta con nombre */   /* (1.8.40) riel (bloque) y carrito */   /* (1.8.38) brújulas de jefes crafteables */   /* (1.8.37) mochila, flechas especiales, ojo de araña y el pie de la cama de 2 bloques */
+    BEEHIVE=75, CLAY=76, CORAL_PINK=77, CORAL_PURPLE=78, CORAL_ORANGE=79, CORAL_BLUE=80, SHELL_B=81, MOSSY_BRICKS=82, BOWL=205, MUSHROOM=206, SOUP_MUSH=207, STEW_MEAT=208, CAKE=209, COOKIE=210, HONEY_JAR=211, HONEY_BREAD=212, EGG_BEE=213, DIVE_HELM=214, EGG_FISH=215, EGG_DROWNED=216;   /* (1.8.45) corales, concha, ladrillos musgosos, casco de buceo y huevos de pez/ahogado */   /* (1.8.43) panal, cocina y abeja */   /* (1.8.42) mecanismos, farol del viajero, huevo de gato y etiqueta con nombre */   /* (1.8.40) riel (bloque) y carrito */   /* (1.8.38) brújulas de jefes crafteables */   /* (1.8.37) mochila, flechas especiales, ojo de araña y el pie de la cama de 2 bloques */
 var BLOCKS = {};
 BLOCKS[GRASS]  = { name:'Hierba',  hard:0.45, drop:DIRT,  colors:['#6abe30','#57a639','#7ed34a'], side:['#8a5a2b','#79501f','#96682f','#6abe30'], atlas:true };
 BLOCKS[DIRT]   = { name:'Tierra',  hard:0.4,  drop:DIRT,  colors:['#8a5a2b','#79501f','#96682f'] };
@@ -1229,7 +1235,14 @@ BLOCKS[STICKY_PISTON] = { name:'Pistón pegajoso', hard:0.9, drop:STICKY_PISTON,
 BLOCKS[PISTON_HEAD] = { name:'Cabeza de pistón', hard:0.9, drop:0, colors:['#c9c9c9','#a87c3a','#8d8d8d'] };
 BLOCKS[LANTERN_B] = { name:'Farol del viajero', hard:0.5, drop:LANTERN_B, colors:['#3a2a1a','#ffb347','#ffe98a'] };
 BLOCKS[BEEHIVE] = { name:'Panal', hard:0.6, drop:BEEHIVE, colors:['#e8b93e','#d9a62e','#f7d154'] };
-BLOCKS[CLAY] = { name:'Arcilla', hard:0.5, drop:CLAY, colors:['#9aa3b0','#8b94a3','#aab2bf'] };   /* (1.8.44) fondo de lagos y mares */   /* (1.8.43) cuelga de los árboles; su miel sube de 0 a 5 */   /* (1.8.40) vía para carritos: se conecta sola con los rieles vecinos */   /* (1.8.37) mitad del pie: picarla quita la cama entera y suelta 1 cama */
+BLOCKS[CLAY] = { name:'Arcilla', hard:0.5, drop:CLAY, colors:['#9aa3b0','#8b94a3','#aab2bf'] };
+/* (1.8.45) Corales y concha: decoración no sólida del fondo y la playa; se cosechan y se colocan (también bajo el agua). */
+BLOCKS[CORAL_PINK] = { name:'Coral rosa', hard:0.15, drop:CORAL_PINK, colors:['#ff7eb0','#f06292','#ffa4c8'] };
+BLOCKS[CORAL_PURPLE] = { name:'Coral morado', hard:0.15, drop:CORAL_PURPLE, colors:['#b678ff','#9b4dff','#cfa8ff'] };
+BLOCKS[CORAL_ORANGE] = { name:'Coral naranja', hard:0.15, drop:CORAL_ORANGE, colors:['#ff9a3d','#f07f1e','#ffb26b'] };
+BLOCKS[CORAL_BLUE] = { name:'Coral azul', hard:0.15, drop:CORAL_BLUE, colors:['#4dc3ff','#2ea8e8','#8ad8ff'] };
+BLOCKS[SHELL_B] = { name:'Concha', hard:0.15, drop:SHELL_B, colors:['#ffe9d6','#f7d9c4','#fff6ea'] };
+BLOCKS[MOSSY_BRICKS] = { name:'Ladrillos musgosos', hard:1.8, drop:MOSSY_BRICKS, colors:['#7d8a7a','#6b7a68','#93a38c'], stone:true };   /* (1.8.45) ruinas submarinas */   /* (1.8.44) fondo de lagos y mares */   /* (1.8.43) cuelga de los árboles; su miel sube de 0 a 5 */   /* (1.8.40) vía para carritos: se conecta sola con los rieles vecinos */   /* (1.8.37) mitad del pie: picarla quita la cama entera y suelta 1 cama */
 BLOCKS[CHEST]  = { name:'Cofre', hard:0.9, drop:CHEST, colors:['#a87c3a','#96682c','#bd9046'] };
 BLOCKS[ENCHANT_TABLE] = { name:'Mesa de encantamientos', hard:2.6, drop:ENCHANT_TABLE, colors:['#17102a','#120b21','#1f1638'], stone:true };
 BLOCKS[WOOL]   = { name:'Lana', hard:0.25, drop:WOOL, colors:['#ece7da','#ddd6c6','#f6f2e8'] };
@@ -1342,7 +1355,11 @@ ITEMS[CAKE] = { name:'Pastel', food:12, color:'#f6e8f0', fx:{k:'speed',t:60} };
 ITEMS[COOKIE] = { name:'Galleta de miel', food:4, color:'#d9a62e', fx:{k:'jump',t:45} };
 ITEMS[HONEY_JAR] = { name:'Tarro de miel', food:6, heal:2, color:'#ffb52e', curePoison:true, fx:{k:'fire',t:30} };
 ITEMS[HONEY_BREAD] = { name:'Pan con miel', food:12, color:'#e8b93e', fx:{k:'speed',t:30} };
-ITEMS[EGG_BEE] = { name:'Huevo de abeja', color:'#f2c230', egg:'bee', eggSpot:'#2e2a33' };   /* (1.8.40) se coloca sobre un riel y se viaja en él */   /* (1.8.38) apunta a la Bruja */   /* (1.8.38) no se craftea ni sale en cofres: recompensa del gremio al rango D; marca solo al Golem */
+ITEMS[EGG_BEE] = { name:'Huevo de abeja', color:'#f2c230', egg:'bee', eggSpot:'#2e2a33' };
+/* (1.8.45) Casco de buceo: aire x3, visión clara bajo el agua y nado rápido (ver updateBreathing). */
+ITEMS[DIVE_HELM] = { name:'Casco de buceo', color:'#b87333', armor:'head', def:2, dur:220, dive:true };
+ITEMS[EGG_FISH] = { name:'Huevo de pez', color:'#4dc3ff', egg:'fish', eggSpot:'#ff9a3d' };
+ITEMS[EGG_DROWNED] = { name:'Huevo de ahogado', color:'#3d7a6e', egg:'drowned', eggSpot:'#1d4a42' };   /* (1.8.40) se coloca sobre un riel y se viaja en él */   /* (1.8.38) apunta a la Bruja */   /* (1.8.38) no se craftea ni sale en cofres: recompensa del gremio al rango D; marca solo al Golem */
 /* (1.8.16) Cubetas: la vacía se craftea con 3 lingotes en V; la llena
    se consigue con clic derecho sobre agua o lava, y se vacía donde
    quieras. Huevos de aparición: en Creativo invocas el mob con clic
@@ -1644,7 +1661,7 @@ function applyEditsInChunk(cx,cz){
     if(x>=x0 && x<x0+CHUNK && z>=z0 && z<z0+CHUNK){ if(t!==AIR && typeof chunkTopY!=='undefined'){ var etk=cx+','+cz, ey=keyY(k); if((chunkTopY[etk]||0)<ey+1) chunkTopY[etk]=ey+1; } if(t===AIR) world.delete(k); else world.set(k,t); if(t===TORCH) torchCells.add(k); else torchCells.delete(k); if(t===LAVA) lavaCells.add(k); else lavaCells.delete(k); if(t===WATER) waterCells.add(k); else waterCells.delete(k); }
   });
 }
-function isSolid(x,y,z){ var t=getB(x,y,z); if(t===DOOR && typeof doorOpen!=='undefined' && doorOpen[key(x,y,z)]) return false; return t!==AIR && t!==WATER && t!==LAVA && t!==TORCH && t!==CROP && t!==PORTAL_B && t!==RAIL && t!==LEVER && t!==BUTTON;   /* (1.8.42) palanca y botón no colisionan */   /* (1.8.40) el riel no colisiona: se camina sobre él */ }   /* torches don't collide: you walk through them, like Minecraft; an open door doesn't collide either; lava doesn't collide — you wade into it and it burns (1.8.13) */
+function isSolid(x,y,z){ var t=getB(x,y,z); if(t===DOOR && typeof doorOpen!=='undefined' && doorOpen[key(x,y,z)]) return false; return t!==AIR && t!==WATER && t!==LAVA && t!==TORCH && t!==CROP && t!==PORTAL_B && t!==RAIL && t!==LEVER && t!==BUTTON && t!==CORAL_PINK && t!==CORAL_PURPLE && t!==CORAL_ORANGE && t!==CORAL_BLUE && t!==SHELL_B;   /* (1.8.45) corales y concha no colisionan */   /* (1.8.42) palanca y botón no colisionan */   /* (1.8.40) el riel no colisiona: se camina sobre él */ }   /* torches don't collide: you walk through them, like Minecraft; an open door doesn't collide either; lava doesn't collide — you wade into it and it burns (1.8.13) */
 function hash2(x,z){ var n = Math.sin(x*127.1+z*311.7)*43758.5453; return n-Math.floor(n); }
 function smoothNoise(x,z){
   var xi=Math.floor(x), zi=Math.floor(z), xf=x-xi, zf=z-zi;
@@ -2219,6 +2236,7 @@ function genChunk(cx,cz,phase,scratch){
     if(drop<5) continue;
     if(getB(x,sh+1,z)===AIR) setGen(x,sh+1,z,WATER);
   }
+  genCoralsShells(cx,cz,heights,temps);   /* (1.8.45) corales del fondo y conchas de playa */
   genStructures(cx,cz);
   genChunkBounds=null;
   applyEditsInChunk(cx,cz);
@@ -2740,6 +2758,7 @@ function genShip(cx,cz){
   put(S.chestX,S.chestY,S.chestZ,CHEST);
 }
 function genStructures(cx,cz){
+  genRuins(cx,cz);   /* (1.8.45) ruinas submarinas con tesoro */
   var Z=zones(), x0=cx*CHUNK, z0=cz*CHUNK, x,y,z;
   genVillage(cx,cz);   /* (1.8.24) la aldea primero: la mazmorra del Golem se genera al final y nada la pisa */
   genGuild(cx,cz);   /* (1.8.29) la taberna del Gremio de Aventureros, al norte de la plaza */
@@ -3503,19 +3522,22 @@ function paintGravel(g,ox,r){
   tSpeck(g,ox,r,'#d8d0bc',4);   /* quartz flecks */
 }
 function paintWaterTex(g,ox,r){
-  /* Layered water: a soft vertical gradient (lighter at the top
-     where light enters), long horizontal wave bands with a bright
-     crest over a deep trough, and a few sparkle flecks — so a still
-     lake reads as water with depth, not a flat blue tile. */
+  /* (1.8.45) Agua viva: gradiente suave, ondas diagonales con cresta
+     clara y valle oscuro, cáusticas claras como las del fondo de una
+     piscina y destellos de sol. Al desplazarse el offset (ver
+     updateLiquidAnim) las ondas derivan y el brillo especular del
+     material Phong pone el reflejo del sol/luna encima. */
   var y, x, i, k;
-  for(y=0;y<16;y++){ var base = y<4 ? '#4688dd' : (y<10 ? '#3d7bd6' : (y<13 ? '#3570c4' : '#2f66b8')); g.fillStyle=base; g.fillRect(ox,y,16,1); }
-  for(i=0;i<7;i++){ var wy=1+((r()*14)|0), wx=(r()*9)|0, len=4+((r()*4)|0);   /* (1.8.16) más bandas de oleaje */
-    for(k=0;k<len&&wx+k<16;k++){ tPx(g,ox,wx+k,wy,'#6fa8ec'); if(wy+1<16) tPx(g,ox,wx+k,wy+1,'#2a5aa0'); } }
+  for(y=0;y<16;y++){ var base = y<4 ? '#4a90e2' : (y<10 ? '#3f80d8' : (y<13 ? '#3772c6' : '#3068ba')); g.fillStyle=base; g.fillRect(ox,y,16,1); }
+  for(i=0;i<9;i++){ var wy=1+((r()*14)|0), wx=(r()*8)|0, len=5+((r()*5)|0);
+    for(k=0;k<len&&wx+k<16;k++){ var yy=wy+((k/3)|0); if(yy<16){ tPx(g,ox,wx+k,yy,'#7ab5f0'); if(yy+1<16) tPx(g,ox,wx+k,yy+1,'#2a5aa0'); } } }
+  for(i=0;i<6;i++){ var cy=(r()*13)|0, cx=(r()*12)|0;   /* cáusticas: arcos claros */
+    for(k=0;k<4;k++){ tPx(g,ox,cx+k,cy+(k===0||k===3?1:0),'#9fd0f7'); } }
   for(i=0;i<5;i++){ var dy=2+((r()*13)|0), dx=(r()*10)|0, dlen=3+((r()*4)|0);
     for(k=0;k<dlen&&dx+k<16;k++) tPx(g,ox,dx+k,dy,'#2f66b8'); }
-  tSpeck(g,ox,r,'#6fa8ec',10);
-  tSpeck(g,ox,r,'#a8cdf5',8);   /* sparkle flecks on the surface — (1.8.16) más destellos */
-  tSpeck(g,ox,r,'#dcefff',4);   /* the brightest glints */
+  tSpeck(g,ox,r,'#7ab5f0',10);
+  tSpeck(g,ox,r,'#b8dcfa',9);
+  tSpeck(g,ox,r,'#eef8ff',6);   /* destellos más brillantes: el sol en el agua */
   tSpeck(g,ox,r,'#2a5aa0',5);
 }
 /* (1.8.13) Lava: bright molten orange with yellow-hot and dark-red
@@ -3851,6 +3873,12 @@ function paintFace(g,ox,type,face,r){
     g.fillStyle='#5d4423'; g.fillRect(ox+6,10,4,4); g.fillRect(ox+7,9,2,6);
     g.fillStyle='#3a2a12'; g.fillRect(ox+7,11,2,2);
   }
+  else if(type===CORAL_PINK||type===CORAL_PURPLE||type===CORAL_ORANGE||type===CORAL_BLUE){
+    var cc={}; cc[CORAL_PINK]=['#ff7eb0','#f06292','#ffa4c8']; cc[CORAL_PURPLE]=['#b678ff','#9b4dff','#cfa8ff']; cc[CORAL_ORANGE]=['#ff9a3d','#f07f1e','#ffb26b']; cc[CORAL_BLUE]=['#4dc3ff','#2ea8e8','#8ad8ff'];
+    tFill(g,ox,cc[type][1]); tSpeck(g,ox,r,cc[type][0],26); tSpeck(g,ox,r,cc[type][2],14); tSpeck(g,ox,r,'#ffffff',5);
+  }
+  else if(type===SHELL_B){ tFill(g,ox,'#f7d9c4'); tSpeck(g,ox,r,'#ffe9d6',20); tSpeck(g,ox,r,'#e8b48f',10); g.fillStyle='#e88ca0'; g.fillRect(ox+5,5,6,6); g.fillStyle='#fff6ea'; g.fillRect(ox+7,7,2,2); }
+  else if(type===MOSSY_BRICKS){ paintStone(g,ox,r); tSpeck(g,ox,r,'#5d7d3a',30); tSpeck(g,ox,r,'#7fae4a',16); tSpeck(g,ox,r,'#46602c',12); }
   else if(type===LANTERN_B){ tFill(g,ox,'#241a10'); g.fillStyle='#3a2a1a'; g.fillRect(ox+4,1,8,2); g.fillRect(ox+4,13,8,2); g.fillRect(ox+4,1,2,14); g.fillRect(ox+10,1,2,14); g.fillStyle='#ffb347'; g.fillRect(ox+6,4,4,8); g.fillStyle='#ffe98a'; g.fillRect(ox+7,6,2,4); }
   /* (1.8.16) Luz cenital horneada en las caras laterales de los
      bloques más vistos: arriba un poco más claro (les da el sol),
@@ -4008,6 +4036,7 @@ function torchWallGeo(dir){
   torchWallGeos[dir]=g;
   return g;
 }
+var coralGeos={}, shellUnitGeo=null;   /* (1.8.45) */
 function blockGeo(t){
   if(typeof t==='string' && t==='25o') return doorOpenUnitGeo();   /* the mesher's open-door bucket */
   if(typeof t==='string' && t.indexOf('34s')===0) return cropGeo(+t.substring(3)||0);
@@ -4026,6 +4055,25 @@ function blockGeo(t){
      those paths pass the number). Coerce once, here. */
   if(typeof t==='string' && t.indexOf('21w')===0) return torchWallGeo(t.substring(3));   /* the mesher's wall-torch bucket: "21w" + mount direction */
   t=+t;
+  if(t===CORAL_PINK||t===CORAL_PURPLE||t===CORAL_ORANGE||t===CORAL_BLUE){
+    /* (1.8.45) Coral: ramas que suben desde una base, como un arbolito del fondo */
+    if(!coralGeos[t]){
+      var parts=[];
+      var base=new THREE.BoxGeometry(0.7,0.22,0.7); base.translate(0,-0.39,0); parts.push(base);
+      var branches=[[0,0,0.85,0],[0.22,0.1,0.6,0.35],[-0.24,-0.06,0.68,-0.3],[0.08,-0.24,0.5,0.2],[-0.1,0.24,0.55,-0.22],[0.3,-0.2,0.42,0.45],[-0.3,0.18,0.46,-0.4]];
+      for(var bi=0;bi<branches.length;bi++){
+        var bb=branches[bi];
+        var bg=new THREE.BoxGeometry(0.16,bb[2],0.16); bg.translate(0,bb[2]/2,0); bg.rotateZ(bb[3]); bg.translate(bb[0],-0.3,bb[1]); parts.push(bg);
+        var tip=new THREE.BoxGeometry(0.22,0.16,0.22); tip.translate(bb[0]-Math.sin(bb[3])*bb[2],-0.3+Math.cos(bb[3])*bb[2],bb[1]); parts.push(tip);
+      }
+      coralGeos[t]=mergePlaneGeos(parts);
+    }
+    return coralGeos[t];
+  }
+  if(t===SHELL_B){
+    if(!shellUnitGeo){ var s1=new THREE.BoxGeometry(0.55,0.14,0.45); s1.translate(0,-0.43,0); var s2=new THREE.BoxGeometry(0.38,0.12,0.3); s2.translate(0,-0.32,0); var s3=new THREE.BoxGeometry(0.2,0.1,0.16); s3.translate(0.05,-0.22,0); shellUnitGeo=mergePlaneGeos([s1,s2,s3]); }
+    return shellUnitGeo;
+  }
   if(t===TORCH){
     if(!torchUnitGeo) torchUnitGeo = torchSolidGeo();
     return torchUnitGeo;
@@ -4144,7 +4192,8 @@ function buildMaterials(){
   materials[BED_FOOT]=materials[BED];
   railMat=new THREE.MeshLambertMaterial({ vertexColors:true }); materials[RAIL]=railMat;
   mechMat=new THREE.MeshLambertMaterial({ vertexColors:true });   /* (1.8.42) mecanismos por color de vértice, como el riel */
-  [LEVER,BUTTON,PISTON,STICKY_PISTON,PISTON_HEAD,LANTERN_B].forEach(function(t){ materials[t]=new THREE.MeshLambertMaterial({ map:makeTexture(t) }); });   /* icono en inventario; en el mundo manda mechMat */   /* (1.8.40) acero y traviesas por color de vértice */   /* (1.8.37) el pie de la cama usa la misma textura */
+  [LEVER,BUTTON,PISTON,STICKY_PISTON,PISTON_HEAD,LANTERN_B].forEach(function(t){ materials[t]=new THREE.MeshLambertMaterial({ map:makeTexture(t) }); });
+  [CORAL_PINK,CORAL_PURPLE,CORAL_ORANGE,CORAL_BLUE,SHELL_B,MOSSY_BRICKS].forEach(function(t){ materials[t]=new THREE.MeshLambertMaterial({ map:makeTexture(t) }); });   /* (1.8.45) */   /* icono en inventario; en el mundo manda mechMat */   /* (1.8.40) acero y traviesas por color de vértice */   /* (1.8.37) el pie de la cama usa la misma textura */
   /* Portal: a translucent, glowing violet sheet — you can see it is
      energy, not rock, and it never blocks movement (see isSolid). */
   materials[PORTAL_B] = new THREE.MeshBasicMaterial({ map:makeTexture(PORTAL_B), transparent:true, opacity:0.78, side:THREE.DoubleSide });
@@ -4167,7 +4216,7 @@ function buildMaterials(){
      sin costuras. Es gratis: un offset por frame, sin shaders. */
   var waterTex=makeTexture(WATER);
   waterTex.wrapS=waterTex.wrapT=THREE.RepeatWrapping;
-  materials[WATER] = new THREE.MeshLambertMaterial({ map:waterTex, transparent:true, opacity:0.62 });
+  materials[WATER] = new THREE.MeshPhongMaterial({ map:waterTex, transparent:true, opacity:0.6, shininess:110, specular:0xcfe8ff, depthWrite:false });   /* (1.8.45) brillo especular del sol/luna sobre las olas */
   WATER_TINT_SEA=new THREE.Color(0.55,0.72,1.0); WATER_TINT_LAGOON=new THREE.Color(0.45,1.0,0.9);
   WATER_TINT_LAKE=new THREE.Color(0.82,0.94,1.0); WATER_TINT_RIVER=new THREE.Color(0.75,1.0,0.92);
   WATER_TINT_NONE=new THREE.Color(1,1,1);   /* (1.8.44) */
@@ -4199,7 +4248,7 @@ function exposed(x,y,z){
    and STAIRS (a step): none of them fills its cell, so counting any
    of them as cover culled the whole block glued to them and made it
    invisible, exactly what players reported with fences and beds. */
-function cellCovers(t){ return t!==AIR && t!==WATER && t!==TORCH && t!==GLASS && t!==DOOR && t!==FENCE && t!==BED && t!==BED_FOOT && t!==SLAB && t!==STAIRS && t!==CROP && t!==PORTAL_B && t!==ANVIL_B && t!==BREW_B && t!==RAIL && t!==LEVER && t!==BUTTON && t!==PISTON_HEAD && t!==LANTERN_B; }   /* (1.8.42) */
+function cellCovers(t){ return t!==AIR && t!==WATER && t!==TORCH && t!==GLASS && t!==DOOR && t!==FENCE && t!==BED && t!==BED_FOOT && t!==SLAB && t!==STAIRS && t!==CROP && t!==PORTAL_B && t!==ANVIL_B && t!==BREW_B && t!==RAIL && t!==LEVER && t!==BUTTON && t!==PISTON_HEAD && t!==LANTERN_B && t!==CORAL_PINK && t!==CORAL_PURPLE && t!==CORAL_ORANGE && t!==CORAL_BLUE && t!==SHELL_B; }   /* (1.8.45) corales/concha no tapan la cara vecina */   /* (1.8.42) */
 var dummy = null;
 var WATER_TINT_SEA=null, WATER_TINT_LAGOON=null, WATER_TINT_LAKE=null, WATER_TINT_RIVER=null, WATER_TINT_NONE=null;   /* (1.8.44) se crean con THREE listo, en buildMaterials */
 /* ---------- Map dressing: flowers & grass tufts ----------
@@ -4375,13 +4424,8 @@ function buildChunkMesh(cx,cz){
       }
       dummy.updateMatrix();
       mesh.setMatrixAt(i, dummy.matrix);
-      if(+tt===WATER && mesh.setColorAt){   /* (1.8.44) cada agua con su color: mar profundo, laguna turquesa */
-        var wkind=waterKindAt(arr[i*3],arr[i*3+2]);
-        if(wkind==='sea') mesh.setColorAt(i, WATER_TINT_SEA);
-        else if(wkind==='lagoon') mesh.setColorAt(i, WATER_TINT_LAGOON);
-        else if(wkind==='lake') mesh.setColorAt(i, WATER_TINT_LAKE);
-        else if(wkind==='river') mesh.setColorAt(i, WATER_TINT_RIVER);
-        else mesh.setColorAt(i, WATER_TINT_NONE);
+      if(+tt===WATER && mesh.setColorAt){   /* (1.8.45) color por tipo Y profundidad: somero cristalino, fondo azul oscuro */
+        mesh.setColorAt(i, waterTintFor(waterKindAt(arr[i*3],arr[i*3+2]), WATER_Y-arr[i*3+1]));
       }
       dummy.scale.set(1,1,1);
     }
@@ -5735,7 +5779,7 @@ function effEye(){ return crouching?EYE_CROUCH:EYE; }
    nothing, everything else fills the whole cell. -1 = not solid. */
 function blockColTop(x,y,z){
   var t=getB(x,y,z);
-  if(t===AIR||t===WATER||t===LAVA||t===TORCH||t===CROP||t===PORTAL_B) return -1;   /* (1.8.19) la lava tampoco colisiona, como el agua: antes faltaba aquí (isSolid sí la excluía) y el jugador quedaba clavado dentro de la lava sin poder nadar hacia arriba ni volar en Creativo */
+  if(t===AIR||t===WATER||t===LAVA||t===TORCH||t===CROP||t===PORTAL_B||t===CORAL_PINK||t===CORAL_PURPLE||t===CORAL_ORANGE||t===CORAL_BLUE||t===SHELL_B) return -1;   /* (1.8.45) */   /* (1.8.19) la lava tampoco colisiona, como el agua: antes faltaba aquí (isSolid sí la excluía) y el jugador quedaba clavado dentro de la lava sin poder nadar hacia arriba ni volar en Creativo */
   if(t===DOOR && doorOpen[key(x,y,z)]) return -1;
   if(t===SLAB) return y+0.5;
   if(t===BED||t===BED_FOOT) return y+0.55;
@@ -5885,7 +5929,7 @@ function tryAttackMob(){
   var best=null, bestD=3.4, i, m, c, d, proj;
   for(i=0;i<mobs.length;i++){
     m=mobs[i]; if(m.dead||m.dying||m.kind==='villager'||m.kind==='guild'||m.kind==='patron'||m.kind==='guard'||m.ridden||m.riddenBy) continue;   /* (1.8.29) ni a la recepcionista ni a los aventureros */   /* villagers are friends: you trade with them, you don't hit them; and you never hit the mount you (or someone else) are riding */
-    c=new THREE.Vector3(m.pos.x,m.pos.y+0.9,m.pos.z);
+    c=new THREE.Vector3(m.pos.x,m.pos.y+(m.kind==='fish'?0.3:0.9),m.pos.z);   /* (1.8.45) el pez es bajito */
     d=c.clone().sub(eye); proj=d.dot(dir);
     if(proj<0||proj>bestD) continue;
     var perp=c.clone().sub(eye.clone().add(dir.clone().multiplyScalar(proj))).length();
@@ -5897,7 +5941,7 @@ function tryAttackMob(){
     var bp=null, bpD=3.4;
     for(i=0;i<mpProxyList.length;i++){
       var pm=mpProxyList[i]; if(pm.dying) continue;
-      c=new THREE.Vector3(pm.pos.x,pm.pos.y+0.9,pm.pos.z);
+      c=new THREE.Vector3(pm.pos.x,pm.pos.y+(pm.kind==='fish'?0.3:0.9),pm.pos.z);   /* (1.8.45) */
       d=c.clone().sub(eye); proj=d.dot(dir);
       if(proj<0||proj>bpD) continue;
       var perp2=c.clone().sub(eye.clone().add(dir.clone().multiplyScalar(proj))).length();
@@ -6069,9 +6113,11 @@ function placeBlock(){
   var x=hit.x+hit.nx, y=hit.y+hit.ny, z=hit.z+hit.nz;
   if(y<0||y>=MAXY) return;   /* no world-edge limits anymore: the map is endless */
   var px=player.pos.x, py=player.pos.y, pz=player.pos.z;
-  if(t!==RAIL && x+1>px-PW&&x<px+PW&&z+1>pz-PW&&z<pz+PW&&y+1>py&&y<py+PH) return;
+  if(t!==RAIL && !isCoral(t) && t!==SHELL_B && x+1>px-PW&&x<px+PW&&z+1>pz-PW&&z<pz+PW&&y+1>py&&y<py+PH) return;   /* (1.8.45) coral/concha no colisionan */
   if(getB(x,y,z)!==AIR && getB(x,y,z)!==WATER) return;
   if(t===RAIL && !isSolid(x,y-1,z)){ toast('🛤️ El riel necesita un bloque sólido debajo.'); return; }   /* (1.8.40) */
+  if(t===TORCH && getB(x,y,z)===WATER){ toast('🔥 La antorcha se apaga bajo el agua.'); return; }   /* (1.8.45) */
+  if((isCoral(t)||t===SHELL_B) && !isSolid(x,y-1,z)){ toast('🪸 El coral y la concha necesitan un bloque sólido debajo.'); return; }   /* (1.8.45) */
   if((t===LEVER||t===BUTTON) && !isSolid(x,y-1,z)){ toast('⚙️ La '+(t===LEVER?'palanca':'botón')+' necesita un bloque sólido debajo.'); return; }   /* (1.8.42) */
   if(t===DOOR){
     /* A door is TWO blocks tall: it also needs the cell above free
@@ -6515,7 +6561,16 @@ var mobMats = {
   /* (1.8.43) Abeja */
   beeYellow:mobMat('#f2c230','#d9a62e','#ffd95e',601),
   beeDark:mobMat('#2e2a33','#211e26','#3d3844',602),
-  beeWing:new THREE.MeshLambertMaterial({color:0xeaf6ff,transparent:true,opacity:0.55,side:THREE.DoubleSide})
+  beeWing:new THREE.MeshLambertMaterial({color:0xeaf6ff,transparent:true,opacity:0.55,side:THREE.DoubleSide}),
+  /* (1.8.45) Pez: azul, naranja y plateado */
+  fishBlue:mobMat('#3d8fe8','#2f74c4','#5aa8f5',611), fishBlueFin:new THREE.MeshLambertMaterial({color:0x2f74c4}), fishBlueStripe:mobMat('#ffd23e','#e8b91e','#ffe27a',612),
+  fishOrange:mobMat('#ff9a3d','#e87f1e','#ffb26b',613), fishOrangeFin:new THREE.MeshLambertMaterial({color:0xe87f1e}), fishOrangeStripe:mobMat('#fff3e0','#f0ddc4','#ffffff',614),
+  fishSilver:mobMat('#c9d4de','#aebbc8','#e6eef5',615), fishSilverFin:new THREE.MeshLambertMaterial({color:0x9fb2c2}), fishSilverStripe:mobMat('#5a7a96','#46637e','#7494b0',616),
+  /* (1.8.45) Ahogado: piel azul verdosa y algas */
+  drownSkin:mobMat('#4a8a7a','#3d7566','#5c9c8a',621,'#336355',4), drownSkinDark:mobMat('#336355','#2a5247','#407a6a',622),
+  drownShirt:mobMat('#2e5a66','#244852','#3a6e7c',623,'#1c3a42',3), drownShirtDark:mobMat('#244852','#1c3a42','#2e5a66',624),
+  drownPants:mobMat('#2a3a4a','#212f3d','#36485c',625), drownAlgae:mobMat('#3d7d2e','#326b24','#4c9440',626),
+  drownEye:new THREE.MeshBasicMaterial({color:0x7dffd4})
 };
 function mobPart(w,h,d,mat,x,y,z){
   var m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);
@@ -7230,6 +7285,68 @@ function makeMobMesh(kind){
     [-0.09,0.09].forEach(function(ex){ headG.add(mobPart(0.05,0.06,0.03,mobMats.pigEye,ex,0.14,0.18)); });
     g.add(mobPart(0.16,0.1,0.14,mobMats.pengBody,0,0.22,-0.2));   /* colita */
     g.userData.body=body; g.userData.head=headG;
+  } else if(kind==='fish'){
+    /* (1.8.45) Pez: cuerpo alargado con franjas, cola que bate,
+       aleta dorsal y pectorales, ojos grandes con brillo. Tres
+       variantes: azul, naranja y plateado. */
+    var fv=Math.random();
+    var fBody=fv<0.4?mobMats.fishBlue:(fv<0.72?mobMats.fishOrange:mobMats.fishSilver);
+    var fFin=fv<0.4?mobMats.fishBlueFin:(fv<0.72?mobMats.fishOrangeFin:mobMats.fishSilverFin);
+    var fStripe=fv<0.4?mobMats.fishBlueStripe:(fv<0.72?mobMats.fishOrangeStripe:mobMats.fishSilverStripe);
+    var body=mobPart(0.2,0.3,0.62,fBody,0,0.28,0.02); g.add(body);
+    g.add(mobPart(0.22,0.32,0.1,fStripe,0,0.28,0.1));    /* franjas */
+    g.add(mobPart(0.22,0.32,0.08,fStripe,0,0.28,-0.16));
+    g.add(mobPart(0.16,0.16,0.2,fBody,0,0.26,0.4));      /* morro */
+    g.add(mobPart(0.12,0.05,0.06,polishMats.dark,0,0.19,0.5));   /* boquita */
+    var dorsal=mobPart(0.04,0.2,0.3,fFin,0,0.52,-0.04); dorsal.rotation.x=0.25; g.add(dorsal);
+    var fins=[];
+    [-1,1].forEach(function(side){
+      var finG=new THREE.Group(); finG.position.set(side*0.11,0.24,0.18); g.add(finG);
+      var fin=mobPart(0.2,0.03,0.16,fFin,side*0.11,0,0); fin.rotation.y=side*0.4; finG.add(fin);
+      fins.push(finG);
+      /* Ojos a los lados, grandes y brillantes */
+      g.add(mobPart(0.03,0.09,0.09,polishMats.eye,side*0.1,0.34,0.36));
+      g.add(mobPart(0.02,0.03,0.03,polishMats.shine,side*0.115,0.38,0.38));
+      g.add(mobPart(0.02,0.07,0.07,polishMats.cheek,side*0.1,0.22,0.28));
+    });
+    g.userData.fins=fins;
+    var tailG=new THREE.Group(); tailG.position.set(0,0.28,-0.3); g.add(tailG);
+    tailG.add(mobPart(0.12,0.18,0.16,fBody,0,0,-0.06));
+    var tfin=mobPart(0.04,0.36,0.26,fFin,0,0,-0.24); tailG.add(tfin);
+    g.userData.body=body; g.userData.tail=tailG;
+  } else if(kind==='drowned'){
+    /* (1.8.45) Ahogado: zombi acuático de piel azul verdosa, ropa
+       podrida, algas en la cabeza y ojos que brillan en la
+       penumbra. Guardián de las ruinas submarinas. */
+    [-0.13,0.13].forEach(function(lx){
+      var leg=mobLimb(0.21,0.72,0.24,mobMats.drownPants,lx,0.74,0,false);
+      leg.add(mobPart(0.22,0.1,0.34,mobMats.drownSkinDark,0,-0.68,0.05));
+      legs.push(leg); g.add(leg);
+    });
+    var torsoD=mobPart(0.6,0.72,0.36,mobMats.drownShirt,0,1.1,0); g.add(torsoD);
+    g.add(mobPart(0.62,0.14,0.38,mobMats.drownShirtDark,0,0.78,0));
+    g.add(mobPart(0.2,0.3,0.03,mobMats.drownSkin,0.14,1.05,0.19));   /* roto en la camisa */
+    [-0.4,0.4].forEach(function(ax){
+      var arm=mobLimb(0.18,0.68,0.2,mobMats.drownShirtDark,ax,1.38,0,false);
+      arm.add(mobPart(0.16,0.2,0.18,mobMats.drownSkin,0,-0.62,0));
+      arms.push(arm); g.add(arm);
+    });
+    var headD=new THREE.Group(); headD.position.set(0,1.68,0); g.add(headD);
+    headD.add(mobPart(0.5,0.5,0.48,mobMats.drownSkin,0,0,0));
+    [-0.11,0.11].forEach(function(ex){
+      headD.add(mobPart(0.08,0.09,0.03,mobMats.drownEye,ex,0.04,0.25));
+      headD.add(mobPart(0.11,0.035,0.02,polishMats.dark,ex,0.15,0.25));
+    });
+    headD.add(mobPart(0.18,0.06,0.03,mobMats.zombieMouth,0,-0.14,0.25));   /* boca */
+    /* Algas colgando de la cabeza y los hombros */
+    [-0.2,-0.07,0.08,0.21].forEach(function(hx,hi){
+      var strand=mobPart(0.07,0.34+((hi*37)%3)*0.12,0.05,mobMats.drownAlgae,hx,0.22,-0.18);
+      strand.rotation.x=0.18; headD.add(strand);
+    });
+    headD.add(mobPart(0.52,0.12,0.5,mobMats.drownAlgae,0,0.28,-0.02));
+    g.add(mobPart(0.16,0.4,0.06,mobMats.drownAlgae,-0.33,1.2,0.1));
+    g.add(mobPart(0.14,0.3,0.06,mobMats.drownAlgae,0.34,1.25,-0.08));
+    g.userData.body=torsoD; g.userData.head=headD;
   } else {
     /* Pig: proper four-legged animal, body horizontal along Z */
     var body=mobPart(0.64,0.54,0.98,mobMats.pigBody,0,0.66,0); g.add(body);
@@ -7421,6 +7538,18 @@ function killMob(m, killer){
   else if(m.kind==='bee'){
     if(xpOk) gainXp(1);
     sndAnimalDie('bee');
+  }
+  else if(m.kind==='fish'){
+    spawnDrop(m.fireT>0?COOKED_FISH:FISH, 1, m.pos.x, m.pos.y+0.3, m.pos.z, (Math.random()-0.5)*1.4, 2.2, (Math.random()-0.5)*1.4);   /* (1.8.45) cazar peces */
+    if(xpOk) gainXp(1);
+    toast('🐟 ¡Pez cazado! Soltó pescado crudo.'); spawnSplash(m.pos.x,m.pos.y+0.3,m.pos.z,8);
+  }
+  else if(m.kind==='drowned'){
+    spawnDrop(FISH, Math.random()<0.5?2:1, m.pos.x, m.pos.y+0.7, m.pos.z, (Math.random()-0.5)*2, 3.2, (Math.random()-0.5)*2);
+    if(Math.random()<0.35) spawnDrop(GOLD_INGOT, 1, m.pos.x, m.pos.y+0.7, m.pos.z, (Math.random()-0.5)*2, 3.2, (Math.random()-0.5)*2);
+    if(Math.random()<0.3) spawnDrop(SHELL_B, 1, m.pos.x, m.pos.y+0.7, m.pos.z, (Math.random()-0.5)*2, 3.2, (Math.random()-0.5)*2);
+    if(xpOk) gainXp(6);
+    toast('🧟💧 ¡Ahogado derrotado! El tesoro de la ruina es tuyo.'); sndAnimalDie('zombie');
   }
   else if(m.kind==='merchant'){
     toast('🧳 El comerciante viajero se ha ido…');   /* (1.8.42) sin botín: no es una granja */
@@ -7758,7 +7887,7 @@ function damagePlayer(dmg, src){
     if(gameDifficulty==='peaceful') return;   /* the peaceful world never hurts you through its creatures */
     dmg=Math.max(1, Math.round(dmg*diffDmgMul()));
   }
-  if(dmg>0){
+  if(dmg>0 && src!=='drown'){   /* (1.8.45) ahogarse ignora armadura y escudo: 1 corazón por segundo */
     var def=armorDefense();
     if(def>0) dmg=Math.max(1, Math.round(dmg*(1-Math.min(0.8, def*0.04))));
     /* (1.8.32) Escudo en segunda mano: levantado (F mantenida) bloquea
@@ -7776,7 +7905,7 @@ function damagePlayer(dmg, src){
   setTimeout(function(){ $('dmgFlash').style.opacity='0'; },140);
   sndHurt();
   renderMeters();
-  if(player.hp<=0){ if(src==='starve') deathCause='hambre'; die(); }
+  if(player.hp<=0){ if(src==='starve') deathCause='hambre'; else if(src==='drown') deathCause='ahogo'; die(); }
 }
 /* The split-screen second player takes hits the same way: difficulty
    multiplier, his own armour (with its Protection enchantments) and
@@ -7793,9 +7922,9 @@ function damagePlayer2(dmg, quiet, cause){
   if(cause==='lava' && typeof player2Eff!=='undefined' && player2Eff.fire>0) return;   /* (1.8.43) */
   if(player2.dead) return;
   if(creativeMode) return;   /* creative mode: no damage at all */
-  if(gameDifficulty==='peaceful') return;
-  dmg=Math.max(1, Math.round(dmg*diffDmgMul()));
-  if(dmg>0){
+  if(gameDifficulty==='peaceful' && cause!=='ahogo') return;   /* (1.8.45) en Pacífico también te ahogas, como en Minecraft */
+  if(cause!=='ahogo') dmg=Math.max(1, Math.round(dmg*diffDmgMul()));
+  if(dmg>0 && cause!=='ahogo'){
     var def=0, k, s;
     for(k in player2.armor){ s=player2.armor[k]; if(s && ITEMS[s.type] && ITEMS[s.type].def) def+=ITEMS[s.type].def + ((s.ench&&s.ench.prot)?s.ench.prot*2:0); }
     if(def>0) dmg=Math.max(1, Math.round(dmg*(1-Math.min(0.8, def*0.04))));
@@ -7941,7 +8070,7 @@ var guardSpawnT=0, guardAnnounced=false;
 function updateMobs(dt){
   var night=isNight(), i, m;
   var zCount=0, pCount=0, skCount=0, spCount=0, vilCount=0;
-  for(i=0;i<mobs.length;i++){ var kk=mobs[i].kind; if(kk==='zombie') zCount++; else if(kk==='skeleton') skCount++; else if(kk==='spider') spCount++; else if(kk==='villager') vilCount++; else if(kk==='guild'||kk==='patron'||kk==='guard'||kk==='merchant'){ /* (1.8.29) el personal del gremio no ocupa sitio de animal; (1.8.33) los guardias tampoco */ } else if(!mobs[i].boss && !mobs[i].tamed) pCount++;   /* (1.8.28) tu lobo no ocupa sitio de animal salvaje */ }
+  for(i=0;i<mobs.length;i++){ var kk=mobs[i].kind; if(kk==='zombie') zCount++; else if(kk==='skeleton') skCount++; else if(kk==='spider') spCount++; else if(kk==='villager') vilCount++; else if(kk==='guild'||kk==='patron'||kk==='guard'||kk==='merchant'||kk==='fish'||kk==='drowned'){   /* (1.8.45) peces y ahogado con su propio tope */ /* (1.8.29) el personal del gremio no ocupa sitio de animal; (1.8.33) los guardias tampoco */ } else if(!mobs[i].boss && !mobs[i].tamed) pCount++;   /* (1.8.28) tu lobo no ocupa sitio de animal salvaje */ }
   var hostileOK = gameDifficulty!=='peaceful' && !creativeMode;   /* peaceful (and creative) worlds stay monster-free, as promised */
   var spawnMul = gameDifficulty==='easy'?0.55 : gameDifficulty==='hard'?1.5 : 1;
   var blood=bloodMoon.active;   /* (1.8.37) luna de sangre: más hostiles y más seguido (tope sensato) */
@@ -8098,6 +8227,8 @@ function updateMobs(dt){
     var dy=tp.y-m.pos.y;
     if(dist>64 && !m.boss && !m.tamed && m.kind!=='merchant'){ scene.remove(m.mesh); mobs.splice(i,1); continue; }  /* left behind in the endless world: despawn (bosses never despawn; (1.8.28) tu lobo tampoco) */
     if(m.kind==='bee'){ updateBee(m,dt); continue; }   /* (1.8.43) la abeja vuela por su cuenta */
+    if(m.kind==='fish'){ updateFish(m,dt); continue; }   /* (1.8.45) el pez nada por su cuenta */
+    if(m.kind==='drowned'){ updateDrowned(m,dt); continue; }   /* (1.8.45) el ahogado nada hacia ti */
     var speed=0, mx=0, mz=0;
     var calm = creativeMode && (m.kind==='zombie'||m.kind==='skeleton'||m.kind==='spider'||m.boss);   /* (1.8.21) en Creativo los hostiles NO te atacan: sin objetivo, deambulan tranquilos; al cambiar a Creativo sueltan la persecución en este mismo cuadro */
     if(calm){
@@ -8675,7 +8806,7 @@ function die(){
     dropped=dropAllItems(slots, armorSlots, player.pos);
     updateCounts(); renderMeters();
   }
-  $('deathInfo').textContent=(deathCause==='hambre'?'💀 Moriste de hambre. ':'')+'Sobreviviste '+daysSurvived+' día(s) completos. '+
+  $('deathInfo').textContent=(deathCause==='hambre'?'💀 Moriste de hambre. ':(deathCause==='ahogo'?'💧 Te ahogaste. ':''))+'Sobreviviste '+daysSurvived+' día(s) completos. '+
     (settings.keepInventory
       ? 'Conservas tu inventario (opción «Conservar objetos al morir» activada en Ajustes): reapareces '
       : (dropped>0 ? 'Tus objetos quedaron tirados donde moriste: sigue la marca 💀 Aquí moriste para volver por ellos antes de que desaparezcan. Reapareces ' : 'Reapareces '))+
@@ -8789,6 +8920,10 @@ var IGLOO_LOOT=[
   {t:COAL,min:3,max:6},{t:IRON_INGOT,min:1,max:3},{t:BREAD,min:2,max:4},
   {t:COOKED_MEAT,min:1,max:2},{t:APPLE,min:2,max:3}
 ];
+var RUIN_LOOT=[   /* (1.8.45) tesoro de las ruinas submarinas */
+  {t:EMERALD,min:2,max:4},{t:GOLD_INGOT,min:2,max:5},{t:ARROW_FIRE,min:4,max:8},
+  {t:ARROW_ICE,min:4,max:8},{t:DIAMOND,min:1,max:2},{t:POT_HEAL,min:1,max:2},{t:SHELL_B,min:2,max:4}
+];
 var SHIP_LOOT=[
   {t:GOLD_INGOT,min:1,max:3},{t:IRON_INGOT,min:2,max:4},{t:COPPER_INGOT,min:2,max:5},
   {t:BREAD,min:2,max:3},{t:ARROW,min:6,max:10}
@@ -8801,6 +8936,7 @@ function maybeRollChestLoot(x,y,z){
   else if(x===ST.temple.chestX && y===ST.temple.chestY && z===ST.temple.chestZ){ spot='temple'; table=TEMPLE_LOOT; seedPt=ST.temple; salt=101; }
   else if(x===ST.igloo.chestX && y===ST.igloo.chestY && z===ST.igloo.chestZ){ spot='igloo'; table=IGLOO_LOOT; seedPt=ST.igloo; salt=131; }
   else if(x===ST.ship.chestX && y===ST.ship.chestY && z===ST.ship.chestZ){ spot='ship'; table=SHIP_LOOT; seedPt=ST.ship; salt=161; }
+  else if(typeof ruinChestAt==='function' && ruinChestAt(x,y,z)){ spot='ruin'; table=RUIN_LOOT; seedPt=ruinChestAt(x,y,z); salt=191; }   /* (1.8.45) */
   var villageSpot=null;
   if(!spot){ villageSpot=villageChestSpot(x,z); if(villageSpot) spot='village'; }
   if(!spot) return;
@@ -8818,6 +8954,14 @@ function maybeRollChestLoot(x,y,z){
       var ge=table[gli], gcnt=ge.min+Math.floor(lootRand(seedPt.x,seedPt.z,salt+100+gn*7)*(ge.max-ge.min+1));
       var gsi=firstEmpty(); if(gsi<0) break;
       c[gsi]={type:ge.t,count:gcnt};
+    }
+    if(spot==='ruin'){
+      /* (1.8.45) La pieza estrella de la ruina, fija por semilla */
+      var rr=lootRand(seedPt.x,seedPt.z,191);
+      var special = rr<0.45 ? {type:DIVE_HELM,count:1} : (rr<0.65 ? {type:DIM_GEM,count:2} : {type:EMERALD,count:3});
+      var ssi=firstEmpty(); if(ssi>=0) c[ssi]=special;
+      goalsState.ruinLooted=true; if(typeof checkAchievements==='function') checkAchievements();
+      toast('🏺 ¡Tesoro de las ruinas submarinas! '+(special.type===DIVE_HELM?'Había un casco de buceo 🤿':(special.type===DIM_GEM?'Había gemas del Abismo 💎':'Había esmeraldas 💚')), 4600);
     }
     markDirty(); return;
   }
@@ -9122,7 +9266,7 @@ function tryTradeVillager(){
   var dir=new THREE.Vector3(0,0,-1).applyEuler(new THREE.Euler(player.pitch,player.yaw,0,'YXZ'));
   for(var i=0;i<mobs.length;i++){
     var m=mobs[i]; if(m.kind!=='villager'||m.dead||m.dying) continue;
-    var c=new THREE.Vector3(m.pos.x,m.pos.y+0.9,m.pos.z);
+    var c=new THREE.Vector3(m.pos.x,m.pos.y+(m.kind==='fish'?0.3:0.9),m.pos.z);   /* (1.8.45) el pez es bajito */
     var d=c.clone().sub(eye); var proj=d.dot(dir);
     if(proj<0||proj>3.6) continue;
     var perp=c.clone().sub(eye.clone().add(dir.clone().multiplyScalar(proj))).length();
@@ -9456,7 +9600,7 @@ function tryGuildInteract(who){
   if(mpRole==='guest'&&typeof mpProxyList!=='undefined') lists.push(mpProxyList);
   for(var li=0;li<lists.length;li++) for(var i=0;i<lists[li].length;i++){
     var m=lists[li][i]; if(m.kind!=='guild'||m.dead||m.dying) continue;
-    var c=new THREE.Vector3(m.pos.x,m.pos.y+0.9,m.pos.z);
+    var c=new THREE.Vector3(m.pos.x,m.pos.y+(m.kind==='fish'?0.3:0.9),m.pos.z);   /* (1.8.45) el pez es bajito */
     var d=c.clone().sub(eye); var proj=d.dot(dir);
     if(proj<0||proj>4.2) continue;
     var perp=c.clone().sub(eye.clone().add(dir.clone().multiplyScalar(proj))).length();
@@ -9667,7 +9811,7 @@ function minimapColor(t, h){
     case DRY_GRASS: return '#c9b458'; case SNOW: return '#f2f5f5'; case ICE: return '#bfe8f5'; case RED_SAND: return '#c96a3b';   /* (1.8.18) biomas en el minimapa */
     case SAND: return '#dcd29b'; case STONE: case STAIRS: case SLAB: return '#8d8d8d';
     case LOG: return '#6b4a26'; case PLANKS: case FENCE: case DOOR: case CHEST: return '#b08b4f';
-    case GRAVEL: return '#8a8378'; case CLAY: return '#9aa3b0';   /* (1.8.44) */ case BED: case BED_FOOT: return '#c03a30'; case WOOL_RED: return '#b03028';
+    case GRAVEL: return '#8a8378'; case CLAY: return '#9aa3b0'; case CORAL_PINK: return '#ff7eb0'; case CORAL_PURPLE: return '#b678ff'; case CORAL_ORANGE: return '#ff9a3d'; case CORAL_BLUE: return '#4dc3ff'; case SHELL_B: return '#ffe9d6'; case MOSSY_BRICKS: return '#6b7a68';   /* (1.8.45) */   /* (1.8.44) */ case BED: case BED_FOOT: return '#c03a30'; case WOOL_RED: return '#b03028';
     case WOOL_YELLOW: return '#e0b62a'; case WOOL: return '#ece7da'; case GLASS: return '#cfeef5';
     case COPPER_BLOCK: return '#c47b4a'; case GOLD_BLOCK: return '#f2c230'; case EMERALD_BLOCK: return '#2ecc71';
     case BIRCH_LEAVES: return '#7ab648'; case SPRUCE_LEAVES: return '#2e5d3a'; case ACACIA_LEAVES: return '#8a9a3a';   /* (1.8.27) copas por bioma en el minimapa */
@@ -10569,6 +10713,9 @@ var RECIPES=[
   { out:HONEY_BREAD, outN:1, name:'Pan con miel', desc:'Pan + Tarro de miel, sin forma · VELOCIDAD 30 s', shapeless:[BREAD,HONEY_JAR] },
   { out:BEEHIVE, outN:1, name:'Panal', desc:'6 Tablas y 3 Lanas en filas · colócalo cerca de flores: las abejas lo llenan de miel de día; cosecha con botella de vidrio cuando esté 5/5', pat:['PPP','WWW','PPP'], key:{P:PLANKS,W:WOOL} },
   { out:STICKY_PISTON, outN:1, name:'Pistón pegajoso', desc:'1 Pistón + 1 Cuero como pegamento, sin forma · empuja como el normal y al retraerse jala el bloque de vuelta: puertas secretas de verdad', shapeless:[PISTON,LEATHER] },
+  /* (1.8.45) Casco de buceo y vidrio de concha */
+  { out:DIVE_HELM, outN:1, name:'Casco de buceo', desc:'5 Lingotes de cobre con 1 Vidrio en el centro · puesto en la ranura de casco: aire x3 (45 s), visión clara bajo el agua y nado rápido', pat:['CCC','CGC','   '], key:{C:COPPER_INGOT,G:GLASS} },
+  { out:GLASS, outN:2, name:'Vidrio de concha', desc:'1 Concha + 1 Arena, sin forma · la cal de la concha funde 2 vidrios', shapeless:[SHELL_B,SAND] },
 ];
 function trimMatrix(m){
   var rows=m.filter(function(r){ return r.some(function(v){ return v!==0; }); });
@@ -11262,9 +11409,29 @@ function updateSky(){
   if(playing && player.pos.y<=11 && !inDim(player.pos.x)){ scene.fog.color.lerp(tintFogCave, 0.55); scene.fog.near=Math.min(scene.fog.near,7); scene.fog.far=Math.min(scene.fog.far,20); }
   /* (1.8.18) Con la cabeza bajo el agua o la lava, la niebla se cierra: no se ve más allá de unos bloques. */
   if(playing && headInLava()){ scene.fog.near=0.5; scene.fog.far=5; scene.fog.color.setHex(0x881800); }
-  else if(playing && headInWater()){ scene.fog.near=0.5; scene.fog.far=9; scene.fog.color.setHex(0x0a3a6e); }
+  else if(playing && eyeInWaterFor(player)){
+    /* (1.8.45) Niebla submarina según el agua: mar oscuro y cerrado,
+       laguna turquesa y clara; más hondo, más oscura; el casco de
+       buceo la abre casi al doble. */
+    var wk45=waterKindAt(player.pos.x,player.pos.z);
+    var dep45=Math.max(0,(WATER_Y+1)-(player.pos.y+1.62));
+    var far45 = wk45==='lagoon'?16 : wk45==='lake'?13.5 : wk45==='river'?12 : 10.5;
+    far45=Math.max(5.5, far45-dep45*0.55);
+    if(diveHelmetOn('p1')) far45*=1.9;
+    if(playerEff.night>0) far45*=1.5;   /* la sopa de visión nocturna también ayuda bajo el agua */
+    scene.fog.near=0.5; scene.fog.far=far45;
+    scene.fog.color.setHex(wk45==='lagoon'?0x177d8c : wk45==='river'?0x14665e : wk45==='lake'?0x14507e : 0x0a3a6e);
+    if(dep45>4) scene.fog.color.multiplyScalar(Math.max(0.45,1-(dep45-4)*0.07));
+    if(diveHelmetOn('p1')) scene.fog.color.lerp(tintWhite,0.18);
+  }
   /* Water shimmers: its opacity breathes slowly instead of sitting flat */
-  if(materials[WATER]) materials[WATER].opacity = 0.57 + Math.sin(performance.now()*0.0016)*0.05 + dayF*0.05;
+  if(materials[WATER]){
+    /* (1.8.45) Con la cabeza sumergida el agua se aclara mucho: se ven
+       los peces, los corales y las ruinas sin el ruido de las caras
+       de los cubos; en superficie vuelve su cuerpo y su brillo. */
+    materials[WATER].opacity = (playing && eyeInWaterFor(player)) ? 0.16 : 0.54 + Math.sin(performance.now()*0.0016)*0.045 + dayF*0.05;
+    materials[WATER].shininess = 70+dayF*90;
+  }   /* (1.8.45) de día el sol destella más */
   /* Key light: the sun by day, the moon by night (opposite side, cold
      blue and weak). At night almost no light is left — that's the point. */
   var moonUp = sunH<0;
@@ -11599,7 +11766,7 @@ function refreshHeldMeshes(){
 function makeArmorSet(u, anchors, headG, rootG, armRG, armLG, legRG, legLG){
   function matPair(){ return { main:new THREE.MeshLambertMaterial({color:0xffffff}), trim:new THREE.MeshLambertMaterial({color:0x888888}) }; }
   var mats={ head:matPair(), chest:matPair(), legs:matPair(), feet:matPair(), shield:matPair(), backpack:matPair() };
-  var parts={ head:[], chest:[], legs:[], feet:[], shield:[], backpack:[] };
+  var parts={ head:[], chest:[], legs:[], feet:[], shield:[], backpack:[], dive:[] };   /* (1.8.45) dive: visor y tubo del casco de buceo */
   function P(list, host, w, h, d, mat, x, y, z){
     var m=new THREE.Mesh(new THREE.BoxGeometry(w*u,h*u,d*u), mat);
     m.position.set(x*u, y*u, z*u); m.castShadow=true; m.visible=false; host.add(m); list.push(m); return m;
@@ -11621,6 +11788,12 @@ function makeArmorSet(u, anchors, headG, rootG, armRG, armLG, legRG, legLG){
   P(parts.shield, armLG, 8.8, 11.8, 0.7, mats.shield.trim, 1.2, -8.5, 2.35);          /* shield rim */
   P(parts.shield, armLG, 8, 11, 1.2, mats.shield.main, 1.2, -8.5, 2.9);              /* shield board */
   P(parts.shield, armLG, 2.6, 2.6, 1.9, mats.shield.trim, 1.2, -8.5, 3.75);          /* shield boss */
+  /* (1.8.45) Casco de buceo: visor de cristal al frente, tubo arriba y lamparita */
+  var diveGlass=new THREE.MeshLambertMaterial({color:0x9fd8f0,transparent:true,opacity:0.55});
+  P(parts.dive, headG, 6.4, 4.6, 0.8, diveGlass, 0, anchors.helm+0.4, 4.7);
+  P(parts.dive, headG, 7.2, 5.4, 0.5, mats.head.trim, 0, anchors.helm+0.4, 4.35);
+  P(parts.dive, headG, 1.6, 5.5, 1.6, mats.head.trim, 3.4, anchors.helm+6.5, -1.5);
+  P(parts.dive, headG, 2.2, 1.4, 2.2, new THREE.MeshBasicMaterial({color:0xffe9a8}), 0, anchors.helm+5.6, 3.2);
   P(parts.backpack, rootG, 7, 9, 3.6, mats.backpack.main, 0, anchors.chest+0.5, -4.3);   /* (1.8.37) la mochila en la espalda */
   P(parts.backpack, rootG, 7.4, 2, 3.9, mats.backpack.trim, 0, anchors.chest+4.2, -4.3); /* tapa */
   P(parts.backpack, rootG, 4.6, 3.6, 1, mats.backpack.trim, 0, anchors.chest-2.2, -6.4); /* bolsillo */
@@ -11639,6 +11812,11 @@ function refreshArmorSet(set, src){
     var list=set.parts[k];
     for(j=0;j<list.length;j++) list[j].visible=!!ty;
     if(ty && ITEMS[ty]){ set.mats[k].main.color.set(ITEMS[ty].color); set.mats[k].trim.color.set(heldShade(ITEMS[ty].color,0.58)); }
+  }
+  /* (1.8.45) El visor y el tubo solo con el casco de buceo puesto */
+  if(set.parts.dive){
+    var headTy=src&&src.head?(typeof src.head==='object'?src.head.type:src.head):0;
+    for(j=0;j<set.parts.dive.length;j++) set.parts.dive[j].visible=(headTy===DIVE_HELM);
   }
 }
 /* ----- Built-in skins, drawn pixel by pixel in the real 64×64 layout ----- */
@@ -12175,7 +12353,7 @@ function p2AttackMob(){
   var best=null, bestD=3.4, i, m, c, d, proj;
   for(i=0;i<mobs.length;i++){
     m=mobs[i]; if(m.dead||m.dying||m.kind==='villager'||m.kind==='guild'||m.kind==='patron'||m.kind==='guard') continue;
-    c=new THREE.Vector3(m.pos.x,m.pos.y+0.9,m.pos.z);
+    c=new THREE.Vector3(m.pos.x,m.pos.y+(m.kind==='fish'?0.3:0.9),m.pos.z);   /* (1.8.45) el pez es bajito */
     d=c.clone().sub(eye); proj=d.dot(dir);
     if(proj<0||proj>bestD) continue;
     var perp=c.clone().sub(eye.clone().add(dir.clone().multiplyScalar(proj))).length();
@@ -12330,7 +12508,7 @@ function updatePlayer2(dt){
   player2.inWater = headInWaterFor(player2);
   player2.inLava = feetInLavaFor(player2);   /* (1.8.18) el Jugador 2 también nada en lava… */
   if(player2.inLava){ player2.lavaT=(player2.lavaT||0)-dt; if(player2.lavaT<=0){ player2.lavaT=0.5; damagePlayer2(2, true, 'lava'); if(player2.hp<=0) return; } } else player2.lavaT=0;   /* …y también le quema hasta morir, como al Jugador 1 */
-  var speed = (player2.inWater||player2.inLava)?3.6:(sprint?7.9:5.0);
+  var speed = (player2.inWater||player2.inLava)?(sprint?4.7:(diveHelmetOn('p2')?4.4:3.6)):(sprint?7.9:5.0);   /* (1.8.45) */
   var f=-ax1, r=ax0; p2CartInput=f;   /* (1.8.40) la palanca del J2 empuja su carrito */
   var sin=Math.sin(player2.yaw), cos=Math.cos(player2.yaw);
   var mx=(-sin*f + cos*r), mz=(-cos*f - sin*r);
@@ -12371,6 +12549,13 @@ function updatePlayer2(dt){
     else player2.vel.y*=Math.max(0,1-dt*9);
   } else if(pull2){
     player2.vel.y=pull2.vy;
+  } else if(player2.inWater && !player2.inLava){
+    /* (1.8.45) Flotación suave del J2, como el J1 */
+    var targetVy2 = player2.jumpHeld?3.4 : (eyeInWaterFor(player2)?-1.05:0.85);
+    player2.vel.y += (targetVy2-player2.vel.y)*Math.min(1,dt*5.5);
+    if(waterFall.has(key(Math.floor(player2.pos.x),Math.floor(player2.pos.y+0.4),Math.floor(player2.pos.z))) && !player2.jumpHeld){
+      player2.vel.y-=9*dt; if(player2.vel.y<-4.5) player2.vel.y=-4.5;
+    }
   } else {
     player2.vel.y -= ((player2.inWater||player2.inLava)?7:26)*dt;
     if(player2.vel.y < ((player2.inWater||player2.inLava)?-3:-46)) player2.vel.y = (player2.inWater||player2.inLava)?-3:-46;
@@ -12517,8 +12702,9 @@ function p2Die(){
   if(!settings.keepInventory) dropped=dropAllItems(player2.slots, player2.armor, player2.pos);
   renderHotbar2();
   p2Respawn();
-  if(dropped>0) toast('🎮💀 El Jugador 2 '+(p2DeathCause==='hambre'?'murió de hambre':'murió')+' y tiró sus objetos donde cayó.');
+  if(dropped>0) toast('🎮💀 El Jugador 2 '+(p2DeathCause==='hambre'?'murió de hambre':(p2DeathCause==='ahogo'?'se ahogó 💧':'murió'))+' y tiró sus objetos donde cayó.');
   else if(p2DeathCause==='hambre') toast('🎮💀 El Jugador 2 murió de hambre.');
+  else if(p2DeathCause==='ahogo') toast('🎮💧 El Jugador 2 se ahogó.');
   p2DeathCause='';
 }
 function p2Respawn(){
@@ -12681,15 +12867,23 @@ function updateLiquidAnim(dt){
   if(!materials[WATER] || !materials[LAVA]) return;
   var t=performance.now()*0.001;
   var wm=materials[WATER].map, lm=materials[LAVA].map;
-  if(wm){ wm.offset.x=(t*0.016)%1; wm.offset.y=(t*0.007)%1; }
+  if(wm){ wm.offset.x=(t*0.021+Math.sin(t*0.35)*0.012)%1; wm.offset.y=(t*0.009+Math.cos(t*0.27)*0.01)%1; }   /* (1.8.45) deriva con vaivén: las olas respiran */
   if(lm){ lm.offset.x=(-t*0.004)%1; lm.offset.y=(t*0.0025)%1; }
   materials[LAVA].emissiveIntensity=0.82+Math.sin(t*2.1)*0.16+Math.sin(t*5.3)*0.05;   /* pulso de roca fundida */
   if(decoMats && decoMats.foam) decoMats.foam.opacity=0.34+Math.sin(t*1.7)*0.14;      /* la espuma respira */
   if(!playing || paused || player.dead) return;
   liquidFxT-=dt; if(liquidFxT>0) return; liquidFxT=0.14;
   if(player.inWater){
-    if(headInWater()){ spawnBubble(player.pos.x+(Math.random()-0.5)*0.7, player.pos.y+1.2, player.pos.z+(Math.random()-0.5)*0.7); }
+    if(eyeInWaterFor(player)){
+      spawnBubble(player.pos.x+(Math.random()-0.5)*0.7, player.pos.y+1.2, player.pos.z+(Math.random()-0.5)*0.7);
+      /* (1.8.45) Ambiente submarino amortiguado: borboteo grave de vez en cuando */
+      if(Math.random()<0.16) nz(0.5,0.016,240,'lowpass',0.7);
+    }
     else if(moveSpeed>1) spawnSplash(player.pos.x, player.pos.y+0.55, player.pos.z, 2);   /* estela al nadar en superficie */
+  }
+  /* (1.8.45) Estela del barco al navegar */
+  if(typeof rideBoat!=='undefined' && rideBoat && moveSpeed>0.6){
+    spawnSplash(player.pos.x+Math.sin(player.yaw)*0.9, WATER_Y+0.92, player.pos.z+Math.cos(player.yaw)*0.9, 2);
   }
   /* Brasas sobre lava cercana: muestreo barato alrededor */
   for(var i=0;i<5;i++){
@@ -12743,6 +12937,7 @@ function loop(ts){
     player.inWater=headInWater();
     player.inLava=feetInLava();   /* (1.8.18) la lava es un líquido como el agua: se nada en ella */
     if(player.inWater && !wasInWater && player.vel.y<-2.5){ sndSplash(player.vel.y<-7); spawnSplash(player.pos.x, player.pos.y+0.6, player.pos.z, player.vel.y<-7?16:9); }   /* you hit the water: splash, bigger the faster you fell; (1.8.30) con salpicadura visible */
+    if(!player.inWater && wasInWater && player.vel.y>1.2) spawnSplash(player.pos.x, player.pos.y+0.3, player.pos.z, 6);   /* (1.8.45) salpicadura al salir del agua */
     wasInWater=player.inWater;
     /* (1.8.13) Lava burns: standing in it hurts, like Minecraft — a
        heart every half second while your feet or waist are in lava.
@@ -12752,10 +12947,10 @@ function loop(ts){
       if(lavaHurtT<=0){ lavaHurtT=0.5; damagePlayer(2,'lava'); }
     } else lavaHurtT=0;
     /* (1.8.18) Tinte de pantalla al sumergir la cabeza: azul en agua, naranja en lava. */
-    var lt = headInLava() ? 'rgba(255,70,0,0.42)' : (player.inWater ? 'rgba(10,70,150,0.35)' : '');
+    var lt = headInLava() ? 'rgba(255,70,0,0.42)' : (eyeInWaterFor(player) ? waterScreenTint() : (player.inWater ? 'rgba(10,70,150,0.16)' : ''));   /* (1.8.45) tinte según tipo y profundidad */
     if(lt!==lastLiquidTint){ lastLiquidTint=lt; var ltd=$('liquidTint'); if(ltd){ ltd.style.background=lt; ltd.style.opacity=lt?1:0; } }
     var inLiquid = player.inWater || player.inLava;   /* (1.8.18) nadar en lava es nadar, como en el agua */
-    var speed=(vehActive?0:(inLiquid?3.6:(sprint?7.9:5.0)))*(playerEff.speed>0?1.35:1)*(crouching?0.45:1);   /* a touch faster everywhere: 4.6/7.2/3.2 read as sluggish; vehicles and the speed potion adjust it; (1.8.15) agachado se anda a menos de la mitad */
+    var speed=(vehActive?0:(inLiquid?(sprint?4.7:(diveHelmetOn('p1')?4.4:3.6)):(sprint?7.9:5.0)))   /* (1.8.45) Shift nada rápido; el casco también */*(playerEff.speed>0?1.35:1)*(crouching?0.45:1);   /* a touch faster everywhere: 4.6/7.2/3.2 read as sluggish; vehicles and the speed potion adjust it; (1.8.15) agachado se anda a menos de la mitad */
     var sin=Math.sin(player.yaw), cos=Math.cos(player.yaw);
     var mx=(-sin*f + cos*r), mz=(-cos*f - sin*r);
     var ml=Math.hypot(mx,mz); if(ml>1){ mx/=ml; mz/=ml; }
@@ -12818,6 +13013,17 @@ function loop(ts){
       player.vel.y=pull.vy;   /* (1.8.30) la cuerda manda: sin gravedad mientras tira */
     } else if(gliding){
       /* (1.8.30) planeando la velocidad vertical ya se fijó arriba */
+    } else if(player.inWater && !player.inLava){
+      /* (1.8.45) Flotación suave: Espacio sube, Ctrl bucea, sin teclas
+         te hundes despacio con la cabeza sumergida y flotas con la
+         cabeza fuera; la cascada empuja hacia abajo. */
+      var jumpHeld=!ui && (keys['Space']||touchJump);
+      var diveHeld=!ui && (keys['ControlLeft']||keys['ControlRight']||touchCrouch);
+      var targetVy = jumpHeld?3.4 : diveHeld?-2.7 : (eyeInWaterFor(player)?-1.05:0.85);
+      player.vel.y += (targetVy-player.vel.y)*Math.min(1,dt*5.5);
+      if(waterFall.has(key(Math.floor(player.pos.x),Math.floor(player.pos.y+0.4),Math.floor(player.pos.z))) && !jumpHeld){
+        player.vel.y-=9*dt; if(player.vel.y<-4.5) player.vel.y=-4.5;   /* la cascada te hunde suave */
+      }
     } else {
       player.vel.y -= (inLiquid?7:26)*dt;
       if(player.vel.y< (inLiquid?-3:-46)) player.vel.y= inLiquid?-3:-46;
@@ -13936,6 +14142,7 @@ function castRodFor(pl, st, isP2){
   while(getB(w.x,topY+1,w.z)===WATER) topY++;   /* la superficie de verdad, si el agua está apilada */
   clearBobber(st);
   st.state='cast'; st.t=2.2+Math.random()*3.6; st.win=0;
+  if(typeof fishNear==='function' && fishNear(w.x+0.5,w.z+0.5,7)) st.t*=0.4;   /* (1.8.45) con peces cerca, pica mucho antes */
   st.x=w.x+0.5; st.y=topY+0.9; st.z=w.z+0.5;
   st.bobber=makeBobber();
   st.bobber.mesh.position.set(st.x, st.y, st.z);
@@ -14015,7 +14222,7 @@ function updateFishingFor(pl, st, dt, isP2){
     pos.needsUpdate=true;
   }
   if(st.state==='cast'){
-    st.t-=dt;
+    st.t-=dt*(typeof fishNear==='function' && fishNear(st.x,st.z,5)?1.9:1);   /* (1.8.45) */
     if(Math.random()<dt*0.5) spawnSplash(st.x+(Math.random()-0.5)*0.7, st.y+0.02, st.z+(Math.random()-0.5)*0.7, 1);   /* un pez ronda el flotador */
     if(st.t<=0){
       st.state='bite'; st.win=1.15;
@@ -14037,12 +14244,12 @@ function updateFishing2(dt){ if(splitActive) updateFishingFor(player2, fishing2,
    el mob donde apuntas; la cubeta vacía recoge agua o lava y la llena
    la coloca. Los jefes de zona (Rey, Bruja, Golem, Rey del Abismo)
    NO tienen huevo: pertenecen a su zona y se despiertan allí. */
-var EGG_MOB_NAMES={ zombie:'Zombi', skeleton:'Esqueleto', spider:'Araña', pig:'Cerdo', cow:'Vaca', sheep:'Oveja', chicken:'Gallina', chicken4:'Gallina de 4 patas', horse:'Caballo', villager:'Aldeano', wolf:'Lobo', cat:'Gato', rabbit:'Conejo', fox:'Zorro', penguin:'Pingüino' };
+var EGG_MOB_NAMES={ zombie:'Zombi', skeleton:'Esqueleto', spider:'Araña', pig:'Cerdo', cow:'Vaca', sheep:'Oveja', chicken:'Gallina', chicken4:'Gallina de 4 patas', horse:'Caballo', villager:'Aldeano', wolf:'Lobo', cat:'Gato', rabbit:'Conejo', fox:'Zorro', penguin:'Pingüino', bee:'Abeja', fish:'Pez', drowned:'Ahogado' };   /* (1.8.45) */
 function spawnMobAtPos(kind, x, y, z){
   genChunk(chunkOf(Math.floor(x)),chunkOf(Math.floor(z)));
   var mesh=makeMobMesh(kind); scene.add(mesh);
   mesh.traverse(function(o){ if(o.isMesh) o.castShadow=true; });
-  var MOB_HP={ zombie:12, pig:8, skeleton:14, spider:11, cow:10, sheep:8, chicken:4, chicken4:6, villager:20, horse:16, wolf:10, rabbit:3, fox:8, penguin:6 };
+  var MOB_HP={ zombie:12, pig:8, skeleton:14, spider:11, cow:10, sheep:8, chicken:4, chicken4:6, villager:20, horse:16, wolf:10, rabbit:3, fox:8, penguin:6, bee:4, fish:3, drowned:14 };   /* (1.8.45) */
   var hp=MOB_HP[kind]||8;
   var m={ id:++mobSeq, kind:kind, mesh:mesh, pos:{x:x,y:y,z:z}, hp:hp, maxHp:hp, dead:false, dying:false, deathT:0, tipDir:1, atkT:0, flash:0, knock:null, wander:Math.random()*7, wy:0, animOff:Math.random()*10, vy:0, onGround:true };
   mobs.push(m);
@@ -14794,7 +15001,7 @@ function renderAnvil(){
 }
 $('anvilClose').addEventListener('click',function(){ closeAnvil(); });
 /* ---------- Creative palette & mode UI ---------- */
-var CREATIVE_ITEMS=[GRASS,DIRT,STONE,LOG,LEAVES,BIRCH_LOG,BIRCH_LEAVES,SPRUCE_LOG,SPRUCE_LEAVES,ACACIA_LOG,ACACIA_LEAVES,JUNGLE_LOG,JUNGLE_LEAVES,CHERRY_LOG,CHERRY_LEAVES,CACTUS,SAND,DRY_GRASS,SNOW,ICE,RED_SAND,PLANKS,GRAVEL,GLASS,STAIRS,FENCE,DOOR,SLAB,BED,CHEST,FURNACE,CRAFT_TABLE,ENCHANT_TABLE,TORCH,WOOL,WOOL_RED,WOOL_YELLOW,STONE_BRICKS,COAL_BLOCK,IRON_BLOCK,DIAMOND_BLOCK,COPPER_ORE,GOLD_ORE,EMERALD_ORE,COPPER_BLOCK,GOLD_BLOCK,EMERALD_BLOCK,OBSIDIAN,FARMLAND,ANVIL_B,BREW_B,PORTAL_FRAME,DIM_STONE,DIM_GRASS,DIM_DIRT,DIM_LOG,DIM_LEAVES,APPLE,MEAT,COOKED_MEAT,BREAD,FISH,COOKED_FISH,SEEDS,WHEAT,HOE,ROD,GRAPPLE,GLIDER,BOW,ARROW,ARROW_FIRE,ARROW_POISON,ARROW_ICE,SPIDER_EYE,BACKPACK,SHIELD,SADDLE,BOAT_I,BOTTLE,POT_HEAL,POT_SPEED,POT_STR,COAL,RAW_COPPER,COPPER_INGOT,RAW_GOLD,GOLD_INGOT,EMERALD,IRON_INGOT,DIAMOND,GOLDEN_APPLE,DIM_GEM,BOSS_MAP,COMPASS_KING,COMPASS_WITCH,RAIL,MINECART,LEVER,BUTTON,PISTON,STICKY_PISTON,LANTERN_B,NAME_TAG,BEEHIVE,CLAY,BOWL,MUSHROOM,SOUP_MUSH,STEW_MEAT,CAKE,COOKIE,HONEY_JAR,HONEY_BREAD,BUCKET,BUCKET_WATER,BUCKET_LAVA,BONE,EGG_ZOMBIE,EGG_SKELETON,EGG_SPIDER,EGG_PIG,EGG_COW,EGG_SHEEP,EGG_CHICKEN,EGG_CHICKEN4,EGG_HORSE,EGG_VILLAGER,EGG_WOLF,EGG_RABBIT,EGG_FOX,EGG_PENGUIN,EGG_CAT,EGG_BEE,WOOD_PICK,COPPER_PICK,IRON_PICK,DIAMOND_PICK,COPPER_SWORD,IRON_SWORD,DIAMOND_SWORD,C_HELM,C_CHEST,C_LEGS,C_BOOTS,I_HELM,I_CHEST,I_LEGS,I_BOOTS,D_HELM,D_CHEST,D_LEGS,D_BOOTS];
+var CREATIVE_ITEMS=[GRASS,DIRT,STONE,LOG,LEAVES,BIRCH_LOG,BIRCH_LEAVES,SPRUCE_LOG,SPRUCE_LEAVES,ACACIA_LOG,ACACIA_LEAVES,JUNGLE_LOG,JUNGLE_LEAVES,CHERRY_LOG,CHERRY_LEAVES,CACTUS,SAND,DRY_GRASS,SNOW,ICE,RED_SAND,PLANKS,GRAVEL,GLASS,STAIRS,FENCE,DOOR,SLAB,BED,CHEST,FURNACE,CRAFT_TABLE,ENCHANT_TABLE,TORCH,WOOL,WOOL_RED,WOOL_YELLOW,STONE_BRICKS,COAL_BLOCK,IRON_BLOCK,DIAMOND_BLOCK,COPPER_ORE,GOLD_ORE,EMERALD_ORE,COPPER_BLOCK,GOLD_BLOCK,EMERALD_BLOCK,OBSIDIAN,FARMLAND,ANVIL_B,BREW_B,PORTAL_FRAME,DIM_STONE,DIM_GRASS,DIM_DIRT,DIM_LOG,DIM_LEAVES,APPLE,MEAT,COOKED_MEAT,BREAD,FISH,COOKED_FISH,SEEDS,WHEAT,HOE,ROD,GRAPPLE,GLIDER,BOW,ARROW,ARROW_FIRE,ARROW_POISON,ARROW_ICE,SPIDER_EYE,BACKPACK,SHIELD,SADDLE,BOAT_I,BOTTLE,POT_HEAL,POT_SPEED,POT_STR,COAL,RAW_COPPER,COPPER_INGOT,RAW_GOLD,GOLD_INGOT,EMERALD,IRON_INGOT,DIAMOND,GOLDEN_APPLE,DIM_GEM,BOSS_MAP,COMPASS_KING,COMPASS_WITCH,RAIL,MINECART,LEVER,BUTTON,PISTON,STICKY_PISTON,LANTERN_B,NAME_TAG,BEEHIVE,CLAY,BOWL,MUSHROOM,SOUP_MUSH,STEW_MEAT,CAKE,COOKIE,HONEY_JAR,HONEY_BREAD,BUCKET,BUCKET_WATER,BUCKET_LAVA,BONE,EGG_ZOMBIE,EGG_SKELETON,EGG_SPIDER,EGG_PIG,EGG_COW,EGG_SHEEP,EGG_CHICKEN,EGG_CHICKEN4,EGG_HORSE,EGG_VILLAGER,EGG_WOLF,EGG_RABBIT,EGG_FOX,EGG_PENGUIN,EGG_CAT,EGG_BEE,CORAL_PINK,CORAL_PURPLE,CORAL_ORANGE,CORAL_BLUE,SHELL_B,MOSSY_BRICKS,DIVE_HELM,EGG_FISH,EGG_DROWNED,WOOD_PICK,COPPER_PICK,IRON_PICK,DIAMOND_PICK,COPPER_SWORD,IRON_SWORD,DIAMOND_SWORD,C_HELM,C_CHEST,C_LEGS,C_BOOTS,I_HELM,I_CHEST,I_LEGS,I_BOOTS,D_HELM,D_CHEST,D_LEGS,D_BOOTS];
 function renderCreativePalette(){
   var wrap=$('creativePalette'), grid=$('creativeGrid');
   if(!wrap||!grid) return;
@@ -15777,7 +15984,9 @@ var MERCHANT_CATALOG=[
   { item:LANTERN_B, n:1, price:8, stock:2 },
   { item:DIM_GEM, n:1, price:18, stock:1 },
   { item:BACKPACK, n:1, price:16, stock:1 },
-  { item:COMPASS_WITCH, n:1, price:15, stock:1 }
+  { item:COMPASS_WITCH, n:1, price:15, stock:1 },
+  { item:DIVE_HELM, n:1, price:14, stock:1 },   /* (1.8.45) */
+  { item:CORAL_PINK, n:2, price:5, stock:2 }
 ];
 function merchantMakeOffers(){
   var pool=MERCHANT_CATALOG.slice(), out=[];
@@ -16393,6 +16602,419 @@ function updateBees(dt){ updateBeeSpawner(dt); }
 function serializeHives(){ return hives; }
 function restoreHives(obj){ hives=(obj&&typeof obj==='object')?obj:{}; }
 
+/* ================= (1.8.45) Agua viva, ahogamiento, peces, corales,
+   ruinas submarinas y casco de buceo =================
+   Decro pidió: (1) mejorar la textura del agua y cómo funciona,
+   (2) morir por ahogamiento y (3) 4 cosas más de agua elegidas por
+   Hikari: peces que nadan, corales y conchas, ruinas submarinas con
+   tesoro y casco de buceo. Sin campos nuevos en el guardado: el
+   aire es transitorio, peces y ahogados son mobs temporales, las
+   ruinas son función pura de la semilla y su cofre usa el mismo
+   chestLooted de siempre. */
+
+/* ---------- Casco de buceo / aire ---------- */
+var AIR_BASE=15;   /* segundos de aire sin casco; con casco, x3 = 45 */
+function diveHelmetOn(who){
+  var ar = who==='p2' ? player2.armor : armorSlots;
+  return !!(ar && normArmor(ar).head && normArmor(ar).head.type===DIVE_HELM);
+}
+function airMaxFor(who){ return AIR_BASE*(diveHelmetOn(who)?3:1); }
+function eyeInWaterFor(pl){
+  return getB(Math.floor(pl.pos.x), Math.floor(pl.pos.y+1.62), Math.floor(pl.pos.z))===WATER;
+}
+function sndDrownGasp(){
+  /* Jadeo ahogado procedural: burbujas graves y un quejido corto */
+  nz(0.16,0.05,420,'lowpass',0.8);
+  sfx(210,0.18,'sawtooth',0.035,120);
+  nz(0.1,0.03,900,'bandpass',1.2,0.08);
+}
+function renderAirBar(elId, pl, who){
+  var el=$(elId); if(!el) return;
+  var max=airMaxFor(who);
+  var air=(pl.air===undefined?max:pl.air);
+  var show = air<max-0.01 && !pl.dead;
+  if(!show){ if(el.innerHTML) el.innerHTML=''; el.classList.remove('low'); return; }
+  var n=Math.max(0,Math.ceil(air/max*10));
+  var s='';
+  for(var i=0;i<10;i++) s+='<span class="airBub'+(i<n?'':' off')+'">🫧</span>';
+  if(el.innerHTML!==s) el.innerHTML=s;
+  el.classList.toggle('low', air<=5);
+}
+function breatheFor(pl, who, dt){
+  var max=airMaxFor(who);
+  if(pl.air===undefined) pl.air=max;
+  if(pl.air>max) pl.air=max;
+  var submerged = eyeInWaterFor(pl) && !pl.dead;
+  if(submerged && !creativeMode){
+    pl.air-=dt;
+    if(pl.air<=5 && !pl._airWarned){
+      pl._airWarned=true;
+      toast(who==='p2'?'🎮🫧 ¡Al Jugador 2 se le acaba el aire! Que suba a respirar.':'🫧 ¡Se te acaba el aire! Sube a la superficie o te ahogarás.', 3200);
+      sndDrownGasp();
+    }
+    if(pl.air<=0){
+      pl.air=0;
+      pl.drownT=(pl.drownT||0)-dt;
+      if(pl.drownT<=0){
+        pl.drownT=1;
+        sndDrownGasp();
+        spawnBubble(pl.pos.x, pl.pos.y+1.5, pl.pos.z);
+        if(who==='p2') damagePlayer2(2,true,'ahogo');
+        else damagePlayer(2,'drown');
+      }
+    }
+    /* Burbujitas del casco / de la respiración */
+    pl.bubT=(pl.bubT||0)-dt;
+    if(pl.bubT<=0){ pl.bubT=diveHelmetOn(who)?0.35:0.8; spawnBubble(pl.pos.x+(Math.random()-0.5)*0.4, pl.pos.y+1.45, pl.pos.z+(Math.random()-0.5)*0.4); }
+  } else {
+    if(pl.air<max) pl.air=Math.min(max, pl.air+dt*12);   /* en superficie se rellena rápido */
+    if(pl.air>6) pl._airWarned=false;
+    pl.drownT=0;
+  }
+  renderAirBar(who==='p2'?'airBar2':'airBar', pl, who);
+}
+function updateBreathing(dt){
+  if(!playing) return;
+  breatheFor(player,'p1',dt);
+  if(splitActive) breatheFor(player2,'p2',dt);
+}
+/* Tinte de pantalla bajo el agua según el tipo de agua y la
+   profundidad; con casco se ve más claro. */
+function waterScreenTint(){
+  var kind=waterKindAt(player.pos.x,player.pos.z);
+  var depth=Math.max(0,(WATER_Y+1)-(player.pos.y+1.62));
+  var a=Math.min(0.5, 0.26+depth*0.045);
+  if(diveHelmetOn('p1')) a*=0.55;
+  var rgb = kind==='lagoon' ? '16,140,150' : kind==='river' ? '14,110,105' : kind==='lake' ? '16,80,150' : '10,58,130';
+  return 'rgba('+rgb+','+a.toFixed(2)+')';
+}
+/* Paleta de tintes del agua por tipo y profundidad (1.8.45): la
+   superficie brilla clara y el fondo se oscurece y azula. Se crea
+   perezosamente con THREE listo y se cachea: el mallador no
+   asigna colores nuevos por instancia. */
+var waterTintPal=null;
+function waterTintFor(kind, depth){
+  if(!waterTintPal){
+    var bases={ sea:[0.55,0.72,1.0], lagoon:[0.45,1.0,0.9], lake:[0.82,0.94,1.0], river:[0.75,1.0,0.92], '':[1,1,1] };
+    waterTintPal={};
+    for(var k in bases){
+      waterTintPal[k]=[];
+      for(var d=0;d<=8;d++){
+        var f=1.08-d*0.085; if(f<0.42) f=0.42;
+        var b=bases[k];
+        waterTintPal[k].push(new THREE.Color(
+          Math.min(1,b[0]*f*(1-d*0.03)),
+          Math.min(1,b[1]*f*(1-d*0.015)),
+          Math.min(1,b[2]*Math.min(1.05,f+0.04))));
+      }
+    }
+  }
+  var arr=waterTintPal[kind]||waterTintPal[''];
+  return arr[Math.max(0,Math.min(8,depth|0))];
+}
+
+/* ---------- Peces que nadan ---------- */
+var fishScanT=0;
+function fishCount(){ var n=0; for(var i=0;i<mobs.length;i++) if(mobs[i].kind==='fish'&&!mobs[i].dead&&!mobs[i].dying) n++; return n; }
+function spawnFishAt(x,y,z){
+  var mesh=makeMobMesh('fish'); scene.add(mesh);
+  mesh.traverse(function(o){ if(o.isMesh) o.castShadow=false; });
+  var m={ id:++mobSeq, kind:'fish', mesh:mesh, pos:{x:x,y:y,z:z}, hp:3, maxHp:3, dead:false, dying:false, deathT:0, tipDir:1,
+    atkT:0, flash:0, knock:null, wander:Math.random()*7, wy:0, animOff:Math.random()*10, vy:0, onGround:false,
+    fishT:0, target:null, faceX:1, faceZ:0 };
+  mobs.push(m);
+  return m;
+}
+function waterDepthAt(x,z){
+  var h=heightAt(Math.floor(x),Math.floor(z));
+  return WATER_Y-h;
+}
+function updateFishSpawner(dt){
+  fishScanT-=dt; if(fishScanT>0) return; fishScanT=2.5;
+  if(!playing || mpRole==='guest') return;
+  if(inDim(player.pos.x)) return;
+  var cap = qualityStep>=4 ? 7 : 14;
+  if(fishCount()>=cap) return;
+  for(var tries=0;tries<10;tries++){
+    var ang=Math.random()*Math.PI*2, dist=9+Math.random()*19;
+    var x=Math.floor(player.pos.x+Math.cos(ang)*dist), z=Math.floor(player.pos.z+Math.sin(ang)*dist);
+    var kind=waterKindAt(x,z);
+    if(kind!=='sea'&&kind!=='lake'&&kind!=='river') continue;
+    var depth=waterDepthAt(x,z);
+    if(depth<2) continue;
+    genChunk(chunkOf(x),chunkOf(z));
+    if(getB(x,WATER_Y,z)!==WATER) continue;
+    var school=3+((Math.random()*3)|0);
+    for(var s=0;s<school && fishCount()<cap;s++){
+      var fx=x+0.5+(Math.random()-0.5)*3, fz=z+0.5+(Math.random()-0.5)*3;
+      var fy=WATER_Y-0.6-Math.random()*Math.max(0.4,depth-1.2);
+      if(getB(Math.floor(fx),Math.floor(fy),Math.floor(fz))===WATER) spawnFishAt(fx,fy,fz);
+    }
+    return;
+  }
+}
+function updateFish(m,dt){
+  var ud=m.mesh.userData;
+  var lt=performance.now()*0.001+m.animOff*7;
+  /* Coleteo: la cola bate y el cuerpo se ondula */
+  if(ud.tail) ud.tail.rotation.y=Math.sin(lt*9)*0.55;
+  if(ud.fins) for(var fi=0;fi<ud.fins.length;fi++) ud.fins[fi].rotation.z=(fi===0?-1:1)*(0.5+Math.sin(lt*7)*0.35);
+  blinkMob(m,ud,dt);
+  if(m.flash>0){ m.flash-=dt; if(!m._flashOn){ m._flashOn=true; m.mesh.traverse(function(o){ if(o.isMesh&&o.material.emissive) o.material.emissive.setHex(0x771111); }); } }
+  else if(m._flashOn){ m._flashOn=false; m.mesh.traverse(function(o){ if(o.isMesh&&o.material.emissive) o.material.emissive.setHex(0x000000); }); }
+  var tp=mpMobTarget(m);
+  var pdist=Math.hypot(tp.x-m.pos.x,tp.z-m.pos.z);
+  if(pdist>52){ scene.remove(m.mesh); m.dead=true; return; }
+  /* Si quedó fuera del agua (orilla, cubeta), se debate y vuelve */
+  var inW=getB(Math.floor(m.pos.x),Math.floor(m.pos.y),Math.floor(m.pos.z))===WATER;
+  m.fishT-=dt;
+  var target=m.target, speed=1.7;
+  var fleeing = pdist<3.6 && Math.abs(tp.y+0.9-m.pos.y)<3;
+  if(fleeing){
+    var fx=m.pos.x-tp.x, fz=m.pos.z-tp.z, fd=Math.hypot(fx,fz)||1;
+    target={x:m.pos.x+fx/fd*7, y:Math.max(WATER_Y-2.6,Math.min(WATER_Y-0.5,m.pos.y-0.4)), z:m.pos.z+fz/fd*7};
+    speed=4.4; m.fishT=Math.min(m.fishT,0.6);
+  } else if(!target || m.fishT<=0){
+    m.fishT=2.5+Math.random()*3;
+    for(var tries=0;tries<8;tries++){
+      var nx=m.pos.x+(Math.random()-0.5)*16, nz=m.pos.z+(Math.random()-0.5)*16;
+      var dep=waterDepthAt(nx,nz);
+      if(dep<1) continue;
+      var ny=WATER_Y-0.55-Math.random()*Math.max(0.3,dep-1);
+      if(getB(Math.floor(nx),Math.floor(ny),Math.floor(nz))===WATER){ target={x:nx,y:ny,z:nz}; break; }
+    }
+    m.target=target;
+  }
+  if(target){
+    var dx=target.x-m.pos.x, dy=target.y-m.pos.y, dz=target.z-m.pos.z;
+    var d=Math.hypot(dx,dy,dz);
+    if(d>0.15){
+      var step=Math.min(d,speed*dt);
+      var px=m.pos.x+dx/d*step, py=m.pos.y+dy/d*step, pz=m.pos.z+dz/d*step;
+      if(getB(Math.floor(px),Math.floor(py),Math.floor(pz))===WATER || !inW){
+        m.faceX=dx/d; m.faceZ=dz/d;
+        m.pos.x=px; m.pos.y=py; m.pos.z=pz;
+        m.pitchT=Math.max(-0.6,Math.min(0.6,-dy/Math.max(0.4,d)*0.8));
+      } else m.fishT=0;   /* pared u orilla: busca otro rumbo */
+    } else m.fishT=0;
+  }
+  if(!inW){ m.pos.y-=dt*1.2; if(Math.random()<dt*6) spawnSplash(m.pos.x,m.pos.y+0.2,m.pos.z,2); }
+  m.mesh.position.set(m.pos.x,m.pos.y+Math.sin(lt*3.1)*0.05,m.pos.z);
+  m.mesh.rotation.y=Math.atan2(m.faceX,m.faceZ);
+  m.mesh.rotation.x=((m.pitchT||0)-m.mesh.rotation.x)*Math.min(1,dt*5);
+  if(Math.random()<dt*0.25) spawnBubble(m.pos.x,m.pos.y+0.25,m.pos.z);
+}
+function fishNear(x,z,r){
+  for(var i=0;i<mobs.length;i++){
+    var m=mobs[i];
+    if(m.kind==='fish'&&!m.dead&&!m.dying&&Math.hypot(m.pos.x-x,m.pos.z-z)<r) return true;
+  }
+  return false;
+}
+
+/* ---------- Ahogado: guardián de las ruinas ---------- */
+function spawnDrownedAt(x,y,z,home){
+  var mesh=makeMobMesh('drowned'); scene.add(mesh);
+  mesh.traverse(function(o){ if(o.isMesh) o.castShadow=true; });
+  var m={ id:++mobSeq, kind:'drowned', mesh:mesh, pos:{x:x,y:y,z:z}, hp:14, maxHp:14, dead:false, dying:false, deathT:0, tipDir:1,
+    atkT:0, flash:0, knock:null, wander:Math.random()*7, wy:0, animOff:Math.random()*10, vy:0, onGround:false,
+    home:home||null, faceX:0, faceZ:1, groanT:2+Math.random()*4 };
+  mobs.push(m);
+  return m;
+}
+function updateDrowned(m,dt){
+  var ud=m.mesh.userData;
+  var lt=performance.now()*0.001+m.animOff*7;
+  blinkMob(m,ud,dt);
+  if(m.flash>0){ m.flash-=dt; if(!m._flashOn){ m._flashOn=true; m.mesh.traverse(function(o){ if(o.isMesh&&o.material.emissive) o.material.emissive.setHex(0x771111); }); } }
+  else if(m._flashOn){ m._flashOn=false; m.mesh.traverse(function(o){ if(o.isMesh&&o.material.emissive) o.material.emissive.setHex(0x000000); }); }
+  if(m.knock){ m.pos.x+=m.knock.x*dt*0.4; m.pos.z+=m.knock.z*dt*0.4; m.knock.multiplyScalar(Math.max(0,1-dt*7)); if(m.knock.length()<0.15) m.knock=null; }
+  var tp=mpMobTarget(m);
+  var dx=tp.x-m.pos.x, dz=tp.z-m.pos.z;
+  var dist=Math.hypot(dx,dz);
+  if(dist>64){ scene.remove(m.mesh); m.dead=true; return; }
+  var inW=getB(Math.floor(m.pos.x),Math.floor(m.pos.y+0.6),Math.floor(m.pos.z))===WATER;
+  var calm = creativeMode || gameDifficulty==='peaceful';
+  var target=null, speed=inW?2.5:0.8;
+  if(!calm && dist<24){
+    target={x:tp.x, y:Math.max(2,Math.min(WATER_Y-0.5,tp.y+0.2)), z:tp.z};
+    /* Golpe cuerpo a cuerpo nadando */
+    m.atkT-=dt;
+    if(dist<1.25 && Math.abs(tp.y-m.pos.y)<1.9 && m.atkT<=0){
+      m.atkT=1.1;
+      mpMeleeHit(m,2);
+      sndHitMob();
+    }
+    m.groanT-=dt;
+    if(m.groanT<=0){ m.groanT=4+Math.random()*4; if(dist<16) sndGroan(Math.max(-0.8,Math.min(0.8,(m.pos.x-player.pos.x)*0.06))); }
+  } else if(m.home){
+    var hx=m.home.x-m.pos.x, hz=m.home.z-m.pos.z;
+    if(Math.hypot(hx,hz)>3) target={x:m.home.x,y:m.home.y,z:m.home.z};
+    else { m.wander-=dt; if(m.wander<=0){ m.wander=3+Math.random()*3; m.wx=(Math.random()-0.5); m.wz=(Math.random()-0.5); }
+      target={x:m.pos.x+(m.wx||0)*4, y:m.home.y+Math.sin(lt*0.8)*0.5, z:m.pos.z+(m.wz||0)*4}; speed=0.9; }
+  }
+  if(target){
+    var tx=target.x-m.pos.x, ty=target.y-m.pos.y, tz=target.z-m.pos.z;
+    var d=Math.hypot(tx,ty,tz);
+    if(d>0.12){
+      var step=Math.min(d,speed*dt);
+      var nx=m.pos.x+tx/d*step, ny=m.pos.y+ty/d*step, nz=m.pos.z+tz/d*step;
+      var freeAt=function(fx,fy,fz){ return !isSolid(Math.floor(fx),Math.floor(fy+0.4),Math.floor(fz)) && !isSolid(Math.floor(fx),Math.floor(fy+1.4),Math.floor(fz)); };
+      if(freeAt(nx,ny,nz)){ m.faceX=tx/d; m.faceZ=tz/d; m.pos.x=nx; m.pos.y=ny; m.pos.z=nz; }
+      else if(Math.abs(nx-m.pos.x)>0.002 && freeAt(nx,m.pos.y,m.pos.z)){ m.pos.x=nx; }   /* se desliza por la columna */
+      else if(Math.abs(nz-m.pos.z)>0.002 && freeAt(m.pos.x,m.pos.y,nz)){ m.pos.z=nz; }
+      else if(inW){ m.pos.y+=dt*2.0; }   /* sube si choca con la ruina */
+    }
+  }
+  if(!inW){ /* fuera del agua se arrastra y busca volver */
+    var gy=groundY(Math.floor(m.pos.x),Math.floor(m.pos.z));
+    if(m.pos.y>gy) m.pos.y=Math.max(gy,m.pos.y-dt*7);
+    else m.pos.y=gy;
+  }
+  /* Brazos extendidos nadando, piernas pateando */
+  if(ud.arms) for(var ai=0;ai<ud.arms.length;ai++) ud.arms[ai].rotation.x=-1.35+Math.sin(lt*2.6+ai*Math.PI)*0.35;
+  if(ud.legs) for(var li=0;li<ud.legs.length;li++) ud.legs[li].rotation.x=Math.sin(lt*4.4+li*Math.PI)*0.5;
+  m.mesh.position.set(m.pos.x,m.pos.y+(inW?Math.sin(lt*2.2)*0.06:0),m.pos.z);
+  m.mesh.rotation.y=Math.atan2(m.faceX,m.faceZ);
+  m.mesh.rotation.x=inW?0.55:0;
+  if(inW && Math.random()<dt*0.4) spawnBubble(m.pos.x,m.pos.y+1.5,m.pos.z);
+}
+
+/* ---------- Ruinas submarinas (deterministas por semilla) ----------
+   Rejilla de regiones de 96×96: cada región puede esconder una
+   ruina en el fondo del mar (o de un lago profundo), lejos del
+   inicio. Función pura de (región, semilla): anfitrión e invitados
+   generan la misma, y en mundos viejos aparece en terreno nuevo. */
+var RUIN_REGION=96;
+function ruinInRegion(rx,rz){
+  var h=hash2(rx*12.9898+seedOffset*0.913, rz*7.233-seedOffset*1.317);
+  if(h>0.62) return null;
+  var cx=rx*RUIN_REGION+18+Math.floor(hash2(rx*3.7+seedOffset,rz*9.1)*60);
+  var cz=rz*RUIN_REGION+18+Math.floor(hash2(rx*8.3-seedOffset,rz*4.9)*60);
+  if(Math.hypot(cx,cz)<130) return null;   /* lejos del inicio */
+  if(cx>=DIM_OFF-200) return null;
+  var kind=waterKindAt(cx,cz);
+  var floorY=heightAt(cx,cz);
+  if(kind==='sea'){ if(floorY>WATER_Y-3) return null; }
+  else if(kind==='lake'){ if(floorY>WATER_Y-3) return null; }
+  else return null;
+  /* El entorno también debe estar sumergido: nada de ruinas en la orilla */
+  var dirs=[[6,0],[-6,0],[0,6],[0,-6]];
+  for(var i=0;i<4;i++){ if(heightAt(cx+dirs[i][0],cz+dirs[i][1])>WATER_Y-2) return null; }
+  return { x:cx, z:cz, floorY:floorY, chestX:cx, chestY:floorY+1, chestZ:cz, kind:kind };
+}
+function ruinNear(x,z){
+  var rx=Math.floor(x/RUIN_REGION), rz=Math.floor(z/RUIN_REGION);
+  for(var i=-1;i<=1;i++) for(var j=-1;j<=1;j++){
+    var r=ruinInRegion(rx+i,rz+j);
+    if(r && Math.hypot(r.x-x,r.z-z)<RUIN_REGION) return r;
+  }
+  return null;
+}
+function ruinChestAt(x,y,z){
+  var r=ruinNear(x,z);
+  if(r && r.chestX===x && r.chestY===y && r.chestZ===z) return r;
+  return null;
+}
+function genRuins(cx,cz){
+  var x0=cx*CHUNK, z0=cz*CHUNK;
+  var rx=Math.floor((x0+8)/RUIN_REGION), rz=Math.floor((z0+8)/RUIN_REGION);
+  for(var i=-1;i<=1;i++) for(var j=-1;j<=1;j++){
+    var R=ruinInRegion(rx+i,rz+j);
+    if(!R) continue;
+    if(Math.abs(x0+8-R.x)>12+CHUNK || Math.abs(z0+8-R.z)>12+CHUNK) continue;
+    var put=structPut(x0,z0), fy=R.floorY;
+    var dx,dz,y;
+    /* Plataforma de ladrillos musgosos y piedra, rota por hash */
+    for(dx=-5;dx<=5;dx++) for(dz=-4;dz<=4;dz++){
+      if(Math.abs(dx)===5&&Math.abs(dz)===4) continue;
+      var hh=hash2((R.x+dx)*2.3,(R.z+dz)*3.1);
+      if(hh<0.12) continue;   /* huecos: la ruina está rota */
+      put(R.x+dx,fy,R.z+dz, hh<0.62?MOSSY_BRICKS:STONE_BRICKS);
+    }
+    /* Columnas de las esquinas, cada una rota a su altura */
+    var cols=[[-4,-3],[4,-3],[-4,3],[4,3],[-4,0],[4,0]];
+    var maxTop=WATER_Y-1;   /* la ruina nunca sobresale del agua, ni en un lago */
+    for(var ci=0;ci<cols.length;ci++){
+      var ch2=2+Math.floor(hash2(R.x+cols[ci][0]*7.7,R.z+cols[ci][1]*5.3)*4);
+      ch2=Math.min(ch2, Math.max(1,maxTop-fy));
+      for(y=1;y<=ch2;y++) put(R.x+cols[ci][0],fy+y,R.z+cols[ci][1], (y%2?MOSSY_BRICKS:STONE_BRICKS));
+      if(hash2(R.x+ci*3.3,R.z-ci*1.7)>0.5 && fy+ch2+1<=maxTop) put(R.x+cols[ci][0],fy+ch2+1,R.z+cols[ci][1],MOSSY_BRICKS);
+    }
+    /* Arco caído: dintel entre dos columnas del fondo, torcido */
+    if(fy+5<=maxTop) for(dx=-4;dx<=4;dx++){
+      if(hash2(R.x+dx*1.9,R.z+9.4)<0.22) continue;
+      put(R.x+dx,fy+5,R.z-3,MOSSY_BRICKS);
+    }
+    /* Muros bajos parciales */
+    for(dx=-5;dx<=5;dx++){
+      if(Math.abs(dx)<2) continue;
+      if(hash2(R.x+dx*4.1,R.z-8.2)>0.35) put(R.x+dx,fy+1,R.z+4,hash2(R.x+dx,R.z)>0.5?MOSSY_BRICKS:STONE_BRICKS);
+    }
+    for(dz=-3;dz<=3;dz++){
+      if(hash2(R.x-11.3,R.z+dz*2.9)>0.45) put(R.x-5,fy+1,R.z+dz,MOSSY_BRICKS);
+      if(hash2(R.x+13.7,R.z+dz*3.7)>0.45) put(R.x+5,fy+1,R.z+dz,STONE_BRICKS);
+    }
+    /* Escombros y corales alrededor */
+    for(var s=0;s<10;s++){
+      var sx=R.x-6+Math.floor(hash2(R.x+s*17.3,R.z+s*9.1)*13);
+      var sz=R.z-5+Math.floor(hash2(R.x-s*7.9,R.z+s*13.7)*11);
+      if(sx>=x0&&sx<x0+CHUNK&&sz>=z0&&sz<z0+CHUNK){
+        var sy=heightAt(sx,sz);
+        if(sy<WATER_Y-1 && getB(sx,sy+1,sz)===WATER)
+          put(sx,sy+1,sz, s%3===0?CORAL_PINK:(s%3===1?CORAL_PURPLE:STONE_BRICKS));
+      }
+    }
+    /* Pedestal y cofre del tesoro */
+    put(R.x,fy,R.z,MOSSY_BRICKS);
+    put(R.chestX,R.chestY,R.chestZ,CHEST);
+  }
+}
+var ruinScanT=0;
+function updateRuins(dt){
+  ruinScanT-=dt; if(ruinScanT>0) return; ruinScanT=3;
+  if(!playing || mpRole==='guest' || creativeMode || gameDifficulty==='peaceful') return;
+  var R=ruinNear(player.pos.x,player.pos.z);
+  if(!R) return;
+  var dist=Math.hypot(R.x-player.pos.x,R.z-player.pos.z);
+  if(dist>26) return;
+  if(chestLooted[key(R.chestX,R.chestY,R.chestZ)]) return;   /* tesoro saqueado: el guardián no vuelve */
+  var n=0;
+  for(var i=0;i<mobs.length;i++) if(mobs[i].kind==='drowned'&&!mobs[i].dead&&!mobs[i].dying) n++;
+  if(n>=2) return;
+  genChunk(chunkOf(R.x),chunkOf(R.z));
+  spawnDrownedAt(R.x+2.5,R.floorY+1.2,R.z+0.5,{x:R.x+0.5,y:R.floorY+1.2,z:R.z+0.5});
+  toast('🏺 Ruinas submarinas… y algo se mueve entre las columnas. 🧟',4200);
+}
+
+/* ---------- Corales y conchas en la generación ---------- */
+function genCoralsShells(cx,cz,heights,temps){
+  var x0=cx*CHUNK, z0=cz*CHUNK;
+  for(var x=x0;x<x0+CHUNK;x++) for(var z=z0;z<z0+CHUNK;z++){
+    var h=heights[(x-x0)*CHUNK+(z-z0)];
+    var temp=temps[(x-x0)*CHUNK+(z-z0)];
+    var hh=hash2(x*6.17+21.4,z*4.83+7.9);
+    if(h<WATER_Y-1 && getB(x,h+1,z)===WATER){
+      var kind=waterKindAt(x,z);
+      if((kind==='sea'&&temp>0.40&&hh<0.055)||(kind==='lagoon'&&hh<0.05)){
+        var v=hash2(x*9.3,z*3.7);
+        setB(x,h+1,z, v<0.3?CORAL_PINK:(v<0.55?CORAL_PURPLE:(v<0.8?CORAL_ORANGE:CORAL_BLUE)));
+        continue;
+      }
+      if(h>=WATER_Y-2 && hh>0.975) setB(x,h+1,z,SHELL_B);   /* conchas en el fondo somero */
+    } else if(h===WATER_Y+1 && getB(x,h,z)===SAND && getB(x,h+1,z)===AIR && hh<0.035){
+      setB(x,h+1,z,SHELL_B);   /* conchas en la playa */
+    }
+  }
+}
+function isCoral(t){ return t===CORAL_PINK||t===CORAL_PURPLE||t===CORAL_ORANGE||t===CORAL_BLUE; }
+
+function updateWaterLife(dt){
+  updateBreathing(dt);
+  updateFishSpawner(dt);
+  updateRuins(dt);
+}
+
 function tickR2(dt){
   updateSeason(dt);   /* (1.8.40) */
   updateBreeding(dt);   /* (1.8.40) */
@@ -16403,6 +17025,7 @@ function tickR2(dt){
   updateCrops(dt);
   updateEffects(dt);   /* (1.8.43) cocina, veneno de abeja y HUD de efectos */
   updateBees(dt);   /* (1.8.43) aparición de abejas junto a panales */
+  updateWaterLife(dt);   /* (1.8.45) aire/ahogamiento, peces y guardián de ruinas */
   updateFishing(dt); updateFishing2(dt);   /* (1.8.27) pesca de los dos jugadores */
   updateVehicles(dt);
   updatePortal(dt);
