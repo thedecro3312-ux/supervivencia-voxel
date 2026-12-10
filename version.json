@@ -4,9 +4,9 @@
   "appVersionCode": 2,
   "windowsVersionCode": 2,
   "windowsVersion": "1.1.0",
-  "gameVersion": "1.8.49",
+  "gameVersion": "1.8.50",
   "gameUrl": "https://thedecro3312-ux.github.io/supervivencia-voxel/",
   "apkUrl": "https://thedecro3312-ux.github.io/supervivencia-voxel/SUPERVIVENCIA-VOXEL-v1.1.0.apk",
   "setupUrl": "https://thedecro3312-ux.github.io/supervivencia-voxel/SUPERVIVENCIA-VOXEL-Setup-v1.1.0.exe",
-  "notes": "1.8.49: 🐺 ¡Aullido de lobo de verdad! Grabación real de lobos (U.S. Fish and Wildlife Service, dominio público) en vez del sintetizado que parecía gato. Todo lo demás sigue igual: trenes, rampas, vallas unidas, farol encendible y defensa de la aldea."
+  "notes": "1.8.50: 🐺 Tu lobo domesticado tiene voz: ladra feliz al domesticarlo, al sentarlo/levantarlo, al curarlo y de vez en cuando cerca de ti, y gruñe grave de verdad cuando ataca a un monstruo por ti. Tu gato maúlla y bufa al pelear."
 }
