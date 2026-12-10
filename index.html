@@ -788,7 +788,7 @@ var api = {
     <button class="ghostBtn" id="recoverBtn">↩ Recuperar mis mundos con mi código</button>
     <p class="menuNote" id="recoverMsg" style="margin-top:6px"></p>
     <p class="menuNote">Puedes tener varios mundos y cambiar de uno a otro cuando quieras: cada uno guarda su terreno, tu inventario y el día en el que vas. (Tu skin es de tu perfil y vale para todos tus mundos.) <b>El guardado es de verdad:</b> tus mundos se quedan guardados en la nube (Firebase) aunque cierres o recargues la página.</p>
-    <p class="menuNote" id="gameVersionLabel" style="text-align:center">Versión 1.8.51</p>
+    <p class="menuNote" id="gameVersionLabel" style="text-align:center">Versión 1.8.52</p>
   </div>
 </div>
 
@@ -4580,6 +4580,7 @@ function buildChunkMesh(cx,cz){
     var mesh = new THREE.InstancedMesh(blockGeo(tt), meshMat, count);
     for(var i=0;i<count;i++){
       dummy.position.set(arr[i*3]+0.5, arr[i*3+1]+0.5, arr[i*3+2]+0.5);
+      dummy.rotation.x = (isCrystal(+tt) && !isSolid(arr[i*3],arr[i*3+1]-1,arr[i*3+2]) && isSolid(arr[i*3],arr[i*3+1]+1,arr[i*3+2])) ? Math.PI : 0;   /* (1.8.52) estalactita: el racimo cuelga del techo, base arriba; antes se dibujaba como el del suelo y la base flotaba bajo el techo (los «cristales volando» de Decro) */
       dummy.rotation.y = (+tt===FURNACE) ? (furnaceRot[key(arr[i*3],arr[i*3+1],arr[i*3+2])]||0)
         : ((+tt===STAIRS||+tt===DOOR||tt==='25o'||+tt===BED||+tt===BED_FOOT) ? (shapeRot[key(arr[i*3],arr[i*3+1],arr[i*3+2])]||0) : 0);   /* (1.8.37) la cama gira hacia su otra mitad */
       if(+tt===WATER){
@@ -4606,7 +4607,7 @@ function buildChunkMesh(cx,cz){
       }
       dummy.scale.set(1,1,1);
     }
-    dummy.rotation.y = 0;
+    dummy.rotation.y = 0; dummy.rotation.x = 0;   /* (1.8.52) */
     mesh.instanceMatrix.needsUpdate = true;
     if(mesh.instanceColor) mesh.instanceColor.needsUpdate = true;   /* (1.8.44) */
     mesh.castShadow = (+tt!==WATER && tt!=='waterSurf');   /* water doesn't cast; the torch is a slim solid post now, so it casts its thin shadow like any small object */
@@ -5107,6 +5108,8 @@ function physicsScan(){
     if(t===SAND || t===GRAVEL || t===RED_SAND){   /* (1.8.18) la arena roja cae como la arena */
       var b=getB(x,y-1,z);
       if(b===AIR || b===WATER || b===TORCH) spawnFallingBlock(x,y,z,t);
+    } else if(isCrystal(t)){
+      crystalSupportCheck(x,y,z,false);   /* (1.8.52) sin apoyo se rompe en fragmentos */
     } else if(t===LEVER||t===BUTTON){
       mechSupportCheck(x,y,z);   /* (1.8.42) sin soporte se cae */
     } else if(t===TORCH){
@@ -6320,6 +6323,8 @@ function updateMining(dt){
     if(hit.type===FIRE_B){ delete fireCells[k]; }   /* (1.8.51) apagar a golpes */   /* (1.8.43) romper el panal sin humo enfada a las abejas */   /* (1.8.42) cabeza/estado del mecanismo */
     setB(hit.x,hit.y,hit.z,AIR);
     mechSupportCheck(hit.x,hit.y+1,hit.z);   /* palanca/botón de arriba sin soporte */
+    crystalSupportCheck(hit.x,hit.y+1,hit.z,true);   /* (1.8.52) cristal del suelo sin apoyo */
+    crystalSupportCheck(hit.x,hit.y-1,hit.z,true);   /* (1.8.52) estalactita sin techo */
     mechUpdatePistonsNear(hit.x,hit.y,hit.z);
     if(doorMateY>=0){
       var mk2=key(hit.x,doorMateY,hit.z);
@@ -12684,6 +12689,8 @@ function p2BreakBlock(hit){
   mechOnBroken(hit.x,hit.y,hit.z,hit.type);
   setB(hit.x,hit.y,hit.z,AIR);
   mechSupportCheck(hit.x,hit.y+1,hit.z);
+  crystalSupportCheck(hit.x,hit.y+1,hit.z,true);   /* (1.8.52) */
+  crystalSupportCheck(hit.x,hit.y-1,hit.z,true);   /* (1.8.52) */
   mechUpdatePistonsNear(hit.x,hit.y,hit.z);
   if(mateY>=0){ var mk=key(hit.x,mateY,hit.z); delete shapeRot[mk]; delete doorOpen[mk]; setB(hit.x,mateY,hit.z,AIR); mpBroadcastEdit(hit.x,mateY,hit.z,AIR,0); }
   if(bedMateHit2){ delete shapeRot[key(bedMateHit2.x,bedMateHit2.y,bedMateHit2.z)]; setB(bedMateHit2.x,bedMateHit2.y,bedMateHit2.z,AIR); mpBroadcastEdit(bedMateHit2.x,bedMateHit2.y,bedMateHit2.z,AIR,0); rebuildChunksNearBlock(bedMateHit2.x,bedMateHit2.z); }
@@ -16618,6 +16625,19 @@ function mechOnBroken(x,y,z,t){
   mechCancelPending(k);
   delete mechState[k];
 }
+/* (1.8.52) Cristal sin apoyo ni debajo ni encima (le picaron el
+   bloque que lo sostenía, un pistón lo movió, o quedó de una geoda
+   vieja): se rompe soltando fragmentos, nunca queda flotando. */
+function crystalSupportCheck(x,y,z,broadcast){
+  if(!isCrystal(getB(x,y,z))) return false;
+  if(isSolid(x,y-1,z) || isSolid(x,y+1,z)) return false;
+  setB(x,y,z,AIR);
+  if(broadcast) mpBroadcastEdit(x,y,z,AIR,0);
+  spawnDrop(CRYSTAL_SHARD,2+((Math.random()*3)|0),x+0.5,y+0.6,z+0.5,(Math.random()-0.5)*2,3.2,(Math.random()-0.5)*2);
+  sndCrystal();
+  simTouchChunk(x,z);
+  return true;
+}
 /* Palanca/botón sin soporte: se caen como objeto, como el riel. */
 function mechSupportCheck(x,y,z){
   var t=getB(x,y,z);
@@ -18057,10 +18077,12 @@ function crystalCaveInRegion(rx,rz){
 function genCrystalCave(cx,cz){
   var x0=cx*CHUNK, z0=cz*CHUNK;
   var rx=Math.floor((x0+8)/CRYSTAL_REGION), rz=Math.floor((z0+8)/CRYSTAL_REGION);
+  var nearGeode=false;
   for(var drx=-1;drx<=1;drx++) for(var drz=-1;drz<=1;drz++){
     var C=crystalCaveInRegion(rx+drx,rz+drz);
     if(!C) continue;
     if(Math.abs(x0+8-C.x)>C.rx+CHUNK || Math.abs(z0+8-C.z)>C.rz2+CHUNK) continue;
+    nearGeode=true;
     var put=structPut(x0,z0);
     var x,y,z;
     for(x=x0;x<x0+CHUNK;x++) for(z=z0;z<z0+CHUNK;z++){
@@ -18086,6 +18108,18 @@ function genCrystalCave(cx,cz){
       if(h2<0.13 && getB(x,yTop,z)===AIR && isSolid(x,yTop+1,z))
         put(x,yTop,z,cols[(h2*613|0)%4]);
     }
+  }
+  /* (1.8.52) Ningún cristal generado queda flotando: si el tallado
+     de otra geoda cercana se llevó su apoyo, se retira. El apoyo es
+     en la misma columna (debajo o encima), así que getB dice la
+     verdad aunque el chunk vecino aún no exista. Las ediciones del
+     jugador se reaplican después y mandan, como siempre. */
+  if(nearGeode){
+    var putS=structPut(x0,z0);
+    for(var sx=x0;sx<x0+CHUNK;sx++) for(var sz=z0;sz<z0+CHUNK;sz++)
+      for(var sy=2;sy<32;sy++)
+        if(isCrystal(getB(sx,sy,sz)) && !isSolid(sx,sy-1,sz) && !isSolid(sx,sy+1,sz))
+          putS(sx,sy,sz,AIR);
   }
 }
 function sndCrystal(){
