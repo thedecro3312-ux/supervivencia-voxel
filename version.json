@@ -4,9 +4,9 @@
   "appVersionCode": 2,
   "windowsVersionCode": 2,
   "windowsVersion": "1.1.0",
-  "gameVersion": "1.8.52",
+  "gameVersion": "1.8.53",
   "gameUrl": "https://thedecro3312-ux.github.io/supervivencia-voxel/",
   "apkUrl": "https://thedecro3312-ux.github.io/supervivencia-voxel/SUPERVIVENCIA-VOXEL-v1.1.0.apk",
   "setupUrl": "https://thedecro3312-ux.github.io/supervivencia-voxel/SUPERVIVENCIA-VOXEL-Setup-v1.1.0.exe",
-  "notes": "1.8.52: 💎 Corrección en las cuevas de cristal: ningún cristal queda volando. Las estalactitas ahora cuelgan del techo con la base pegada, y si picas el bloque que sostiene un cristal, se rompe soltando fragmentos en vez de quedarse flotando."
+  "notes": "1.8.53: 🚂 Rieles más bonitos y vagones que funcionan mejor: nuevo riel propulsor dorado (con palanca o botón acelera el tren; sin señal frena como estación), freno suave al final de la vía, curvas con límite suave y clic-clac de traviesas. 🛋️ Muebles crafteables: silla y sofá para sentarse, mesa de comedor, estantería, alfombras de colores, lámpara de mesa que alumbra, maceta con flor y cuadro decorativo. ✨ Mesa de encantamientos mejorada: 3 ofertas con niveles y fragmentos de cristal, estanterías cerca mejoran las ofertas, y nuevos encantamientos Fortuna, Respiración y Velocidad, con libro flotante y runas. 🌋 Volcán raro en terreno nuevo: cráter con lago de lava, ríos de lava, humo, ceniza y erupciones suaves. 🎈 Globo aerostático crafteable: vuela quemando carbón, con pasajero para el Jugador 2. 🔥 Lava más bonita con costras y burbujas, cascadas de lava en cuevas, basalto al enfriarse con agua; los objetos tirados a la lava se queman y con la Q avientas más lejos."
 }
