@@ -4,9 +4,9 @@
   "appVersionCode": 2,
   "windowsVersionCode": 2,
   "windowsVersion": "1.1.0",
-  "gameVersion": "1.8.56",
+  "gameVersion": "1.8.57",
   "gameUrl": "https://thedecro3312-ux.github.io/supervivencia-voxel/",
   "apkUrl": "https://thedecro3312-ux.github.io/supervivencia-voxel/SUPERVIVENCIA-VOXEL-v1.1.0.apk",
   "setupUrl": "https://thedecro3312-ux.github.io/supervivencia-voxel/SUPERVIVENCIA-VOXEL-Setup-v1.1.0.exe",
-  "notes": "1.8.56: 🥫 ¡Llega el aluminio! En las laderas de las montañas y en cuevas poco profundas de terreno nuevo asoma la mena de bauxita, rojiza con motas blancas: picala con pico de piedra o mejor y funde la bauxita en el horno para obtener lingotes de aluminio; con 2 lingotes aplanas láminas de papel aluminio. Herramientas de aluminio que pican y pegan más rápido que las de hierro (duran menos), armadura ligera que defiende como la de cobre y te hace correr más rápido (+4% por pieza, set completo +22%), bicicleta de aluminio para pedalear por el mundo (W acelera, A/D gira, Shift esprinta, Espacio salta, B timbre, X te baja), latas para envasar comida cocinada que alimenta más y recuperas la lata al comerla, comida envuelta en papel aluminio que se conserva caliente, bloque y losa brillantes, puerta moderna que los monstruos no rompen, escalera de aluminio para trepar paredes y antena parabólica que amplía el alcance de tu minimapa."
+  "notes": "1.8.57: 🎨💨 ¡Latas de aerosol para hacer graffitis! Craftea tu lata con una lata vacía de aluminio y un pigmento: tinte rojo o amarillo, coral azul, rosa, morado o naranja, algas para el verde, carbón para el negro, hueso para el blanco, papel aluminio para el plata y fragmento de cristal para el neón que brilla de noche. Mantén clic derecho (o USAR) y mueve la mira para rociar paredes, suelo y techos con bordes difuminados de spray de verdad; la tecla Z cambia la boquilla (fina, normal o gruesa) y la U pone esténciles de corazón, estrella, flecha y carita que se estampan de un toque. La lata se gasta con el uso y al acabarse queda la lata vacía para rellenarla de otro color. Con la esponja (lana + algas) frotas y borras el graffiti. Se guarda con tu mundo, se ve en línea y desaparece si rompes el bloque pintado."
 }
