@@ -1502,13 +1502,14 @@ body > #padHint{
     <button class="ghostBtn" id="recoverBtn">↩ Recuperar mis mundos con mi código</button>
     <p class="menuNote" id="recoverMsg" style="margin-top:6px"></p>
     <p class="menuNote">Puedes tener varios mundos y cambiar de uno a otro cuando quieras: cada uno guarda su terreno, tu inventario y el día en el que vas. (Tu skin es de tu perfil y vale para todos tus mundos.) <b>El guardado es de verdad:</b> tus mundos se quedan guardados en la nube (Firebase) aunque cierres o recargues la página.</p>
-    <p class="menuNote" id="gameVersionLabel" style="text-align:center">Versión 1.8.75</p>
+    <p class="menuNote" id="gameVersionLabel" style="text-align:center">Versión 1.8.76</p>
   </div>
 </div>
 
 <div class="overlay hidden" id="helpScreen">
   <div class="card">
     <h2>Cómo jugar</h2>
+    <p><b>🎨 Texturas mejoradas:</b> todo el mundo se ve más bonito de cerca ✨: la hierba tiene briznas y florecitas, la piedra grietas y estratos, la arena ondas y conchitas, las hojas racimos con huecos de luz, el concreto y el pavimento grietas con humedad y verde saliendo entre ellas (la naturaleza sigue reclamando 🌱), el cristal reflejos sucios y los metales cepillado y remaches. Además, las superficies grandes ya no se repiten como un patrón: cada bloque de hierba, piedra, arena o calle varía según dónde esté.</p>   <!-- (1.8.76) -->
     <p><b>✈️🌿 El aeropuerto abandonado:</b> junto a cada <b>ciudad abandonada</b> nueva puede haber un <b>aeropuerto</b> ✈️ devuelto a la naturaleza: una <b>pista agrietada</b> con flores saliendo del concreto, charcos con juncos y el número «09» gastado; un <b>avión grande cubierto de enredaderas</b> con la puerta abierta — entra por la escalera de embarque, siéntate entre los asientos y saquea la cabina, donde la tripulación dejó latas, esmeraldas, un <b>mapa del tesoro</b> y su nota 📜; una <b>torre de control</b> alta para subir en espiral hasta el mirador, con <b>nidos de pájaros</b> en el techo y un cofre con la nota de quien miraba los aviones; y la <b>terminal derrumbada</b> con su letrero «AEROPUERTO» musgoso, mostradores y carritos de equipaje volcados. Al <b>amanecer</b> los <b>ciervos pastan en la pista</b> 🦌, y si <b>planeas bajo sobre el concreto</b>, el viento de la pista te empuja para despegar. Todo en terreno nuevo.</p>   <!-- (1.8.75) -->
     <p><b>🚇🌿🌊 Metro, invernadero y calles-canales:</b> junto a cada <b>ciudad abandonada</b> nueva hay un <b>metro inundado</b> 🚇: baja las escaleras rotas del pabellón con el letrero «METRO» y encontrarás el andén seco, las vías con <b>agua clara y peces</b>, un <b>tren detenido</b> saqueable con maletas y la nota de los últimos pasajeros, enredaderas bajando por los respiraderos… y algo que se mueve en el agua oscura. También hay un <b>invernadero roto</b> 🌿: cúpula de cristal quebrada con un <b>árbol gigante saliendo por el techo</b>, plantas luminosas, mariposas y <b>arbustos de frutos luminosos</b> que solo crecen ahí — cóselos con clic derecho, vuelven a dar en 2 días y al comerlos <b>ves en la oscuridad</b>. Y en la ciudad, una avenida se volvió <b>calle-canal</b> 🌊: un río entre edificios con nenúfares, juncos, carros medio sumergidos y peces, para <b>navegar en barco</b> (el barco ahora flota sobre cualquier agua, también la del canal) y cruzar por el <b>puente roto</b> saltando su hueco. Todo en terreno nuevo.</p>   <!-- (1.8.74) -->
     <p><b>🌿🏚️ El mundo devuelto a la naturaleza:</b> las <b>ciudades abandonadas</b> están siendo reclamadas por la naturaleza: <b>enredaderas</b> colgando de las fachadas, <b>musgo</b> en calles y paredes, árboles y arbustos rompiendo el pavimento, hierba entre las grietas y charcos con juncos. Y <b>crece un poco cada día</b> que pasas ahí (sin pisar nunca tus construcciones). En cada ciudad hay dos <b>ruinas con historia</b> —una <b>escuela</b>, un <b>hospital</b> o una <b>tienda</b>— con muebles, botín acorde (botiquines que curan, libros viejos, comida en lata) y <b>notas de la gente que vivió ahí</b>: son 12 fragmentos que cuentan qué pasó con el mundo; léelas con clic derecho y se guardan en tu <b>diario</b>. La <b>fauna vuelve</b>: <b>ciervos</b> pastando entre las ruinas y las praderas (huyen si te acercas; sueltan carne y cuero), zorros rondando la ciudad de día, <b>nidos de pájaros</b> en semáforos y cornisas (salen volando al acercarte) y, algunos amaneceres, una <b>manada que cruza la ciudad</b>. Y junto a cada ciudad, el <b>🛹 skatepark abandonado</b>: bowl patinable con charco y ranas, quarter pipes, escaleras con baranda y una <b>barandilla para grindar</b> con tu patineta, grafitis viejos, verde entre las grietas y una patineta olvidada en un cofre. Todo en terreno nuevo; las ciudades ya descubiertas también reverdecen día a día.</p>   <!-- (1.8.73) -->
@@ -4198,7 +4199,7 @@ if(isRailType(t)){   /* (1.8.53) icono de vía: traviesas + dos raíles (dorados
   return;
 }
 
-  if(BLOCKS[t]){ var tex=materials[t] && materials[t].map; if(tex && tex.image){ if(BLOCKS[t].atlas4) g.drawImage(tex.image,0,0,16,16,0,0,16,16); else if(BLOCKS[t].atlas) g.drawImage(tex.image,16,0,16,16,0,0,16,16); else g.drawImage(tex.image,0,0); return; } g.fillStyle='#888'; g.fillRect(1,1,14,14); return; }
+  if(BLOCKS[t]){ var tex=materials[t] && materials[t].map; if(tex && tex.image){ var tw=tex.image.height; if(BLOCKS[t].atlas4) g.drawImage(tex.image,0,0,tw,tw,0,0,16,16); else if(BLOCKS[t].atlas) g.drawImage(tex.image,tw,0,tw,tw,0,0,16,16); else g.drawImage(tex.image,0,0,tw,tw,0,0,16,16);   /* (1.8.76) tile de 32 */ return; } g.fillStyle='#888'; g.fillRect(1,1,14,14); return; }
   var def=ITEMS[t]; if(!def) return;
   g.fillStyle=def.color;
   if(t===APPLE){ g.beginPath(); g.arc(8,9,5.5,0,7); g.fill(); g.fillStyle='#5d3f20'; g.fillRect(7,1,2,3); g.fillStyle='#3f7d26'; g.fillRect(9,2,3,2); }
@@ -7597,28 +7598,305 @@ function paintFace(g,ox,type,face,r){
      tiene su propia luz y el agua/lava tienen su gradiente. */
   if(face==='side' && (type===GRASS||type===LOG||type===DIRT||type===STONE||type===SAND||type===DRY_GRASS||type===SNOW||type===ICE||type===RED_SAND||type===PLANKS||type===GRAVEL||type===STONE_BRICKS||type===BEDROCK||type===COAL_BLOCK||type===IRON_BLOCK||type===DIAMOND_BLOCK||type===COAL_ORE||type===IRON_ORE||type===DIAMOND_ORE||type===COPPER_ORE||type===GOLD_ORE||type===EMERALD_ORE||type===COPPER_BLOCK||type===GOLD_BLOCK||type===EMERALD_BLOCK||type===FURNACE||type===CRAFT_TABLE||type===CHEST||type===FARMLAND||type===WOOL||type===WOOL_RED||type===WOOL_YELLOW||type===DIM_STONE||type===DIM_DIRT||type===DIM_LOG||type===ANVIL_B||type===BREW_B||type===PORTAL_FRAME||type===BIRCH_LOG||type===SPRUCE_LOG||type===ACACIA_LOG||type===JUNGLE_LOG||type===CHERRY_LOG||type===CACTUS)) tTopLight(g,ox);
 }
-function makeTexture(type){
+function makeTexture(type,variant1876){
+  /* (1.8.76) Texturas a 32×32 por tile: se pinta el pixel art de
+     siempre a 16, se sube sin suavizar y encima va la pasada de
+     detalle fino (texDetail1876). La variante cambia la semilla:
+     4 versiones del mismo bloque para superficies grandes. */
   var def = BLOCKS[type], c = document.createElement('canvas'), g;
+  var vs = (variant1876||0)*7919;
+  var faces;
   if(def.atlas4){
-    /* 64x16 atlas: [front | side | top | bottom] */
     c.width=64; c.height=16; g = c.getContext('2d');
-    paintFace(g,0,type,'front',texRng(5000+type*131));
-    paintFace(g,16,type,'side',texRng(6000+type*131));
-    paintFace(g,32,type,'top',texRng(7000+type*131));
-    paintFace(g,48,type,'bottom',texRng(8000+type*131));
+    faces=['front','side','top','bottom'];
+    paintFace(g,0,type,'front',texRng(5000+type*131+vs));
+    paintFace(g,16,type,'side',texRng(6000+type*131+vs));
+    paintFace(g,32,type,'top',texRng(7000+type*131+vs));
+    paintFace(g,48,type,'bottom',texRng(8000+type*131+vs));
   } else if(def.atlas){
     c.width=48; c.height=16; g = c.getContext('2d');
-    paintFace(g,0,type,'top',texRng(5000+type*131));
-    paintFace(g,16,type,'side',texRng(6000+type*131));
-    paintFace(g,32,type,'bottom',texRng(7000+type*131));
+    faces=['top','side','bottom'];
+    paintFace(g,0,type,'top',texRng(5000+type*131+vs));
+    paintFace(g,16,type,'side',texRng(6000+type*131+vs));
+    paintFace(g,32,type,'bottom',texRng(7000+type*131+vs));
   } else {
     c.width=c.height=16; g = c.getContext('2d');
-    paintFace(g,0,type,'side',texRng(5000+type*131));
+    faces=['side'];
+    paintFace(g,0,type,'side',texRng(5000+type*131+vs));
   }
-  var tex = new THREE.CanvasTexture(c);
+  var big = document.createElement('canvas');
+  big.width=c.width*2; big.height=32;
+  var bg = big.getContext('2d');
+  bg.imageSmoothingEnabled=false;
+  bg.drawImage(c,0,0,big.width,32);
+  if(typeof texDetail1876==='function')
+    for(var fi=0;fi<faces.length;fi++)
+      texDetail1876(type,faces[fi],bg,fi*32,texRng(91000+type*131+fi*104729+vs));
+  var tex = new THREE.CanvasTexture(big);
   tex.magFilter = THREE.NearestFilter; tex.minFilter = THREE.NearestFilter;
   if(THREE.SRGBColorSpace) tex.colorSpace = THREE.SRGBColorSpace;   /* painted in sRGB — say so, or the frame washes out */
   return tex;
+}
+/* ================= (1.8.76) Texturas mejoradas =================
+   Decro pidió mejorar las texturas del juego. Los pintores de 16×16
+   ya eran pixel art estructurado (madera 1.8.61, fuego 1.8.65…),
+   así que el salto es de RESOLUCIÓN + DETALLE FINO: cada tile se
+   pinta como siempre a 16, se sube a 32×32 sin suavizar y encima va
+   una pasada de detalle a 32 (briznas, grietas, humedad, desgaste,
+   brillos) según el tipo de bloque. El estilo sigue siendo pixel
+   art nítido (Nearest, sin mipmaps salvo el agua) y no cambia
+   ningún id, receta, colisión ni guardado.
+   Además, los bloques que más se repiten en superficies grandes
+   (hierba, tierra, piedra, arena, hojas, pavimento, concreto…)
+   tienen 2 VARIANTES de textura por posición (hash de coordenadas, como las
+   fases del fuego de la 1.8.65) y giran en cuartos de vuelta, para
+   que una pradera o una calle ya no se lean como un patrón. */
+var variantMats1876 = {};
+function texVariantType1876(t){
+  return t===GRASS||t===DIRT||t===STONE||t===SAND||t===DRY_GRASS||
+    t===RED_SAND||t===GRAVEL||t===LEAVES||t===SNOW||t===FARMLAND||
+    t===PAVEMENT||t===PAV_SLAB||t===CURB||t===MOSSY_BRICKS||
+    (typeof isConcrete==='function' && isConcrete(t)) ||
+    (typeof isConcSlab==='function' && isConcSlab(t));
+}
+function texVariantAt1876(x,y,z){
+  var n = Math.imul(x|0,374761393) ^ Math.imul(y|0,668265263) ^ Math.imul(z|0,1274126177);
+  n = Math.imul(n ^ (n>>>13), 1274126177);
+  return ((n ^ (n>>>16))>>>0) % 4;
+}
+function buildVariantMats1876(){
+  if(!variantMats1876) variantMats1876={};   /* el módulo va al final del script: buildMaterials corre antes de la inicialización */
+  var types=[GRASS,DIRT,STONE,SAND,DRY_GRASS,RED_SAND,GRAVEL,LEAVES,SNOW,FARMLAND,PAVEMENT,PAV_SLAB,CURB,MOSSY_BRICKS];
+  var i, v;
+  for(i=0;i<10;i++){ types.push(CONC0+i); types.push(CONC_SLAB0+i); }
+  for(i=0;i<types.length;i++){
+    var t=types[i];
+    variantMats1876[t]=[materials[t]];
+    for(v=1;v<2;v++){   /* 2 variantes: 4 multiplicaban los buckets de dibujo por chunk y el PC va justo de FPS; el giro en cuartos da el resto de combinaciones gratis */
+      var m=new THREE.MeshLambertMaterial({ map:makeTexture(t,v) });
+      if(t===LEAVES) m.alphaTest=0.5;
+      variantMats1876[t].push(m);
+    }
+  }
+}
+/* --- utilidades de detalle a 32 --- */
+function dPx(g,ox,x,y,col){ if(x<0||x>31||y<0||y>31) return; g.fillStyle=col; g.fillRect(ox+x,y,1,1); }
+function dRect(g,ox,x,y,w,h,col){ g.fillStyle=col; g.fillRect(ox+x,y,w,h); }
+function dSpeck(g,ox,r,col,n){ for(var i=0;i<n;i++) dPx(g,ox,(r()*32)|0,(r()*32)|0,col); }
+function dLine(g,ox,r,x,y,len,dx,dy,col,jit){
+  for(var i=0;i<len;i++){
+    dPx(g,ox,x,y,col);
+    x+=dx; y+=dy;
+    if(jit && r()<jit) x+=(r()<0.5?-1:1);
+    if(x<0||x>31||y<0||y>31) break;
+  }
+}
+function dBlob(g,ox,r,cx,cy,s,col){
+  for(var yy=0;yy<s;yy++) for(var xx=0;xx<s;xx++){
+    var edge=(xx===0||yy===0||xx===s-1||yy===s-1);
+    if(edge && r()<0.5) continue;
+    dPx(g,ox,cx+xx,cy+yy,col);
+  }
+}
+/* Grano fino universal: subpíxeles de luz y sombra que rompen el
+   «bloque de 2×2» del escalado y dan material a la superficie. */
+function dGrain(g,ox,r,n,alpha){
+  for(var i=0;i<n;i++){
+    var a=(alpha*(0.4+r()*0.6)).toFixed(3);
+    dPx(g,ox,(r()*32)|0,(r()*32)|0, r()<0.5?'rgba(0,0,0,'+a+')':'rgba(255,255,255,'+a+')');
+  }
+}
+function texDetail1876(type,face,g,ox,r){
+  var i,x,y;
+  /* Agua, lava, antorcha y fuego ya tienen su arte propio y su
+     geometría muestrea texels concretos: no se tocan. */
+  if(type===WATER||type===LAVA||type===TORCH||type===FIRE_B) return;
+  var isLeaf = type===LEAVES||type===BIRCH_LEAVES||type===SPRUCE_LEAVES||
+               type===ACACIA_LEAVES||type===JUNGLE_LEAVES||type===CHERRY_LEAVES||type===DIM_LEAVES;
+  var isLog = type===LOG||type===BIRCH_LOG||type===SPRUCE_LOG||type===ACACIA_LOG||
+              type===JUNGLE_LOG||type===CHERRY_LOG||type===DIM_LOG;
+  var isOre = type===COAL_ORE||type===IRON_ORE||type===DIAMOND_ORE||type===COPPER_ORE||
+              type===GOLD_ORE||type===EMERALD_ORE||type===BAUXITE_ORE||type===DIM_ORE;
+  var isStoneLike = type===STONE||type===SLAB||type===STAIRS||type===STONE_BRICKS||
+              type===MOSSY_BRICKS||type===BEDROCK||type===DIM_STONE||type===CALCITE||isOre;
+  var isMetal = type===IRON_BLOCK||type===COPPER_BLOCK||type===GOLD_BLOCK||
+              type===EMERALD_BLOCK||type===DIAMOND_BLOCK||type===ALU_BLOCK||type===ALU_SLAB||type===ANVIL_B;
+  var isWood = type===PLANKS||type===DOOR||type===FENCE||type===CHEST||type===CRAFT_TABLE;
+  var isConc = (typeof isConcrete==='function'&&isConcrete(type))||
+               (typeof isConcSlab==='function'&&isConcSlab(type))||
+               (typeof isConcPowder==='function'&&isConcPowder(type));
+  var isPav = type===PAVEMENT||type===PAV_SLAB||type===PAV_LINE_W||type===PAV_LINE_Y||type===PAV_CROSS||type===CURB;
+
+  if(type===GRASS||type===DRY_GRASS||type===DIM_GRASS){
+    var dry = type===DRY_GRASS, dim = type===DIM_GRASS;
+    if(face==='top'){
+      var bl = dry?['rgba(224,205,114,.85)','rgba(168,148,47,.85)','rgba(214,196,106,.9)']
+                  : dim?['rgba(194,72,92,.85)','rgba(140,36,54,.85)','rgba(232,110,130,.8)']
+                  : ['rgba(134,221,85,.85)','rgba(61,125,34,.85)','rgba(165,232,115,.8)','rgba(87,166,57,.9)'];
+      for(i=0;i<110;i++){ x=(r()*32)|0; y=2+((r()*29)|0);
+        dPx(g,ox,x,y,bl[(r()*bl.length)|0]);
+        if(r()<0.7) dPx(g,ox,x,y-1,bl[(r()*bl.length)|0]);
+        if(r()<0.3) dPx(g,ox,x+(r()<0.5?-1:1),y-2,bl[0]); }
+      for(i=0;i<3;i++) dBlob(g,ox,r,(r()*26)|0,(r()*26)|0,6,'rgba(120,80,40,.28)');   /* tierra asomando */
+      if(!dry&&!dim) for(i=0;i<2;i++){ x=1+((r()*30)|0); y=1+((r()*30)|0);
+        dPx(g,ox,x,y,'rgba(255,255,255,.95)'); dPx(g,ox,x,y-1,'rgba(242,227,138,.95)'); } /* florecitas */
+    } else if(face==='side'){
+      for(i=0;i<46;i++){ x=(r()*32)|0; var len=3+((r()*7)|0);
+        dLine(g,ox,r,x,0,len,0,1, dry?'rgba(191,169,63,.8)':(dim?'rgba(161,43,63,.8)':'rgba(87,166,57,.8)'),0.25); }
+      dGrain(g,ox,r,120,0.10);
+    } else dGrain(g,ox,r,140,0.11);
+    return;
+  }
+  if(type===DIRT||type===FARMLAND||type===DIM_DIRT){
+    for(i=0;i<10;i++) dBlob(g,ox,r,(r()*27)|0,(r()*27)|0,5,r()<0.5?'rgba(60,38,18,.30)':'rgba(190,150,95,.26)');
+    for(i=0;i<9;i++){ x=2+((r()*27)|0); y=2+((r()*27)|0);      /* piedritas con luz */
+      dRect(g,ox,x,y,3,2,'rgba(154,146,132,.9)'); dPx(g,ox,x,y,'rgba(210,202,186,.95)');
+      dRect(g,ox,x,y+2,3,1,'rgba(70,58,40,.55)'); }
+    for(i=0;i<7;i++) dLine(g,ox,r,(r()*30)|0,(r()*16)|0,5+((r()*6)|0),0,1,'rgba(90,58,30,.75)',0.4); /* raíces */
+    if(type===FARMLAND) for(x=0;x<32;x+=8){ dRect(g,ox,x,0,2,32,'rgba(40,26,12,.35)'); dRect(g,ox,x+2,0,1,32,'rgba(210,170,110,.28)'); }
+    dGrain(g,ox,r,150,0.11); return;
+  }
+  if(isLeaf){
+    /* Hojitas en racimo con luz arriba y sombra abajo; los huecos
+       transparentes se respetan (se lee el alfa antes de pintar). */
+    var img=null;
+    try{ img=g.getImageData(ox,0,32,32); }catch(e){}
+    var solid=function(px,py){ return !img || img.data[(py*32+px)*4+3]>40; };
+    for(i=0;i<150;i++){ x=(r()*31)|0; y=(r()*31)|0; if(!solid(x,y)) continue;
+      var c=r();
+      dPx(g,ox,x,y, c<0.4?'rgba(255,255,220,.20)':(c<0.75?'rgba(0,0,0,.20)':'rgba(190,255,160,.26)'));
+      if(r()<0.5&&solid(x,y+1)) dPx(g,ox,x,y+1,'rgba(0,0,0,.16)'); }
+    for(i=0;i<8;i++){ x=(r()*32)|0; y=(r()*32)|0; g.clearRect(ox+x,y,1,1); }  /* más huecos de luz */
+    return;
+  }
+  if(isLog){
+    if(face==='side'){
+      for(i=0;i<26;i++){ x=(r()*32)|0;
+        dLine(g,ox,r,x,0,32,0,1, r()<0.55?'rgba(0,0,0,.20)':'rgba(255,235,200,.14)',0.06); }
+      for(i=0;i<16;i++) dPx(g,ox,(r()*32)|0,29+((r()*3)|0),'rgba(90,140,60,.55)');  /* musgo al pie */
+    } else {
+      g.strokeStyle='rgba(90,58,28,.4)'; g.lineWidth=1;
+      for(i=1;i<6;i++){ g.beginPath(); g.arc(ox+16,16,i*2.7,0,6.29); g.stroke(); }
+      dGrain(g,ox,r,80,0.08);
+    }
+    return;
+  }
+  if(type===SAND||type===RED_SAND){
+    for(i=0;i<4;i++){ y=3+i*8+((r()*3)|0);                     /* ondas del viento */
+      for(x=0;x<32;x++){ var yy=y+Math.round(Math.sin(x*0.45+i)*1.2);
+        dPx(g,ox,x,yy,'rgba(150,128,74,.45)'); dPx(g,ox,x,yy+1,'rgba(255,248,214,.5)'); } }
+    for(i=0;i<3;i++){ x=2+((r()*27)|0); y=2+((r()*27)|0);      /* conchitas */
+      dRect(g,ox,x,y,3,2,'rgba(246,239,224,.95)'); dPx(g,ox,x+1,y,'rgba(232,160,160,.9)'); }
+    dGrain(g,ox,r,190,0.09); return;
+  }
+  if(type===SNOW){
+    for(i=0;i<5;i++){ y=4+i*6+((r()*3)|0);
+      for(x=0;x<32;x++) dPx(g,ox,x,y+Math.round(Math.sin(x*0.35+i*2)*1.4),'rgba(180,205,220,.5)'); }
+    dSpeck(g,ox,r,'rgba(255,255,255,.95)',26); dGrain(g,ox,r,60,0.05); return;
+  }
+  if(type===ICE){
+    for(i=0;i<5;i++) dLine(g,ox,r,(r()*24)|0,(r()*24)|0,7+((r()*7)|0),1,1,'rgba(255,255,255,.75)',0.3);
+    for(i=0;i<16;i++){ x=(r()*31)|0; y=(r()*31)|0; dPx(g,ox,x,y,'rgba(255,255,255,.8)'); dPx(g,ox,x,y+1,'rgba(140,190,215,.6)'); } /* burbujas */
+    dGrain(g,ox,r,70,0.06); return;
+  }
+  if(type===GRAVEL){
+    for(i=0;i<26;i++){ x=(r()*27)|0; y=(r()*27)|0; var w=3+((r()*3)|0);
+      dRect(g,ox,x,y,w,3,'rgba(0,0,0,.18)'); dRect(g,ox,x,y,w,1,'rgba(255,250,235,.4)');
+      dPx(g,ox,x,y,'rgba(255,255,255,.65)'); }
+    dGrain(g,ox,r,130,0.11); return;
+  }
+  if(type===CLAY||type===CALCITE){
+    for(i=0;i<4;i++){ y=5+i*8; for(x=0;x<32;x++) if(r()<0.8) dPx(g,ox,x,y,'rgba(90,100,115,.35)'); }
+    for(i=0;i<3;i++) dLine(g,ox,r,(r()*24)|0,(r()*20)|0,8,1,1,'rgba(255,255,255,.5)',0.3);
+    dGrain(g,ox,r,110,0.08); return;
+  }
+  if(isStoneLike||type===OBSIDIAN||type===BASALT){
+    for(i=0;i<4;i++){                                          /* grietas con labio claro */
+      x=(r()*26)|0; y=(r()*18)|0;
+      for(var s=0;s<9;s++){ dPx(g,ox,x,y,'rgba(20,20,24,.55)');
+        dPx(g,ox,x+1,y,'rgba(255,255,255,.28)');
+        if(r()<0.55) x++; y++; if(x>30||y>31) break; } }
+    for(i=0;i<3;i++){ y=6+i*10+((r()*4)|0);                    /* estratos */
+      for(x=0;x<32;x++) if(r()<0.65) dPx(g,ox,x,y,'rgba(0,0,0,.14)'); }
+    if(isOre) for(i=0;i<12;i++){ x=1+((r()*30)|0); y=1+((r()*30)|0);   /* destellos del mineral */
+      dPx(g,ox,x,y,'rgba(255,255,255,.95)'); dPx(g,ox,x-1,y,'rgba(255,255,255,.45)');
+      dPx(g,ox,x+1,y,'rgba(255,255,255,.45)'); dPx(g,ox,x,y-1,'rgba(255,255,255,.45)'); }
+    if(type===MOSSY_BRICKS) for(i=0;i<60;i++)
+      dPx(g,ox,(r()*32)|0,14+((r()*18)|0),'rgba(110,165,70,.6)');   /* musgo que sube */
+    if(type===OBSIDIAN) dSpeck(g,ox,r,'rgba(170,120,255,.7)',12);
+    dGrain(g,ox,r,150,0.10); return;
+  }
+  if(isConc){
+    for(i=0;i<3;i++){                                          /* grietas finas */
+      x=(r()*28)|0; y=(r()*16)|0;
+      for(var s2=0;s2<12;s2++){ dPx(g,ox,x,y,'rgba(30,30,34,.5)');
+        if(r()<0.5) x+=(r()<0.5?-1:1); y++; if(x<0||x>31||y>31) break; } }
+    for(i=0;i<5;i++){ x=(r()*30)|0;                            /* humedad que baja */
+      dRect(g,ox,x,0,2,8+((r()*16)|0),'rgba(60,70,60,.16)'); }
+    for(i=0;i<22;i++) dPx(g,ox,(r()*32)|0,27+((r()*5)|0),'rgba(95,150,65,.5)');  /* verde al pie: la naturaleza reclama */
+    dRect(g,ox,0,15,32,1,'rgba(0,0,0,.10)');                   /* junta del encofrado */
+    dGrain(g,ox,r,120,0.08); return;
+  }
+  if(isPav){
+    dGrain(g,ox,r,320,0.16);                                   /* árido del asfalto */
+    for(i=0;i<3;i++) dBlob(g,ox,r,(r()*24)|0,(r()*24)|0,7,'rgba(0,0,0,.28)');  /* parches de alquitrán */
+    for(i=0;i<3;i++){                                          /* grietas con verde */
+      x=(r()*26)|0; y=(r()*18)|0;
+      for(var s3=0;s3<11;s3++){ dPx(g,ox,x,y,'rgba(12,12,14,.7)');
+        if(r()<0.45) dPx(g,ox,x+(r()<0.5?-1:1),y,'rgba(105,170,70,.85)');
+        if(r()<0.5) x++; y++; if(x>31||y>31) break; } }
+    if(face==='top'&&(type===PAV_LINE_W||type===PAV_LINE_Y||type===PAV_CROSS))
+      for(i=0;i<70;i++) dPx(g,ox,(r()*32)|0,(r()*32)|0,'rgba(58,58,64,.55)');  /* pintura gastada */
+    return;
+  }
+  if(type===GLASS){
+    for(i=0;i<3;i++){ x=4+i*7;                                 /* reflejo diagonal sucio */
+      dLine(g,ox,r,x,26,20,1,-1,'rgba(255,255,255,.5)',0); }
+    for(i=0;i<26;i++){ x=(r()<0.5?(r()*6)|0:26+((r()*6)|0)); y=(r()<0.5?(r()*6)|0:26+((r()*6)|0));
+      dPx(g,ox,x,y,'rgba(120,140,110,.35)'); }                 /* suciedad en esquinas */
+    return;
+  }
+  if(isMetal){
+    for(y=0;y<32;y+=2) for(x=0;x<32;x++) if(r()<0.4)          /* cepillado */
+      dPx(g,ox,x,y,'rgba(255,255,255,.13)');
+    for(i=0;i<4;i++) dLine(g,ox,r,(r()*20)|0,(r()*28)|0,8,1,0,'rgba(255,255,255,.55)',0.15); /* rayones */
+    [[2,2],[28,2],[2,28],[28,28]].forEach(function(o){         /* remaches */
+      dRect(g,ox,o[0],o[1],2,2,'rgba(0,0,0,.4)'); dPx(g,ox,o[0],o[1],'rgba(255,255,255,.8)'); });
+    dGrain(g,ox,r,60,0.06); return;
+  }
+  if(isWood||type===BOOKSHELF||type===BED){
+    for(i=0;i<22;i++){ y=(r()*32)|0;                           /* veta fina */
+      dLine(g,ox,r,0,y,32,1,0, r()<0.6?'rgba(90,58,28,.30)':'rgba(255,230,190,.22)',0.05); }
+    dGrain(g,ox,r,90,0.08); return;
+  }
+  if(type===WOOL||type===WOOL_RED||type===WOOL_YELLOW||
+     type===CARPET_RED||type===CARPET_YELLOW||type===CARPET_BLUE){
+    for(y=0;y<32;y+=2) for(x=0;x<32;x+=2)                     /* tejido cruzado */
+      dPx(g,ox,x+((y/2)%2),y,'rgba(0,0,0,.14)');
+    dGrain(g,ox,r,110,0.09); return;
+  }
+  if(type===CACTUS){
+    for(x=0;x<32;x+=8){ dRect(g,ox,x,0,2,32,'rgba(0,0,0,.22)'); dRect(g,ox,x+2,0,1,32,'rgba(220,255,200,.25)'); }
+    dSpeck(g,ox,r,'rgba(255,250,220,.9)',30); return;
+  }
+  if(type===CORAL_PINK||type===CORAL_PURPLE||type===CORAL_ORANGE||type===CORAL_BLUE||
+     type===CRYSTAL_PURPLE||type===CRYSTAL_CYAN||type===CRYSTAL_PINK||type===CRYSTAL_GREEN){
+    for(i=0;i<7;i++) dLine(g,ox,r,(r()*22)|0,31,12+((r()*14)|0),1,-1,'rgba(255,255,255,.4)',0.2);
+    dSpeck(g,ox,r,'rgba(255,255,255,.95)',14); dGrain(g,ox,r,80,0.08); return;
+  }
+  if(type===VINE_B||type===MOSS_B||type===GLOW_PLANT_B||type===FRUIT_BUSH_B||type===LILY_B){
+    for(i=0;i<90;i++){ x=(r()*32)|0; y=2+((r()*29)|0);
+      dPx(g,ox,x,y,r()<0.5?'rgba(190,255,160,.35)':'rgba(0,40,0,.3)');
+      if(r()<0.6) dPx(g,ox,x,y-1,'rgba(220,255,190,.3)'); }
+    dGrain(g,ox,r,70,0.08); return;
+  }
+  if(type===BEEHIVE){
+    for(i=0;i<6;i++){ x=3+((r()*26)|0); dRect(g,ox,x,20,2,6+((r()*6)|0),'rgba(200,140,20,.55)'); } /* miel que gotea */
+    dGrain(g,ox,r,80,0.09); return;
+  }
+  /* Resto de bloques: grano fino + un poco de desgaste al pie */
+  dGrain(g,ox,r,150,0.10);
+  for(i=0;i<14;i++) dPx(g,ox,(r()*32)|0,29+((r()*3)|0),'rgba(0,0,0,.16)');
 }
 /* BoxGeometry face order is [+x,-x,+y,-y,+z,-z]: remap each face's
    UVs into its atlas third (sides → middle, +y → top, -y → bottom),
@@ -7783,6 +8061,7 @@ function fenceGeo(mask){
   return fenceGeos[mask];
 }   /* (1.8.45) / (1.8.47) lámina de superficie */
 function blockGeo(t){
+  if(typeof t==='string' && /^\d+v\d$/.test(t)) t=+t.split('v')[0];   /* (1.8.76) variante de textura: misma geometría */
   if(typeof t==='string' && t==='waterSurf'){
     /* (1.8.47) Superficie del agua como lámina plana, no cubo: las
        caras laterales de la fila de cubos superficiales, vistas desde
@@ -8131,6 +8410,7 @@ function buildMaterials(){
   /* Leaves are a cutout now: the painted gaps are truly transparent */
   materials[LEAVES].alphaTest = 0.5;
   [BIRCH_LEAVES,SPRUCE_LEAVES,ACACIA_LEAVES,JUNGLE_LEAVES,CHERRY_LEAVES].forEach(function(t){ materials[t].alphaTest = 0.5; });   /* (1.8.27) todas las copas son recorte, como la del roble */
+  if(typeof buildVariantMats1876==='function') buildVariantMats1876();   /* (1.8.76) 4 variantes anti-patrón */
 }
 function exposed(x,y,z){
   var dirs=[[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]], i, t;
@@ -8304,6 +8584,7 @@ function buildChunkMesh(cx,cz){
        !waterFall.has(key(cx*CHUNK+x,y,cz*CHUNK+z)) &&
        getWaterLvl(cx*CHUNK+x,y,cz*CHUNK+z)>=8) bk='waterSurf';   /* (1.8.47) lámina plana solo en superficie interior; el borde de orilla sigue cubo para que se vea el corte del agua */
     if(t===FIRE_B) bk='90f'+firePhase1865(cx*CHUNK+x,y,cz*CHUNK+z);   /* (1.8.65) fase de animación por bloque */
+    if(typeof texVariantType1876==='function' && texVariantType1876(t)) bk=t+'v'+(texVariantAt1876(cx*CHUNK+x,y,cz*CHUNK+z)%2);   /* (1.8.76) variante de textura por posición */
     if(t===CROP){ var cst=(typeof crops!=='undefined' && crops[key(cx*CHUNK+x,y,cz*CHUNK+z)]) ? crops[key(cx*CHUNK+x,y,cz*CHUNK+z)].stage : 0; bk='34s'+cst; }   /* wheat grows: the mesher picks the geometry of its current stage */
     if(t===TORCH){ var tmd2=torchMount[key(cx*CHUNK+x,y,cz*CHUNK+z)]; if(tmd2) bk='21w'+tmd2; }   /* wall torches mesh from their own leaning geometry; floor torches from the upright post */
     if(isDoorType(t) && doorOpen[key(cx*CHUNK+x,y,cz*CHUNK+z)]) bk=(t===ALU_DOOR?'237o':'25o');
@@ -8320,14 +8601,16 @@ function buildChunkMesh(cx,cz){
   if(foam.length){ buildDecoAssets(); decoInst(decoGeos.foam, decoMats.foam, foam, 0, meshes, cx, cz, chunkSphere); }
   Object.keys(byType).forEach(function(tt){
     var arr = byType[tt], count = arr.length/3;
-    var meshMat = (typeof tt==='string' && tt.indexOf('90f')===0) ? fireMats1865[+tt.substring(3)||0]   /* (1.8.65) fase de llama */
+    var meshMat = (typeof tt==='string' && /^\d+v\d$/.test(tt) && variantMats1876[+tt.split('v')[0]]) ? variantMats1876[+tt.split('v')[0]][+tt.split('v')[1]||0]   /* (1.8.76) variante de textura */
+      : (typeof tt==='string' && tt.indexOf('90f')===0) ? fireMats1865[+tt.substring(3)||0]   /* (1.8.65) fase de llama */
       : (typeof tt==='string' && tt.indexOf('fur')===0) ? (tt==='fur224'&&lanternOnMat?lanternOnMat:mechMat)   /* (1.8.53) muebles vertexColors; lámpara brilla */
       : (tt==='waterSurf') ? materials[WATER] : ((tt==='25o'||tt==='237o'||tt==='27s') ? materials[tt==='27s'?BED:(tt==='237o'?ALU_DOOR:DOOR)] : ((typeof tt==='string' && tt.indexOf('21w')===0) ? materials[TORCH] : ((typeof tt==='string' && tt.indexOf('34s')===0) ? cropMats[+tt.substring(3)||0] : ((typeof tt==='string' && tt.indexOf('68r')===0) ? materials[RAIL] : ((typeof tt==='string' && tt.indexOf('24f')===0) ? materials[FENCE] :   /* (1.8.48) valla conectada: su material, no el de antorcha */ ((typeof tt==='string' && tt.indexOf('75h')===0) ? hiveMatFor(+tt.substring(3)||0) : ((typeof tt==='string' && tt.indexOf('mech')===0) ? (tt==='mechF1'&&lanternOnMat?lanternOnMat:mechMat) : (materials[+tt]||materials[tt]||materials[TORCH]))))))));   /* wall-torch buckets ("21w..") share the torch material; the open-door bucket ("25o") MUST use the door material — +tt is NaN for "25o", so the old lookup fell through to the TORCH material and open doors rendered as a black panel with a flame painted on them */
     var mesh = new THREE.InstancedMesh(blockGeo(tt), meshMat, count);
     for(var i=0;i<count;i++){
       dummy.position.set(arr[i*3]+0.5, arr[i*3+1]+0.5, arr[i*3+2]+0.5);
       dummy.rotation.x = (isCrystal(+tt) && !isSolid(arr[i*3],arr[i*3+1]-1,arr[i*3+2]) && isSolid(arr[i*3],arr[i*3+1]+1,arr[i*3+2])) ? Math.PI : 0;   /* (1.8.52) estalactita: el racimo cuelga del techo, base arriba; antes se dibujaba como el del suelo y la base flotaba bajo el techo (los «cristales volando» de Decro) */
-      dummy.rotation.y = (typeof tt==='string' && tt.indexOf('90f')===0) ? hash2(arr[i*3]*1.93+arr[i*3+1],arr[i*3+2]*2.71)*Math.PI   /* (1.8.65) cada llama girada distinto */
+      dummy.rotation.y = (typeof tt==='string' && /^\d+v\d$/.test(tt)) ? ((texVariantAt1876(arr[i*3]+31,arr[i*3+1],arr[i*3+2]-17)%4)*Math.PI/2)   /* (1.8.76) giro anti-patrón */
+        : (typeof tt==='string' && tt.indexOf('90f')===0) ? hash2(arr[i*3]*1.93+arr[i*3+1],arr[i*3+2]*2.71)*Math.PI   /* (1.8.65) cada llama girada distinto */
         : (typeof tt==='string' && tt.indexOf('fur')===0) ? (shapeRot[key(arr[i*3],arr[i*3+1],arr[i*3+2])]||0)   /* (1.8.53) muebles orientables */
         : (+tt===FURNACE) ? (furnaceRot[key(arr[i*3],arr[i*3+1],arr[i*3+2])]||0)
         : ((+tt===STAIRS||isDoorType(+tt)||tt==='25o'||tt==='237o'||+tt===BED||+tt===BED_FOOT||+tt===PAV_LINE_W||+tt===PAV_LINE_Y||+tt===PAV_CROSS) ? (shapeRot[key(arr[i*3],arr[i*3+1],arr[i*3+2])]||0) : 0);   /* (1.8.37) la cama gira hacia su otra mitad */
