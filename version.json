@@ -4,9 +4,9 @@
   "appVersionCode": 2,
   "windowsVersionCode": 2,
   "windowsVersion": "1.1.0",
-  "gameVersion": "1.8.60",
+  "gameVersion": "1.8.61",
   "gameUrl": "https://thedecro3312-ux.github.io/supervivencia-voxel/",
   "apkUrl": "https://thedecro3312-ux.github.io/supervivencia-voxel/SUPERVIVENCIA-VOXEL-v1.1.0.apk",
   "setupUrl": "https://thedecro3312-ux.github.io/supervivencia-voxel/SUPERVIVENCIA-VOXEL-Setup-v1.1.0.exe",
-  "notes": "1.8.60: 🧱🛣️🏚️ Concreto, pavimento y ciudades abandonadas. Polvo de concreto en 10 colores (4 arena + 4 grava + pigmento, salen 8; sin pigmento gris claro): cae como la arena y al mojarlo con agua se endurece en concreto liso que se pica con pico, con losas de cada color. Pavimento de asfalto (2 grava + arena + carbón) con losas, líneas blanca y amarilla orientables según tu mirada, paso de cebra y bordillo para aceras; sobre pavimento y concreto caminas, pedaleas y patinas un 15% más rápido. Y explorando lejos en terreno nuevo aparecen ciudades abandonadas: calles con líneas gastadas, edificios de concreto de colores apagados con ventanas rotas y algunos derrumbados, coches viejos, faroles, graffiti viejo, vegetación invadiendo, cofres de botín urbano y más monstruos de noche; al descubrir una queda marcada 🏚️ en tus mapas, con logro nuevo."
+  "notes": "1.8.61: 🚗💥🪵 Carros de verdad en la ciudad abandonada, madera mejorada y fuera Steve/Alex. Los coches de bloques se cambian por carros detallados pero destrozados e inutilizables: sedanes, camionetas y compactos oxidados con pintura pelada, cristales rotos, llantas ponchadas o rueda faltante (se inclinan), capó abierto, puertas entreabiertas, hierba creciendo alrededor y alguno volcado; no arrancan ni se pueden manejar, pero puedes saquear la guantera una vez. Son sólidos (puedes saltar encima) y en mundos viejos los coches de bloques desaparecen solos. La madera se ve mejor: corteza con placas y relieve, nudos y grietas, anillos ondulados en la cara cortada y tablas con vetas largas, nudos y clavos. Y los personajes Steve y Alex salen del selector: quedan Explorador (nuevo, el de por defecto), Zombi y Pirata, además de tu skin subida; si tu perfil traía Steve o Alex, pasas a Explorador automáticamente."
 }

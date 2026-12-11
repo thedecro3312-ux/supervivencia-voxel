@@ -146,7 +146,7 @@ var api = {
       var p = snap.val();
       if(!p) return { profile: null };
       if(p.code) fbProfileCode = p.code;
-      return { profile: { skinKind:p.skinKind || 'preset', skinName:p.skinName || 'Steve', skinData:p.skinData || null, settingsJson:p.settingsJson || null, code:p.code || null } };
+      return { profile: { skinKind:p.skinKind || 'preset', skinName:p.skinName || 'Explorador', skinData:p.skinData || null, settingsJson:p.settingsJson || null, code:p.code || null } };
     });
   },
   saveProfile: function(args){
@@ -788,7 +788,7 @@ var api = {
     <button class="ghostBtn" id="recoverBtn">↩ Recuperar mis mundos con mi código</button>
     <p class="menuNote" id="recoverMsg" style="margin-top:6px"></p>
     <p class="menuNote">Puedes tener varios mundos y cambiar de uno a otro cuando quieras: cada uno guarda su terreno, tu inventario y el día en el que vas. (Tu skin es de tu perfil y vale para todos tus mundos.) <b>El guardado es de verdad:</b> tus mundos se quedan guardados en la nube (Firebase) aunque cierres o recargues la página.</p>
-    <p class="menuNote" id="gameVersionLabel" style="text-align:center">Versión 1.8.60</p>
+    <p class="menuNote" id="gameVersionLabel" style="text-align:center">Versión 1.8.61</p>
   </div>
 </div>
 
@@ -833,7 +833,7 @@ var api = {
     <p><b>✨ Noches mágicas:</b> al anochecer salen <b>luciérnagas</b> junto a bosques, lagunas, ríos y flores (con lluvia fuerte se esconden). En la <b>tundra</b> y en noches de <b>invierno</b> despejadas se ve la <b>aurora boreal</b>: cintas verdes y moradas ondulando en el cielo. Es solo decoración bonita: los monstruos siguen saliendo.</p>
     <p><b>🐢 Tortugas marinas:</b> nadan en mares y lagunas y de noche salen a la playa a poner <b>huevos en la arena</b>. Eclosionan en unos minutos (de día y con una antorcha o farol cerca, antes) y las tortuguitas caminan al agua; al crecer cada una suelta una <b>escama</b> (5 escamas = casco de tortuga, aire x2). Aliméntalas con <b>algas marinas</b> (caen al picar coral, las vende el comerciante) y te seguirán. ⚠️ Si saltas encima de los huevos se rompen: protégelos con vallas.</p>
     <p><b>🪑 Muebles para tu casa:</b> craftea la <b>silla</b> y el <b>sofá</b> y siéntate con <b>clic derecho</b> (salta o usa de nuevo para levantarte; el Jugador 2 también, con su botón de usar), la <b>mesa de comedor</b> con su mantel, la <b>estantería</b> llena de libros de colores, <b>alfombras</b> rojas, amarillas y azules (la azul se tiñe con coral azul del mar) finas y caminables, la <b>lámpara de mesa</b> que alumbra de verdad sobre la mesa, la <b>maceta con flor</b> y el <b>cuadro decorativo</b> para colgar en la pared o apoyar de pie: cada sitio tiene su propio diseño. Todo se orienta hacia ti al colocarlo y al picarlo recuperas el mueble.</p>
-    <p><b>🧱🛣️🏚️ Concreto, pavimento y ciudades abandonadas:</b> craftea <b>polvo de concreto</b> (4 arena + 4 grava + un pigmento, salen 8; sin pigmento es gris claro) en 10 colores: cae como la arena y al <b>mojarlo con agua</b> (flujo, cubeta o colocarlo bajo el agua) se <b>endurece en concreto</b> liso de ese color, que se pica con pico. Truco: una torre de polvo sobre agua endurece la base y puedes picarla para sacar el bloque. Con 3 concretos en fila haces <b>losas de concreto</b> de cada color. El <b>pavimento</b> (2 grava + arena + carbón, salen 4) es asfalto oscuro para calles: haz <b>losas de pavimento</b>, <b>pavimento con línea blanca o amarilla</b> (la raya se orienta según tu mirada al colocarlo), <b>paso de cebra</b> y <b>bordillo</b> de concreto claro para las aceras. Sobre pavimento y concreto caminas, pedaleas y patinas un <b>15% más rápido</b>. Y explorando lejos, en terreno nuevo, puedes encontrar <b>ciudades abandonadas</b> 🏚️: calles de pavimento con líneas gastadas y paso de cebra, edificios de concreto de colores apagados con ventanas rotas, coches viejos, faroles, graffiti viejo, vegetación invadiendo y cofres de botín urbano; de noche rondan más zombis y esqueletos. Al descubrir una queda marcada en tus mapas.</p>   <!-- (1.8.60) -->
+    <p><b>🧱🛣️🏚️ Concreto, pavimento y ciudades abandonadas:</b> craftea <b>polvo de concreto</b> (4 arena + 4 grava + un pigmento, salen 8; sin pigmento es gris claro) en 10 colores: cae como la arena y al <b>mojarlo con agua</b> (flujo, cubeta o colocarlo bajo el agua) se <b>endurece en concreto</b> liso de ese color, que se pica con pico. Truco: una torre de polvo sobre agua endurece la base y puedes picarla para sacar el bloque. Con 3 concretos en fila haces <b>losas de concreto</b> de cada color. El <b>pavimento</b> (2 grava + arena + carbón, salen 4) es asfalto oscuro para calles: haz <b>losas de pavimento</b>, <b>pavimento con línea blanca o amarilla</b> (la raya se orienta según tu mirada al colocarlo), <b>paso de cebra</b> y <b>bordillo</b> de concreto claro para las aceras. Sobre pavimento y concreto caminas, pedaleas y patinas un <b>15% más rápido</b>. Y explorando lejos, en terreno nuevo, puedes encontrar <b>ciudades abandonadas</b> 🏚️: calles de pavimento con líneas gastadas y paso de cebra, edificios de concreto de colores apagados con ventanas rotas, <b>carros de verdad destrozados</b> (sedanes, camionetas y compactos oxidados, con cristales rotos y llantas ponchadas: no arrancan, pero puedes saquear la guantera una vez), faroles, graffiti viejo, vegetación invadiendo y cofres de botín urbano; de noche rondan más zombis y esqueletos. Al descubrir una queda marcada en tus mapas.</p>   <!-- (1.8.60) -->
     <p><b>🚲🧢🛹 Ciclista, gorras y patineta:</b> tu personaje ya <b>pedalea de verdad</b>: sentado en el sillín, piernas siguiendo los pedales, manos en el manubrio (que gira contigo), se tumba en las curvas, se echa atrás al frenar, se levanta al saltar y al parar apoya un pie en el suelo. Craftea <b>gorras de colores</b> y <b>sombreros</b> (de paja con trigo, gorro de invierno de lana, de bruja y corona de flores) y equípalos en el hueco <b>Sombrero</b> del inventario, sin quitarte el casco: la gorra y el de paja protegen del sol, el gorro abriga de noche y en la nieve, y el de bruja da <b>visión nocturna</b>; con algo en la cabeza el hambre baja más despacio. Y la <b>patineta</b> 🛹 (tablas y ruedas de aluminio, tiñela de rojo o azul): colócala con clic derecho, <b>W</b> empuja, <b>A/D</b> gira inclinándote, <b>Espacio</b> ollie, en el aire <b>J</b> gira 180° y si aterrizas el truco ganas XP, <b>S</b> frena y <b>X</b> te baja.</p>   <!-- (1.8.58) -->
     <p><b>🎨💨 Latas de aerosol y graffiti:</b> craftea una <b>lata de aerosol</b> con una <b>lata vacía</b> de aluminio + un <b>pigmento</b> (tinte rojo o amarillo, coral azul/rosa/morado/naranja, algas para el verde, carbón para el negro, hueso para el blanco, papel aluminio para el plata y fragmento de cristal para el <b>neón que brilla de noche</b>). Con la lata en la mano, <b>mantén clic derecho</b> (o el botón USAR) y mueve la mira: el chorro pinta la cara del bloque — pared, suelo o techo — con bordes difuminados, más fuerte de cerca y más tenue de lejos. La tecla <b>Z</b> cambia la <b>boquilla</b> (fina, normal o gruesa) y la <b>U</b> el <b>esténcil</b> (libre, ❤️ corazón, ⭐ estrella, ➡️ flecha o 😊 carita: un toque lo estampa). La lata se gasta con el uso (mira su barra) y al acabarse queda la <b>lata vacía</b> para rellenarla de otro color; en Creativo no se gasta. Para borrar, craftea la <b>esponja</b> 🧽 (lana + algas) y frota el graffiti manteniendo clic derecho. El graffiti se guarda con tu mundo, se ve en línea y desaparece si rompes el bloque pintado (máximo 320 caras por mundo).</p>   <!-- (1.8.57) -->
     <p><b>🥫 Aluminio:</b> en las <b>laderas de las montañas</b> y en cuevas poco profundas de terreno nuevo asoma la <b>mena de bauxita</b>, rojiza con motas blancas: picala con pico de piedra o mejor y funde la bauxita en el horno para obtener <b>lingotes de aluminio</b>. Con 2 lingotes aplanas <b>láminas de papel aluminio</b>. El aluminio es ligero y moderno: sus <b>herramientas</b> pican y pegan más rápido que las de hierro (pero duran menos), su <b>armadura</b> defiende como la de cobre y te hace <b>correr más rápido</b> (+4% por pieza, set completo +22%). Craftea la <b>bicicleta de aluminio</b> 🚲 (ruedas de cuero, marco de aluminio y sillín): colócala con clic derecho y pedalea con W, gira con A/D, esprinta con Shift, salta con Espacio y toca el timbre con B; baja con X. La <b>lata</b> guarda comida cocinada que alimenta más y al comerla recuperas la lata vacía; envolver comida en <b>papel aluminio</b> la conserva caliente y alimenta más. Y para construir: <b>bloque y losa de aluminio</b> brillantes, <b>puerta moderna</b> que los monstruos no rompen, <b>escalera de aluminio</b> para trepar paredes (W/Espacio sube, S baja) y <b>antena parabólica</b>: cerca de ella tu minimapa ve mucho más lejos.</p>   <!-- (1.8.56) -->
@@ -966,17 +966,16 @@ var api = {
       <div class="skinSide">
         <div style="font-weight:700;font-size:14px">Skins incluidas</div>
         <div class="skinPresetRow" id="skinPresets">
-          <button class="skinPreset" data-preset="steve">Steve</button>
-          <button class="skinPreset" data-preset="alex">Alex</button>
+          <button class="skinPreset" data-preset="explorador">Explorador</button>
           <button class="skinPreset" data-preset="zombie">Zombi</button>
           <button class="skinPreset" data-preset="pirata">Pirata</button>
         </div>
         <label class="fileBtn" for="skinFile">⬆ Subir mi skin de Minecraft (.png)</label>
         <input type="file" id="skinFile" accept="image/png,.png" class="hidden" />
-        <p id="skinStatus">Skin actual: <b>Steve</b></p>
+        <p id="skinStatus">Skin actual: <b>Explorador</b></p>
       </div>
     </div>
-    <p style="font-size:13px">Nota: las skins de Minecraft con brazos finos (modelo Alex, de 3 píxeles) se muestran con brazos clásicos de 4 píxeles. Tu skin se guarda en tu perfil: seguirá puesta aunque cierres o recargues la página.</p>
+    <p style="font-size:13px">Nota: las skins de Minecraft con brazos finos (de 3 píxeles) se muestran con brazos clásicos de 4 píxeles. Tu skin se guarda en tu perfil: seguirá puesta aunque cierres o recargues la página.</p>
     <button class="bigBtn" id="skinViewBtn">Cambiar a tercera persona (F5)</button>
     <button class="ghostBtn" id="skinClose">Volver al juego</button>
   </div>
@@ -6139,31 +6138,11 @@ function paintStone(g,ox,r){
   tSpeck(g,ox,r,'#ababab',6);
 }
 function paintLogSide(g,ox,r){
-  var shades=['#6b4a26','#5d3f20','#77603a','#654626','#4e3319'], col=shades[1], x, y;   /* (1.8.16) una columna muy oscura entre la corteza: más relieve */
-  for(x=0;x<16;x++){
-    if(r()<0.55) col=tPick(r,shades);   /* bark streaks run vertically: the shade changes per column, not per pixel */
-    for(y=0;y<16;y++){
-      var v=r();
-      tPx(g,ox,x,y, v<0.12 ? '#4e3319' : (v<0.20 ? '#7d5c33' : col));
-    }
-  }
-  var kx=3+((r()*10)|0), ky=3+((r()*10)|0);   /* a knot in the bark */
-  tBlob(g,ox,r,kx,ky,2,'#3d2812'); tPx(g,ox,kx,ky,'#54401f');
-  var cx=(r()*16)|0;   /* one dark crack running down */
-  for(y=2+((r()*4)|0); y<15 && r()<0.85; y++) tPx(g,ox,cx,y,'#3d2812');
-  var cx2=(r()*16)|0;   /* (1.8.16) segunda grieta corta */
-  for(y=1+((r()*5)|0); y<10 && r()<0.8; y++) tPx(g,ox,cx2,y,'#4e3319');
+  /* (1.8.61) El roble usa el pintor de corteza nuevo con su paleta. */
+  paintLogSideC(g,ox,r,['#6b4a26','#5d3f20','#77603a','#654626','#7d5c33'],'#3d2812','#8a6a38',false);
 }
 function paintLogTop(g,ox,r){
-  var x, y;
-  for(y=0;y<16;y++) for(x=0;x<16;x++){
-    var d=Math.min(x,y,15-x,15-y), col;
-    if(d===0) col = r()<0.3 ? '#4e3319' : '#5d3f20';            /* bark rim */
-    else if(d%2===1) col = r()<0.15 ? '#d9b878' : '#c8a15e';    /* light growth ring */
-    else col = r()<0.15 ? '#8a6a38' : '#a37e42';                /* dark growth ring — (1.8.16) más oscuro, los anillos se ven */
-    tPx(g,ox,x,y,col);
-  }
-  tPx(g,ox,7,7,'#8a6a38'); tPx(g,ox,8,8,'#8a6a38');   /* (1.8.16) el corazón del tronco */
+  paintLogTopC(g,ox,r,'#5d3f20','#d9b878','#a37e42','#77572c');
 }
 function paintLeaves(g,ox,r){
   tFill(g,ox,'#356b1e');
@@ -6186,27 +6165,90 @@ function paintLeaves(g,ox,r){
    roble, parametrizados por paleta. El abedul lleva las rayitas
    negras horizontales sobre corteza blanca que lo delatan. */
 function paintLogSideC(g,ox,r,shades,dark,light,birch){
-  var col=shades[1], x, y;
-  for(x=0;x<16;x++){
-    if(r()<0.55) col=tPick(r,shades);
-    for(y=0;y<16;y++){
-      var v=r();
-      tPx(g,ox,x,y, v<0.12 ? dark : (v<0.20 ? light : col));
+  /* (1.8.61) Corteza de verdad: placas verticales con relieve —cada
+     placa tiene su tono, borde claro a la izquierda y surco oscuro a
+     la derecha—, grietas profundas que bajan serpenteando, nudos con
+     anillos y un poco de musgo al pie. El abedul conserva sus rayitas
+     negras horizontales sobre corteza blanca. */
+  var x, y, i;
+  var plateW=[3,4,3,2,4,3,2,4], px=0, pi=0;
+  while(px<16){
+    var w=plateW[pi%plateW.length]; pi++;
+    var base=tPick(r,shades);
+    for(x=px;x<Math.min(16,px+w);x++){
+      for(y=0;y<16;y++){
+        var v=r(), col=base;
+        if(x===px) col=light;                              /* borde de la placa al sol */
+        else if(x===px+w-1) col=dark;                      /* surco entre placas */
+        else if(v<0.14) col=dark;
+        else if(v<0.26) col=light;
+        else if(v<0.40) col=tPick(r,shades);
+        tPx(g,ox,x,y,col);
+      }
     }
+    /* veta fina dentro de la placa, con un quiebro a mitad de camino */
+    var vx=px+1+((r()*Math.max(1,w-1))|0);
+    for(y=0;y<16;y++){ if(r()<0.75 && vx<16) tPx(g,ox,vx,y,dark); if(y===8 && r()<0.6) vx=Math.min(15,vx+1); }
+    px+=w;
   }
-  if(birch){ for(var bi=0;bi<7;bi++){ var bx=(r()*12)|0, by=(r()*15)|0, bl=2+((r()*3)|0); for(var bj=0;bj<bl;bj++) tPx(g,ox,bx+bj,by,'#3a3428'); } }
-  else { var kx=3+((r()*10)|0), ky=3+((r()*10)|0); tBlob(g,ox,r,kx,ky,2,dark); tPx(g,ox,kx,ky,light); }
+  if(birch){
+    for(i=0;i<9;i++){ var bx=(r()*12)|0, by=(r()*15)|0, bl=2+((r()*4)|0);
+      for(var bj=0;bj<bl&&bx+bj<16;bj++) tPx(g,ox,bx+bj,by,'#3a3428');
+      if(by+1<16 && r()<0.6) tPx(g,ox,bx,by+1,'#8a8068'); }
+  } else {
+    /* Nudo con anillos concéntricos */
+    var kx=3+((r()*10)|0), ky=3+((r()*10)|0);
+    tBlob(g,ox,r,kx-1,ky-1,4,dark);
+    tPx(g,ox,kx,ky,light); tPx(g,ox,kx+1,ky,dark);
+    tPx(g,ox,kx,ky+1,dark); tPx(g,ox,kx+1,ky+1,light);
+    tPx(g,ox,kx,ky-1,light); tPx(g,ox,kx-1,ky,light);
+    /* Grieta profunda serpenteante con labio claro */
+    var cx=(r()*14)|0;
+    for(y=1+((r()*3)|0);y<16;y++){
+      tPx(g,ox,cx,y,'#241608');
+      if(cx+1<16 && r()<0.7) tPx(g,ox,cx+1,y,light);
+      if(r()<0.35) cx=Math.max(0,Math.min(15,cx+(r()<0.5?-1:1)));
+    }
+    /* Musgo y humedad al pie del tronco */
+    for(i=0;i<7;i++){ var mx=(r()*16)|0; tPx(g,ox,mx,15,r()<0.5?'#4c6e2e':'#3a5c24'); if(r()<0.5) tPx(g,ox,mx,14,'#557a34'); }
+  }
+  tTopLight(g,ox);
 }
 function paintLogTopC(g,ox,r,bark,ringL,ringD,heart){
-  var x, y;
+  /* (1.8.61) Cara cortada: anillos de crecimiento que ondean (no son
+     cuadrados perfectos), corteza rugosa en el borde, grietas radiales
+     y el corazón descentrado, como un tronco de verdad. */
+  var x, y, i;
+  var hx=7.5+(r()*2-1), hy=7.5+(r()*2-1), ph=r()*6.28;
   for(y=0;y<16;y++) for(x=0;x<16;x++){
-    var d=Math.min(x,y,15-x,15-y), col;
-    if(d===0) col = bark;
-    else if(d%2===1) col = r()<0.15 ? ringD : ringL;
-    else col = r()<0.15 ? ringL : ringD;
+    var dEdge=Math.min(x,y,15-x,15-y);
+    var dx=x-hx, dy=y-hy;
+    var dist=Math.sqrt(dx*dx+dy*dy)+Math.sin(Math.atan2(dy,dx)*3+ph)*0.45;
+    var col;
+    if(dEdge===0) col=r()<0.35?bark:darkenWood(bark,r);
+    else if(dist<1.1) col=heart;
+    else{
+      var band=Math.floor(dist*1.15)%2;
+      col=band?ringL:ringD;
+      if(r()<0.13) col=band?ringD:ringL;                   /* grano dentro del anillo */
+      if(Math.abs(dist-Math.round(dist))<0.14 && r()<0.6) col=ringD;   /* línea del anillo */
+    }
     tPx(g,ox,x,y,col);
   }
-  tPx(g,ox,7,7,heart); tPx(g,ox,8,8,heart);
+  /* Grietas radiales desde el corazón */
+  for(i=0;i<3;i++){
+    var ang=r()*6.28, len=4+((r()*4)|0), k;
+    for(k=2;k<len;k++){
+      var gx=Math.round(hx+Math.cos(ang)*k), gy=Math.round(hy+Math.sin(ang)*k);
+      if(gx>0&&gx<15&&gy>0&&gy<15) tPx(g,ox,gx,gy,'#5d4020');
+    }
+  }
+  tPx(g,ox,Math.round(hx),Math.round(hy),heart);
+}
+function darkenWood(hex,r){
+  var n=parseInt(hex.slice(1),16), f=0.72+r()*0.16;
+  var rr=Math.floor(((n>>16)&255)*f), gg=Math.floor(((n>>8)&255)*f), bb=Math.floor((n&255)*f);
+  return 'rgb('+rr+','+gg+','+bb+')';
 }
 function paintLeavesC(g,ox,r,base,mid,light,dark,tip,petal){
   tFill(g,ox,base);
@@ -6249,25 +6291,49 @@ function paintSand(g,ox,r){
   var sx2=(r()*13)|0, sy2=(r()*13)|0; tPx(g,ox,sx2,sy2,'#f6efe0'); tPx(g,ox,sx2+1,sy2,'#e8dcc2');   /* (1.8.16) segundo fragmento de concha */
 }
 function paintPlanks(g,ox,r){
-  var shades=['#b08b4f','#a37e42','#bd9a5e','#ab8748'], joints=[3,11,6,13], b;
+  /* (1.8.61) Tablas con veta de verdad: cada tablón tiene su tono,
+     vetas largas que ondean a lo largo de la tabla, nudos con anillos,
+     junta de extremo con veta de corte, sombra bajo cada tablón y
+     clavos con brillo. Se lee como madera, no como bandas. */
+  var bases=['#b08b4f','#a37e42','#bd9a5e','#ab8748','#9c7740'];
+  var joints=[3,11,6,13], b, x, y, i, k;
   for(b=0;b<4;b++){
-    var base=shades[b], y0=b*4, x, y, s, k;
-    if(r()<0.3) base = r()<0.5 ? '#8a6a38' : '#96682f';   /* (1.8.16) una tabla en cuatro sale más oscura: el suelo ya no es una banda uniforme */
+    var base=bases[(b+((r()*2)|0))%bases.length], y0=b*4;
+    if(r()<0.22) base='#8a6a38';                            /* un tablón más oscuro */
     for(y=y0;y<y0+3;y++) for(x=0;x<16;x++){
       var v=r();
-      tPx(g,ox,x,y, v<0.10 ? '#96753d' : (v<0.20 ? '#c49e5f' : base));
+      tPx(g,ox,x,y, v<0.10?'#96753d':(v<0.22?'#c9a45f':base));
     }
-    for(s=0;s<3;s++){ var gy=y0+((r()*3)|0), gx=(r()*10)|0, len=3+((r()*4)|0);   /* grain streaks along the board — (1.8.16) una veta más por tabla */
-      for(k=0;k<len&&gx+k<16;k++) tPx(g,ox,gx+k,gy,'#96753d'); }
-    for(s=0;s<1;s++){ var gy2=y0+((r()*3)|0), gx2=(r()*12)|0, len2=2+((r()*3)|0);   /* (1.8.16) veta clara */
-      for(k=0;k<len2&&gx2+k<16;k++) tPx(g,ox,gx2+k,gy2,'#c49e5f'); }
-    for(y=y0;y<y0+3;y++) tPx(g,ox,joints[b],y,'#8a6a38');                        /* butt joint between boards */
-    for(x=0;x<16;x++) tPx(g,ox,x,y0+3, r()<0.25 ? '#75582e' : '#8a6a38');        /* seam under the board */
-    tPx(g,ox,1,y0+1,'#6e5327'); tPx(g,ox,14,y0+1,'#6e5327');                     /* nails */
-    tPx(g,ox,1,y0,'#d8d0b8'); tPx(g,ox,14,y0,'#d8d0b8');                         /* nail heads catching light */
+    /* Vetas largas onduladas a lo largo del tablón */
+    for(i=0;i<3;i++){
+      var gy=y0+((r()*3)|0), ph2=r()*6.28, amp=r()<0.5?0:1;
+      for(x=0;x<16;x++){
+        var yy=gy+(amp&&Math.sin(x*0.55+ph2)>0.55?1:0);
+        if(yy>=y0&&yy<y0+3&&r()<0.85) tPx(g,ox,x,yy,i===0?'#8a6535':'#a37e42');
+      }
+    }
+    for(i=0;i<2;i++){                                       /* veta clara */
+      var gy2=y0+((r()*3)|0), gx2=(r()*9)|0, len2=4+((r()*5)|0);
+      for(k=0;k<len2&&gx2+k<16;k++) tPx(g,ox,gx2+k,gy2,'#d3ae6a');
+    }
+    /* Nudo con anillos en algunos tablones */
+    if(r()<0.55){
+      var kx=2+((r()*12)|0), ky=y0+1;
+      tPx(g,ox,kx,ky,'#5d4020');
+      tPx(g,ox,kx-1,ky,'#8a6535'); tPx(g,ox,kx+1,ky,'#8a6535');
+      tPx(g,ox,kx,ky-1,'#96753d'); if(ky+1<y0+3) tPx(g,ox,kx,ky+1,'#96753d');
+      tPx(g,ox,kx-2,ky,'#a37e42'); tPx(g,ox,kx+2,ky,'#a37e42');
+    }
+    /* Junta de extremo: línea oscura con veta de corte al lado */
+    var jx=joints[b];
+    for(y=y0;y<y0+3;y++){ tPx(g,ox,jx,y,'#75582e'); if(jx+1<16) tPx(g,ox,jx+1,y,'#c8a15e'); }
+    /* Borde superior con luz y sombra bajo el tablón */
+    for(x=0;x<16;x++){ if(r()<0.8) tPx(g,ox,x,y0,'#c9a45f'); }
+    for(x=0;x<16;x++) tPx(g,ox,x,y0+3, r()<0.3?'#5d4020':'#75582e');
+    /* Clavos con brillo */
+    tPx(g,ox,1,y0+1,'#4a4038'); tPx(g,ox,14,y0+1,'#4a4038');
+    tPx(g,ox,1,y0,'#e8e2d4'); tPx(g,ox,14,y0,'#e8e2d4');
   }
-  /* One knot swirling in a random board */
-  var kb=(r()*4)|0, kx2=3+((r()*9)|0), ky2=kb*4+1; tPx(g,ox,kx2,ky2,'#75582e'); tPx(g,ox,kx2+1,ky2,'#8a6a38'); tPx(g,ox,kx2,ky2+1,'#8a6a38'); tPx(g,ox,kx2+1,ky2+1,'#96753d');
 }
 function paintBedrock(g,ox,r){
   tFill(g,ox,'#3a3a3a');
@@ -8847,6 +8913,7 @@ function collides(px,py,pz,ph){
     var top=blockColTop(x,y,z);
     if(top>=0 && py < top-0.001 && py+ph > y) return true;
   }
+  if(typeof wreckCarCollides==='function' && wreckCarCollides(px,py,pz,ph)) return true;   /* (1.8.61) carros destrozados sólidos */
   return false;
 }
 function moveAxis(axis, amt){
@@ -14903,7 +14970,7 @@ function updateSky(){
    your own skinned arm, like Minecraft. */
 var cameraMode=0, skinOpen=false;
 var CAMERA_MODES=['Primera persona','Tercera persona (detrás)','Tercera persona (de frente)'];
-var skinImg=null, skinScaleF=1, skinNameCurrent='Steve';
+var skinImg=null, skinScaleF=1, skinNameCurrent='Explorador';
 var playerGroup=null, headGroup=null, armRGroup=null, armLGroup=null, legRGroup=null, legLGroup=null, upperGroup=null;
 var shinRGroup=null, shinLGroup=null, foreRGroup=null, foreLGroup=null;   /* (1.8.58) rodillas y codos */   /* (1.8.36) upperGroup: torso+brazos+cabeza pivotando en la cadera (agachado natural) */
 var fpGroup=null, heldMesh3=null, heldMeshFP=null, heldShown=-1;
@@ -15307,13 +15374,12 @@ function refreshArmorSet(set, src){
 }
 /* ----- Built-in skins, drawn pixel by pixel in the real 64×64 layout ----- */
 var SKIN_PRESETS={
-  steve:{label:'Steve', skin:'#c68850', hair:'#3a2917', shirt:'#00a2a2', shirtDark:'#007d7d', pants:'#4040b8', shoes:'#5f5f5f', eye:'#402a7a', mouth:'#7a4a2e'},
-  alex:{label:'Alex', skin:'#d9a066', hair:'#d97c26', shirt:'#5f9e38', shirtDark:'#4c8030', pants:'#7a5230', shoes:'#4a3826', eye:'#3f7a2e', mouth:'#8a5636', longHair:true},
+  explorador:{label:'Explorador', skin:'#c98a5a', hair:'#2e2018', shirt:'#b85c38', shirtDark:'#8f4426', pants:'#4a5a48', shoes:'#4a3421', eye:'#33241a', mouth:'#7a4a2e'},   /* (1.8.61) personaje propio; Steve y Alex fuera */
   zombie:{label:'Zombi', skin:'#63a047', hair:'#2b2118', shirt:'#1f6f6b', shirtDark:'#185450', pants:'#33365e', shoes:'#4a3421', eye:'#c01818', mouth:'#24351c'},
   pirata:{label:'Pirata', skin:'#b57a4e', hair:'#17120e', shirt:'#a52a2a', shirtDark:'#7e1f1f', pants:'#26263a', shoes:'#3a2a1a', eye:'#222222', mouth:'#6b3d22'}
 };
 function makePresetSkin(keyp){
-  var P=SKIN_PRESETS[keyp], c=document.createElement('canvas'); c.width=64; c.height=64;
+  var P=SKIN_PRESETS[keyp]||SKIN_PRESETS.explorador, c=document.createElement('canvas');   /* (1.8.61) skin vieja desconocida = Explorador */ c.width=64; c.height=64;
   var g=c.getContext('2d');
   function F(x,y,w,h,col){ g.fillStyle=col; g.fillRect(x,y,w,h); }
   function box(reg,col){ for(var k in reg){ var r=reg[k]; F(r[0],r[1],r[2],r[3],col); } }
@@ -17203,7 +17269,7 @@ $('skinFile').addEventListener('change',function(){
 resetWorldData(20261);
 initThree();
 applyQualityMode();   /* (1.8.7) apply the saved/default quality once the renderer exists */
-applySkinSource(makePresetSkin('steve'), 'Steve');
+applySkinSource(makePresetSkin('explorador'), 'Explorador');   /* (1.8.61) */
 ensureChunksImmediate(chunkOf(spawnPoint.x), chunkOf(spawnPoint.z));
 resetPlayer();
 lastChunkX=chunkOf(player.pos.x); lastChunkZ=chunkOf(player.pos.z);
@@ -17372,7 +17438,7 @@ function restoreFromSave(json){
   flyMode = sv.fly===undefined ? true : !!sv.fly; updateFlyBtn();   /* (1.8.31) guardados viejos: volando, como siempre */
   if(sv.p2){ applyP2Data(sv.p2); } else { p2Restored=false; }
 }
-var skinPersist={kind:'preset', name:'Steve', data:null};
+var skinPersist={kind:'preset', name:'Explorador', data:null};   /* (1.8.61) */
 var profileSaveT=null;
 function saveProfileSoon(){
   clearTimeout(profileSaveT);
@@ -17433,12 +17499,19 @@ function loadFromServer(){
       img.onerror=function(){};
       img.src=p.skinData;
       skinPersist={kind:'upload', name:p.skinName, data:p.skinData};
-    } else if(p.skinKind==='preset' && p.skinName && p.skinName!=='Steve'){
+    } else if(p.skinKind==='preset' && p.skinName){
+      var foundSkin=false;
       for(var key in SKIN_PRESETS){
         if(SKIN_PRESETS[key].label===p.skinName){
           applySkinSource(makePresetSkin(key), p.skinName);
           skinPersist={kind:'preset', name:p.skinName, data:null};
+          foundSkin=true;
         }
+      }
+      if(!foundSkin){   /* (1.8.61) Steve/Alex de un perfil viejo: pasa a Explorador */
+        applySkinSource(makePresetSkin('explorador'), 'Explorador');
+        skinPersist={kind:'preset', name:'Explorador', data:null};
+        saveProfileSoon();
       }
     }
   }).catch(function(){}).then(function(){ profileLoadedFlag=true; });
@@ -18461,6 +18534,7 @@ function tryMountInteract(){
     else { toast(m.kind==='horse'?'Un caballo salvaje. Dómalo con manzanas o trigo en la mano.':'Una gallina de 4 patas salvaje. Dómala con manzanas o trigo en la mano.'); }
     return true;
   }
+  if(typeof tryWreckCarInteract==='function' && tryWreckCarInteract()) return true;   /* (1.8.61) carro destrozado: no arranca */
   for(i=0;i<bikes.length;i++){   /* (1.8.56) subirse a la bicicleta */
     var bk=bikes[i];
     if(bk.riding) continue;
@@ -20088,18 +20162,10 @@ function genCityAt(C,x0,z0){
   }
   /* Edificios */
   for(var bi=0;bi<C.buildings.length;bi++) genCityBuilding(C,C.buildings[bi],put,x0,z0);
-  /* Coches viejos decorativos */
-  for(var ci=0;ci<C.cars.length;ci++){
-    var car=C.cars[ci], body=CONC0+car.col;
-    var len=4, wid=2, lx, lz;
-    for(lx=0;lx<len;lx++) for(lz=0;lz<wid;lz++){
-      var cxp=car.horiz?car.x+lx:car.x+lz, czp=car.horiz?car.z+lz:car.z+lx;
-      var wheel=(lx===0||lx===len-1);
-      put(cxp,gy+1,czp, wheel?COAL_BLOCK:body);
-      if(lx>=1 && lx<=2) put(cxp,gy+2,czp, GLASS);      /* cabina */
-      else if(lx===0 || lx===len-1) put(cxp,gy+2,czp, body);
-    }
-  }
+  /* (1.8.61) Los coches ya no son bloques: son carros de verdad
+     dañados (mallas, ver makeWreckCarMesh) que aparecen cerca del
+     jugador. En mundos viejos los de bloques desaparecen solos al
+     regenerarse el chunk, porque nunca fueron edits del jugador. */
   /* Faroles de calle: poste de valla + farol; algunos rotos
      (solo el poste) y otros encendidos. */
   var lampSpots=[[-5,-5],[5,-5],[-5,5],[5,5],[-16,-5],[16,5],[-5,16],[5,-16],[-21,-21],[21,21]];
@@ -20347,6 +20413,318 @@ function forceCity(){
   if(!nv){ toast('🏚️ No hay ninguna ciudad abandonada a menos de 4000 bloques.'); return null; }
   toast('🏚️ Ciudad abandonada más cercana: '+nv.city.x+', '+nv.city.z+' ('+Math.round(nv.dist)+' m, '+nv.city.buildings.length+' edificios)',4200);
   return nv.city;
+}
+
+
+/* ---------- (1.8.61) Carros de verdad, dañados e inutilizables ----------
+   Decro vio los coches de bloques de la ciudad abandonada y pidió
+   carros de verdad, pero destrozados. Ya no se generan bloques: cada
+   coche de la ciudad (determinista por semilla, C.cars) es una malla
+   detallada —sedán, camioneta o compacto— con óxido, pintura pelada,
+   cristales rotos, llanta ponchada o rueda faltante (el carro se
+   inclina), capó abierto, puerta entreabierta y hierba creciendo
+   alrededor; alguno aparece volcado. No arrancan ni se pueden
+   manejar: clic derecho da el aviso y, una sola vez, se puede
+   saquear algo menor de la guantera. Colisión sólida (techo incluido:
+   puedes saltar encima). Solo existen cerca del jugador (se crean y
+   se retiran por distancia) y son iguales para todos en línea porque
+   salen de la semilla. En mundos viejos los coches de bloques
+   desaparecen solos al regenerarse el chunk (nunca fueron edits);
+   si el jugador construyó algo ahí, su edit gana y se queda. */
+var wreckCars=[], wreckCarScanT=0, wreckCarMats=null, wreckBodyTexCache={}, wreckCarCd=0;
+var WRECK_COLORS=['#7d8489','#54626e','#74352f','#3d5546','#6b5f4c','#3f4a66','#7a6f60','#46464e'];
+function wreckHash(C,idx,salt){ return hash2(C.x*1.37+idx*17.91+salt*7.13+seedOffset*0.011, C.z*2.11-idx*9.37+salt*3.71); }
+function wreckCarSpec(C,idx){
+  var car=C.cars[idx];
+  var type=wreckHash(C,idx,1)<0.45?0:(wreckHash(C,idx,2)<0.55?1:2);   /* 0 sedán · 1 camioneta · 2 compacto */
+  var horiz=car.horiz;
+  var yaw=horiz ? (wreckHash(C,idx,3)<0.5?Math.PI/2:-Math.PI/2)
+                : (wreckHash(C,idx,3)<0.5?0:Math.PI);
+  var crossed=wreckHash(C,idx,4)<0.28;                                /* atravesado en la calle */
+  yaw += crossed ? (wreckHash(C,idx,5)-0.5)*1.15 : (wreckHash(C,idx,5)-0.5)*0.12;
+  var flat=wreckHash(C,idx,6)<0.55 ? Math.floor(wreckHash(C,idx,7)*4) : -1;
+  var missing=(flat<0 && wreckHash(C,idx,8)<0.35) ? Math.floor(wreckHash(C,idx,9)*4) : -1;
+  return {
+    city:C, idx:idx, type:type,
+    x:car.x+(horiz?2:1), y:C.gy+1, z:car.z+(horiz?1:2), yaw:yaw,
+    col:Math.floor(wreckHash(C,idx,10)*WRECK_COLORS.length),
+    rust:Math.floor(wreckHash(C,idx,11)*3),
+    flat:flat, missing:missing,
+    hoodOpen:wreckHash(C,idx,12)<0.35,
+    doorOpen:wreckHash(C,idx,13)<0.35 ? (wreckHash(C,idx,14)<0.5?-1:1) : 0,
+    doorMissing:wreckHash(C,idx,15)<0.15,
+    glassSeed:wreckHash(C,idx,16),
+    flipped:wreckHash(C,idx,17)<0.10,
+    len:type===1?4.3:(type===2?3.4:4.1),
+    loot:[CAN_EMPTY,ALU_SHEET,CRYSTAL_SHARD][Math.floor(wreckHash(C,idx,18)*3)]
+  };
+}
+function wreckBodyMat(colIdx,rust){
+  var ck=colIdx+','+rust;
+  if(wreckBodyTexCache[ck]) return wreckBodyTexCache[ck];
+  var base=WRECK_COLORS[colIdx];
+  var c=document.createElement('canvas'); c.width=128; c.height=64;
+  var g=c.getContext('2d'), r=texRng(1861+colIdx*37+rust*101);
+  g.fillStyle=base; g.fillRect(0,0,128,64);
+  g.fillStyle='rgba(255,255,255,0.10)'; g.fillRect(0,0,128,10);       /* pintura quemada por el sol */
+  g.fillStyle='rgba(0,0,0,0.28)'; g.fillRect(0,50,128,14);            /* mugre abajo */
+  var i,x,y,rad;
+  for(i=0;i<26;i++){                                                  /* óxido que come la pintura */
+    x=r()*128; y=18+r()*46; rad=2+r()*7;
+    g.fillStyle=r()<0.5?'rgba(122,66,32,0.85)':'rgba(94,48,24,0.9)';
+    g.beginPath(); g.arc(x,y,rad,0,7); g.fill();
+    g.fillStyle='rgba(160,92,44,0.7)';
+    g.beginPath(); g.arc(x+rad*0.3,y-rad*0.2,rad*0.55,0,7); g.fill();
+  }
+  for(i=0;i<14;i++){                                                  /* pintura pelada: se ve el metal */
+    x=r()*120; y=r()*44;
+    g.fillStyle='rgba(168,172,176,0.8)'; g.fillRect(x,y,3+r()*9,2+r()*3);
+  }
+  for(i=0;i<20;i++){                                                  /* rayones y chorretones */
+    x=r()*128; y=r()*40;
+    g.fillStyle=r()<0.5?'rgba(60,40,26,0.55)':'rgba(210,214,218,0.5)';
+    g.fillRect(x,y,1,4+r()*16);
+  }
+  for(i=0;i<160;i++){ g.fillStyle=r()<0.5?'rgba(0,0,0,0.18)':'rgba(255,255,255,0.10)'; g.fillRect(r()*128,r()*64,2,2); }
+  var tex=new THREE.CanvasTexture(c);
+  tex.magFilter=THREE.NearestFilter; tex.minFilter=THREE.NearestFilter;
+  var mat=new THREE.MeshLambertMaterial({map:tex});
+  wreckBodyTexCache[ck]=mat;
+  return mat;
+}
+function wreckMats(){
+  if(wreckCarMats) return wreckCarMats;
+  function L(col,extra){ var o={color:col}; if(extra) for(var k in extra) o[k]=extra[k]; return new THREE.MeshLambertMaterial(o); }
+  wreckCarMats={
+    dark:L(0x24242a), black:L(0x17171c), tire:L(0x1d1d22), hub:L(0x8a6a4a),
+    chrome:L(0x9aa2a8), glass:L(0x39505c,{transparent:true,opacity:0.55}),
+    glassBroken:L(0x9fc4d4,{transparent:true,opacity:0.35}),
+    interior:L(0x2e2a26), seat:L(0x5c5148), engine:L(0x333338),
+    head:L(0xd8d2b0), headBroken:L(0x3a3a36), tail:L(0x7a1e1e),
+    plate:L(0xd8d8d0), grass:L(0x4c8f2f), grassD:L(0x356b1e), rust:L(0x6e4020)
+  };
+  return wreckCarMats;
+}
+function makeWreckCarMesh(sp){
+  var M=wreckMats(), body=wreckBodyMat(sp.col,sp.rust);
+  var g=new THREE.Group(), len=sp.len, wid=1.82;
+  function box(w,h,d,mat,x,y,z,rx,ry,rz,parent){
+    var m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);
+    m.position.set(x,y,z);
+    if(rx) m.rotation.x=rx; if(ry) m.rotation.y=ry; if(rz) m.rotation.z=rz;
+    (parent||g).add(m); return m;
+  }
+  var glassR=texRng(777+Math.floor(sp.glassSeed*100000));
+  function pane(w,h,d,x,y,z,rx,ry){
+    if(glassR()<0.38){                                                /* cristal roto o faltante */
+      if(glassR()<0.6) box(w*0.45,h*0.4,d,M.glassBroken,x+(glassR()-0.5)*w*0.4,y+h*0.22,z,rx,ry);
+      return null;
+    }
+    return box(w,h,d,glassR()<0.25?M.glassBroken:M.glass,x,y,z,rx,ry);
+  }
+  /* Carrocería: faldón oscuro, cuerpo principal y morro */
+  box(wid-0.08,0.30,len-0.2,M.dark,0,0.36,0);
+  box(wid,0.52,len,body,0,0.64,0);
+  box(wid-0.16,0.16,0.5,body,0,0.90,len/2-0.28,0.10);                /* morro caído */
+  /* Capó: cerrado con abolladura o abierto enseñando el motor */
+  if(sp.hoodOpen){
+    box(wid-0.3,0.30,0.85,M.engine,0,0.82,len/2-0.72);
+    box(0.5,0.16,0.5,M.dark,0.25,1.0,len/2-0.8);
+    box(wid-0.24,0.06,1.05,body,0,1.28,len/2-1.02,-0.92);
+  } else {
+    box(wid-0.2,0.07,1.1,body,0,0.93,len/2-0.72,0.05);
+    box(0.4,0.03,0.5,M.rust,-0.4,0.98,len/2-0.6);                    /* abolladura oxidada */
+  }
+  /* Frente: parrilla, faros (uno roto), defensa y placa */
+  box(0.9,0.22,0.06,M.black,0,0.62,len/2+0.01);
+  box(0.34,0.18,0.06,M.head,-0.62,0.68,len/2+0.01);
+  box(0.34,0.18,0.06,glassR()<0.6?M.headBroken:M.head,0.62,0.68,len/2+0.01);
+  box(wid+0.06,0.18,0.16,M.chrome,0,0.34,len/2+0.04);
+  box(wid+0.06,0.18,0.16,M.chrome,0,0.34,-len/2-0.04);
+  box(0.44,0.14,0.03,M.plate,0,0.52,-len/2-0.03);
+  box(0.30,0.14,0.05,M.tail,-0.66,0.70,-len/2-0.01);
+  box(0.30,0.14,0.05,glassR()<0.4?M.headBroken:M.tail,0.66,0.70,-len/2-0.01);
+  var exh=new THREE.Mesh(new THREE.CylinderGeometry(0.05,0.05,0.3,8),M.rust);
+  exh.rotation.x=Math.PI/2; exh.position.set(0.6,0.22,-len/2-0.1); g.add(exh);
+  /* Cabina según tipo */
+  var cabZ, cabLen;
+  if(sp.type===1){ cabZ=0.95; cabLen=1.5; }                           /* camioneta: cabina delante */
+  else if(sp.type===2){ cabZ=0.05; cabLen=1.9; }                      /* compacto: cabina alta y corta */
+  else { cabZ=-0.12; cabLen=2.0; }                                    /* sedán */
+  var roofY=sp.type===2?1.52:1.44;
+  box(wid-0.34,0.10,cabLen,body,0,roofY,cabZ);                        /* techo */
+  box(wid-0.44,0.05,cabLen-0.3,M.rust,0.15,roofY+0.06,cabZ-0.2);      /* óxido en el techo */
+  /* Interior visible por los cristales rotos: asientos y volante */
+  box(0.52,0.55,0.16,M.seat,-0.42,0.95,cabZ-0.35,0.15);
+  box(0.52,0.55,0.16,M.seat,0.42,0.95,cabZ-0.35,0.15);
+  box(wid-0.5,0.22,0.3,M.interior,0,0.92,cabZ+cabLen/2-0.28);         /* tablero */
+  var wheel2=new THREE.Mesh(new THREE.TorusGeometry(0.17,0.03,6,14),M.black);
+  wheel2.position.set(-0.42,1.08,cabZ+cabLen/2-0.48); wheel2.rotation.x=-0.5; g.add(wheel2);
+  /* Parabrisas y luneta inclinados, ventanillas laterales */
+  pane(wid-0.4,0.62,0.04,0,(0.92+roofY)/2+0.03,cabZ+cabLen/2-0.08,-0.48);
+  if(sp.type!==1) pane(wid-0.4,0.58,0.04,0,(0.92+roofY)/2+0.03,cabZ-cabLen/2+0.08,0.5);
+  else box(wid-0.36,roofY-0.9,0.07,body,0,(0.9+roofY)/2,cabZ-cabLen/2+0.02);
+  [-1,1].forEach(function(s){
+    pane(0.04,0.46,cabLen*0.42,s*(wid/2-0.19),1.18,cabZ+cabLen*0.24);
+    pane(0.04,0.46,cabLen*0.36,s*(wid/2-0.19),1.18,cabZ-cabLen*0.26);
+    /* Pilares */
+    box(0.07,roofY-0.88,0.09,body,s*(wid/2-0.2),(0.9+roofY)/2,cabZ+cabLen/2-0.16,0.35);
+    box(0.07,roofY-0.88,0.09,body,s*(wid/2-0.2),(0.9+roofY)/2,cabZ-cabLen/2+0.14,-0.3);
+    /* Puerta: contorno, manija y espejo (uno suele faltar) */
+    var isOpen=(sp.doorOpen===s), isGone=(sp.doorMissing && s===1);
+    if(!isGone){
+      var doorG=new THREE.Group();
+      doorG.position.set(s*(wid/2+0.01),0.64,cabZ+cabLen*0.42);
+      if(isOpen) doorG.rotation.y=s*0.95;
+      g.add(doorG);
+      box(0.045,0.5,cabLen*0.8,body,0,0,-cabLen*0.4,0,0,0,doorG);
+      box(0.05,0.05,0.22,M.chrome,s*0.02,0.16,-cabLen*0.68,0,0,0,doorG);
+    } else {
+      box(0.04,0.5,cabLen*0.8,M.interior,s*(wid/2-0.06),0.64,cabZ);  /* hueco sin puerta */
+    }
+    if(!(s===1 && glassR()<0.55)){
+      box(0.16,0.04,0.04,M.dark,s*(wid/2+0.06),1.16,cabZ+cabLen/2-0.18);
+      box(0.05,0.16,0.24,M.chrome,s*(wid/2+0.15),1.18,cabZ+cabLen/2-0.18);
+    }
+  });
+  /* Maletero del sedán / caja de la camioneta */
+  if(sp.type===0) box(wid-0.24,0.07,0.95,body,0,0.93,-len/2+0.55,-0.04);
+  if(sp.type===1){
+    var bedZ=-len/2+1.02, bedLen=1.95;
+    box(wid-0.2,0.08,bedLen,M.dark,0,0.72,bedZ);                      /* suelo de la caja */
+    [-1,1].forEach(function(s){ box(0.08,0.42,bedLen,body,s*(wid/2-0.06),0.94,bedZ); });
+    box(wid-0.1,0.42,0.08,body,0,0.94,-len/2+0.08);                   /* portón */
+    var spare=new THREE.Mesh(new THREE.CylinderGeometry(0.32,0.32,0.2,14),M.tire);
+    spare.position.set(-0.4,0.88,bedZ-0.3); spare.rotation.z=0.4; g.add(spare);   /* llanta de refacción tirada */
+    box(0.55,0.4,0.55,M.rust,0.45,0.95,bedZ+0.35,0,0.4);             /* caja oxidada olvidada */
+  }
+  /* Ruedas: ponchada aplastada o faltante con el buje al aire */
+  var wheelPos=[[-0.84,len/2-0.82],[0.84,len/2-0.82],[-0.84,-len/2+0.82],[0.84,-len/2+0.82]];
+  for(var wi=0;wi<4;wi++){
+    var wx=wheelPos[wi][0], wz=wheelPos[wi][1];
+    box(0.2,0.62,0.85,M.black,wx*0.92,0.42,wz);                       /* paso de rueda oscuro */
+    if(wi===sp.missing){
+      var hub=new THREE.Mesh(new THREE.CylinderGeometry(0.13,0.13,0.16,10),M.hub);
+      hub.rotation.z=Math.PI/2; hub.position.set(wx,0.30,wz); g.add(hub);
+      continue;
+    }
+    var flat=(wi===sp.flat);
+    var tire=new THREE.Mesh(new THREE.CylinderGeometry(0.34,0.34,0.24,16),M.tire);
+    tire.rotation.z=Math.PI/2;
+    tire.position.set(wx,flat?0.20:0.34,wz);
+    if(flat) tire.scale.set(1,0.58,1.12);
+    g.add(tire);
+    var rim=new THREE.Mesh(new THREE.CylinderGeometry(0.17,0.17,0.26,12),M.hub);
+    rim.rotation.z=Math.PI/2; rim.position.set(wx,flat?0.20:0.34,wz); g.add(rim);
+  }
+  /* Hierba creciendo alrededor y enredadera en un costado */
+  var gr=texRng(4242+sp.idx*13+sp.col);
+  for(var gi=0;gi<9;gi++){
+    var gx=(gr()<0.5?-1:1)*(wid/2+0.05+gr()*0.3), gz=(gr()-0.5)*len;
+    var tuft=new THREE.Mesh(new THREE.ConeGeometry(0.16,0.42+gr()*0.3,6),gr()<0.5?M.grass:M.grassD);
+    tuft.position.set(gx,0.2,gz); g.add(tuft);
+  }
+  for(var vi=0;vi<5;vi++) box(0.05,0.22,0.3,M.grassD,-(wid/2+0.02),0.45+vi*0.16,-0.6+vi*0.24);
+  /* Inclinación por la rueda dañada y volcado ocasional */
+  var tilt=0;
+  if(sp.missing>=0) tilt=(wheelPos[sp.missing][0]<0?1:-1)*0.085;
+  else if(sp.flat>=0) tilt=(wheelPos[sp.flat][0]<0?1:-1)*0.045;
+  g.rotation.z=tilt;
+  if(sp.flipped){ g.rotation.z=Math.PI+tilt; g.rotation.x=0.06; }
+  g.traverse(function(o){ if(o.isMesh){ o.castShadow=true; o.receiveShadow=true; } });
+  sp.cabZ=cabZ; sp.cabLen=cabLen; sp.roofY=roofY;
+  return g;
+}
+function wreckCarKey(C,idx){ return C.rx+','+C.rz+','+idx; }
+function spawnWreckCar(C,idx){
+  var key=wreckCarKey(C,idx);
+  for(var i=0;i<wreckCars.length;i++) if(wreckCars[i].key===key) return wreckCars[i];
+  var sp=wreckCarSpec(C,idx);
+  var mesh=makeWreckCarMesh(sp);
+  mesh.position.set(sp.x,sp.y+(sp.flipped?1.52:0),sp.z);
+  mesh.rotation.y=sp.yaw;
+  scene.add(mesh);
+  var car={ key:key, spec:sp, mesh:mesh, pos:{x:sp.x,y:sp.y,z:sp.z} };
+  wreckCars.push(car);
+  return car;
+}
+function clearWreckCars(){
+  for(var i=0;i<wreckCars.length;i++) scene.remove(wreckCars[i].mesh);
+  wreckCars=[];
+}
+/* Colisión sólida del carro (cuerpo + cabina; volcado = un bloque).
+   La usa collides(): también vale para el J2 y para saltar encima. */
+function wreckCarCollides(px,py,pz,ph){
+  if(!wreckCars.length) return false;
+  for(var i=0;i<wreckCars.length;i++){
+    var car=wreckCars[i], sp=car.spec;
+    var dx=px-sp.x, dz=pz-sp.z;
+    if(dx*dx+dz*dz>18) continue;
+    var cy=Math.cos(sp.yaw), sy=Math.sin(sp.yaw);
+    var lx=dx*cy-dz*sy, lz=dx*sy+dz*cy;
+    var boxes=sp.flipped
+      ? [{hw:0.92,hl:sp.len/2,cz:0,top:1.52}]
+      : [{hw:0.91,hl:sp.len/2,cz:0,top:0.98},
+         {hw:0.82,hl:(sp.cabLen||1.8)/2,cz:sp.cabZ||0,top:(sp.roofY||1.44)+0.06}];
+    for(var b=0;b<boxes.length;b++){
+      var bx=boxes[b];
+      if(Math.abs(lx)<bx.hw+0.27 && Math.abs(lz-bx.cz)<bx.hl+0.27 &&
+         py<sp.y+bx.top-0.02 && py+ph>sp.y+0.12) return true;
+    }
+  }
+  return false;
+}
+/* Clic derecho sobre el carro: no arranca (con su intento de motor)
+   y una sola vez se saquea algo menor de la guantera. */
+function tryWreckCarInteract(){
+  if(!wreckCars.length) return false;
+  for(var i=0;i<wreckCars.length;i++){
+    var car=wreckCars[i], sp=car.spec;
+    if(!aimAtEntity(sp.x,sp.y+0.75,sp.z,4.4,2.1)) continue;
+    var now=performance.now();
+    if(now<wreckCarCd) return true;
+    wreckCarCd=now+900;
+    sfx(110,0.28,'sawtooth',0.05,55); nz(0.3,0.05,300,'lowpass',0.8);
+    sfx(82,0.4,'sawtooth',0.04,40,null,0.32);
+    var lk='carLoot'+car.key;
+    if(typeof goalsState!=='undefined' && !goalsState[lk]){
+      goalsState[lk]=true;
+      addItem(sp.loot,1); markDirty();
+      toast('🚗💥 Está destrozado, no arranca… pero en la guantera quedaba: '+itemName(sp.loot)+'.',4600);
+    } else {
+      toast('🚗💥 Está destrozado, no arranca. Ya no queda nada útil dentro.',3800);
+    }
+    return true;
+  }
+  return false;
+}
+/* Crear/retirar carros según la cercanía a una ciudad (J1 y J2). */
+function updateWreckCars(dt){
+  wreckCarScanT-=dt;
+  if(wreckCarScanT>0 || typeof scene==='undefined' || !scene) return;
+  wreckCarScanT=0.5;
+  var px=player.pos.x, pz=player.pos.z;
+  var want={};
+  var list=cityListAround(px,pz);
+  if(splitActive) list=list.concat(cityListAround(player2.pos.x,player2.pos.z));
+  for(var i=0;i<list.length;i++){
+    var C=list[i];
+    var d=Math.min(Math.hypot(px-C.x,pz-C.z),
+      splitActive?Math.hypot(player2.pos.x-C.x,player2.pos.z-C.z):1e9);
+    if(d<CITY_HALF+95){
+      for(var ci=0;ci<C.cars.length;ci++){
+        want[wreckCarKey(C,ci)]=true;
+        spawnWreckCar(C,ci);
+      }
+    }
+  }
+  for(var j=wreckCars.length-1;j>=0;j--){
+    var car=wreckCars[j];
+    if(!want[car.key] && Math.hypot(px-car.spec.x,pz-car.spec.z)>CITY_HALF+140){
+      scene.remove(car.mesh);
+      wreckCars.splice(j,1);
+    }
+  }
 }
 
 /* ---------- Brewing stand & anvil ---------- */
@@ -24739,7 +25117,7 @@ function tickR2(dt){
   if(boltGroup){ boltT-=dt; boltGroup.children.forEach(function(l){ l.material.opacity=Math.max(0,boltT/0.22)*0.95; }); if(boltT<=0){ scene.remove(boltGroup); boltGroup=null; } }
   updateFishing(dt); updateFishing2(dt);   /* (1.8.27) pesca de los dos jugadores */
   updateVehicles(dt);
-  updateBalloons(dt); updateVolcano(dt); updateEnchBook(dt); updateLighthouse(dt); updateCity(dt);   /* (1.8.53) */   /* (1.8.54) haz del faro */
+  updateBalloons(dt); updateVolcano(dt); updateEnchBook(dt); updateLighthouse(dt); updateCity(dt); updateWreckCars(dt);   /* (1.8.61) */   /* (1.8.53) */   /* (1.8.54) haz del faro */
   updatePortal(dt);
   modeUiT-=dt;
   if(modeUiT<=0){ modeUiT=1; if(!$('pauseScreen').classList.contains('hidden')) updateModeUI(); }
@@ -25003,16 +25381,16 @@ function mpUpdateAvatarHeld(rp){
 }
 function mpResolveSkin(rp){
   var d=rp.data;
-  var key=(d.skinKind==='upload' && d.skinData) ? ('u:'+d.skinData.length+':'+d.skinData.slice(-16)) : ('p:'+(d.skinName||'Steve'));
+  var key=(d.skinKind==='upload' && d.skinData) ? ('u:'+d.skinData.length+':'+d.skinData.slice(-16)) : ('p:'+(d.skinName||'Explorador'));
   if(rp._skinKey===key) return;
   rp._skinKey=key;
   if(d.skinKind==='upload' && d.skinData){
     var img=new Image();
     img.onload=function(){ rp._skinImg=img; mpBuildAvatar(rp); };
-    img.onerror=function(){ rp._skinImg=makePresetSkin('steve'); mpBuildAvatar(rp); };
+    img.onerror=function(){ rp._skinImg=makePresetSkin('explorador'); mpBuildAvatar(rp); };   /* (1.8.61) */
     img.src=d.skinData;
   } else {
-    var pk='steve';
+    var pk='explorador';   /* (1.8.61) invitado con Steve/Alex se ve Explorador */
     for(var k in SKIN_PRESETS) if(SKIN_PRESETS[k].label===d.skinName) pk=k;
     rp._skinImg=makePresetSkin(pk);
     mpBuildAvatar(rp);
