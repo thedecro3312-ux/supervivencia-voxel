@@ -4,9 +4,9 @@
   "appVersionCode": 2,
   "windowsVersionCode": 2,
   "windowsVersion": "1.1.0",
-  "gameVersion": "1.8.67",
+  "gameVersion": "1.8.68",
   "gameUrl": "https://thedecro3312-ux.github.io/supervivencia-voxel/",
   "apkUrl": "https://thedecro3312-ux.github.io/supervivencia-voxel/SUPERVIVENCIA-VOXEL-v1.1.0.apk",
   "setupUrl": "https://thedecro3312-ux.github.io/supervivencia-voxel/SUPERVIVENCIA-VOXEL-Setup-v1.1.0.exe",
-  "notes": "Botón «🎮 Volver a la Sala de Juegos» en el menú principal, la pausa y los ajustes: desde la partida guarda tu mundo antes de salir (y avisa si eres el anfitrión) y te lleva a la Sala en la misma pestaña."
+  "notes": "Creativo ordenado: paleta por pestañas (bloques, naturaleza, herramientas, combate, comida, muebles, transporte, decoración, mecanismos, huevos, materiales y especiales) con buscador por nombre, casilla de basura y botón para vaciar el inventario. Menú principal compacto sin tanto scrolleo: tus mundos a la vista y nuevo mundo, multijugador, copia y código en paneles desplegables."
 }

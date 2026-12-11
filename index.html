@@ -1502,13 +1502,14 @@ body > #padHint{
     <button class="ghostBtn" id="recoverBtn">↩ Recuperar mis mundos con mi código</button>
     <p class="menuNote" id="recoverMsg" style="margin-top:6px"></p>
     <p class="menuNote">Puedes tener varios mundos y cambiar de uno a otro cuando quieras: cada uno guarda su terreno, tu inventario y el día en el que vas. (Tu skin es de tu perfil y vale para todos tus mundos.) <b>El guardado es de verdad:</b> tus mundos se quedan guardados en la nube (Firebase) aunque cierres o recargues la página.</p>
-    <p class="menuNote" id="gameVersionLabel" style="text-align:center">Versión 1.8.67</p>
+    <p class="menuNote" id="gameVersionLabel" style="text-align:center">Versión 1.8.68</p>
   </div>
 </div>
 
 <div class="overlay hidden" id="helpScreen">
   <div class="card">
     <h2>Cómo jugar</h2>
+    <p><b>🎨 Creativo por pestañas:</b> en el inventario de <b>Creativo</b> la paleta va separada por tipo — 🧱 Bloques, 🌿 Naturaleza, ⛏️ Herramientas, ⚔️ Combate, 🍖 Comida, 🪑 Muebles, 🚗 Transporte, 🎨 Decoración, ⚙️ Mecanismos, 🐾 Huevos, 💎 Materiales y 🎆 Especiales — con <b>buscador por nombre</b> arriba. Para deshacerte de objetos: agárralos de tu inventario y toca <b>🗑️ Basura</b>, pulsa <b>🧹 Vaciar inventario</b> para tirarlos todos (la armadura equipada se queda), o haz <b>Alt + clic</b> sobre una casilla para eliminar ese montón. El <b>menú principal</b> ahora es compacto: tus mundos a la vista y lo demás (nuevo mundo, multijugador, copia y código) en botones que despliegan su panel.</p>   <!-- (1.8.68) -->
     <p><b>🎮 Volver a la Sala de Juegos:</b> el botón <b>«🎮 Volver a la Sala de Juegos»</b> está en el <b>menú principal</b>, en la <b>pausa</b> y en <b>Ajustes</b>. Si estás en partida, primero <b>guarda tu mundo</b> y luego te lleva a la Sala en la misma pestaña; si eres el anfitrión de una sala en línea, te avisa de que la sala se cerrará para tus invitados.</p>   <!-- (1.8.67) -->
 <p>Un mundo de bloques <b>infinito</b>, como en Minecraft: el terreno se va creando por trozos (chunks) conforme avanzas, así que puedes caminar en cualquier dirección sin llegar nunca a un borde. <b>Pica</b> árboles y piedra, <b>craftea</b> herramientas, <b>construye</b> tu refugio y <b>sobrevive</b> la noche: cuando oscurece salen los zombis.</p>
     <p>Lo que picas y lo que sueltan los animales <b>cae al suelo como objetos</b>: flotan, giran y se te acercan cuando pasas cerca — camina sobre ellos para recogerlos. Los prados tienen flores, hierba alta y parches de grava.</p>
@@ -29303,6 +29304,349 @@ function goToSala1867(){
 });
 
 ui1862Init();
+
+/* ============================================================
+   (1.8.68) CREATIVO POR PESTAÑAS + BASURA + MENÚ COMPACTO
+   - Paleta creativa separada por tipo en pestañas con buscador.
+   - Casilla de basura y «Vaciar inventario» solo en Creativo.
+   - Menú principal compacto: secciones secundarias en paneles
+     desplegables para que no haya tanto scrolleo.
+   ============================================================ */
+
+/* ---------- Categorías de la paleta creativa ---------- */
+var CREATIVE_CATS1868=[
+  {id:'todo',       label:'Todo',        icon:'🗂️'},
+  {id:'bloques',    label:'Bloques',     icon:'🧱'},
+  {id:'naturaleza', label:'Naturaleza',  icon:'🌿'},
+  {id:'herramientas',label:'Herramientas',icon:'⛏️'},
+  {id:'combate',    label:'Combate',     icon:'⚔️'},
+  {id:'comida',     label:'Comida',      icon:'🍖'},
+  {id:'muebles',    label:'Muebles',     icon:'🪑'},
+  {id:'transporte', label:'Transporte',  icon:'🚗'},
+  {id:'decoracion', label:'Decoración',  icon:'🎨'},
+  {id:'mecanismos', label:'Mecanismos',  icon:'⚙️'},
+  {id:'huevos',     label:'Huevos',      icon:'🐾'},
+  {id:'materiales', label:'Materiales',  icon:'💎'},
+  {id:'especiales', label:'Especiales',  icon:'🎆'}
+];
+function norm1868(s){
+  return String(s||'').toLowerCase()
+    .replace(/[áàä]/g,'a').replace(/[éèë]/g,'e').replace(/[íìï]/g,'i')
+    .replace(/[óòö]/g,'o').replace(/[úùü]/g,'u').replace(/ñ/g,'n');
+}
+/* Cada ítem cae en UNA sola pestaña lógica, por su nombre. */
+function creativeCat1868(t){
+  var n=norm1868(itemName(t));
+  if(/^huevo/.test(n)) return 'huevos';
+  if(/cohete|caja de fuegos|mochilita|portal|gema del abismo|pocion|mapa de jefes|mapa del tesoro/.test(n)) return 'especiales';
+  if(/espada|arco|flecha|casco|pechera|pantalones|botas|escudo|armadura/.test(n)) return 'combate';
+  if(/pico|hacha|pala|azada|cana de pescar|gancho|planeador|cubeta|esponja|etiqueta|brujula|mochila/.test(n)) return 'herramientas';
+  if(/manzana|carne|\bpan\b|pescado|sopa|estofado|pastel|galleta|miel|lata de|envuelto|seta|champinon/.test(n)) return 'comida';
+  if(/silla|mesa|sofa|estanteria|librero|cama|cofre|horno|yunque|soporte|farol/.test(n)) return 'muebles';
+  if(/riel|vagon|carrito|barco|montura|globo|bicicleta|patineta|rampa/.test(n)) return 'transporte';
+  if(/aerosol|gorra|sombrero|corona|cuadro|lienzo|alfombra|maceta|semaforo/.test(n)) return 'decoracion';
+  if(/palanca|boton|piston|pararrayos|antena/.test(n)) return 'mecanismos';
+  if(/lingote|esmeralda|diamante|carbon|bauxita|aluminio|lamina|hueso|semillas|trigo|fragmento|escama|ojo de|botella|cuenco|cuero|lana|tinte|coral|concha|algas|huevo de tortuga|mena/.test(n) && !/bloque/.test(n)) return 'materiales';
+  if(/hierba|tierra|tronco|hojas|cactus|arena|nieve|hielo|cristal|calcita|arcilla|grava|flor|abedul|pino|acacia|selva|cerezo/.test(n)) return 'naturaleza';
+  if(typeof BLOCKS!=='undefined' && BLOCKS[t]) return 'bloques';
+  return 'especiales';
+}
+var creativeTab1868='bloques';
+var creativeQuery1868='';
+
+function creativeFiltered1868(){
+  var q=norm1868(creativeQuery1868).trim();
+  return CREATIVE_ITEMS.filter(function(t){
+    if(q) return norm1868(itemName(t)).indexOf(q)>=0;
+    if(creativeTab1868==='todo') return true;
+    return creativeCat1868(t)===creativeTab1868;
+  });
+}
+
+function buildCreativeChrome1868(){
+  var wrap=$('creativePalette');
+  if(!wrap || $('creativeTabs1868')) return;
+  var style=document.createElement('style');
+  style.textContent=
+    '#creativeTabs1868{display:flex;flex-wrap:wrap;gap:4px;margin:4px 0 6px}'+
+    '.ctab1868{background:#8b8b8b;border:2px solid #373737;box-shadow:inset 1px 1px 0 #fff;color:#1c1c1c;'+
+    'font:700 11.5px inherit;padding:4px 6px;cursor:pointer;border-radius:3px}'+
+    '.ctab1868.on{background:#7ac74f;border-color:#20331a;color:#10240a}'+
+    '#creativeSearch1868{width:100%;box-sizing:border-box;padding:7px 9px;margin:0 0 6px;'+
+    'border:2px solid #373737;background:#e8e8e8;color:#1c1c1c;font:600 13px inherit}'+
+    '#creativeGrid{max-height:184px;overflow-y:auto;padding-right:2px}'+
+    '#creativeTrashRow1868{display:flex;gap:6px;align-items:stretch;margin-top:6px}'+
+    '#creativeTrash1868{flex:0 0 auto;background:#a33;border:2px solid #5c1414;color:#fff;'+
+    'font:800 13px inherit;padding:8px 10px;cursor:pointer;border-radius:3px}'+
+    '#creativeTrash1868:hover{background:#c0392b}'+
+    '#creativeClear1868{flex:1;background:#6f6f6f;border:2px solid #222;color:#fff;'+
+    'font:700 13px inherit;padding:8px;cursor:pointer;border-radius:3px}'+
+    '#creativeCount1868{font-size:11.5px;color:#4a4a4a;font-weight:700;margin:2px 0 4px}';
+  document.head.appendChild(style);
+
+  var card=wrap.closest ? wrap.closest('.invCard') : null;
+  var topRow=card ? card.querySelector('.invTopRow') : null;
+  if(card && topRow && wrap.parentNode===card) card.insertBefore(wrap, topRow);
+  var label=wrap.querySelector('.invLabel');
+  if(label) label.textContent='🎨 Creativo: elige pestaña y toca para tomar (infinito)';
+
+  var tabs=document.createElement('div'); tabs.id='creativeTabs1868';
+  CREATIVE_CATS1868.forEach(function(c){
+    var b=document.createElement('button');
+    b.type='button'; b.className='ctab1868'; b.dataset.cat=c.id;
+    b.textContent=c.icon+' '+c.label;
+    b.setAttribute('aria-label','Pestaña '+c.label);
+    b.addEventListener('mousedown',function(e){ e.preventDefault(); });
+    b.addEventListener('click',function(){
+      creativeTab1868=c.id; creativeQuery1868='';
+      var s=$('creativeSearch1868'); if(s) s.value='';
+      renderCreativePalette();
+    });
+    tabs.appendChild(b);
+  });
+
+  var search=document.createElement('input');
+  search.id='creativeSearch1868'; search.type='text';
+  search.placeholder='🔎 Buscar por nombre… (ej. concreto, cohete, silla)';
+  search.setAttribute('aria-label','Buscar en el creativo');
+  search.addEventListener('input',function(){
+    creativeQuery1868=search.value; renderCreativeGrid1868();
+  });
+  search.addEventListener('keydown',function(e){ e.stopPropagation(); });
+
+  var count=document.createElement('div'); count.id='creativeCount1868';
+
+  var grid=$('creativeGrid');
+  wrap.insertBefore(tabs, grid);
+  wrap.insertBefore(search, grid);
+  wrap.insertBefore(count, grid);
+
+  /* Basura + vaciar, solo dentro de la paleta creativa */
+  var row=document.createElement('div'); row.id='creativeTrashRow1868';
+  var trash=document.createElement('button');
+  trash.type='button'; trash.id='creativeTrash1868';
+  trash.textContent='🗑️ Basura';
+  trash.title='Agarra un objeto de tu inventario y toca aquí para eliminarlo';
+  trash.addEventListener('mousedown',function(e){ e.preventDefault(); });
+  trash.addEventListener('click',function(){ trashCursor1868(); });
+  var clear=document.createElement('button');
+  clear.type='button'; clear.id='creativeClear1868';
+  clear.textContent='🧹 Vaciar inventario';
+  clear.addEventListener('mousedown',function(e){ e.preventDefault(); });
+  clear.addEventListener('click',function(){ clearCreativeInv1868(); });
+  row.appendChild(trash); row.appendChild(clear);
+  wrap.appendChild(row);
+}
+
+function trashCursor1868(){
+  if(!creativeMode) return false;
+  if(!cursorStack){
+    toast('🗑️ Agarra un objeto de tu inventario y toca la basura para eliminarlo.');
+    return false;
+  }
+  var name=itemName(cursorStack.type);
+  cursorStack=null;
+  markDirty(); renderCursor(); renderInvGrid(); renderHotbar();
+  toast('🗑️ Eliminado: '+name);
+  return true;
+}
+function clearCreativeInv1868(){
+  if(!creativeMode) return false;
+  if(!window.confirm('¿Vaciar tu inventario? Se eliminan todos los objetos de tu mochila y barra rápida. La armadura equipada se queda.')) return false;
+  for(var i=0;i<slots.length;i++) slots[i]=null;
+  cursorStack=null;
+  markDirty(); renderCursor(); renderInvGrid(); renderHotbar();
+  toast('🧹 Inventario vaciado.');
+  return true;
+}
+/* Alt + clic sobre una casilla de mochila/barra la elimina (solo Creativo) */
+document.addEventListener('mousedown',function(e){
+  if(!e.altKey || !creativeMode || !invOpen || invForP2) return;
+  var el=e.target && e.target.closest ? e.target.closest('.invSlot') : null;
+  if(!el || !el.parentNode) return;
+  var gridId=el.parentNode.id;
+  if(gridId!=='invMain' && gridId!=='invHot') return;
+  var idx=Array.prototype.indexOf.call(el.parentNode.children, el);
+  if(idx<0) return;
+  var slotIdx=(gridId==='invMain') ? idx+9 : idx;
+  if(!slots[slotIdx]) return;
+  e.preventDefault(); e.stopPropagation();
+  var name=itemName(slots[slotIdx].type);
+  slots[slotIdx]=null;
+  markDirty(); renderInvGrid(); renderHotbar();
+  toast('🗑️ Eliminado: '+name);
+}, true);
+
+function renderCreativeGrid1868(){
+  var grid=$('creativeGrid'); if(!grid) return;
+  var items=creativeFiltered1868();
+  grid.innerHTML='';
+  items.forEach(function(t){
+    var b=document.createElement('button'); b.className='invSlot'; b.type='button';
+    b.dataset.type=t;
+    b.setAttribute('aria-label','Tomar '+itemName(t));
+    b.title=itemName(t);
+    var sw=document.createElement('canvas'); sw.width=sw.height=16; sw.className='swatch';
+    drawItemIcon(sw.getContext('2d'), t);
+    b.appendChild(sw);
+    b.addEventListener('mouseenter',function(){
+      var tip=$('invTip'); if(tip) tip.textContent=itemName(t);
+    });
+    b.addEventListener('mousedown',function(e){
+      e.preventDefault();
+      addItem(t, itemHasDur(t)?1:64);
+      toast('🎨 + '+itemName(t));
+      renderInvGrid(); renderCursor();
+    });
+    b.addEventListener('contextmenu',function(e){ e.preventDefault(); });
+    grid.appendChild(b);
+  });
+  var count=$('creativeCount1868');
+  if(count){
+    var cat=CREATIVE_CATS1868.filter(function(c){return c.id===creativeTab1868;})[0];
+    count.textContent=creativeQuery1868.trim()
+      ? items.length+' resultado(s) para «'+creativeQuery1868.trim()+'»'
+      : (cat?cat.icon+' '+cat.label:'')+': '+items.length+' ítems';
+  }
+  var tabs=$('creativeTabs1868');
+  if(tabs) Array.prototype.forEach.call(tabs.children,function(b){
+    b.classList.toggle('on', b.dataset.cat===creativeTab1868 && !creativeQuery1868.trim());
+  });
+}
+
+/* Sustituye a la paleta antigua: misma firma, con pestañas. */
+function renderCreativePalette(){
+  var wrap=$('creativePalette'), grid=$('creativeGrid');
+  if(!wrap||!grid) return;
+  if(!creativeMode || invForP2){ wrap.classList.add('hidden'); return; }
+  wrap.classList.remove('hidden');
+  buildCreativeChrome1868();
+  renderCreativeGrid1868();
+}
+
+/* ---------- Menú principal compacto ---------- */
+function compactMenu1868(){
+  var start=$('startScreen'); if(!start) return;
+  var card=start.querySelector('.menuCard'); if(!card || card.dataset.compact1868) return;
+  card.dataset.compact1868='1';
+
+  var style=document.createElement('style');
+  style.textContent=
+    '#startScreen .menuCard{max-width:680px;padding:0 20px 14px}'+
+    '.menuHero{margin:0 -20px 4px;padding:12px 20px 10px}'+
+    '.menuHero h1{font-size:clamp(28px,5.4vw,40px)!important}'+
+    '.menuHero p{font-size:13.5px;margin-top:5px}'+
+    '.menuVersionBadge{margin-bottom:5px;padding:2px 10px;font-size:11px}'+
+    '.menuQuickRow{display:none}.menuQuickBtn{min-height:38px;padding:7px 5px;font-size:13.5px}'+
+    '#startScreen .menuLabel{margin:11px 0 6px;font-size:13px}'+
+    '#worldList{max-height:168px;overflow-y:auto;padding-right:2px}'+
+    '#worldList .worldRow{padding:7px 10px;margin:6px 0}'+
+    '#menuPanels1868{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-top:10px}'+
+    '.menuPanelBtn1868{background:linear-gradient(180deg,#3d4536,#262d21);color:var(--ink);'+
+    'border:2.5px solid #11150e;border-radius:9px;font:800 13px inherit;padding:9px 4px;cursor:pointer;'+
+    'box-shadow:inset 0 2px 0 rgba(255,255,255,.22),0 3px 0 rgba(0,0,0,.4);white-space:nowrap}'+
+    '.menuPanelBtn1868.on{background:linear-gradient(180deg,#79bd4e,#4a7c2f);color:#10240a}'+
+    '.menuPanel1868{display:none;margin-top:8px}.menuPanel1868.open{display:block}'+
+    '.menuPanel1868 .menuNote{margin-top:6px;font-size:12px}'+
+    '#menuFoot1868{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-top:10px}'+
+    '#menuFoot1868 .ghostBtn{margin-top:0!important;padding:9px 4px;font-size:13px;white-space:nowrap}'+
+    '#gameVersionLabel{margin-top:10px!important;padding-top:8px!important;font-size:12px}'+
+    '#startScreen .menuCard input[type=text],#startScreen .menuCard .menuSel{padding:8px 10px;margin-bottom:6px;font-size:14px;min-height:0}'+
+    '#createWorldBtn{margin-top:8px;padding:11px;font-size:17px}'+
+    '@media (max-width:560px){#menuPanels1868{grid-template-columns:repeat(2,1fr)}'+
+    '#menuFoot1868{grid-template-columns:repeat(2,1fr)}'+
+    '#startScreen .menuCard{padding:0 14px 12px}.menuHero{margin:0 -14px 4px;padding:10px 14px 8px}'+
+    '.menuHero p{display:none}#worldList{max-height:132px}}';
+  document.head.appendChild(style);
+
+  /* Recoge una sección: desde su etiqueta hasta la siguiente
+     etiqueta (o hasta un id de parada) y la mete en un panel. */
+  function collectSection(labelText, stopId){
+    var labels=card.querySelectorAll('.menuLabel'), lab=null;
+    for(var i=0;i<labels.length;i++){
+      if(labels[i].textContent.indexOf(labelText)>=0){ lab=labels[i]; break; }
+    }
+    if(!lab) return null;
+    var nodes=[lab], el=lab.nextElementSibling;
+    while(el){
+      if(el.classList && el.classList.contains('menuLabel')) break;
+      if(stopId && el.id===stopId) break;
+      if(el.id==='gameVersionLabel') break;
+      nodes.push(el); el=el.nextElementSibling;
+    }
+    var panel=document.createElement('div');
+    panel.className='menuPanel1868';
+    lab.parentNode.insertBefore(panel, lab);
+    nodes.forEach(function(n){ panel.appendChild(n); });
+    return panel;
+  }
+
+  var panels={
+    crear:  collectSection('Crear un mundo nuevo'),
+    copia:  collectSection('Copia de seguridad'),
+    multi:  collectSection('Multijugador','settingsBtnStart'),
+    codigo: collectSection('Tu código de guardado')
+  };
+  /* La nota final larga del código se queda dentro de su panel;
+     la etiqueta de versión queda como pie. */
+
+  var defs=[
+    ['crear','➕ Nuevo mundo'],
+    ['multi','🌐 Multijugador'],
+    ['copia','💾 Copia'],
+    ['codigo','🔑 Código']
+  ];
+  var bar=document.createElement('div'); bar.id='menuPanels1868';
+  var worldLabel=null;
+  var labels=card.querySelectorAll('.menuLabel');
+  for(var i=0;i<labels.length;i++)
+    if(labels[i].textContent.indexOf('Tus mundos')>=0){ worldLabel=labels[i]; break; }
+  var anchor=$('worldList');
+  if(anchor && anchor.parentNode===card) card.insertBefore(bar, anchor.nextSibling);
+  else card.appendChild(bar);
+
+  /* Los paneles van justo tras la barra de botones. */
+  var ref=bar;
+  defs.forEach(function(d){
+    var p=panels[d[0]]; if(!p) return;
+    card.insertBefore(p, ref.nextSibling); ref=p;
+  });
+
+  defs.forEach(function(d){
+    var key=d[0], p=panels[key]; if(!p) return;
+    var b=document.createElement('button');
+    b.type='button'; b.className='menuPanelBtn1868'; b.dataset.panel=key;
+    b.textContent=d[1];
+    b.setAttribute('aria-expanded','false');
+    b.addEventListener('click',function(){
+      var willOpen=!p.classList.contains('open');
+      defs.forEach(function(d2){
+        var p2=panels[d2[0]]; if(p2) p2.classList.remove('open');
+      });
+      Array.prototype.forEach.call(bar.children,function(x){
+        x.classList.remove('on'); x.setAttribute('aria-expanded','false');
+      });
+      if(willOpen){
+        p.classList.add('open'); b.classList.add('on');
+        b.setAttribute('aria-expanded','true');
+      }
+    });
+    bar.appendChild(b);
+  });
+
+  /* Ajustes / Skin / Ayuda / Sala en una fila compacta al pie. */
+  var foot=document.createElement('div'); foot.id='menuFoot1868';
+  var footLabels={settingsBtnStart:'⚙ Ajustes',skinBtnStart:'🎨 Skin',
+    helpBtnStart:'? Cómo jugar',salaBtnStart:'🎮 Sala de Juegos'};
+  ['settingsBtnStart','skinBtnStart','helpBtnStart','salaBtnStart'].forEach(function(id){
+    var b=$(id); if(b){ b.textContent=footLabels[id]; foot.appendChild(b); }
+  });
+  var version=$('gameVersionLabel');
+  if(version && version.parentNode===card) card.insertBefore(foot, version);
+  else card.appendChild(foot);
+}
+compactMenu1868();
+
 
 </script>
 </body>
