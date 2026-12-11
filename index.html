@@ -1502,14 +1502,14 @@ body > #padHint{
     <button class="ghostBtn" id="recoverBtn">↩ Recuperar mis mundos con mi código</button>
     <p class="menuNote" id="recoverMsg" style="margin-top:6px"></p>
     <p class="menuNote">Puedes tener varios mundos y cambiar de uno a otro cuando quieras: cada uno guarda su terreno, tu inventario y el día en el que vas. (Tu skin es de tu perfil y vale para todos tus mundos.) <b>El guardado es de verdad:</b> tus mundos se quedan guardados en la nube (Firebase) aunque cierres o recargues la página.</p>
-    <p class="menuNote" id="gameVersionLabel" style="text-align:center">Versión 1.8.71</p>
+    <p class="menuNote" id="gameVersionLabel" style="text-align:center">Versión 1.8.72</p>
   </div>
 </div>
 
 <div class="overlay hidden" id="helpScreen">
   <div class="card">
     <h2>Cómo jugar</h2>
-    <p><b>🪑 Sentado de verdad y sonidos nuevos:</b> al sentarte en la <b>silla</b> o el <b>sofá</b> tu personaje ahora se <b>ve sentado</b>: cadera en el cojín, rodillas dobladas con los pies en el suelo, espalda apoyada en el respaldo y manos en los muslos (en el sofá, más hundido y con un brazo en el reposabrazos). Puedes mirar alrededor con la cabeza sin girar el cuerpo, y en línea los demás también te ven sentado. Los <b>fuegos artificiales</b> suenan como de verdad: silbido que sube, estallido grave con eco que rebota y lluvia de crepitaciones, con retardo si explotan lejos. Y la <b>tortuga marina</b> tiene sonidos propios: chapoteo al nadar, resoplido al salir del agua, raspado de arena al cavar su nido, chillidito de las crías camino al agua y golpe sordo de caparazón.</p>   <!-- (1.8.71) -->
+    <p><b>🪑 Sentado de verdad y sonidos nuevos:</b> al sentarte en la <b>silla</b> o el <b>sofá</b> tu personaje ahora se <b>ve sentado</b>: cadera sobre el cojín, muslos hacia adelante, rodillas dobladas con las pantorrillas por delante del mueble y los pies colgando libres con un balanceo suave (la silla es alta para tus piernas, como sentarse en una silla grande), manos en los muslos (en el sofá, con un brazo en el reposabrazos)   <!-- (1.8.72) pies fuera del mueble -->. Puedes mirar alrededor con la cabeza sin girar el cuerpo, y en línea los demás también te ven sentado. Los <b>fuegos artificiales</b> suenan como de verdad: silbido que sube, estallido grave con eco que rebota y lluvia de crepitaciones, con retardo si explotan lejos. Y la <b>tortuga marina</b> tiene sonidos propios: chapoteo al nadar, resoplido al salir del agua, raspado de arena al cavar su nido, chillidito de las crías camino al agua y golpe sordo de caparazón.</p>   <!-- (1.8.71) -->
     <p><b>🛹 Patinaje de verdad:</b> tomar la <b>patineta</b> de la lista de <b>Creativo</b> ya no te llena el inventario (se toma de una en una, como la bici, el globo, el barco y el carrito; lo que no se apila, como las gorras, también). Y patinar ahora se siente real: <b>empujas por remadas</b> y entre remada y remada ruedas libre, el <b>pavimento y el concreto</b> ruedan rápido y suave, la <b>hierba y la arena</b> frenan y vibran, el <b>hielo</b> resbala, <b>bajar cuestas acelera</b> y subirlas cuesta, girar es <b>carvear inclinándote</b> (a poca velocidad giras cerrado, rápido en curvas anchas, y si giras fuerte a velocidad <b>derrapas</b> con polvo), <b>S</b> frena arrastrando el pie (más fuerte cuanto más rápido vas) y al parar apoyas un pie en el suelo. Controles iguales: <b>W</b> empuja, <b>A/D</b> carvea, <b>Espacio</b> ollie, <b>J</b> truco, <b>X</b> baja.</p>   <!-- (1.8.70) -->
     <p><b>🛹🎆 Patineta y fuegos, mejorados:</b> en <b>Creativo</b> recoger tu patineta (y la bici, el globo, el barco o el carrito) ya <b>no te llena el inventario de réplicas</b>: si ya llevas una, se recoge sin añadir otra. Tu personaje patina con más vida: pies plantados en la tabla, rodillas flexionadas, brazos de equilibrio que se abren en las curvas, empuje con el pie trasero y flexión al aterrizar el ollie. Y los <b>fuegos artificiales</b> explotan con <b>doble explosión</b>, estelas brillantes que crepitan al caer y formas (estrella, corazón, carita) que se leen mejor; nuevos cohetes <b>arcoíris</b> (papel aluminio + carbón + tintes rojo y amarillo + coral azul + fragmento de cristal), que cambia de color en el aire, y <b>dorado</b> (papel aluminio + carbón + tinte amarillo + lingote de oro), de cascada larga. La caja de espectáculo ahora lanza <b>10 cohetes</b> con salvas y final de arcoíris y dorado.</p>   <!-- (1.8.69) -->
     <p><b>🎨 Creativo por pestañas:</b> en el inventario de <b>Creativo</b> la paleta va separada por tipo — 🧱 Bloques, 🌿 Naturaleza, ⛏️ Herramientas, ⚔️ Combate, 🍖 Comida, 🪑 Muebles, 🚗 Transporte, 🎨 Decoración, ⚙️ Mecanismos, 🐾 Huevos, 💎 Materiales y 🎆 Especiales — con <b>buscador por nombre</b> arriba. Para deshacerte de objetos: agárralos de tu inventario y toca <b>🗑️ Basura</b>, pulsa <b>🧹 Vaciar inventario</b> para tirarlos todos (la armadura equipada se queda), o haz <b>Alt + clic</b> sobre una casilla para eliminar ese montón. El <b>menú principal</b> ahora es compacto: tus mundos a la vista y lo demás (nuevo mundo, multijugador, copia y código) en botones que despliegan su panel.</p>   <!-- (1.8.68) -->
@@ -2605,7 +2605,7 @@ function updateSittingFor(who,ent,dt,ui,jumpHeld){
   if(ent.dead || !isSeat(getB(st.x,st.y,st.z))){ sitState[who]=null; return false; }
   if(jumpHeld && !st.prevJump && !ui){ standUpFromSeat(who); return true; }
   st.prevJump=!!jumpHeld;
-  var _sk=Math.min(1,dt*9);   /* (1.8.71) deslizarse al asiento */
+  var _sk=Math.min(1,dt*6.5);   /* (1.8.72) deslizarse al asiento, más lento que la pose */
   ent.pos.x+=(st.x+0.5-ent.pos.x)*_sk;
   ent.pos.z+=(st.z+0.5-ent.pos.z)*_sk;
   ent.pos.y+=(st.y+seatEyeY(getB(st.x,st.y,st.z))-ent.pos.y)*_sk;
@@ -9702,7 +9702,7 @@ var crouching=false, touchCrouch=false;
    y se guarda con el mundo. flyMode2 es el del Jugador 2 (doble
    toque de A), que antes ni siquiera podía volar. */
 var flyMode=true, flyMode2=true, lastJumpTapT=-9, lastJumpTapT2=-9;
-function effEye(){ var sb=(typeof seatBlend1871!=='undefined')?seatBlend1871.p1:0; return (crouching?EYE_CROUCH:EYE)-0.42*sb; }   /* (1.8.71) ojo de sentado */
+function effEye(){ var sb=(typeof seatBlend1871!=='undefined')?seatBlend1871.p1:0; return (crouching?EYE_CROUCH:EYE)-0.22*sb; }   /* (1.8.72) ojo de sentado, cadera sobre el cojín */
 /* The height of the solid part of a cell, as a world Y: a slab only
    fills its lower half and a bed a little more, an open door fills
    nothing, everything else fills the whole cell. -1 = not solid. */
@@ -30252,11 +30252,42 @@ function skateGrade1870(b){
 var seatBlend1871={ p1:0, p2:0 };
 var lastSeatType1871={ p1:0, p2:0 }, lastSeatRot1871={ p1:0, p2:0 };
 var seatLastPose1871=null;
+/* ============================================================
+   (1.8.72) LOS PIES YA NO ATRAVIESAN EL MUEBLE AL SENTARSE
+   Decro, con la 1.8.71: «sus pies estan atravesando xd».
+   Diagnóstico: la pose de sentado hundía la cadera 0.15-0.19
+   POR DEBAJO del cojín (cadera a 0.42-0.44 con el asiento a
+   0.59-0.61), así que los muslos quedaban escondidos bajo el
+   asiento y las pantorrillas/pies caían dentro del mueble:
+   en la silla contra el travesaño delantero y entre las patas,
+   y en el sofá dentro de la base, con solo las puntas de los
+   pies asomando por el frente (medido con vértices reales en
+   el harness: pantorrillas dentro de las cajas del mueble).
+
+   La silla y el sofá miden 1 bloque y las piernas del modelo
+   0.675 en total (muslo+pantorrilla de 0.3375): con el asiento
+   a 0.59-0.61 no hay pose con la espalda en el respaldo, los
+   muslos sobre el cojín y los pies planos en el suelo a la vez.
+   La pose correcta para este mueble es la de sentarse en una
+   silla alta: cadera SOBRE el cojín y adelantada hacia el
+   borde, muslos hacia adelante por encima del frente del
+   asiento, rodillas ya fuera del mueble, pantorrillas bajando
+   por delante (sin tocar travesaño ni base) y pies colgando
+   libres con un balanceo suave, como un niño en una silla
+   grande. Nada atraviesa asiento, respaldo, reposabrazos ni
+   suelo, en las 4 orientaciones, J2 y avatar en línea igual
+   (misma función), y la mezcla de entrada tampoco mete los
+   pies en el mueble.
+   ============================================================ */
 function seatInfo1871(type){
-  if(type===SOFA) return { sofa:true, seatTop:0.61, sink:0.19, posY:0.08,
-    footZ:0.58, footLift:0.10, back:-0.14, lean:-0.16, spread:0.16 };
-  return { sofa:false, seatTop:0.59, sink:0.15, posY:0.12,
-    footZ:0.44, footLift:0, back:-0.10, lean:-0.05, spread:0.10 };
+  /* sink negativo = cadera sobre el cojín; back positivo =
+     cadera adelantada hacia el borde delantero; footZ es el
+     pie por delante de la cadera y footLift su altura sobre
+     el suelo (cuelga libre, sin tocar el mueble). */
+  if(type===SOFA) return { sofa:true, seatTop:0.61, sink:-0.02, posY:0.08,
+    footZ:0.42, footLift:0.14, back:0.26, lean:-0.10, spread:0.16 };
+  return { sofa:false, seatTop:0.59, sink:-0.05, posY:0.12,
+    footZ:0.43, footLift:0.15, back:0.23, lean:-0.02, spread:0.10 };
 }
 function wrapAngle1871(a){
   while(a>Math.PI) a-=Math.PI*2;
@@ -30277,11 +30308,11 @@ function applySeated1871(p, type, blend, pitch, headYaw, hipH, seg){
   if(!p || !p.legR || blend<=0.001) return null;
   var info=seatInfo1871(type);
   var tNow=performance.now()*0.001;
-  var footY=hipH-info.seatTop+info.sink+0.02+(info.footLift||0);   /* pie en el suelo; en el sofá cuelga un poco en el borde */
-  var sway=Math.sin(tNow*1.3)*0.015;            /* balanceo suave de piernas */
+  var footY=hipH-info.seatTop+info.sink+0.02+(info.footLift||0);   /* (1.8.72) pie colgando libre por delante del mueble */
+  var sway=Math.sin(tNow*1.3)*0.032;            /* (1.8.72) balanceo de los pies colgando */
   var fz=info.footZ*(hipH/(12*SKPX));
   var ikL=ik2(0,hipH,fz+sway,footY,seg,seg,1);
-  var ikR=ik2(0,hipH,fz-0.05-sway,footY,seg,seg,1);
+  var ikR=ik2(0,hipH,fz-0.02-sway,footY,seg,seg,1);   /* (1.8.72) pie derecho casi a la par: no roza la base */
   lerpRot1871(p.legL, ikL.a1, 0,  info.spread, blend);
   lerpRot1871(p.legR, ikR.a1, 0, -info.spread, blend);
   lerpRot1871(p.shinL, ikL.a2, 0, -info.spread*0.5, blend);
@@ -30305,7 +30336,7 @@ function applySeated1871(p, type, blend, pitch, headYaw, hipH, seg){
     var hy=Math.max(-0.95,Math.min(0.95,headYaw||0));
     lerpRot1871(p.head, -(pitch||0)*0.85-info.lean*0.7+breathe*0.5, hy, 0, blend);
   }
-  var pose={ dy:blend*((info.seatTop-info.sink-hipH)-info.posY),
+  var pose={ dy:blend*((info.seatTop-info.sink-hipH)-info.posY)+Math.sin(blend*Math.PI)*0.09,   /* (1.8.72) arco de entrada/salida */
     back:blend*info.back, info:info, blend:blend,
     thighX:ikL.a1, shinX:ikL.a2,
     hipAboveSeat:(info.seatTop-info.sink)-info.seatTop,
@@ -30315,7 +30346,7 @@ function applySeated1871(p, type, blend, pitch, headYaw, hipH, seg){
 }
 function seatBlendTick1871(who, dt){
   var target=sitState[who]?1:0;
-  var b=seatBlend1871[who]+(target-seatBlend1871[who])*Math.min(1,dt*7);
+  var b=seatBlend1871[who]+(target-seatBlend1871[who])*Math.min(1,dt*11);   /* (1.8.72) pose antes que posición */
   if(Math.abs(target-b)<0.01) b=target;
   seatBlend1871[who]=b;
   if(sitState[who]){
@@ -30371,7 +30402,7 @@ function applySeatedP2_1871(dt){
    sobre el cojín como antes. */
 function applySeatedRemote1871(rp, dt){
   var seat=rp.data.seat||0;
-  rp.seatBlend1871=((rp.seatBlend1871||0)+((seat?1:0)-(rp.seatBlend1871||0))*Math.min(1,dt*7));
+  rp.seatBlend1871=((rp.seatBlend1871||0)+((seat?1:0)-(rp.seatBlend1871||0))*Math.min(1,dt*11));   /* (1.8.72) */
   var blend=rp.seatBlend1871;
   if(blend<=0.001 || !rp.legR){ rp.seatDy1871=0; rp.seatBackX1871=0; rp.seatBackZ1871=0; return false; }
   var rot=(typeof rp.data.seatRot==='number')?rp.data.seatRot:(rp.tp.yaw+Math.PI);
