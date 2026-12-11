@@ -1502,13 +1502,14 @@ body > #padHint{
     <button class="ghostBtn" id="recoverBtn">↩ Recuperar mis mundos con mi código</button>
     <p class="menuNote" id="recoverMsg" style="margin-top:6px"></p>
     <p class="menuNote">Puedes tener varios mundos y cambiar de uno a otro cuando quieras: cada uno guarda su terreno, tu inventario y el día en el que vas. (Tu skin es de tu perfil y vale para todos tus mundos.) <b>El guardado es de verdad:</b> tus mundos se quedan guardados en la nube (Firebase) aunque cierres o recargues la página.</p>
-    <p class="menuNote" id="gameVersionLabel" style="text-align:center">Versión 1.8.69</p>
+    <p class="menuNote" id="gameVersionLabel" style="text-align:center">Versión 1.8.70</p>
   </div>
 </div>
 
 <div class="overlay hidden" id="helpScreen">
   <div class="card">
     <h2>Cómo jugar</h2>
+    <p><b>🛹 Patinaje de verdad:</b> tomar la <b>patineta</b> de la lista de <b>Creativo</b> ya no te llena el inventario (se toma de una en una, como la bici, el globo, el barco y el carrito; lo que no se apila, como las gorras, también). Y patinar ahora se siente real: <b>empujas por remadas</b> y entre remada y remada ruedas libre, el <b>pavimento y el concreto</b> ruedan rápido y suave, la <b>hierba y la arena</b> frenan y vibran, el <b>hielo</b> resbala, <b>bajar cuestas acelera</b> y subirlas cuesta, girar es <b>carvear inclinándote</b> (a poca velocidad giras cerrado, rápido en curvas anchas, y si giras fuerte a velocidad <b>derrapas</b> con polvo), <b>S</b> frena arrastrando el pie (más fuerte cuanto más rápido vas) y al parar apoyas un pie en el suelo. Controles iguales: <b>W</b> empuja, <b>A/D</b> carvea, <b>Espacio</b> ollie, <b>J</b> truco, <b>X</b> baja.</p>   <!-- (1.8.70) -->
     <p><b>🛹🎆 Patineta y fuegos, mejorados:</b> en <b>Creativo</b> recoger tu patineta (y la bici, el globo, el barco o el carrito) ya <b>no te llena el inventario de réplicas</b>: si ya llevas una, se recoge sin añadir otra. Tu personaje patina con más vida: pies plantados en la tabla, rodillas flexionadas, brazos de equilibrio que se abren en las curvas, empuje con el pie trasero y flexión al aterrizar el ollie. Y los <b>fuegos artificiales</b> explotan con <b>doble explosión</b>, estelas brillantes que crepitan al caer y formas (estrella, corazón, carita) que se leen mejor; nuevos cohetes <b>arcoíris</b> (papel aluminio + carbón + tintes rojo y amarillo + coral azul + fragmento de cristal), que cambia de color en el aire, y <b>dorado</b> (papel aluminio + carbón + tinte amarillo + lingote de oro), de cascada larga. La caja de espectáculo ahora lanza <b>10 cohetes</b> con salvas y final de arcoíris y dorado.</p>   <!-- (1.8.69) -->
     <p><b>🎨 Creativo por pestañas:</b> en el inventario de <b>Creativo</b> la paleta va separada por tipo — 🧱 Bloques, 🌿 Naturaleza, ⛏️ Herramientas, ⚔️ Combate, 🍖 Comida, 🪑 Muebles, 🚗 Transporte, 🎨 Decoración, ⚙️ Mecanismos, 🐾 Huevos, 💎 Materiales y 🎆 Especiales — con <b>buscador por nombre</b> arriba. Para deshacerte de objetos: agárralos de tu inventario y toca <b>🗑️ Basura</b>, pulsa <b>🧹 Vaciar inventario</b> para tirarlos todos (la armadura equipada se queda), o haz <b>Alt + clic</b> sobre una casilla para eliminar ese montón. El <b>menú principal</b> ahora es compacto: tus mundos a la vista y lo demás (nuevo mundo, multijugador, copia y código) en botones que despliegan su panel.</p>   <!-- (1.8.68) -->
     <p><b>🎮 Volver a la Sala de Juegos:</b> el botón <b>«🎮 Volver a la Sala de Juegos»</b> está en el <b>menú principal</b>, en la <b>pausa</b> y en <b>Ajustes</b>. Si estás en partida, primero <b>guarda tu mundo</b> y luego te lleva a la Sala en la misma pestaña; si eres el anfitrión de una sala en línea, te avisa de que la sala se cerrará para tus invitados.</p>   <!-- (1.8.67) -->
@@ -20607,50 +20608,78 @@ function poseRider(p, st){
              gripL:gL, gripR:gR, pedL:pedL, pedR:pedR, leanT:leanT };
   }
   if(st.veh===2){
-    /* (1.8.69) Patinador vivo: pies plantados uno delante y otro
-       detrás, rodillas que flexionan con la velocidad, el ollie y
-       el aterrizaje, torso de lado con hombros contrarrotando al
-       girar, brazos de equilibrio que se abren en curvas y en el
-       aire, cabeza mirando hacia donde avanza, empuje con el pie
-       trasero al acelerar y freno con el pie arrastrando. */
+    /* (1.8.70) Patinador realista: ciclo completo de remada (el
+       pie trasero planta, empuja hacia atrás, se levanta con la
+       rodilla flexionada y vuelve a la cola), crucero relajado
+       con rodillas blandas, carveo con cadera y hombros rotando
+       y brazos en contrapeso, derrape con brazos abiertos, ollie
+       con agachada, rodillas al pecho y tabla nivelada, freno
+       arrastrando el pie y parada con un pie en el suelo. */
     var spF=Math.min(1,Math.abs(st.speed||0)/7.2), air2=st.air||0;
     var push=st.push||0, brake=st.brake||0, land=st.land||0;
+    var pushing=(st.pushing!==undefined)?st.pushing:push;
+    var ph=(st.pushPhase!==undefined)?st.pushPhase:0.25;
+    var stop2=st.stop||0, drift=st.drift||0;
     var turn=st.steer||0;
-    var ollieCrouch=(st.ollieT!==undefined && st.ollieT<0.20) ? (1-st.ollieT/0.20)*0.30 : 0;
-    var crouch=0.26+spF*0.10+air2*0.10+land*0.38+ollieCrouch+brake*0.06;
-    var balance=Math.sin(tNow*2.6)*0.05*spF+turn*0.16;
-    var bob2=(st.bob||0)+air2*0.05-land*0.04;
+    var ollieCrouch=(st.ollieT!==undefined && st.ollieT<0.16) ? (1-st.ollieT/0.16)*0.34 : 0;
+    /* Remada: 0-0.45 planta y empuja, 0.45-1 recupera por el aire */
+    var pushBack, pushLift;
+    if(ph<0.45){ var q1=ph/0.45; pushBack=q1; pushLift=Math.sin(q1*Math.PI)*0.25; }
+    else { var q2=(ph-0.45)/0.55; pushBack=1-q2; pushLift=Math.sin(q2*Math.PI); }
+    var crouch=0.24+spF*0.09+air2*0.16+land*0.38+ollieCrouch+brake*0.05
+              +Math.abs(turn)*0.07+pushing*pushBack*0.05-stop2*0.10;
+    var balance=Math.sin(tNow*2.2)*0.035*spF+turn*0.14+drift*0.35;
+    var bob2=(st.bob||0)+air2*0.06-land*0.04-pushing*pushBack*0.02;
     if(p.upper){
       p.upper.rotation.x=crouch;
-      p.upper.rotation.y=0.38+turn*0.24;               /* hombros contrarrotan */
-      p.upper.rotation.z=(st.lean||0)*0.75+balance;
+      p.upper.rotation.y=0.36+turn*0.38+pushing*Math.sin(ph*Math.PI*2)*0.10+drift*0.30;
+      p.upper.rotation.z=(st.lean||0)*0.80+balance;
     }
     if(p.head){
-      p.head.rotation.x=-crouch*0.65-(st.pitch||0)*0.25;
-      p.head.rotation.y=-1.28-turn*0.30+(st.headYaw||0);   /* mira hacia donde avanza */
-      p.head.rotation.z=-balance*0.6;
+      p.head.rotation.x=-crouch*0.62-(st.pitch||0)*0.25+air2*0.08;
+      p.head.rotation.y=-1.24-turn*0.34+(st.headYaw||0);
+      p.head.rotation.z=-balance*0.55;
     }
-    /* Piernas: pie delantero firme sobre los tornillos, trasero en
-       la cola; al empujar el trasero baja a remar, al frenar arrastra */
-    var spread=0.46+spF*0.06+air2*0.04;
-    var knee=0.55+crouch*0.55+air2*0.30;
-    p.legL.rotation.set(-0.30-crouch*0.28-air2*0.18,0,spread);
-    var legRx=(-0.30-crouch*0.28-air2*0.18)*(1-push-brake)+0.68*push+0.52*brake;
-    var legRz=-spread*(1-push-brake)-0.08*push-0.16*brake;
+    /* Pierna delantera: firme sobre los tornillos, bombea suave
+       con cada remada y se recoge en el ollie. */
+    var spread=0.46+spF*0.05+air2*0.03;
+    var knee=0.52+crouch*0.55+air2*0.55;
+    p.legL.rotation.set(-0.28-crouch*0.26-air2*0.42-pushing*pushBack*0.06,0,spread*(1-stop2*0.25));
+    if(p.shinL) p.shinL.rotation.set(knee,0,-0.28*(1-stop2*0.4));
+    /* Pierna trasera: en la cola en crucero; remando baja a
+       empujar y vuelve flexionada; frenando arrastra; parada,
+       apoyada en el suelo junto a la tabla. */
+    var cruiseRx=-0.28-crouch*0.26-air2*0.42, cruiseRz=-spread;
+    var pushRx=0.18+pushBack*0.72-pushLift*0.30;
+    var pushRz=-0.10-pushLift*0.10;
+    var pushShin=0.15+pushLift*0.95;
+    var legRx=cruiseRx, legRz=cruiseRz, shinRx=knee;
+    var wPush=pushing*(1-air2)*(1-brake)*(1-stop2);
+    legRx=legRx*(1-wPush)+pushRx*wPush;
+    legRz=legRz*(1-wPush)+pushRz*wPush;
+    shinRx=shinRx*(1-wPush)+pushShin*wPush;
+    var wBrake=brake*(1-air2)*(1-stop2);
+    legRx=legRx*(1-wBrake)+0.58*wBrake;
+    legRz=legRz*(1-wBrake)-0.18*wBrake;
+    shinRx=shinRx*(1-wBrake)+0.34*wBrake;
+    legRx=legRx*(1-stop2)+0.10*stop2;
+    legRz=legRz*(1-stop2)-0.58*stop2;
+    shinRx=shinRx*(1-stop2)+0.08*stop2;
     p.legR.rotation.set(legRx,0,legRz);
-    if(p.shinL) p.shinL.rotation.set(knee,0,-0.30);
-    if(p.shinR) p.shinR.rotation.set(knee*(1-push-brake)+0.18*push+0.30*brake,0,0.30*(1-push-brake)+0.05*brake);
-    /* Brazos de equilibrio: se abren al girar y en el aire, ondean
-       con la velocidad y acompañan el empuje */
-    var swing=Math.sin(tNow*3.4)*0.12*spF+push*0.35;
-    var armOpen=1.05+air2*0.38+Math.abs(turn)*0.28+land*0.15;
-    p.armL.rotation.set(-0.22+swing+turn*0.32,0,armOpen);
-    p.armR.rotation.set(-0.22-swing-turn*0.32,0,-armOpen);
-    if(p.foreL) p.foreL.rotation.set(-0.38-air2*0.22,0,0.18);
-    if(p.foreR) p.foreR.rotation.set(-0.38-air2*0.22,0,-0.18);
+    if(p.shinR) p.shinR.rotation.set(shinRx,0,0.28*(1-wPush)*(1-stop2)+0.04*brake);
+    /* Brazos: relajados en crucero, contrapeso en el carveo,
+       abiertos en el aire/derrape, balanceo contrario a la
+       remada y caídos al parar. */
+    var swing=Math.sin(tNow*2.8)*0.07*spF+pushing*Math.sin(ph*Math.PI*2)*0.30;
+    var armOpen=(0.82+spF*0.18+air2*0.42+Math.abs(turn)*0.34+Math.abs(drift)*0.55+land*0.15)*(1-stop2*0.62);
+    p.armL.rotation.set(-0.16+swing+turn*0.42+air2*0.25,0,armOpen);
+    p.armR.rotation.set(-0.16-swing-turn*0.42+air2*0.25,0,-armOpen);
+    if(p.foreL) p.foreL.rotation.set(-0.34-air2*0.26-Math.abs(turn)*0.12,0,0.16);
+    if(p.foreR) p.foreR.rotation.set(-0.34-air2*0.26-Math.abs(turn)*0.12,0,-0.16);
     return { dy:-0.13-crouch*0.10-land*0.05+bob2, back:0,
-             yawOff:Math.PI/2+(st.trickSpin||0), roll:(st.lean||0)*0.65+balance*0.4,
+             yawOff:Math.PI/2+(st.trickSpin||0), roll:(st.lean||0)*0.70+balance*0.4,
              kneeL:knee, spread:spread, armOpen:armOpen, crouch:crouch,
+             legRx:legRx, pushBack:pushBack, pushLift:pushLift,
              upperYaw:p.upper?p.upper.rotation.y:0 };
   }
   return null;
@@ -20675,7 +20704,9 @@ function boardPoseState(b){
   return { veh:2, speed:b.speed, lean:b.lean||0, steer:b.steer||0, air:b.airBlend||0,
            push:b.pushBlend||0, brake:b.brakeBlend||0, ollieT:b.ollieT,
            land:Math.min(1,(b.landDip||0)/0.09),
-           trickSpin:b.trickSpin||0, bob:b.riderBob||0, pitch:player.pitch };   /* (1.8.69) */
+           trickSpin:b.trickSpin||0, bob:b.riderBob||0, pitch:player.pitch,
+           pushing:b.pushing||0, pushPhase:b.pushPhase||0, drift:b.drift||0,
+           stop:b.stopBlend||0, rough:b.rough||0 };   /* (1.8.70) */
 }
 /* ---------- Gorras y sombreros ---------- */
 function hatDefOf(who){
@@ -20742,7 +20773,8 @@ function spawnBoard(x,y,z,yaw,colorHex,type){
   var mesh=makeBoardMesh(colorHex); mesh.position.set(x,y,z); mesh.rotation.y=yaw||0; scene.add(mesh);
   var b={ mesh:mesh, pos:{x:x,y:y,z:z}, yaw:yaw||0, speed:0, vy:0, onGround:true, riding:false,
           color:colorHex||'#e5342b', type:type||SKATE_I, lean:0, steer:0, airBlend:0,
-          pushBlend:0, pushA:0, trickSpin:0, tricking:false, trickDone:false, riderBob:0, landDip:0, brakeBlend:0, ollieT:9 };   /* (1.8.69) freno y tiempo desde el ollie */
+          pushBlend:0, pushA:0, trickSpin:0, tricking:false, trickDone:false, riderBob:0, landDip:0, brakeBlend:0, ollieT:9,
+          drift:0, stopBlend:0, pushing:0, pushPhase:0, surfName:'suelo', rough:0, grade:0, rollSndT:0, dustT:0 };   /* (1.8.70) patinaje realista */
   boards.push(b); return b;
 }
 function clearBoards(){
@@ -20795,28 +20827,65 @@ function updateBoards(dt){
   var ui=uiOpen();
   var f=ui?0:((keys['KeyW']?1:0)-(keys['KeyS']?1:0)+(-joyVec.y));
   var r=ui?0:((keys['KeyD']?1:0)-(keys['KeyA']?1:0)+joyVec.x);
-  var maxSp=7.2*roadMulAt(b.pos);   /* (1.8.60) patineta en calle +15% */
-  if(f>0){
-    b.speed=Math.min(maxSp,b.speed+5.2*f*dt);
-    b.pushA+=dt*(3.2+Math.abs(b.speed)*0.55);
-  } else if(f<0){
-    b.speed=Math.max(0,b.speed+8.5*f*dt);        /* freno con el pie */
-  } else {
-    var drag=(b.onGround?0.85:0.15)*dt;          /* rodadura libre larga */
-    b.speed=Math.abs(b.speed)<=drag?0:b.speed-Math.sign(b.speed)*drag;
+  /* (1.8.70) Patinaje realista: remadas que aceleran por
+     ciclos, inercia con rodadura según superficie, cuestas que
+     empujan o frenan, carveo y derrape. */
+  var surf=skateSurface1870(b.pos);
+  b.surfName=surf.name; b.rough=surf.rough;
+  var maxSp=surf.max;
+  b.grade=b.onGround?skateGrade1870(b):0;
+  var pushingNow=(f>0 && b.onGround && b.speed<maxSp-0.15);
+  if(pushingNow){
+    /* La remada se hace más lenta y larga cuanto más rápido vas */
+    b.pushA+=dt*(5.6-Math.min(2.2,Math.abs(b.speed)*0.30));
+    var phNow=(b.pushA%(Math.PI*2))/(Math.PI*2);
+    var pulse=(phNow<0.45)?Math.sin(phNow/0.45*Math.PI):0;   /* solo empuja al plantar */
+    var headroom=Math.sqrt(Math.max(0.05,1-Math.abs(b.speed)/maxSp));
+    b.speed+=f*(2.4+11.0*pulse)*headroom*dt;
   }
-  /* Empujón visible solo cuando aceleras desde poca velocidad */
-  var wantPush=(f>0 && b.onGround && b.speed<5.4) ? Math.max(0,Math.sin(b.pushA)) : 0;
+  if(f<0 && b.onGround){
+    /* Freno con el pie: más fuerte cuanto más rápido vas */
+    b.speed=Math.max(0,b.speed-(3.4+Math.abs(b.speed)*0.85)*Math.abs(f)*dt);
+  }
+  if(b.onGround){
+    /* Rodadura + aire + cuesta (bajar acelera, subir frena) */
+    var resist=surf.drag+0.012*b.speed*b.speed;
+    b.speed-=Math.sign(b.speed)*Math.min(Math.abs(b.speed),resist*dt);
+    b.speed-=b.grade*7.5*dt;
+    if(b.speed<0) b.speed=(f>0)?0:Math.max(-2.2,b.speed);   /* cuesta arriba te devuelve un poco */
+    b.speed=Math.min(11.5,b.speed);                          /* bajada fuerte: tope de seguridad */
+  } else {
+    b.speed-=Math.sign(b.speed)*Math.min(Math.abs(b.speed),0.12*dt);
+  }
+  b.pushPhase=(b.pushA%(Math.PI*2))/(Math.PI*2);
+  b.pushing+= ((pushingNow?1:0)-b.pushing)*Math.min(1,dt*7);
+  var wantPush=pushingNow ? ((b.pushPhase<0.45)?Math.sin(b.pushPhase/0.45*Math.PI):0.15) : 0;
   b.pushBlend+= (wantPush-b.pushBlend)*Math.min(1,dt*10);
-  b.brakeBlend+= (((f<0 && b.onGround && b.speed>0.5)?1:0)-b.brakeBlend)*Math.min(1,dt*8);   /* (1.8.69) freno con el pie */
+  b.brakeBlend+= (((f<0 && b.onGround && b.speed>0.5)?1:0)-b.brakeBlend)*Math.min(1,dt*8);
+  b.stopBlend+= (((b.onGround && Math.abs(b.speed)<0.2 && f<=0)?1:0)-b.stopBlend)*Math.min(1,dt*6);
   b.ollieT=(b.ollieT===undefined?9:b.ollieT)+dt;
   if(Math.abs(b.speed)>0.05){
-    var turn=2.4/(1+Math.abs(b.speed)*0.07);
+    /* Carveo: cerrado a poca velocidad, curvas anchas rápido */
+    var turn=2.75/(1+Math.abs(b.speed)*0.17)*(surf.slippery?0.8:1);
     b.yaw-=r*turn*dt*Math.sign(b.speed);
   }
-  b.steer+= ((r*Math.min(1,Math.abs(b.speed)/5)) - b.steer)*Math.min(1,dt*7);
-  b.lean+= ((-b.steer*0.30) - b.lean)*Math.min(1,dt*7);
-  var fx=Math.sin(b.yaw), fz=Math.cos(b.yaw);
+  b.steer+= ((r*Math.min(1,Math.abs(b.speed)/4.5)) - b.steer)*Math.min(1,dt*7);
+  b.lean+= ((-b.steer*0.48) - b.lean)*Math.min(1,dt*6);
+  /* Derrape: girar fuerte a velocidad desliza la tabla de lado */
+  var driftTarget=(b.onGround && Math.abs(b.speed)>5 && Math.abs(r)>0.7)
+    ? -r*Math.min(0.42,(Math.abs(b.speed)-5)*0.16+0.12)*(surf.slippery?1.5:1) : 0;
+  b.drift+= (driftTarget-b.drift)*Math.min(1,dt*5);
+  if(b.onGround && Math.abs(b.drift)>0.05){
+    b.speed-=Math.sign(b.speed)*Math.min(Math.abs(b.speed),Math.abs(b.drift)*3.6*dt);
+    b.dustT-=dt;
+    if(b.dustT<=0){ b.dustT=0.07;
+      spawnAmbientParticle(ambMatDust,b.pos.x,b.pos.y+0.08,b.pos.z,
+        -Math.sin(b.yaw)*b.speed*0.25+(Math.random()-0.5)*0.8,0.5+Math.random()*0.5,
+        -Math.cos(b.yaw)*b.speed*0.25+(Math.random()-0.5)*0.8,0.55);
+      if(Math.random()<0.5) nz(0.09,0.035,2400,'bandpass',2.5);
+    }
+  }
+  var fx=Math.sin(b.yaw+b.drift), fz=Math.cos(b.yaw+b.drift);   /* en derrape avanzas de lado */
   var dist=b.speed*dt;
   function tryAxis(nx,nz){
     var gy=bikeGroundY(nx,nz,b.pos.y);
@@ -20867,16 +20936,30 @@ function updateBoards(dt){
   }
   b.airBlend+= ((b.onGround?0:1)-b.airBlend)*Math.min(1,dt*9);
   b.landDip*=Math.max(0,1-dt*7);
-  b.riderBob=-b.landDip + (b.onGround?Math.sin(performance.now()*0.011)*0.008*Math.min(1,Math.abs(b.speed)/6):0);
+  /* Vibración según superficie: pavimento suave, grava/hierba tiembla */
+  var vib=(b.onGround?Math.sin(performance.now()*(0.018+Math.abs(b.speed)*0.004))*0.016*(b.rough||0)*Math.min(1,Math.abs(b.speed)/5):0);
+  b.riderBob=-b.landDip+vib;
+  /* Sonido de ruedas: ritmo y tono según velocidad y superficie */
+  if(b.onGround && Math.abs(b.speed)>0.8){
+    b.rollSndT-=dt;
+    if(b.rollSndT<=0){
+      b.rollSndT=Math.max(0.11,Math.min(0.45,1.5/Math.abs(b.speed)));
+      nz(0.055,0.012+Math.min(0.03,Math.abs(b.speed)*0.004),
+         (b.rough>0.4)?850:2600,'bandpass',0.8);
+    }
+  }
   var spin=b.speed*dt/0.055;
   b.mesh.userData.wheels.forEach(function(w){ w.rotation.x+=spin; });
   b.mesh.position.set(b.pos.x,b.pos.y,b.pos.z);
   b.mesh.rotation.y=b.yaw+(b.trickSpin||0);
   b.mesh.rotation.z=b.lean;
-  b.mesh.rotation.x=b.onGround?-0.62*rampAlignAt(b.pos.x,b.pos.y,b.pos.z,fx,fz):Math.max(-0.35,Math.min(0.35,-b.vy*0.045));   /* (1.8.63) la tabla se inclina en la cuña */
+  /* Cabeceo: cola al suelo al despegar el ollie, tabla nivelada
+     en el aire y morro suave al bajar; en rampa sigue la cuña. */
+  var olliePitch=(b.ollieT<0.16)?-0.48*(1-b.ollieT/0.16):0;
+  b.mesh.rotation.x=b.onGround?(-0.62*rampAlignAt(b.pos.x,b.pos.y,b.pos.z,fx,fz)+olliePitch)
+    :(olliePitch+Math.max(-0.22,Math.min(0.20,-b.vy*0.030)));   /* (1.8.70) */
   player.pos.x=b.pos.x; player.pos.z=b.pos.z; player.pos.y=b.pos.y+0.18;
   moveSpeed=Math.abs(b.speed);
-  if(Math.abs(b.speed)>1.5 && b.onGround && Math.random()<dt*3) nz(0.05,0.025,3200,'highpass',0.7);
 }
 
 /* ---------- (1.8.57) Latas de aerosol y graffiti ----------
@@ -22415,9 +22498,7 @@ function renderCreativePalette(){
     b.appendChild(sw);
     b.addEventListener('mousedown',function(e){
       e.preventDefault();
-      addItem(t, itemHasDur(t)?1:64);
-      toast('🎨 + '+itemName(t));
-      renderInvGrid(); renderCursor();
+      creativeGive1870(t);   /* (1.8.70) sin llenar el inventario */
     });
     b.addEventListener('contextmenu',function(e){ e.preventDefault(); });
     grid.appendChild(b);
@@ -26883,6 +26964,10 @@ function mpPublishSelf(){
     lean:+(((typeof rideBike!=='undefined'&&rideBike)?(rideBike.lean||0):((typeof rideBoard!=='undefined'&&rideBoard)?(rideBoard.lean||0):0))).toFixed(3),
     steer:+(((typeof rideBike!=='undefined'&&rideBike)?(rideBike.steer||0):((typeof rideBoard!=='undefined'&&rideBoard)?(rideBoard.steer||0):0))).toFixed(3),
     push:+(((typeof rideBoard!=='undefined'&&rideBoard)?(rideBoard.pushBlend||0):0)).toFixed(2),   /* (1.8.69) pose del patinador en línea */
+    pushPh:+(((typeof rideBoard!=='undefined'&&rideBoard)?(rideBoard.pushPhase||0):0)).toFixed(2),   /* (1.8.70) remada en línea */
+    pushing:+(((typeof rideBoard!=='undefined'&&rideBoard)?(rideBoard.pushing||0):0)).toFixed(2),
+    drift:+(((typeof rideBoard!=='undefined'&&rideBoard)?(rideBoard.drift||0):0)).toFixed(3),
+    stopB:+(((typeof rideBoard!=='undefined'&&rideBoard)?(rideBoard.stopBlend||0):0)).toFixed(2),
     brake:+(((typeof rideBoard!=='undefined'&&rideBoard)?(rideBoard.brakeBlend||0):0)).toFixed(2),
     air:+(((typeof rideBoard!=='undefined'&&rideBoard)?(rideBoard.airBlend||0):0)).toFixed(2),
     trick:+(((typeof rideBoard!=='undefined'&&rideBoard)?(rideBoard.trickSpin||0):0)).toFixed(3),
@@ -27038,7 +27123,9 @@ function mpUpdateRemoteAvatars(dt){
         { veh:vehKind, crankA:rp.data.crank||0, lean:rp.data.lean||0, steer:rp.data.steer||0,
           speed:rp.data.spd||0, pitch:rp.data.pitch||0, push:rp.data.push||0, brake:rp.data.brake||0,
           air:rp.data.air||0, trickSpin:rp.data.trick||0,   /* (1.8.69) */
-          stop:(vehKind===1&&Math.abs(rp.data.spd||0)<0.35)?1:0 });
+          pushing:rp.data.pushing||0, pushPhase:rp.data.pushPh||0,   /* (1.8.70) */
+          drift:rp.data.drift||0,
+          stop:(vehKind===1&&Math.abs(rp.data.spd||0)<0.35)?1:(rp.data.stopB||0) });   /* (1.8.70) parada en patineta */
       if(rpose){
         var vfx=Math.sin(vehYaw), vfz=Math.cos(vehYaw);
         g.position.x+=vfx*rpose.back; g.position.z+=vfz*rpose.back; g.position.y+=rpose.dy;
@@ -29376,7 +29463,7 @@ function creativeCat1868(t){
   var n=norm1868(itemName(t));
   if(/^huevo/.test(n)) return 'huevos';
   if(/cohete|caja de fuegos|mochilita|portal|gema del abismo|pocion|mapa de jefes|mapa del tesoro/.test(n)) return 'especiales';
-  if(/espada|arco|flecha|casco|pechera|pantalones|botas|escudo|armadura/.test(n)) return 'combate';
+  if(/espada|arco|flecha|casco|pechera|pantalones|botas|escudo|armadura/.test(n)) return 'combate';   /* (1.8.70) el barco va a Transporte, no a Combate */
   if(/pico|hacha|pala|azada|cana de pescar|gancho|planeador|cubeta|esponja|etiqueta|brujula|mochila/.test(n)) return 'herramientas';
   if(/manzana|carne|\bpan\b|pescado|sopa|estofado|pastel|galleta|miel|lata de|envuelto|seta|champinon/.test(n)) return 'comida';
   if(/silla|mesa|sofa|estanteria|librero|cama|cofre|horno|yunque|soporte|farol/.test(n)) return 'muebles';
@@ -29531,9 +29618,7 @@ function renderCreativeGrid1868(){
     });
     b.addEventListener('mousedown',function(e){
       e.preventDefault();
-      addItem(t, itemHasDur(t)?1:64);
-      toast('🎨 + '+itemName(t));
-      renderInvGrid(); renderCursor();
+      creativeGive1870(t);   /* (1.8.70) sin llenar el inventario */
     });
     b.addEventListener('contextmenu',function(e){ e.preventDefault(); });
     grid.appendChild(b);
@@ -29992,6 +30077,94 @@ function updateFireworks1866(dt){
           igniteFwBox1866(bx,by,bz,false);
       }
   }
+}
+
+
+
+/* ============================================================
+   (1.8.70) PALETA CREATIVA SIN LLENAR + PATINAJE REALISTA
+   Decro aclaró que las réplicas salían al TOMAR la patineta de
+   la lista de ítems de Creativo. Diagnóstico: la paleta daba
+   addItem(t,64) a todo lo que no tiene durabilidad, pero la
+   patineta no se apila (stackMax=1, como las gorras): un solo
+   toque repartía 64 patinetas de una en una y llenaba las 36
+   casillas del inventario. Arreglo (creativeGive1870): lo que
+   no se apila se toma de uno en uno; los vehículos únicos
+   (patineta de cualquier color, bici, globo, barco, carrito,
+   vagón con cofre, montura, mochila) se toman de uno y si ya
+   llevas uno no te da otro. Bloques, comida y materiales
+   siguen dando su montón de 64.
+   Y el patinaje se rehízo buscando realismo: empuje por ciclos
+   (cada remada acelera y entre remadas ruedas libre), inercia y
+   rodadura según la superficie (pavimento rápido y suave,
+   hierba/arena lentas con vibración, hielo resbaloso), las
+   cuestas aceleran bajando y frenan subiendo, carveo con
+   inclinación y radio de giro según velocidad, derrape suave
+   girando fuerte a velocidad con polvo, freno con el pie más
+   fuerte cuanto más rápido, sonido de ruedas por superficie,
+   y animación con ciclo completo de remada, crucero relajado,
+   ollie con agachada y tabla nivelada, y pie al suelo al parar.
+   ============================================================ */
+
+/* ---------- Tomar de la paleta creativa sin llenar ---------- */
+function creativeUniqueGroup1870(t){
+  if(ITEMS[t] && ITEMS[t].skate) return [SKATE_I,SKATE_RED,SKATE_BLUE];
+  if(t===BIKE_I||t===BALLOON_I||t===BOAT_I||t===MINECART||t===CHEST_CART||
+     t===SADDLE||t===BACKPACK) return [t];
+  return null;
+}
+function creativeGive1870(t){
+  var group=creativeUniqueGroup1870(t);
+  if(group){
+    var have=0, i;
+    for(i=0;i<group.length;i++) have+=countItem(group[i]);
+    if(have>=1){
+      toast('🎨 Ya llevas '+itemName(t).toLowerCase()+': en Creativo no se duplican.');
+      sfx(320,0.07,'sine',0.04);
+      return false;
+    }
+    addItem(t,1);
+    toast('🎨 + '+itemName(t));
+    renderInvGrid(); renderCursor(); renderHotbar();
+    return true;
+  }
+  /* Lo que no se apila (gorras, patineta…) de uno en uno; el
+     resto, su montón habitual de 64. */
+  addItem(t, stackMax(t)===1 ? 1 : 64);
+  toast('🎨 + '+itemName(t));
+  renderInvGrid(); renderCursor(); renderHotbar();
+  return true;
+}
+
+/* ---------- Superficie bajo las ruedas ---------- */
+function skateSurface1870(pos){
+  var t=getB(Math.floor(pos.x),Math.floor(pos.y-0.1),Math.floor(pos.z));
+  if(isRoadBlock(t)) return { max:8.4, drag:0.32, rough:0,    name:'pavimento' };
+  if(t===ICE)        return { max:8.6, drag:0.12, rough:0,    name:'hielo', slippery:1 };
+  if(t===STONE||t===STONE_BRICKS||t===OBSIDIAN||t===ALU_BLOCK||t===GLASS||
+     t===COPPER_BLOCK||t===GOLD_BLOCK||t===EMERALD_BLOCK||t===IRON_BLOCK||
+     t===DIAMOND_BLOCK||t===COAL_BLOCK||t===BASALT||t===CALCITE||t===MOSSY_BRICKS)
+                     return { max:7.4, drag:0.50, rough:0.08, name:'piedra' };
+  if(t===PLANKS||t===LOG||t===BIRCH_LOG||t===SPRUCE_LOG||t===ACACIA_LOG||
+     t===JUNGLE_LOG||t===CHERRY_LOG||t===STAIRS||t===SLAB)
+                     return { max:7.0, drag:0.62, rough:0.20, name:'madera' };
+  if(t===SAND||t===RED_SAND||t===SNOW)
+                     return { max:4.2, drag:2.30, rough:0.75, name:'arena' };
+  if(t===GRAVEL)     return { max:5.0, drag:1.50, rough:1,    name:'grava' };
+  if(t===GRASS||t===DIRT||t===DRY_GRASS||t===FARMLAND||t===DIM_GRASS||t===DIM_DIRT)
+                     return { max:4.8, drag:1.70, rough:0.65, name:'hierba' };
+  return { max:6.8, drag:0.80, rough:0.30, name:'suelo' };
+}
+/* Pendiente en la dirección de avance: positivo subiendo.
+   Muestrea el suelo 2,2 bloques delante y detrás; en rampas y
+   escaleras de losas da la cuesta real. */
+function skateGrade1870(b){
+  var fx=Math.sin(b.yaw), fz=Math.cos(b.yaw);
+  var ahead=bikeGroundY(b.pos.x+fx*2.2, b.pos.z+fz*2.2, b.pos.y+1);
+  var behind=bikeGroundY(b.pos.x-fx*2.2, b.pos.z-fz*2.2, b.pos.y+1);
+  if(ahead===null || behind===null) return 0;
+  var g=(ahead-behind)/4.4;
+  return Math.max(-0.85, Math.min(0.85, g));
 }
 
 </script>

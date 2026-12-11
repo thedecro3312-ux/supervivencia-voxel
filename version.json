@@ -4,9 +4,9 @@
   "appVersionCode": 2,
   "windowsVersionCode": 2,
   "windowsVersion": "1.1.0",
-  "gameVersion": "1.8.69",
+  "gameVersion": "1.8.70",
   "gameUrl": "https://thedecro3312-ux.github.io/supervivencia-voxel/",
   "apkUrl": "https://thedecro3312-ux.github.io/supervivencia-voxel/SUPERVIVENCIA-VOXEL-v1.1.0.apk",
   "setupUrl": "https://thedecro3312-ux.github.io/supervivencia-voxel/SUPERVIVENCIA-VOXEL-Setup-v1.1.0.exe",
-  "notes": "Patineta sin réplicas en Creativo (recogerla ya no te llena el inventario; igual con bici, globo, barco y carrito), animación del patinador más viva (pies plantados, rodillas flexionadas, brazos de equilibrio, empuje y freno con el pie, flexión al aterrizar) y fuegos artificiales mejorados: doble explosión, estelas que crepitan, formas más definidas, cohetes nuevos arcoíris y dorado, y caja de espectáculo de 10 cohetes con final de colores."
+  "notes": "Tomar la patineta de la lista de Creativo ya no te llena el inventario (se toma de una en una, como la bici, el globo, el barco y el carrito) y patinaje realista: empuje por remadas con inercia, pavimento rápido y suave, hierba y arena lentas con vibración, hielo resbaloso, cuestas que aceleran bajando y frenan subiendo, carveo inclinándote con radio según velocidad, derrape con polvo girando fuerte, freno con el pie y animación completa de remada, crucero, ollie y parada con un pie en el suelo."
 }
