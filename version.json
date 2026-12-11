@@ -4,9 +4,9 @@
   "appVersionCode": 2,
   "windowsVersionCode": 2,
   "windowsVersion": "1.1.0",
-  "gameVersion": "1.8.65",
+  "gameVersion": "1.8.66",
   "gameUrl": "https://thedecro3312-ux.github.io/supervivencia-voxel/",
   "apkUrl": "https://thedecro3312-ux.github.io/supervivencia-voxel/SUPERVIVENCIA-VOXEL-v1.1.0.apk",
   "setupUrl": "https://thedecro3312-ux.github.io/supervivencia-voxel/SUPERVIVENCIA-VOXEL-Setup-v1.1.0.exe",
-  "notes": "1.8.65: 🔥 Fuego de verdad. Las llamas tienen una textura nueva estilo Minecraft pulido: lenguas que suben y ondulan en 8 fotogramas animados, núcleo blanco-amarillo, cuerpo dorado, bordes naranja-rojo y puntas que se desvanecen, sobre planos cruzados con capa interior para que se vean con volumen desde cualquier ángulo. Cada bloque arde con su propia fase, giro y altura, así un incendio se ve vivo y no como un patrón sincronizado. De cada llama cercana suben chispas, brasas y humo, y de noche el fuego alumbra su entorno como fuego real. La antorcha comparte la misma paleta de llama. Las reglas no cambian: la lava prende lo flamable, el fuego se propaga y consume, la lluvia y el agua apagan y las aldeas vivas están protegidas."
+  "notes": "Fuegos artificiales: cohetes de colores y formas (esfera, estrella, corazón, carita y cascada multicolor) y caja de espectáculo con palanca. Mochilita para tu lobo o gato: 9 casillas de inventario propio, recoge objetos cercanos y se guarda con tu mascota."
 }
