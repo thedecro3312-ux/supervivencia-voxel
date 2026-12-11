@@ -1502,13 +1502,14 @@ body > #padHint{
     <button class="ghostBtn" id="recoverBtn">↩ Recuperar mis mundos con mi código</button>
     <p class="menuNote" id="recoverMsg" style="margin-top:6px"></p>
     <p class="menuNote">Puedes tener varios mundos y cambiar de uno a otro cuando quieras: cada uno guarda su terreno, tu inventario y el día en el que vas. (Tu skin es de tu perfil y vale para todos tus mundos.) <b>El guardado es de verdad:</b> tus mundos se quedan guardados en la nube (Firebase) aunque cierres o recargues la página.</p>
-    <p class="menuNote" id="gameVersionLabel" style="text-align:center">Versión 1.8.72</p>
+    <p class="menuNote" id="gameVersionLabel" style="text-align:center">Versión 1.8.73</p>
   </div>
 </div>
 
 <div class="overlay hidden" id="helpScreen">
   <div class="card">
     <h2>Cómo jugar</h2>
+    <p><b>🌿🏚️ El mundo devuelto a la naturaleza:</b> las <b>ciudades abandonadas</b> están siendo reclamadas por la naturaleza: <b>enredaderas</b> colgando de las fachadas, <b>musgo</b> en calles y paredes, árboles y arbustos rompiendo el pavimento, hierba entre las grietas y charcos con juncos. Y <b>crece un poco cada día</b> que pasas ahí (sin pisar nunca tus construcciones). En cada ciudad hay dos <b>ruinas con historia</b> —una <b>escuela</b>, un <b>hospital</b> o una <b>tienda</b>— con muebles, botín acorde (botiquines que curan, libros viejos, comida en lata) y <b>notas de la gente que vivió ahí</b>: son 12 fragmentos que cuentan qué pasó con el mundo; léelas con clic derecho y se guardan en tu <b>diario</b>. La <b>fauna vuelve</b>: <b>ciervos</b> pastando entre las ruinas y las praderas (huyen si te acercas; sueltan carne y cuero), zorros rondando la ciudad de día, <b>nidos de pájaros</b> en semáforos y cornisas (salen volando al acercarte) y, algunos amaneceres, una <b>manada que cruza la ciudad</b>. Y junto a cada ciudad, el <b>🛹 skatepark abandonado</b>: bowl patinable con charco y ranas, quarter pipes, escaleras con baranda y una <b>barandilla para grindar</b> con tu patineta, grafitis viejos, verde entre las grietas y una patineta olvidada en un cofre. Todo en terreno nuevo; las ciudades ya descubiertas también reverdecen día a día.</p>   <!-- (1.8.73) -->
     <p><b>🪑 Sentado de verdad y sonidos nuevos:</b> al sentarte en la <b>silla</b> o el <b>sofá</b> tu personaje ahora se <b>ve sentado</b>: cadera sobre el cojín, muslos hacia adelante, rodillas dobladas con las pantorrillas por delante del mueble y los pies colgando libres con un balanceo suave (la silla es alta para tus piernas, como sentarse en una silla grande), manos en los muslos (en el sofá, con un brazo en el reposabrazos)   <!-- (1.8.72) pies fuera del mueble -->. Puedes mirar alrededor con la cabeza sin girar el cuerpo, y en línea los demás también te ven sentado. Los <b>fuegos artificiales</b> suenan como de verdad: silbido que sube, estallido grave con eco que rebota y lluvia de crepitaciones, con retardo si explotan lejos. Y la <b>tortuga marina</b> tiene sonidos propios: chapoteo al nadar, resoplido al salir del agua, raspado de arena al cavar su nido, chillidito de las crías camino al agua y golpe sordo de caparazón.</p>   <!-- (1.8.71) -->
     <p><b>🛹 Patinaje de verdad:</b> tomar la <b>patineta</b> de la lista de <b>Creativo</b> ya no te llena el inventario (se toma de una en una, como la bici, el globo, el barco y el carrito; lo que no se apila, como las gorras, también). Y patinar ahora se siente real: <b>empujas por remadas</b> y entre remada y remada ruedas libre, el <b>pavimento y el concreto</b> ruedan rápido y suave, la <b>hierba y la arena</b> frenan y vibran, el <b>hielo</b> resbala, <b>bajar cuestas acelera</b> y subirlas cuesta, girar es <b>carvear inclinándote</b> (a poca velocidad giras cerrado, rápido en curvas anchas, y si giras fuerte a velocidad <b>derrapas</b> con polvo), <b>S</b> frena arrastrando el pie (más fuerte cuanto más rápido vas) y al parar apoyas un pie en el suelo. Controles iguales: <b>W</b> empuja, <b>A/D</b> carvea, <b>Espacio</b> ollie, <b>J</b> truco, <b>X</b> baja.</p>   <!-- (1.8.70) -->
     <p><b>🛹🎆 Patineta y fuegos, mejorados:</b> en <b>Creativo</b> recoger tu patineta (y la bici, el globo, el barco o el carrito) ya <b>no te llena el inventario de réplicas</b>: si ya llevas una, se recoge sin añadir otra. Tu personaje patina con más vida: pies plantados en la tabla, rodillas flexionadas, brazos de equilibrio que se abren en las curvas, empuje con el pie trasero y flexión al aterrizar el ollie. Y los <b>fuegos artificiales</b> explotan con <b>doble explosión</b>, estelas brillantes que crepitan al caer y formas (estrella, corazón, carita) que se leen mejor; nuevos cohetes <b>arcoíris</b> (papel aluminio + carbón + tintes rojo y amarillo + coral azul + fragmento de cristal), que cambia de color en el aire, y <b>dorado</b> (papel aluminio + carbón + tinte amarillo + lingote de oro), de cascada larga. La caja de espectáculo ahora lanza <b>10 cohetes</b> con salvas y final de arcoíris y dorado.</p>   <!-- (1.8.69) -->
@@ -2011,7 +2012,9 @@ var CHAIR=93, TABLE_B=94, SOFA=95, BOOKSHELF=96,
     TABLE_LAMP=224, FLOWER_POT=225, PAINTING=226, CANVAS_B=228,   /* (1.8.54) lienzo pintable; 100=APPLE y 101=MEAT, por eso 228 */
     CANVAS_WIDE=230, CANVAS_TALL=231, CANVAS_BIG=232, CANVAS_PART=233,   /* (1.8.55) lienzos 2×1, 1×2, 2×2 y sus celdas parte */
     RAMP_WOOD=317, RAMP_CONC=318, TRAFFIC_LIGHT=319,   /* (1.8.63) bloque rampa y semáforo */
-    FW_BOX_B=332;   /* (1.8.66) caja de fuegos artificiales */
+    FW_BOX_B=332,   /* (1.8.66) caja de fuegos artificiales */
+    VINE_B=338, MOSS_B=339, NEST_B=340,   /* (1.8.73) naturaleza reclama */
+    NOTE_I=341, MEDKIT=342, OLD_BOOK=343, EGG_DEER=344, DIARY_I=345;   /* (1.8.73) notas, botiquín, ciervo, diario */
 function isCanvasType(t){ return t===CANVAS_B||t===CANVAS_WIDE||t===CANVAS_TALL||t===CANVAS_BIG; }
 function isAnyCanvas(t){ return isCanvasType(t)||t===CANVAS_PART; }
 
@@ -2038,6 +2041,9 @@ BLOCKS[RAMP_WOOD]   = { name:'Rampa de madera',    hard:0.7, drop:RAMP_WOOD,   c
 BLOCKS[RAMP_CONC]   = { name:'Rampa de concreto',  hard:1.8, drop:RAMP_CONC,   colors:['#b9b9b2','#8a8a84','#f2c230'], stone:true };
 BLOCKS[TRAFFIC_LIGHT]={ name:'Semáforo',          hard:1.2, drop:TRAFFIC_LIGHT,colors:['#1e2422','#3d4a42','#2eff6a'], stone:true };
 BLOCKS[FW_BOX_B]     = { name:'Caja de fuegos artificiales', hard:0.6, drop:FW_BOX_B, colors:['#b03028','#f2c230','#2e6fe8'] };   /* (1.8.66) */
+BLOCKS[VINE_B]={ name:'Enredadera', hard:0.12, drop:SEEDS, colors:['#3f7d26','#2c5c18','#57a639'] };   /* (1.8.73) */
+BLOCKS[MOSS_B]={ name:'Musgo', hard:0.15, drop:MOSS_B, colors:['#4a7d3a','#356b2a','#6a9a4a'] };   /* (1.8.73) */
+BLOCKS[NEST_B]={ name:'Nido de pájaros', hard:0.2, drop:FEATHER, colors:['#8a6a38','#6e5327','#a9824f'] };   /* (1.8.73) */
 
 function isFurniture(t){
   return t===CHAIR||t===TABLE_B||t===SOFA||t===BOOKSHELF||
@@ -4409,7 +4415,7 @@ function applyEditsInChunk(cx,cz){
     if(x>=x0 && x<x0+CHUNK && z>=z0 && z<z0+CHUNK){ if(t!==AIR && typeof chunkTopY!=='undefined'){ var etk=cx+','+cz, ey=keyY(k); if((chunkTopY[etk]||0)<ey+1) chunkTopY[etk]=ey+1; } if(t===AIR) world.delete(k); else world.set(k,t); if(t===TORCH) torchCells.add(k); else torchCells.delete(k); if(t===LAVA) lavaCells.add(k); else lavaCells.delete(k); if(t===WATER) waterCells.add(k); else waterCells.delete(k); }
   });
 }
-function isSolid(x,y,z){ var t=getB(x,y,z); if(isDoorType(t) && typeof doorOpen!=='undefined' && doorOpen[key(x,y,z)]) return false; return t!==AIR && t!==WATER && t!==LAVA && t!==TORCH && t!==CROP && t!==PORTAL_B && t!==RAIL && t!==POWER_RAIL && t!==LEVER && t!==BUTTON && t!==CORAL_PINK && t!==CORAL_PURPLE && t!==CORAL_ORANGE && t!==CORAL_BLUE && t!==SHELL_B && t!==CRYSTAL_PURPLE && t!==CRYSTAL_CYAN && t!==CRYSTAL_PINK && t!==CRYSTAL_GREEN && t!==TURTLE_EGG_B && t!==FIRE_B && t!==PAINTING && !isAnyCanvas(t) && t!==ALU_LADDER;   /* (1.8.55) cuadro y lienzos no colisionan */   /* (1.8.51) cristales/huevos/fuego no colisionan */   /* (1.8.45) corales y concha no colisionan */   /* (1.8.42) palanca y botón no colisionan */   /* (1.8.40) el riel no colisiona: se camina sobre él */ }   /* torches don't collide: you walk through them, like Minecraft; an open door doesn't collide either; lava doesn't collide — you wade into it and it burns (1.8.13) */
+function isSolid(x,y,z){ var t=getB(x,y,z); if(isDoorType(t) && typeof doorOpen!=='undefined' && doorOpen[key(x,y,z)]) return false; return t!==AIR && t!==WATER && t!==LAVA && t!==TORCH && t!==CROP && t!==PORTAL_B && t!==RAIL && t!==POWER_RAIL && t!==LEVER && t!==BUTTON && t!==CORAL_PINK && t!==CORAL_PURPLE && t!==CORAL_ORANGE && t!==CORAL_BLUE && t!==SHELL_B && t!==CRYSTAL_PURPLE && t!==CRYSTAL_CYAN && t!==CRYSTAL_PINK && t!==CRYSTAL_GREEN && t!==TURTLE_EGG_B && t!==FIRE_B && t!==PAINTING && !isAnyCanvas(t) && t!==ALU_LADDER && t!==VINE_B && t!==MOSS_B && t!==NEST_B;   /* (1.8.73) verde y nidos no colisionan */   /* (1.8.55) cuadro y lienzos no colisionan */   /* (1.8.51) cristales/huevos/fuego no colisionan */   /* (1.8.45) corales y concha no colisionan */   /* (1.8.42) palanca y botón no colisionan */   /* (1.8.40) el riel no colisiona: se camina sobre él */ }   /* torches don't collide: you walk through them, like Minecraft; an open door doesn't collide either; lava doesn't collide — you wade into it and it burns (1.8.13) */
 function hash2(x,z){ var n = Math.sin(x*127.1+z*311.7)*43758.5453; return n-Math.floor(n); }
 function smoothNoise(x,z){
   var xi=Math.floor(x), zi=Math.floor(z), xf=x-xi, zf=z-zi;
@@ -5796,6 +5802,7 @@ function genChunk(cx,cz,phase,scratch){
   genStructures(cx,cz);
   genLighthouse(cx,cz);   /* (1.8.54) faro costero, tras las estructuras */
   genCity(cx,cz);   /* (1.8.60) ciudad abandonada, pisa lo anterior; tus ediciones ganan */
+  if(typeof genSkatepark1873==='function') genSkatepark1873(cx,cz);   /* (1.8.73) skatepark abandonado junto a la ciudad */
   genChunkBounds=null;
   applyEditsInChunk(cx,cz);
 }
@@ -7562,6 +7569,9 @@ function paintFace(g,ox,type,face,r){
   else if(isConcrete(type)||isConcSlab(type)){ var ccc=CONC_COLORS[isConcrete(type)?type-CONC0:type-CONC_SLAB0]; tFill(g,ox,ccc.base); tSpeck(g,ox,r,ccc.dark,8); tSpeck(g,ox,r,ccc.light,8); if(isConcSlab(type)){ g.fillStyle=ccc.dark; g.fillRect(ox,15,16,1); } }   /* (1.8.60) concreto liso */
   else if(type===PAVEMENT||type===PAV_SLAB||type===PAV_LINE_W||type===PAV_LINE_Y||type===PAV_CROSS){ tFill(g,ox,'#3a3a40'); tSpeck(g,ox,r,'#2c2c31',30); tSpeck(g,ox,r,'#55555f',22); tSpeck(g,ox,r,'#6a6a72',8); if(face==='top'){ if(type===PAV_LINE_W){ g.fillStyle='#ece7da'; g.fillRect(ox+7,0,2,16); } else if(type===PAV_LINE_Y){ g.fillStyle='#e0b62a'; g.fillRect(ox+7,0,2,16); } else if(type===PAV_CROSS){ g.fillStyle='#ece7da'; for(var cci=0;cci<4;cci++) g.fillRect(ox+1+cci*4,1,2,14); } } if(type===PAV_SLAB){ g.fillStyle='#2c2c31'; g.fillRect(ox,15,16,1); } }   /* (1.8.60) asfalto con grano y raya arriba */
   else if(type===CURB){ tFill(g,ox,'#c9c9c0'); tSpeck(g,ox,r,'#a9a99e',14); tSpeck(g,ox,r,'#e2e2d8',10); g.fillStyle='#8f8f84'; g.fillRect(ox,15,16,1); }   /* (1.8.60) bordillo */
+  else if(type===VINE_B){ tFill(g,ox,'#2c5c18'); var vvx,vvy; for(vvx=1;vvx<16;vvx+=3) for(vvy=0;vvy<16;vvy++){ if(r()<0.75) tPx(g,ox,vvx,vvy,r()<0.5?'#3f7d26':'#57a639'); if(r()<0.3) tPx(g,ox,vvx+1,vvy,'#6abe30'); } tSpeck(g,ox,r,'#8fd44a',8); }   /* (1.8.73) enredadera */
+  else if(type===MOSS_B){ tFill(g,ox,'#356b2a'); tSpeck(g,ox,r,'#4a7d3a',40); tSpeck(g,ox,r,'#6a9a4a',26); tSpeck(g,ox,r,'#274d1e',18); tSpeck(g,ox,r,'#8fd44a',6); }   /* (1.8.73) musgo */
+  else if(type===NEST_B){ tFill(g,ox,'#6e5327'); var nnx,nny; for(nny=0;nny<16;nny+=2) for(nnx=0;nnx<16;nnx++){ if(r()<0.6) tPx(g,ox,nnx,nny,r()<0.5?'#8a6a38':'#a9824f'); } g.fillStyle='#f2ead8'; g.fillRect(ox+5,6,3,4); g.fillRect(ox+9,7,3,4); g.fillStyle='#d8c8a8'; g.fillRect(ox+6,7,1,1); g.fillRect(ox+10,8,1,1); }   /* (1.8.73) nido con huevos */
   else if(type===LANTERN_B){ tFill(g,ox,'#241a10'); g.fillStyle='#3a2a1a'; g.fillRect(ox+4,1,8,2); g.fillRect(ox+4,13,8,2); g.fillRect(ox+4,1,2,14); g.fillRect(ox+10,1,2,14); g.fillStyle='#ffb347'; g.fillRect(ox+6,4,4,8); g.fillStyle='#ffe98a'; g.fillRect(ox+7,6,2,4); }
   /* (1.8.16) Luz cenital horneada en las caras laterales de los
      bloques más vistos: arriba un poco más claro (les da el sol),
@@ -7719,7 +7729,7 @@ function torchWallGeo(dir){
   torchWallGeos[dir]=g;
   return g;
 }
-var coralGeos={}, shellUnitGeo=null, waterSurfGeo=null;
+var coralGeos={}, shellUnitGeo=null, waterSurfGeo=null; var vineGeo1873=null, mossGeo1873=null, nestGeo1873=null;   /* (1.8.73) */
 /* (1.8.48) Vallas que se unen de verdad: poste central y brazos
    horizontales (dos alturas) SOLO hacia cada vecino que sea otra
    valla, un bloque sólido entero o una puerta — rectas, esquinas,
@@ -7847,6 +7857,42 @@ function blockGeo(t){
     }
     return fireGeo;
   }
+  if(t===VINE_B){
+    /* (1.8.73) Hebras colgando con hojas: se lee trepando la pared */
+    if(!vineGeo1873){
+      var vp=[];
+      [[-0.32,-0.1,0.95],[-0.1,0.18,0.7],[0.14,-0.22,1.0],[0.34,0.12,0.6],[0.0,0.0,0.85]].forEach(function(o){
+        var strand=new THREE.BoxGeometry(0.13,o[2],0.13); strand.translate(o[0],0.5-o[2]/2,o[1]); vp.push(strand);
+        var leaf=new THREE.BoxGeometry(0.24,0.16,0.24); leaf.translate(o[0],0.5-o[2]+0.08,o[1]); vp.push(leaf);
+        var leaf2=new THREE.BoxGeometry(0.2,0.14,0.2); leaf2.translate(o[0]+0.08,0.5-o[2]*0.55,o[1]-0.06); vp.push(leaf2);
+      });
+      vineGeo1873=mergePlaneGeos(vp);
+    }
+    return vineGeo1873;
+  }
+  if(t===MOSS_B){
+    if(!mossGeo1873){
+      var mp=[];
+      var patch=new THREE.BoxGeometry(0.96,0.14,0.96); patch.translate(0,-0.43,0); mp.push(patch);
+      [[-0.28,-0.2],[0.24,0.16],[0.05,-0.32],[-0.12,0.3]].forEach(function(o){
+        var tuft=new THREE.BoxGeometry(0.26,0.16,0.26); tuft.translate(o[0],-0.3,o[1]); mp.push(tuft);
+      });
+      mossGeo1873=mergePlaneGeos(mp);
+    }
+    return mossGeo1873;
+  }
+  if(t===NEST_B){
+    if(!nestGeo1873){
+      var np=[];
+      var bowl=new THREE.BoxGeometry(0.8,0.22,0.8); bowl.translate(0,-0.39,0); np.push(bowl);
+      var rim=new THREE.BoxGeometry(0.92,0.16,0.92); rim.translate(0,-0.24,0); np.push(rim);
+      [[-0.16,-0.08],[0.15,0.1],[0.0,-0.2]].forEach(function(o){
+        var egg=new THREE.BoxGeometry(0.2,0.24,0.2); egg.translate(o[0],-0.1,o[1]); np.push(egg);
+      });
+      nestGeo1873=mergePlaneGeos(np);
+    }
+    return nestGeo1873;
+  }
   if(t===SHELL_B){
     if(!shellUnitGeo){ var s1=new THREE.BoxGeometry(0.55,0.14,0.45); s1.translate(0,-0.43,0); var s2=new THREE.BoxGeometry(0.38,0.12,0.3); s2.translate(0,-0.32,0); var s3=new THREE.BoxGeometry(0.2,0.1,0.16); s3.translate(0.05,-0.22,0); shellUnitGeo=mergePlaneGeos([s1,s2,s3]); }
     return shellUnitGeo;
@@ -7973,7 +8019,7 @@ function buildMaterials(){
   mechMat=new THREE.MeshLambertMaterial({ vertexColors:true });   /* (1.8.42) mecanismos por color de vértice, como el riel */
   lanternOnMat=new THREE.MeshBasicMaterial({ vertexColors:true });   /* (1.8.48) farol encendido: brilla sin depender de la luz de la escena */
   [LEVER,BUTTON,PISTON,STICKY_PISTON,PISTON_HEAD,LANTERN_B,CHAIR,TABLE_B,SOFA,BOOKSHELF,CARPET_RED,CARPET_YELLOW,CARPET_BLUE,TABLE_LAMP,FLOWER_POT,PAINTING,CANVAS_B,CANVAS_WIDE,CANVAS_TALL,CANVAS_BIG,CANVAS_PART,ALU_LADDER,ANTENNA_B,RAMP_WOOD,RAMP_CONC,TRAFFIC_LIGHT,FW_BOX_B].forEach(function(t){ materials[t]=new THREE.MeshLambertMaterial({ map:makeTexture(t) }); });   /* (1.8.54) lienzo: icono; en el mundo manda mechMat + malla de pintura */
-  [CORAL_PINK,CORAL_PURPLE,CORAL_ORANGE,CORAL_BLUE,SHELL_B,MOSSY_BRICKS].forEach(function(t){ materials[t]=new THREE.MeshLambertMaterial({ map:makeTexture(t) }); });   /* (1.8.45) */
+  [CORAL_PINK,CORAL_PURPLE,CORAL_ORANGE,CORAL_BLUE,SHELL_B,MOSSY_BRICKS,VINE_B,MOSS_B,NEST_B].forEach(function(t){ materials[t]=new THREE.MeshLambertMaterial({ map:makeTexture(t) }); });   /* (1.8.45) (1.8.73) verde y nidos */
   /* (1.8.51) Cristales que brillan solos (emisivo) + lámpara, fuego, huevos, pararrayos y calcita */
   [CRYSTAL_PURPLE,CRYSTAL_CYAN,CRYSTAL_PINK,CRYSTAL_GREEN].forEach(function(t){
     var ctex=makeTexture(t);
@@ -8047,7 +8093,7 @@ function exposed(x,y,z){
    and STAIRS (a step): none of them fills its cell, so counting any
    of them as cover culled the whole block glued to them and made it
    invisible, exactly what players reported with fences and beds. */
-function cellCovers(t){ return t!==AIR && t!==WATER && t!==TORCH && t!==GLASS && !isDoorType(t) && t!==FENCE && t!==BED && t!==BED_FOOT && t!==SLAB && !isSlabBlock(t) && t!==STAIRS && t!==CROP && t!==PORTAL_B && t!==ANVIL_B && t!==BREW_B && t!==RAIL && t!==POWER_RAIL && t!==LEVER && t!==BUTTON && t!==PISTON_HEAD && t!==LANTERN_B && t!==CORAL_PINK && t!==CORAL_PURPLE && t!==CORAL_ORANGE && t!==CORAL_BLUE && t!==SHELL_B && t!==CRYSTAL_PURPLE && t!==CRYSTAL_CYAN && t!==CRYSTAL_PINK && t!==CRYSTAL_GREEN && t!==TURTLE_EGG_B && t!==FIRE_B && t!==LIGHTNING_ROD && !isFurniture(t); }   /* (1.8.53) ningún mueble tapa la cara vecina */   /* (1.8.51) */   /* (1.8.45) corales/concha no tapan la cara vecina */   /* (1.8.42) */
+function cellCovers(t){ return t!==AIR && t!==WATER && t!==TORCH && t!==GLASS && !isDoorType(t) && t!==FENCE && t!==BED && t!==BED_FOOT && t!==SLAB && !isSlabBlock(t) && t!==STAIRS && t!==CROP && t!==PORTAL_B && t!==ANVIL_B && t!==BREW_B && t!==RAIL && t!==POWER_RAIL && t!==LEVER && t!==BUTTON && t!==PISTON_HEAD && t!==LANTERN_B && t!==CORAL_PINK && t!==CORAL_PURPLE && t!==CORAL_ORANGE && t!==CORAL_BLUE && t!==SHELL_B && t!==CRYSTAL_PURPLE && t!==CRYSTAL_CYAN && t!==CRYSTAL_PINK && t!==CRYSTAL_GREEN && t!==TURTLE_EGG_B && t!==FIRE_B && t!==LIGHTNING_ROD && t!==VINE_B && t!==MOSS_B && t!==NEST_B && !isFurniture(t); }   /* (1.8.73) */   /* (1.8.53) ningún mueble tapa la cara vecina */   /* (1.8.51) */   /* (1.8.45) corales/concha no tapan la cara vecina */   /* (1.8.42) */
 var dummy = null;
 var WATER_TINT_SEA=null, WATER_TINT_LAGOON=null, WATER_TINT_LAKE=null, WATER_TINT_RIVER=null, WATER_TINT_NONE=null;   /* (1.8.44) se crean con THREE listo, en buildMaterials */
 /* ---------- Map dressing: flowers & grass tufts ----------
@@ -9475,6 +9521,7 @@ function sndAnimalDie(kind){
   else if(kind==='fox') sndYip(0);
   else if(kind==='penguin') sndHonk(0);
   else if(kind==='cat') sndMeow(0);
+  else if(kind==='deer' && typeof sndDeer1873==='function') sndDeer1873(0,0.8);   /* (1.8.73) */
   else sndPigDie();
   nz(0.15,0.08,300,'lowpass');
 }
@@ -9708,7 +9755,7 @@ function effEye(){ var sb=(typeof seatBlend1871!=='undefined')?seatBlend1871.p1:
    nothing, everything else fills the whole cell. -1 = not solid. */
 function blockColTop(x,y,z){
   var t=getB(x,y,z);
-  if(t===AIR||t===WATER||t===LAVA||t===TORCH||t===CROP||t===PORTAL_B||t===CORAL_PINK||t===CORAL_PURPLE||t===CORAL_ORANGE||t===CORAL_BLUE||t===SHELL_B||t===CRYSTAL_PURPLE||t===CRYSTAL_CYAN||t===CRYSTAL_PINK||t===CRYSTAL_GREEN||t===TURTLE_EGG_B||t===FIRE_B) return -1;   /* (1.8.51) */   /* (1.8.45) */   /* (1.8.19) la lava tampoco colisiona, como el agua: antes faltaba aquí (isSolid sí la excluía) y el jugador quedaba clavado dentro de la lava sin poder nadar hacia arriba ni volar en Creativo */
+  if(t===AIR||t===WATER||t===LAVA||t===TORCH||t===CROP||t===PORTAL_B||t===CORAL_PINK||t===CORAL_PURPLE||t===CORAL_ORANGE||t===CORAL_BLUE||t===SHELL_B||t===CRYSTAL_PURPLE||t===CRYSTAL_CYAN||t===CRYSTAL_PINK||t===CRYSTAL_GREEN||t===TURTLE_EGG_B||t===FIRE_B||t===VINE_B||t===MOSS_B||t===NEST_B) return -1;   /* (1.8.73) */   /* (1.8.51) */   /* (1.8.45) */   /* (1.8.19) la lava tampoco colisiona, como el agua: antes faltaba aquí (isSolid sí la excluía) y el jugador quedaba clavado dentro de la lava sin poder nadar hacia arriba ni volar en Creativo */
   if(isDoorType(t) && doorOpen[key(x,y,z)]) return -1;
   if(t===RAIL||t===POWER_RAIL) return y+0.14;   /* (1.8.53) */   /* (1.8.48) el riel es bajito como una alfombra: se pisa a ras, sin saltar ni flotar (antes colisionaba como bloque entero) */
   if(t===FENCE) return y+1.5;   /* (1.8.48) la valla colisiona a 1,5 como en Minecraft: no se salta por encima */
@@ -10238,6 +10285,8 @@ function useItem(){
   var t=s.type;
   if(t===BOW){ shootArrow(); return; }
   if(typeof isFirework1866==='function' && isFirework1866(t)){ fwUseHeld1866('p1'); return; }   /* (1.8.66) cohete */
+  if(t===NOTE_I && typeof readNote1873==='function'){ readNote1873(); return; }   /* (1.8.73) nota de antes */
+  if(t===DIARY_I && typeof openDiary1873==='function'){ openDiary1873(); return; }   /* (1.8.73) diario */
   if(useItemR2(t)) return;   /* fishing rod, potions, boat, hoe, seeds (Round 2) */
   if(ITEMS[t] && ITEMS[t].food){
     if(player.hunger>=20 && !(ITEMS[t].heal && player.hp<20) && !(ITEMS[t].curePoison && playerPoisonT>0) && !ITEMS[t].fx){ toast('Ya estás lleno.'); return; }   /* (1.8.43) los platos con efecto se pueden comer lleno */   /* (1.8.25) la manzana dorada también se come herido aunque estés lleno: cura */
@@ -11260,7 +11309,8 @@ function makeMobMesh(kind){
     [-0.09,0.09].forEach(function(ex){ headG.add(mobPart(0.05,0.06,0.03,mobMats.pigEye,ex,0.14,0.18)); });
     g.add(mobPart(0.16,0.1,0.14,mobMats.pengBody,0,0.22,-0.2));   /* colita */
     g.userData.body=body; g.userData.head=headG;
-  } else if(kind==='turtle'){ return makeTurtleMesh(false); }   /* (1.8.51) */
+  } else if(kind==='deer'){ return makeDeerMesh1873(); }   /* (1.8.73) ciervo */
+  else if(kind==='turtle'){ return makeTurtleMesh(false); }   /* (1.8.51) */
   else if(kind==='fish'){
     /* (1.8.45) Pez: cuerpo alargado con franjas, cola que bate,
        aleta dorsal y pectorales, ojos grandes con brillo. Tres
@@ -11384,7 +11434,7 @@ function pickPassiveKind(x,z){
   else if(bio==='savanna') table=['rabbit','rabbit','rabbit','cow','cow','horse','horse','chicken','pig'];
   else if(bio==='jungle') table=['fox','fox','cat','pig','pig','chicken','chicken','cow'];
   else if(bio==='swamp') table=['fox','fox','cat','pig','pig','chicken','sheep'];
-  else table=['pig','pig','cow','cow','sheep','sheep','chicken','chicken4','horse','wolf','rabbit','rabbit','fox','cat','cat'];
+  else table=['pig','pig','cow','cow','sheep','sheep','chicken','chicken4','horse','wolf','rabbit','rabbit','fox','cat','cat','deer','deer'];   /* (1.8.73) ciervos en la pradera */
   return table[(Math.random()*table.length)|0];
 }
 function spawnMob(kind){
@@ -11417,7 +11467,7 @@ function spawnMob(kind){
   if(kind==='passive') kind=pickPassiveKind(x,z);   /* (1.8.27) el animal lo elige el bioma */
   var mesh=makeMobMesh(kind); scene.add(mesh);
   mesh.traverse(function(o){ if(o.isMesh) o.castShadow=true; });
-  var MOB_HP={ zombie:12, pig:8, skeleton:14, spider:11, cow:10, sheep:8, chicken:4, chicken4:6, villager:20, horse:16, wolf:10, cat:8, merchant:20, rabbit:3, fox:8, penguin:6, bee:4 };
+  var MOB_HP={ zombie:12, pig:8, skeleton:14, spider:11, cow:10, sheep:8, chicken:4, chicken4:6, villager:20, horse:16, wolf:10, cat:8, merchant:20, rabbit:3, fox:8, penguin:6, bee:4, deer:10 };   /* (1.8.73) */
   var hpMul=(bloodMoon.active && (kind==='zombie'||kind==='skeleton'||kind==='spider'))?1.5:1;   /* (1.8.37) más duros en luna de sangre */
   mobs.push({ id:++mobSeq, kind:kind, mesh:mesh, pos:{x:x+0.5,y:y,z:z+0.5}, hp:Math.round((MOB_HP[kind]||8)*hpMul), dead:false, dying:false, deathT:0, tipDir:1, atkT:0, flash:0, knock:null, wander:Math.random()*7, wy:0, animOff:Math.random()*10, vy:0, onGround:true });
 }
@@ -11541,6 +11591,12 @@ function killMob(m, killer){
     if(Math.random()<0.4) spawnDrop(LEATHER, 1, m.pos.x, m.pos.y+0.5, m.pos.z, (Math.random()-0.5)*2, 3.2, (Math.random()-0.5)*2);
     if(xpOk) gainXp(1);
     toast('El conejo soltó carne 🐰'); sndAnimalDie('rabbit');
+  }
+  else if(m.kind==='deer'){
+    spawnDrop(m.fireT>0?COOKED_MEAT:MEAT, Math.random()<0.5?2:1, m.pos.x, m.pos.y+0.7, m.pos.z, (Math.random()-0.5)*2, 3.2, (Math.random()-0.5)*2);   /* (1.8.73) */
+    spawnDrop(LEATHER, 1, m.pos.x, m.pos.y+0.7, m.pos.z, (Math.random()-0.5)*2, 3.2, (Math.random()-0.5)*2);
+    if(xpOk) gainXp(2);
+    toast('El ciervo soltó carne y cuero 🦌'); if(typeof sndDeer1873==='function') sndDeer1873(0,0.8); else sndAnimalDie('deer');
   }
   else if(m.kind==='fox'){
     spawnDrop(LEATHER, 1, m.pos.x, m.pos.y+0.6, m.pos.z, (Math.random()-0.5)*2, 3.2, (Math.random()-0.5)*2);
@@ -11972,7 +12028,7 @@ function mobStep(m, dirx, dirz, dist, dt){
     for(var yy=Math.floor(m.pos.y)+3; yy>Math.max(0,Math.floor(m.pos.y)-4); yy--){ if(isSolid(Math.floor(nx),yy,Math.floor(nz))){ gy=yy+1; break; } }
   } else gy=groundY(Math.floor(nx),Math.floor(nz));
   if(gy<=WATER_Y && m.pos.y>WATER_Y) return 0;   /* deep water ahead: turn back instead of sinking */
-  if(m.kind==='pig'||m.kind==='cow'||m.kind==='sheep'||m.kind==='chicken'||m.kind==='chicken4'||m.kind==='horse'||m.kind==='wolf'||m.kind==='rabbit'||m.kind==='fox'||m.kind==='penguin'||m.kind==='villager'){
+  if(m.kind==='pig'||m.kind==='cow'||m.kind==='sheep'||m.kind==='chicken'||m.kind==='chicken4'||m.kind==='horse'||m.kind==='wolf'||m.kind==='rabbit'||m.kind==='fox'||m.kind==='penguin'||m.kind==='villager'||m.kind==='deer'){   /* (1.8.73) */
     /* (1.8.22) los animales no se meten a la lava: el suelo de delante
        es lava, dan la vuelta. (1.8.28) Pero si ya están dentro (los
        empujaste o cayeron), el paso se permite para que puedan salir
@@ -12050,6 +12106,12 @@ function animAnimal(m, ud, wt, speed, dt){
       ud.wings[wi2].rotation.z += (wT2-ud.wings[wi2].rotation.z)*k;   /* (1.8.27) aletea al andar */
     }
     if(ud.head) ud.head.rotation.x += ((moving?Math.sin(wt*1.2)*0.07:Math.sin(lt*0.9)*0.05)-ud.head.rotation.x)*k;
+  } else if(m.kind==='deer'){
+    /* (1.8.73) Pasta bajando la cabeza, cola que se agita y
+       orejas atentas; al correr lleva la cabeza alta. */
+    var grazeD=Math.max(0,Math.sin(lt*0.36+0.7)); grazeD=grazeD*grazeD;
+    if(ud.head) ud.head.rotation.x += ((moving?-0.08:grazeD*0.55)-ud.head.rotation.x)*k;
+    if(ud.tail) ud.tail.rotation.z += (Math.sin(lt*2.6)*0.35-ud.tail.rotation.z)*k;
   } else if(m.kind==='horse'){
     if(ud.tail) ud.tail.rotation.z += (Math.sin(lt*1.5)*0.22-ud.tail.rotation.z)*k;
     if(ud.mane) ud.mane.rotation.x += ((-0.5+Math.sin(lt*1.1)*0.05)-ud.mane.rotation.x)*k;
@@ -12600,10 +12662,10 @@ function updateMobs(dt){
         m.fleeT-=dt;
         var fdx=m.pos.x-(m.fleeX!==undefined?m.fleeX:tp.x), fdz=m.pos.z-(m.fleeZ!==undefined?m.fleeZ:tp.z);
         var fd=Math.hypot(fdx,fdz)||1;
-        speed=(m.kind==='rabbit'?3.8:(m.kind==='cat'?3.6:(m.kind==='fox'?3.4:(m.kind==='wolf'?3.2:(m.kind==='chicken'?3.3:2.6))))); mx=fdx/fd; mz=fdz/fd;   /* (1.8.27) el conejo es el que más corre */
+        speed=(m.kind==='deer'?4.4:(m.kind==='rabbit'?3.8:(m.kind==='cat'?3.6:(m.kind==='fox'?3.4:(m.kind==='wolf'?3.2:(m.kind==='chicken'?3.3:2.6)))))); mx=fdx/fd; mz=fdz/fd;   /* (1.8.73) el ciervo es el que más corre */   /* (1.8.27) el conejo es el que más corre */
       } else if(predator){
         var pdx=m.pos.x-predator.pos.x, pdz=m.pos.z-predator.pos.z, pd2=Math.hypot(pdx,pdz)||1;
-        speed=(m.kind==='rabbit'?3.8:(m.kind==='cat'?3.6:(m.kind==='fox'?3.4:(m.kind==='wolf'?3.2:(m.kind==='chicken'?3.3:2.6))))); mx=pdx/pd2; mz=pdz/pd2;   /* huyen del monstruo, como los aldeanos */
+        speed=(m.kind==='deer'?4.4:(m.kind==='rabbit'?3.8:(m.kind==='cat'?3.6:(m.kind==='fox'?3.4:(m.kind==='wolf'?3.2:(m.kind==='chicken'?3.3:2.6)))))); mx=pdx/pd2; mz=pdz/pd2;   /* (1.8.73) */   /* huyen del monstruo, como los aldeanos */
       } else if(heldFood && dist<10 && dist>2.2){
         speed=1.5; mx=dx/dist; mz=dz/dist;   /* te siguen si llevas trigo o manzana en la mano */
       } else if(homeD>24){
@@ -12719,7 +12781,7 @@ function updateMobs(dt){
       m.mesh.rotation.z += (((speed>0.05)?Math.sin(wt)*0.05:0)-m.mesh.rotation.z)*Math.min(1,dt*10);
     }
     /* Animal life signs (1.8.5): tails, heads, wings, ears — see animAnimal. */
-    if(m.kind==='pig'||m.kind==='cow'||m.kind==='sheep'||m.kind==='chicken'||m.kind==='chicken4'||m.kind==='horse'||m.kind==='wolf'||m.kind==='rabbit'||m.kind==='fox'||m.kind==='penguin'||m.kind==='cat') animAnimal(m, ud, wt, speed, dt);
+    if(m.kind==='pig'||m.kind==='cow'||m.kind==='sheep'||m.kind==='chicken'||m.kind==='chicken4'||m.kind==='horse'||m.kind==='wolf'||m.kind==='rabbit'||m.kind==='fox'||m.kind==='penguin'||m.kind==='cat'||m.kind==='deer') animAnimal(m, ud, wt, speed, dt);   /* (1.8.73) */
     blinkMob(m, ud, dt);   /* (1.8.43) parpadeo y bebés cabezones */
     /* (1.8.30) Todo lo que anda bota un poco con el paso, y la gente
        del pueblo y del gremio se balancea suave en su sitio: nadie
@@ -12941,6 +13003,8 @@ var SHIP_LOOT=[
 ];
 function maybeRollChestLoot(x,y,z){
   if(typeof maybeRollLighthouseLoot==='function' && maybeRollLighthouseLoot(x,y,z)) return;   /* (1.8.54) cofre del faro */
+  if(typeof maybeRollSpecialLoot1873==='function' && maybeRollSpecialLoot1873(x,y,z)) return;   /* (1.8.73) cofre de escuela/hospital/tienda */
+  if(typeof maybeRollSkateLoot1873==='function' && maybeRollSkateLoot1873(x,y,z)) return;   /* (1.8.73) cofre del skatepark */
   if(typeof maybeRollCityLoot==='function' && maybeRollCityLoot(x,y,z)) return;   /* (1.8.60) cofre urbano */
   var G=zones().chamber, ST=structures();
   var spot=null, table=null, seedPt=null, salt=0;
@@ -14067,6 +14131,10 @@ var ACHIEVEMENTS=[
   { id:'waypoint', icon:'📍', text:'Pon tu primera marca en el mapa', hint:'Tecla N, o desde el mapa completo (M)', reward:3, done:function(){ return waypoints.length>0; } },
   { id:'diamond', icon:'💎', text:'Consigue un diamante', hint:'En lo más profundo de las cuevas', reward:6, done:function(){ return countItem(DIAMOND)>0 || goalsState.diamondGot; } },
   { id:'level10', icon:'✨', text:'Llega al nivel 10', hint:'La experiencia sale de picar, cazar y pescar', reward:8, done:function(){ return player.xpLevel>=10; } },
+  { id:'special1873', icon:'🏫', text:'Descubre una ruina con historia', hint:'Escuela, hospital o tienda en una ciudad abandonada', reward:6, done:function(){ return !!goalsState.specialFound1873; } },   /* (1.8.73) */
+  { id:'notes1873', icon:'📜', text:'Lee las 12 notas de antes', hint:'Están en los cofres de las ciudades abandonadas', reward:12, done:function(){ return (goalsState.notes1873||0)>=12; } },   /* (1.8.73) */
+  { id:'skate1873', icon:'🛹', text:'Descubre el skatepark abandonado', hint:'Junto a una ciudad abandonada, entre el verde', reward:6, done:function(){ return !!goalsState.skateFound1873; } },   /* (1.8.73) */
+  { id:'grind1873', icon:'✨', text:'Grinda la barandilla del skatepark', hint:'Patina rápido sobre el riel de la barandilla', reward:5, done:function(){ return !!goalsState.grind1873; } },   /* (1.8.73) */
   { id:'days7', icon:'🌅', text:'Sobrevive 7 días', hint:'Una semana entera en este mundo', reward:10, done:function(){ return daysSurvived>=7; } }
 ];
 function checkAchievements(){
@@ -14259,6 +14327,7 @@ function drawBigMap(forceTerrain){
   volcanoBigMapMark(dot,label,R);   /* (1.8.53) 🌋 */
   lighthouseBigMapMark(dot,label,R);   /* (1.8.54) 🗼 solo descubiertos */
   cityBigMapMark(dot,label,R);   /* (1.8.60) 🏚️ solo descubiertas */
+  if(typeof reclaimBigMapMark1873==='function') reclaimBigMapMark1873(dot,label,R);   /* (1.8.73) */
   var mpPos=merchantMapPos();
   if(mpPos){ dot(mpPos.x,mpPos.z,'#8a5fc0',6); label(mpPos.x,mpPos.z,'🧳 Comerciante'); }   /* (1.8.42) */
   if(splitActive){ dot(player2.pos.x,player2.pos.z,'#4ecdc4',5); label(player2.pos.x,player2.pos.z,'🎮 J2'); }
@@ -14387,6 +14456,7 @@ function drawMinimap(){
   volcanoMinimapMark(bossMark);   /* (1.8.53) 🌋 */
   lighthouseMinimapMark(bossMark);   /* (1.8.54) 🗼 solo descubiertos */
   cityMinimapMark(bossMark);   /* (1.8.60) 🏚️ solo descubiertas */
+  if(typeof reclaimMinimapMark1873==='function') reclaimMinimapMark1873(bossMark);   /* (1.8.73) 🏫🏥🏪🛹 */
   /* The player: a white arrow pointing where he looks */
   g.save(); g.translate(S/2,S/2);
   var fx=-Math.sin(player.yaw), fz=-Math.cos(player.yaw);
@@ -19561,12 +19631,12 @@ function updateFishing2(dt){ if(splitActive) updateFishingFor(player2, fishing2,
    el mob donde apuntas; la cubeta vacía recoge agua o lava y la llena
    la coloca. Los jefes de zona (Rey, Bruja, Golem, Rey del Abismo)
    NO tienen huevo: pertenecen a su zona y se despiertan allí. */
-var EGG_MOB_NAMES={ zombie:'Zombi', skeleton:'Esqueleto', spider:'Araña', pig:'Cerdo', cow:'Vaca', sheep:'Oveja', chicken:'Gallina', chicken4:'Gallina de 4 patas', horse:'Caballo', villager:'Aldeano', wolf:'Lobo', cat:'Gato', rabbit:'Conejo', fox:'Zorro', penguin:'Pingüino', bee:'Abeja', fish:'Pez', drowned:'Ahogado' };   /* (1.8.45) */
+var EGG_MOB_NAMES={ zombie:'Zombi', skeleton:'Esqueleto', spider:'Araña', pig:'Cerdo', cow:'Vaca', sheep:'Oveja', chicken:'Gallina', chicken4:'Gallina de 4 patas', horse:'Caballo', villager:'Aldeano', wolf:'Lobo', cat:'Gato', rabbit:'Conejo', fox:'Zorro', penguin:'Pingüino', bee:'Abeja', fish:'Pez', drowned:'Ahogado', deer:'Ciervo' };   /* (1.8.73) */   /* (1.8.45) */
 function spawnMobAtPos(kind, x, y, z){
   genChunk(chunkOf(Math.floor(x)),chunkOf(Math.floor(z)));
   var mesh=makeMobMesh(kind); scene.add(mesh);
   mesh.traverse(function(o){ if(o.isMesh) o.castShadow=true; });
-  var MOB_HP={ zombie:12, pig:8, skeleton:14, spider:11, cow:10, sheep:8, chicken:4, chicken4:6, villager:20, horse:16, wolf:10, rabbit:3, fox:8, penguin:6, bee:4, fish:3, drowned:14 };   /* (1.8.45) */
+  var MOB_HP={ zombie:12, pig:8, skeleton:14, spider:11, cow:10, sheep:8, chicken:4, chicken4:6, villager:20, horse:16, wolf:10, rabbit:3, fox:8, penguin:6, bee:4, fish:3, drowned:14, deer:10 };   /* (1.8.45) (1.8.73) */
   var hp=MOB_HP[kind]||8;
   var m={ id:++mobSeq, kind:kind, mesh:mesh, pos:{x:x,y:y,z:z}, hp:hp, maxHp:hp, dead:false, dying:false, deathT:0, tipDir:1, atkT:0, flash:0, knock:null, wander:Math.random()*7, wy:0, animOff:Math.random()*10, vy:0, onGround:true };
   mobs.push(m);
@@ -21833,6 +21903,8 @@ function genCityAt(C,x0,z0){
   }
   /* Edificios */
   for(var bi=0;bi<C.buildings.length;bi++) genCityBuilding(C,C.buildings[bi],put,x0,z0);
+  if(typeof genSpecialInterior1873==='function') genSpecialInterior1873(C,put,x0,z0);   /* (1.8.73) escuela/hospital/tienda */
+  if(typeof genReclaim1873==='function') genReclaim1873(C,put,x0,z0);   /* (1.8.73) la naturaleza reclama */
   /* (1.8.61) Los coches ya no son bloques: son carros de verdad
      dañados (mallas, ver makeWreckCarMesh) que aparecen cerca del
      jugador. En mundos viejos los de bloques desaparecen solos al
@@ -22004,6 +22076,7 @@ function maybeRollCityLoot(x,y,z){
     var msi=firstEmpty();
     if(msi>=0){ c[msi]={type:TREASURE_MAP,count:1}; toast('🏴‍☠️ ¡Había un mapa del tesoro entre los escombros!',4800); }
   }
+  if(lootRand(spot.city.x,spot.city.z,salt+777)<0.45){ var nsi=firstEmpty(); if(nsi>=0) c[nsi]={type:NOTE_I,count:1}; }   /* (1.8.73) notas de antes en cofres urbanos */
   toast('🏚️ Botín de la ciudad abandonada: latas, aerosol y cosas de antes.',4200);
   markDirty();
   return true;
@@ -22516,7 +22589,7 @@ function renderAnvil(){
 }
 $('anvilClose').addEventListener('click',function(){ closeAnvil(); });
 /* ---------- Creative palette & mode UI ---------- */
-var CREATIVE_ITEMS=[GRASS,DIRT,STONE,LOG,LEAVES,BIRCH_LOG,BIRCH_LEAVES,SPRUCE_LOG,SPRUCE_LEAVES,ACACIA_LOG,ACACIA_LEAVES,JUNGLE_LOG,JUNGLE_LEAVES,CHERRY_LOG,CHERRY_LEAVES,CACTUS,SAND,DRY_GRASS,SNOW,ICE,RED_SAND,PLANKS,GRAVEL,GLASS,STAIRS,FENCE,DOOR,SLAB,BED,CHEST,FURNACE,CRAFT_TABLE,ENCHANT_TABLE,TORCH,WOOL,WOOL_RED,WOOL_YELLOW,STONE_BRICKS,COAL_BLOCK,IRON_BLOCK,DIAMOND_BLOCK,COPPER_ORE,GOLD_ORE,EMERALD_ORE,COPPER_BLOCK,GOLD_BLOCK,EMERALD_BLOCK,OBSIDIAN,FARMLAND,ANVIL_B,BREW_B,PORTAL_FRAME,DIM_STONE,DIM_GRASS,DIM_DIRT,DIM_LOG,DIM_LEAVES,APPLE,MEAT,COOKED_MEAT,BREAD,FISH,COOKED_FISH,SEEDS,WHEAT,HOE,ROD,GRAPPLE,GLIDER,BOW,ARROW,ARROW_FIRE,ARROW_POISON,ARROW_ICE,SPIDER_EYE,BACKPACK,SHIELD,SADDLE,BOAT_I,BOTTLE,POT_HEAL,POT_SPEED,POT_STR,COAL,RAW_COPPER,COPPER_INGOT,RAW_GOLD,GOLD_INGOT,EMERALD,IRON_INGOT,DIAMOND,GOLDEN_APPLE,DIM_GEM,BOSS_MAP,COMPASS_KING,COMPASS_WITCH,RAIL,POWER_RAIL,MINECART,CHEST_CART,LEVER,BUTTON,PISTON,STICKY_PISTON,LANTERN_B,NAME_TAG,BEEHIVE,CLAY,BOWL,MUSHROOM,SOUP_MUSH,STEW_MEAT,CAKE,COOKIE,HONEY_JAR,HONEY_BREAD,BUCKET,BUCKET_WATER,BUCKET_LAVA,BONE,EGG_ZOMBIE,EGG_SKELETON,EGG_SPIDER,EGG_PIG,EGG_COW,EGG_SHEEP,EGG_CHICKEN,EGG_CHICKEN4,EGG_HORSE,EGG_VILLAGER,EGG_WOLF,EGG_RABBIT,EGG_FOX,EGG_PENGUIN,EGG_CAT,EGG_BEE,CORAL_PINK,CORAL_PURPLE,CORAL_ORANGE,CORAL_BLUE,SHELL_B,MOSSY_BRICKS,DIVE_HELM,EGG_FISH,EGG_DROWNED,CRYSTAL_PURPLE,CRYSTAL_CYAN,CRYSTAL_PINK,CRYSTAL_GREEN,CRYSTAL_LAMP,TURTLE_EGG_B,LIGHTNING_ROD,CALCITE,CRYSTAL_SHARD,TURTLE_SCUTE,TREASURE_MAP,EGG_TURTLE,SEAGRASS,TURTLE_HELM,CHAIR,TABLE_B,SOFA,BOOKSHELF,CARPET_RED,CARPET_YELLOW,CARPET_BLUE,TABLE_LAMP,FLOWER_POT,PAINTING,CANVAS_B,CANVAS_WIDE,CANVAS_TALL,CANVAS_BIG,BASALT,BALLOON_I,BAUXITE_ORE,ALU_BLOCK,ALU_SLAB,ALU_DOOR,ALU_LADDER,ANTENNA_B,BAUXITE,ALU_INGOT,ALU_SHEET,BIKE_I,CAN_EMPTY,CAN_MEAT,CAN_FISH,CAN_SOUP,WRAP_MEAT,WRAP_FISH,WRAP_BREAD,SPRAY_RED,SPRAY_YELLOW,SPRAY_BLUE,SPRAY_PINK,SPRAY_PURPLE,SPRAY_ORANGE,SPRAY_GREEN,SPRAY_BLACK,SPRAY_WHITE,SPRAY_SILVER,SPRAY_NEON,SPONGE_I,CAP_RED,CAP_YELLOW,CAP_BLUE,HAT_STRAW,HAT_BEANIE,HAT_WITCH,HAT_FLOWERS,SKATE_I,SKATE_RED,SKATE_BLUE,CONC_POWDER0+0,CONC_POWDER0+1,CONC_POWDER0+2,CONC_POWDER0+3,CONC_POWDER0+4,CONC_POWDER0+5,CONC_POWDER0+6,CONC_POWDER0+7,CONC_POWDER0+8,CONC_POWDER0+9,CONC0+0,CONC0+1,CONC0+2,CONC0+3,CONC0+4,CONC0+5,CONC0+6,CONC0+7,CONC0+8,CONC0+9,CONC_SLAB0+0,CONC_SLAB0+1,CONC_SLAB0+2,CONC_SLAB0+3,CONC_SLAB0+4,CONC_SLAB0+5,CONC_SLAB0+6,CONC_SLAB0+7,CONC_SLAB0+8,CONC_SLAB0+9,PAVEMENT,PAV_SLAB,PAV_LINE_W,PAV_LINE_Y,PAV_CROSS,CURB,ALU_PICK,   /* (1.8.60) concreto y pavimento en creativo */   /* (1.8.58) */   /* (1.8.57) aerosol en creativo */ALU_AXE,ALU_SWORD,ALU_SHOVEL,A_HELM,A_CHEST,A_LEGS,A_BOOTS,   /* (1.8.56) aluminio en creativo */   /* (1.8.55) lienzos en creativo */   /* (1.8.53) */   /* (1.8.51) */WOOD_PICK,COPPER_PICK,IRON_PICK,DIAMOND_PICK,COPPER_SWORD,IRON_SWORD,DIAMOND_SWORD,C_HELM,C_CHEST,C_LEGS,C_BOOTS,I_HELM,I_CHEST,I_LEGS,I_BOOTS,D_HELM,D_CHEST,D_LEGS,D_BOOTS];
+var CREATIVE_ITEMS=[GRASS,DIRT,STONE,LOG,LEAVES,BIRCH_LOG,BIRCH_LEAVES,SPRUCE_LOG,SPRUCE_LEAVES,ACACIA_LOG,ACACIA_LEAVES,JUNGLE_LOG,JUNGLE_LEAVES,CHERRY_LOG,CHERRY_LEAVES,CACTUS,SAND,DRY_GRASS,SNOW,ICE,RED_SAND,PLANKS,GRAVEL,GLASS,STAIRS,FENCE,DOOR,SLAB,BED,CHEST,FURNACE,CRAFT_TABLE,ENCHANT_TABLE,TORCH,WOOL,WOOL_RED,WOOL_YELLOW,STONE_BRICKS,COAL_BLOCK,IRON_BLOCK,DIAMOND_BLOCK,COPPER_ORE,GOLD_ORE,EMERALD_ORE,COPPER_BLOCK,GOLD_BLOCK,EMERALD_BLOCK,OBSIDIAN,FARMLAND,ANVIL_B,BREW_B,PORTAL_FRAME,DIM_STONE,DIM_GRASS,DIM_DIRT,DIM_LOG,DIM_LEAVES,APPLE,MEAT,COOKED_MEAT,BREAD,FISH,COOKED_FISH,SEEDS,WHEAT,HOE,ROD,GRAPPLE,GLIDER,BOW,ARROW,ARROW_FIRE,ARROW_POISON,ARROW_ICE,SPIDER_EYE,BACKPACK,SHIELD,SADDLE,BOAT_I,BOTTLE,POT_HEAL,POT_SPEED,POT_STR,COAL,RAW_COPPER,COPPER_INGOT,RAW_GOLD,GOLD_INGOT,EMERALD,IRON_INGOT,DIAMOND,GOLDEN_APPLE,DIM_GEM,BOSS_MAP,COMPASS_KING,COMPASS_WITCH,RAIL,POWER_RAIL,MINECART,CHEST_CART,LEVER,BUTTON,PISTON,STICKY_PISTON,LANTERN_B,NAME_TAG,BEEHIVE,CLAY,BOWL,MUSHROOM,SOUP_MUSH,STEW_MEAT,CAKE,COOKIE,HONEY_JAR,HONEY_BREAD,BUCKET,BUCKET_WATER,BUCKET_LAVA,BONE,EGG_ZOMBIE,EGG_SKELETON,EGG_SPIDER,EGG_PIG,EGG_COW,EGG_SHEEP,EGG_CHICKEN,EGG_CHICKEN4,EGG_HORSE,EGG_VILLAGER,EGG_WOLF,EGG_RABBIT,EGG_FOX,EGG_PENGUIN,EGG_CAT,EGG_BEE,CORAL_PINK,CORAL_PURPLE,CORAL_ORANGE,CORAL_BLUE,SHELL_B,MOSSY_BRICKS,DIVE_HELM,EGG_FISH,EGG_DROWNED,CRYSTAL_PURPLE,CRYSTAL_CYAN,CRYSTAL_PINK,CRYSTAL_GREEN,CRYSTAL_LAMP,TURTLE_EGG_B,LIGHTNING_ROD,CALCITE,CRYSTAL_SHARD,TURTLE_SCUTE,TREASURE_MAP,EGG_TURTLE,SEAGRASS,TURTLE_HELM,CHAIR,TABLE_B,SOFA,BOOKSHELF,CARPET_RED,CARPET_YELLOW,CARPET_BLUE,TABLE_LAMP,FLOWER_POT,PAINTING,CANVAS_B,CANVAS_WIDE,CANVAS_TALL,CANVAS_BIG,BASALT,BALLOON_I,BAUXITE_ORE,ALU_BLOCK,ALU_SLAB,ALU_DOOR,ALU_LADDER,ANTENNA_B,BAUXITE,ALU_INGOT,ALU_SHEET,BIKE_I,CAN_EMPTY,CAN_MEAT,CAN_FISH,CAN_SOUP,WRAP_MEAT,WRAP_FISH,WRAP_BREAD,SPRAY_RED,SPRAY_YELLOW,SPRAY_BLUE,SPRAY_PINK,SPRAY_PURPLE,SPRAY_ORANGE,SPRAY_GREEN,SPRAY_BLACK,SPRAY_WHITE,SPRAY_SILVER,SPRAY_NEON,SPONGE_I,CAP_RED,CAP_YELLOW,CAP_BLUE,HAT_STRAW,HAT_BEANIE,HAT_WITCH,HAT_FLOWERS,SKATE_I,SKATE_RED,SKATE_BLUE,CONC_POWDER0+0,CONC_POWDER0+1,CONC_POWDER0+2,CONC_POWDER0+3,CONC_POWDER0+4,CONC_POWDER0+5,CONC_POWDER0+6,CONC_POWDER0+7,CONC_POWDER0+8,CONC_POWDER0+9,CONC0+0,CONC0+1,CONC0+2,CONC0+3,CONC0+4,CONC0+5,CONC0+6,CONC0+7,CONC0+8,CONC0+9,CONC_SLAB0+0,CONC_SLAB0+1,CONC_SLAB0+2,CONC_SLAB0+3,CONC_SLAB0+4,CONC_SLAB0+5,CONC_SLAB0+6,CONC_SLAB0+7,CONC_SLAB0+8,CONC_SLAB0+9,PAVEMENT,PAV_SLAB,PAV_LINE_W,PAV_LINE_Y,PAV_CROSS,CURB,ALU_PICK,   /* (1.8.60) concreto y pavimento en creativo */   /* (1.8.58) */   /* (1.8.57) aerosol en creativo */ALU_AXE,ALU_SWORD,ALU_SHOVEL,A_HELM,A_CHEST,A_LEGS,A_BOOTS,   /* (1.8.56) aluminio en creativo */   /* (1.8.55) lienzos en creativo */   /* (1.8.53) */   /* (1.8.51) */WOOD_PICK,COPPER_PICK,IRON_PICK,DIAMOND_PICK,COPPER_SWORD,IRON_SWORD,DIAMOND_SWORD,C_HELM,C_CHEST,C_LEGS,C_BOOTS,I_HELM,I_CHEST,I_LEGS,I_BOOTS,D_HELM,D_CHEST,D_LEGS,D_BOOTS,VINE_B,MOSS_B,NEST_B,NOTE_I,MEDKIT,OLD_BOOK,EGG_DEER,DIARY_I];   /* (1.8.73) */
 function renderCreativePalette(){
   var wrap=$('creativePalette'), grid=$('creativeGrid');
   if(!wrap||!grid) return;
@@ -22690,7 +22763,7 @@ function updateSeason(dt){
 
 /* ---------- Cría de animales ---------- */
 var BREED_FOOD={ cow:WHEAT, sheep:WHEAT, horse:WHEAT, pig:APPLE, chicken:SEEDS, turtle:SEAGRASS };   /* (1.8.51) la tortuga come algas */
-var BREED_NAME={ cow:'vaca', sheep:'oveja', horse:'caballo', pig:'cerdo', chicken:'gallina', turtle:'tortuga' };
+var BREED_NAME={ cow:'vaca', sheep:'oveja', horse:'caballo', pig:'cerdo', chicken:'gallina', turtle:'tortuga', deer:'ciervo' };   /* (1.8.73) */
 var BREED_FOOD_NAME={ cow:'trigo', sheep:'trigo', horse:'trigo', pig:'una manzana', chicken:'semillas', turtle:'algas marinas' };
 var BABY_GROW_S=600;   /* ~10 min de juego para crecer */
 function isBaby(m){ return m && m.age!==undefined && m.age<BABY_GROW_S; }
@@ -26814,7 +26887,7 @@ function tickR2(dt){
   if(boltGroup){ boltT-=dt; boltGroup.children.forEach(function(l){ l.material.opacity=Math.max(0,boltT/0.22)*0.95; }); if(boltT<=0){ scene.remove(boltGroup); boltGroup=null; } }
   updateFishing(dt); updateFishing2(dt);   /* (1.8.27) pesca de los dos jugadores */
   updateVehicles(dt);
-  updateBalloons(dt); updateVolcano(dt); updateEnchBook(dt); updateLighthouse(dt); updateCity(dt); updateWreckCars(dt); updateTrafficLights(dt);   /* (1.8.63) */   /* (1.8.61) */   /* (1.8.53) */   /* (1.8.54) haz del faro */
+  updateBalloons(dt); updateVolcano(dt); updateEnchBook(dt); updateLighthouse(dt); updateCity(dt); if(typeof updateReclaim1873==='function') updateReclaim1873(dt); updateWreckCars(dt);   /* (1.8.73) naturaleza/fauna/skatepark */ updateTrafficLights(dt);   /* (1.8.63) */   /* (1.8.61) */   /* (1.8.53) */   /* (1.8.54) haz del faro */
   updatePortal(dt);
   modeUiT-=dt;
   if(modeUiT<=0){ modeUiT=1; if(!$('pauseScreen').classList.contains('hidden')) updateModeUI(); }
@@ -30658,6 +30731,809 @@ function turtleSndTick1871(m,dt,inWater,baby){
   } else {
     m.sndT1871=3+Math.random()*3;
   }
+}
+
+/* ============================================================
+   (1.8.73) EL MUNDO DEVUELTO A LA NATURALEZA
+   Visión de Decro: Supervivencia Voxel es un mundo destruido que
+   la naturaleza está reclamando. Esta versión lo hace visible:
+   1. La naturaleza reclama las ciudades abandonadas: enredaderas
+      colgando de las fachadas, musgo en calles y paredes, árboles
+      y arbustos rompiendo el pavimento, flores e hierba entre las
+      grietas, charcos con juncos y telarañas (hojas pálidas) en
+      esquinas. Y crece un poco cada día cerca de ti, sin pisar
+      nunca bloques colocados por el jugador (se distingue con el
+      mapa `edits`) ni invadir aldeas vivas (la ciudad nunca cae
+      en una y el crecimiento solo ocurre dentro de su huella).
+   2. Ruinas con historia: en cada ciudad, dos edificios son
+      especiales (escuela, hospital o tienda, según la semilla)
+      con muebles y botín acorde, y notas de la gente que vivió
+      ahí: 12 fragmentos que cuentan qué pasó, coleccionables en
+      un diario. Tono melancólico pero esperanzador, sin gore.
+   3. Fauna que vuelve: ciervos pastando entre ruinas y praderas
+      (huyen, tienen crías, sueltan carne y cuero), zorros
+      rondando la ciudad de día, nidos de pájaros en semáforos y
+      cornisas (los pájaros salen volando al acercarte) y, algunos
+      amaneceres, una manada que cruza la ciudad abandonada.
+   4. Skatepark abandonado junto a cada ciudad (terreno nuevo):
+      bowl patinable con transiciones de rampas de concreto,
+      quarter pipes, escaleras con baranda, barandilla para
+      grindar, grafitis viejos, verde entre las grietas, charco
+      en el fondo del bowl y una patineta vieja olvidada.
+   Guardado: todo en goalsState (ya se guarda): notas leídas,
+   diario, skatepark/ruina descubiertos, día del último
+   crecimiento y patineta saqueada por ciudad. Saves viejos sin
+   estos campos = nada leído/descubierto, como siempre.
+   ============================================================ */
+var VINE_B=338, MOSS_B=339, NEST_B=340,
+    NOTE_I=341, MEDKIT=342, OLD_BOOK=343, EGG_DEER=344, DIARY_I=345;
+BLOCKS[VINE_B]={ name:'Enredadera', hard:0.12, drop:SEEDS, colors:['#3f7d26','#2c5c18','#57a639'] };
+BLOCKS[MOSS_B]={ name:'Musgo', hard:0.15, drop:MOSS_B, colors:['#4a7d3a','#356b2a','#6a9a4a'] };
+BLOCKS[NEST_B]={ name:'Nido de pájaros', hard:0.2, drop:FEATHER, colors:['#8a6a38','#6e5327','#a9824f'] };
+ITEMS[NOTE_I]={ name:'Nota de antes', color:'#e8dcc0' };
+ITEMS[MEDKIT]={ name:'Botiquín', food:1, heal:8, color:'#f2f2f2' };
+ITEMS[OLD_BOOK]={ name:'Libro viejo', color:'#7a4a3a' };
+ITEMS[EGG_DEER]={ name:'Huevo de ciervo', color:'#b08954', egg:'deer', eggSpot:'#f2ead8' };
+ITEMS[DIARY_I]={ name:'Diario de las notas', color:'#5d4a7a' };
+function isReclaim1873(t){ return t===VINE_B||t===MOSS_B||t===NEST_B; }
+
+/* ---------- Las 12 notas: qué pasó con el mundo ---------- */
+var NOTES1873=[
+ {t:'Nota 1 · La última clase', b:'«Hoy la maestra nos dejó salir temprano. Dijo que el río se había salido otra vez y que mejor estuviéramos en casa. En el pizarrón quedó escrito: “Mañana traigan una planta”. Todavía la estoy cuidando.»'},
+ {t:'Nota 2 · Turno de noche', b:'«En el hospital ya no quedaba casi nadie. Dejé los botiquines en el armario por si alguien volvía. Afuera, entre las grietas de la calle, habían nacido flores. Nadie las sembró.»'},
+ {t:'Nota 3 · Cerrado por hoy', b:'«Cerré la tienda como siempre, con la escoba detrás de la puerta. En el letrero puse “volvemos mañana”. Han pasado muchos mañanas, pero el letrero sigue ahí, y la enredadera ya lo abraza.»'},
+ {t:'Nota 4 · La evacuación', b:'«Nos fuimos en fila, sin correr, como en los simulacros. Mi hermano se llevó su patineta aunque mamá le dijo que no. Menos mal que no hizo caso: hay cosas que uno no deja atrás.»'},
+ {t:'Nota 5 · El silencio', b:'«Lo primero que se notó no fue el ruido, fue el silencio. Sin carros, sin bocinas. Y en ese silencio se empezó a oír otra cosa: pájaros. Muchos pájaros.»'},
+ {t:'Nota 6 · El árbol de la avenida', b:'«Un árbol rompió el pavimento justo en medio de la avenida. Al principio nos dio risa. Después le pusimos nombre. Creo que él ganó la calle, y está bien.»'},
+ {t:'Nota 7 · Ciervos', b:'«Esta mañana había ciervos pastando entre los carros viejos, tranquilos, como si la ciudad siempre hubiera sido suya. Quizá ahora lo es un poco. No los espanté.»'},
+ {t:'Nota 8 · Lo que dejamos', b:'«Dejamos casas, escuelas, un skatepark a medio pintar. Pero también dejamos semillas en cada grieta, sin saberlo. La tierra se acordó de cómo hacerlo.»'},
+ {t:'Nota 9 · El charco del bowl', b:'«El bowl del skatepark se llenó de agua de lluvia y ahora viven ranas ahí. Los chicos patinan alrededor del charco, despacio, para no molestarlas. Todo se acomoda.»'},
+ {t:'Nota 10 · Nidos', b:'«Hay un nido en el semáforo de la esquina. El semáforo ya no cambia de color, pero el nido sí cambia: cada primavera hay huevos nuevos. Es mejor señal.»'},
+ {t:'Nota 11 · Volver', b:'«Dicen que algún día volveremos a vivir aquí, pero distinto: con huertos en las azoteas y las calles llenas de árboles. Yo ya empecé. Mi planta de la nota 1 ya es un arbusto.»'},
+ {t:'Nota 12 · Para quien lea esto', b:'«Si encontraste estas notas, el mundo no se acabó: cambió de manos. Cuida lo que crece entre las ruinas. Y si patinas, saluda a las ranas del bowl de mi parte.»'}
+];
+function notesRead1873(){ return (typeof goalsState!=='undefined' && goalsState.notes1873) || 0; }
+function showNoteOverlay1873(title, body){
+  var old=document.getElementById('note1873'); if(old) old.remove();
+  var d=document.createElement('div'); d.id='note1873';
+  d.style.cssText='position:fixed;inset:0;background:rgba(10,14,8,.72);display:flex;align-items:center;justify-content:center;z-index:9999;padding:18px;box-sizing:border-box';
+  var card=document.createElement('div');
+  card.style.cssText='background:#f4ecd8;color:#3a3226;max-width:520px;width:100%;max-height:86vh;overflow:auto;border-radius:10px;padding:22px 24px;box-shadow:0 12px 40px rgba(0,0,0,.5);font-family:Georgia,serif';
+  var h=document.createElement('h2'); h.textContent='📜 '+title; h.style.cssText='margin:0 0 12px;font-size:21px';
+  var p=document.createElement('p'); p.textContent=body; p.style.cssText='font-size:17px;line-height:1.55;white-space:pre-line';
+  var btn=document.createElement('button'); btn.textContent='Guardar en el diario';
+  btn.style.cssText='margin-top:16px;background:#4a7d3a;color:#fff;border:0;border-radius:8px;padding:11px 18px;font-size:16px;cursor:pointer;width:100%';
+  btn.onclick=function(){ d.remove(); };
+  d.onclick=function(e){ if(e.target===d) d.remove(); };
+  card.appendChild(h); card.appendChild(p); card.appendChild(btn); d.appendChild(card);
+  document.body.appendChild(d);
+}
+function readNote1873(){
+  var n=notesRead1873();
+  if(n>=NOTES1873.length){ toast('📜 Ya leíste las 12 notas. Ábrelas cuando quieras desde tu diario.'); return false; }
+  consumeSelected(1);
+  goalsState.notes1873=n+1; markDirty();
+  if(countItem(DIARY_I)<1){ var left=addItem(DIARY_I,1); if(left>0) spawnDrop(DIARY_I,1,player.pos.x,player.pos.y+0.8,player.pos.z,0,2.5,0); }
+  showNoteOverlay1873(NOTES1873[n].t+'  ('+(n+1)+'/12)', NOTES1873[n].b);
+  toast('📜 Nota nueva en tu diario: '+(n+1)+' de 12'+(n+1>=12?' · ¡historia completa! 🌿':''),4200);
+  sfx(660,0.12,'sine',0.05); sfx(880,0.16,'sine',0.04,null,0.1);
+  if(typeof checkAchievements==='function') checkAchievements();
+  return true;
+}
+function openDiary1873(){
+  var n=notesRead1873(), parts=[];
+  for(var i=0;i<NOTES1873.length;i++)
+    parts.push(i<n ? (NOTES1873[i].t+'\n'+NOTES1873[i].b) : ('Nota '+(i+1)+' · ???\n«Todavía no la encuentras. Busca en escuelas, hospitales y tiendas de las ciudades abandonadas.»'));
+  showNoteOverlay1873('Diario de las notas ('+n+'/12)', parts.join('\n\n'));
+  return true;
+}
+
+/* ---------- Edificios especiales: escuela / hospital / tienda ---------- */
+function citySpecials1873(C){
+  if(C._specials1873) return C._specials1873;
+  var kinds=['escuela','hospital','tienda'];
+  var off=Math.floor(hash2(C.x*1.37+4.2,C.z*2.11+9.7)*3);
+  var sorted=C.buildings.slice().sort(function(a,b){
+    return hash2(a.x*3.7+C.x,a.z*5.3+C.z)-hash2(b.x*3.7+C.x,b.z*5.3+C.z);
+  });
+  var out=[];
+  for(var i=0;i<Math.min(2,sorted.length);i++)
+    out.push({ kind:kinds[(off+i)%3], B:sorted[i] });
+  C._specials1873=out;
+  return out;
+}
+function specialKindAt1873(C,B){
+  var sp=citySpecials1873(C);
+  for(var i=0;i<sp.length;i++) if(sp[i].B===B) return sp[i].kind;
+  return null;
+}
+var SPECIAL_NAMES1873={ escuela:'🏫 La escuela abandonada', hospital:'🏥 El hospital abandonado', tienda:'🏪 La tienda abandonada' };
+/* Muebles y botín de la planta baja del edificio especial.
+   Se llama desde genCityAt tras generar los edificios: escribe
+   solo dentro del chunk (put recorta) y las ediciones del jugador
+   se reaplican después y ganan, como el resto de la ciudad. */
+function genSpecialInterior1873(C,put,x0,z0){
+  var gy=C.gy, sp=citySpecials1873(C);
+  for(var si=0;si<sp.length;si++){
+    var B=sp[si].B, kind=sp[si].kind;
+    var xA=B.x-Math.floor(B.w/2)+1, xB=B.x-Math.floor(B.w/2)+B.w-2;
+    var zA=B.z-Math.floor(B.d/2)+1, zB=B.z-Math.floor(B.d/2)+B.d-2;
+    var fy=gy+1, x, z;
+    function P(px,py,pz,t,rot){
+      if(px<x0||px>=x0+CHUNK||pz<z0||pz>=z0+CHUNK) return;
+      put(px,py,pz,t);
+      if(rot!==undefined) shapeRot[key(px,py,pz)]=rot;
+    }
+    if(kind==='escuela'){
+      /* Pizarra de concreto negro en la pared norte, filas de
+         pupitres (mesa + silla) mirando a ella, estantería y
+         mochilas olvidadas (lana de colores). */
+      for(x=xA+1;x<=xB-1;x++) P(x,fy+1,zA-1,CONC0+1);
+      for(z=zA+2;z<=zB-1;z+=2) for(x=xA+1;x<=xB-1;x+=3){
+        if(hash2(x*7.3,z*3.1+B.seed*40)<0.18) continue;   /* algún pupitre caído/faltante */
+        P(x,fy,z,TABLE_B,Math.PI); P(x,fy,z+1,CHAIR,Math.PI);
+      }
+      P(xA,fy,zA,BOOKSHELF,0); P(xB,fy,zA,BOOKSHELF,0);
+      P(xA+1,fy,zB,WOOL_RED); P(xB-1,fy,zB,WOOL_BLUE1873());
+      P(B.x,fy,zB-1,CHEST);
+    } else if(kind==='hospital'){
+      /* Camas en fila, botiquines (lana blanca con cruz roja de
+         alfombra encima no cabe: bloque blanco + alfombra roja
+         al lado), camilla (mesa) y estantería de medicinas. */
+      for(z=zA+1;z<=zB-1;z+=3){ P(xA,fy,z,BED,Math.PI/2); P(xA+1,fy,z,BED_FOOT,Math.PI/2); }
+      for(z=zA+2;z<=zB-1;z+=3){ P(xB,fy,z,BED,-Math.PI/2); P(xB-1,fy,z,BED_FOOT,-Math.PI/2); }
+      P(B.x,fy,zA+1,TABLE_B,0); P(B.x,fy,zA,BOOKSHELF,0);
+      P(xA,fy,zB,WOOL); P(xA,fy+1,zB,CARPET_RED);
+      P(B.x,fy,zB-1,CHEST);
+    } else {
+      /* Tienda: estantes (estanterías) en pasillos, mostrador con
+         caja registradora (mesa + bloque de aluminio), cajas de
+         cartón (tablas) y letrero de lana amarilla. */
+      for(z=zA+1;z<=zB-2;z+=2) for(x=xA+1;x<=xB-1;x++){
+        if(x===B.x) continue;   /* pasillo central */
+        if(hash2(x*5.9,z*8.3+B.seed*40)<0.15) continue;
+        P(x,fy,z,BOOKSHELF,0);
+      }
+      P(B.x-1,fy,zB,TABLE_B,Math.PI); P(B.x,fy,zB,TABLE_B,Math.PI);
+      P(B.x,fy+1,zB,ALU_BLOCK);
+      P(xA,fy,zB,PLANKS); P(xA,fy+1,zB,PLANKS); P(xB,fy,zB,PLANKS);
+      for(x=xA+2;x<=xB-2;x++) P(x,fy+1,zB+1,WOOL_YELLOW);
+      P(B.x+1,fy,zB-1,CHEST);
+    }
+    /* Verde entrando por las ventanas rotas del especial (sin
+       pisar muebles: esquinas y centro libres) */
+    for(x=xA+1;x<=xB-1;x++){
+      if(x!==B.x && hash2(x*9.1,B.z*4.7)<0.4) P(x,fy,zA,VINE_B);
+    }
+  }
+}
+function WOOL_BLUE1873(){ return (typeof WOOL_BLUE!=='undefined')?WOOL_BLUE:WOOL; }
+/* Cofre del edificio especial: botín acorde + una nota siempre. */
+function specialChestAt1873(x,y,z){
+  var list=cityListAround(x,z);
+  for(var i=0;i<list.length;i++){
+    var C=list[i], sp=citySpecials1873(C);
+    for(var j=0;j<sp.length;j++){
+      var B=sp[j].B;
+      var cx=(sp[j].kind==='tienda')?B.x+1:B.x;
+      var cz=B.z-Math.floor(B.d/2)+B.d-3;
+      if(cx===x && cz===z && y===C.gy+1) return { city:C, kind:sp[j].kind };
+    }
+  }
+  return null;
+}
+function maybeRollSpecialLoot1873(x,y,z){
+  var spot=specialChestAt1873(x,y,z);
+  if(!spot) return false;
+  var k=key(x,y,z); if(chestLooted[k]) return true;
+  chestLooted[k]=true;
+  var c=chestAt(x,y,z), i;
+  for(i=0;i<c.length;i++) if(c[i]) return true;
+  function putItem(t,n){ for(var j=0;j<c.length;j++) if(!c[j]){ c[j]={type:t,count:n}; return; } }
+  putItem(NOTE_I,1);
+  if(spot.kind==='escuela'){ putItem(OLD_BOOK,2); putItem(APPLE,2); putItem(DYE_RED,1); putItem(DYE_YELLOW,1); putItem(BREAD,2); }
+  else if(spot.kind==='hospital'){ putItem(MEDKIT,2); putItem(POT_HEAL,1); putItem(CAN_SOUP,2); putItem(HONEY_JAR,1); }
+  else { putItem(CAN_MEAT,2); putItem(CAN_FISH,2); putItem(COOKIE,3); putItem(EMERALD,3); putItem(SPRAY_GREEN1873(),1); }
+  toast(SPECIAL_NAMES1873[spot.kind]+': entre las cosas de antes hay una nota. 📜',4800);
+  markDirty();
+  return true;
+}
+function SPRAY_GREEN1873(){ return (typeof SPRAY_GREEN!=='undefined')?SPRAY_GREEN:SPRAY_BLUE; }
+
+/* ---------- La naturaleza reclama: verde en la generación ---------- */
+function genReclaim1873(C,put,x0,z0){
+  var gy=C.gy, wx, wz, y, dx, dz;
+  var xA=Math.max(x0,C.x-CITY_HALF), xB=Math.min(x0+CHUNK-1,C.x+CITY_HALF);
+  var zA=Math.max(z0,C.z-CITY_HALF), zB=Math.min(z0+CHUNK-1,C.z+CITY_HALF);
+  for(wx=xA;wx<=xB;wx++) for(wz=zA;wz<=zB;wz++){
+    dx=wx-C.x; dz=wz-C.z;
+    var rk=cityRoadKind(dx,dz);
+    var h=hash2(wx*12.31+7.7,wz*9.17+3.3);
+    var ground=getB(wx,gy,wz), above=getB(wx,gy+1,wz);
+    if(above!==AIR) continue;
+    if(rk===1||rk===2){
+      /* Grietas en el asfalto: hierba, flores (hierba seca +
+         maceta no: pasto), musgo y algún arbusto rompiendo la calle */
+      if(h<0.055) put(wx,gy+1,wz,MOSS_B);
+      else if(h<0.085) put(wx,gy+1,wz,VINE_B);
+      else if(h<0.105) put(wx,gy+1,wz,LEAVES);
+      else if(h>0.992 && ground===PAVEMENT) put(wx,gy,wz,GRASS);   /* la calle se vuelve prado a trozos */
+    } else if(rk===3){
+      if(h<0.10) put(wx,gy+1,wz,MOSS_B);
+      else if(h<0.16) put(wx,gy+1,wz,VINE_B);
+      else if(h<0.20) put(wx,gy+1,wz,VINE_B);
+    } else {
+      if(h<0.16) put(wx,gy+1,wz,DRY_GRASS);
+      else if(h<0.22) put(wx,gy+1,wz,LEAVES);
+      else if(h<0.26) put(wx,gy+1,wz,MOSS_B);
+    }
+  }
+  /* Enredaderas colgando de las fachadas y musgo en la base,
+     nidos en cornisas: por edificio, determinista. */
+  for(var bi=0;bi<C.buildings.length;bi++){
+    var B=C.buildings[bi];
+    var bxA=B.x-Math.floor(B.w/2), bxB=bxA+B.w-1;
+    var bzA=B.z-Math.floor(B.d/2), bzB=bzA+B.d-1;
+    var topY=gy+B.floors*3;
+    for(wx=bxA;wx<=bxB;wx++){
+      var h1=hash2(wx*4.37+B.seed*90,bzA*6.1);
+      if(h1<0.42){ var len=2+Math.floor(h1*22)%6;
+        for(y=0;y<len;y++) put(wx,Math.min(topY-1,gy+2+len-y),bzA-1,VINE_B); }
+      if(hash2(wx*8.9,bzB*3.7+B.seed*60)<0.4) put(wx,gy+1,bzB+1,MOSS_B);
+      if(hash2(wx*3.3+B.seed*30,bzB*9.4)<0.3){
+        var len2=2+Math.floor(hash2(wx,bzB)*5);
+        for(y=0;y<len2;y++) put(wx,gy+2+y,bzB+1,VINE_B);
+      }
+    }
+    for(wz=bzA;wz<=bzB;wz++){
+      if(hash2(bxA*5.7,wz*7.9+B.seed*70)<0.36){
+        var len3=2+Math.floor(hash2(bxA,wz)*6);
+        for(y=0;y<len3;y++) put(bxA-1,gy+2+y,wz,VINE_B);
+      }
+      if(hash2(bxB*6.3,wz*4.1+B.seed*50)<0.3) put(bxB+1,gy+1,wz,MOSS_B);
+    }
+    /* Nido en la cornisa de la azotea */
+    if(hash2(B.x*11.3,B.z*7.1)<0.65) put(bxA,topY+2,bzA,NEST_B);
+    /* Telaraña pálida en una esquina interior (hojas claras no
+       hay: se usa musgo alto en la esquina como rincón olvidado) */
+    if(hash2(B.x*13.7,B.z*3.9)<0.5) put(bxA+1,gy+3,bzA+1,MOSS_B);
+  }
+  /* Charcos con juncos en la calle: 2 charcos deterministas */
+  var puddles=[[-14,8],[10,-16]];
+  for(var pi=0;pi<puddles.length;pi++){
+    var px=C.x+puddles[pi][0], pz=C.z+puddles[pi][1];
+    for(dx=0;dx<2;dx++) for(dz=0;dz<2;dz++){
+      if(px+dx<x0||px+dx>=x0+CHUNK||pz+dz<z0||pz+dz>=z0+CHUNK) continue;
+      put(px+dx,gy-1,pz+dz,GRAVEL);
+      put(px+dx,gy,pz+dz,WATER);
+    }
+    put(px-1,gy+1,pz,DRY_GRASS); put(px+2,gy+1,pz+1,DRY_GRASS);
+  }
+  /* Nidos sobre los semáforos del cruce central */
+  var trafficSpots=[[-4,-4],[4,-4],[-4,4],[4,4]];
+  for(var ti=0;ti<trafficSpots.length;ti++){
+    var tx=C.x+trafficSpots[ti][0], tz=C.z+trafficSpots[ti][1];
+    if(hash2(tx*6.1,tz*8.3)<0.6) put(tx,gy+2,tz,NEST_B);
+  }
+  /* Más árboles rompiendo calles y aceras (además de los de 1.8.60) */
+  var treeSpots=[[-18,-8],[8,18],[-8,-18],[18,8],[0,-26],[-26,0],[26,-2],[-2,26]];
+  for(var tri=0;tri<treeSpots.length;tri++){
+    var trx=C.x+treeSpots[tri][0], trz=C.z+treeSpots[tri][1];
+    if(hash2(trx*4.7,trz*6.3)<0.4) continue;
+    if(trx<x0||trx>=x0+CHUNK||trz<z0||trz>=z0+CHUNK) continue;
+    put(trx,gy,trz,DIRT);
+    for(y=1;y<=3;y++) put(trx,gy+y,trz,LOG);
+    for(dx=-1;dx<=1;dx++) for(dz=-1;dz<=1;dz++) for(y=3;y<=5;y++){
+      if(Math.abs(dx)===1&&Math.abs(dz)===1&&y===5) continue;
+      if(dx===0&&dz===0&&y<5) continue;
+      put(trx+dx,gy+y,trz+dz,LEAVES);
+    }
+    put(trx+1,gy+1,trz+1,MOSS_B); put(trx-1,gy+1,trz-1,DRY_GRASS);
+  }
+}
+
+/* ---------- Crecimiento diario (con tope, sin pisar al jugador) ---------- */
+function reclaimGrow1873(){
+  var C=cityAt(player.pos.x,player.pos.z);
+  if(!C) return 0;
+  var placed=0, tries=0;
+  while(placed<12 && tries<90){
+    tries++;
+    var wx=Math.floor(player.pos.x)+(Math.floor(Math.random()*41)-20);
+    var wz=Math.floor(player.pos.z)+(Math.floor(Math.random()*41)-20);
+    if(Math.abs(wx-C.x)>CITY_HALF||Math.abs(wz-C.z)>CITY_HALF) continue;
+    var gy=C.gy;
+    if(getB(wx,gy+1,wz)!==AIR) continue;
+    if(edits.has(key(wx,gy,wz))||edits.has(key(wx,gy+1,wz))) continue;   /* nunca sobre lo tuyo */
+    var ground=getB(wx,gy,wz);
+    var rk=cityRoadKind(wx-C.x,wz-C.z);
+    var roll=Math.random();
+    if(ground===PAVEMENT||ground===PAV_LINE_W||ground===PAV_LINE_Y||ground===CONC0||ground===GRAVEL){
+      setB(wx,gy+1,wz, roll<0.45?MOSS_B:(roll<0.75?VINE_B:LEAVES));
+      placed++;
+    } else if(ground===GRASS||ground===DIRT){
+      setB(wx,gy+1,wz, roll<0.6?DRY_GRASS:LEAVES);
+      placed++;
+    } else if(rk===0 && roll<0.3){
+      /* Enredadera trepando una fachada cercana */
+      var dirs=[[1,0],[-1,0],[0,1],[0,-1]];
+      for(var di=0;di<4;di++){
+        var wall=getB(wx+dirs[di][0],gy+2,wz+dirs[di][1]);
+        if(wall!==AIR && !edits.has(key(wx+dirs[di][0],gy+2,wz+dirs[di][1]))){
+          setB(wx,gy+1,wz,VINE_B); setB(wx,gy+2,wz,VINE_B); placed++; break;
+        }
+      }
+    }
+  }
+  if(placed>0){ rebuildChunksNearBlock(player.pos.x,player.pos.z); markDirty(); }
+  return placed;
+}
+
+/* ---------- Skatepark abandonado junto a la ciudad ---------- */
+function skateparkFor1873(C){
+  if(C._skate1873!==undefined) return C._skate1873;
+  /* Junto a la ciudad: se prueban los 4 lados y diagonales hasta
+     encontrar terreno seco y llano (determinista por semilla) */
+  var offs=[[54,6],[-54,6],[6,54],[6,-54],[48,48],[-48,-48],[48,-48],[-48,48],[64,0],[-64,0],[0,64],[0,-64]];
+  var found=null;
+  for(var oi=0;oi<offs.length && !found;oi++){
+    var sx=C.x+offs[oi][0], sz=C.z+offs[oi][1];
+    var gy=heightAt(sx,sz), ok=gy>=WATER_Y+1 && gy<=WATER_Y+7;
+    if(ok) for(var dx=-16;dx<=16;dx+=8) for(var dz=-13;dz<=13;dz+=8){
+      var fh=heightAt(sx+dx,sz+dz);
+      if(fh<WATER_Y+1||fh>gy+5||fh<gy-5){ ok=false; break; }
+    }
+    if(ok) found={ x:sx, z:sz, gy:gy, city:C };
+  }
+  C._skate1873=found;
+  return C._skate1873;
+}
+function skateparkListAround1873(x,z){
+  var out=[], list=cityListAround(x,z);
+  for(var i=0;i<list.length;i++){ var S=skateparkFor1873(list[i]); if(S) out.push(S); }
+  return out;
+}
+function genSkatepark1873(cx,cz){
+  var x0=cx*CHUNK, z0=cz*CHUNK;
+  var list=skateparkListAround1873(x0+8,z0+8);
+  for(var i=0;i<list.length;i++){
+    var S=list[i];
+    if(Math.abs(x0+8-S.x)>24+CHUNK||Math.abs(z0+8-S.z)>21+CHUNK) continue;
+    genSkateparkAt1873(S,x0,z0);
+  }
+}
+function genSkateparkAt1873(S,x0,z0){
+  var put=structPut(x0,z0), gy=S.gy, wx, wz, y, dx, dz;
+  function P(px,py,pz,t,rot){
+    if(px<x0||px>=x0+CHUNK||pz<z0||pz>=z0+CHUNK) return;
+    put(px,py,pz,t);
+    if(rot!==undefined) shapeRot[key(px,py,pz)]=rot;
+  }
+  /* Losa del parque 33×27 de concreto agrietado, aplanada */
+  for(wx=S.x-16;wx<=S.x+16;wx++) for(wz=S.z-13;wz<=S.z+13;wz++){
+    if(wx<x0||wx>=x0+CHUNK||wz<z0||wz>=z0+CHUNK) continue;
+    dx=wx-S.x; dz=wz-S.z;
+    var h=hash2(wx*7.71+2.2,wz*5.93+8.8);
+    for(y=gy-3;y<gy;y++){ var fb=getB(wx,y,wz); if(fb===AIR||fb===WATER) put(wx,y,wz,STONE); }
+    put(wx,gy,wz, h<0.06?GRAVEL:(h<0.10?DIRT:CONC0));
+    for(y=gy+1;y<Math.min(MAXY,gy+16);y++){
+      var ab=getB(wx,y,wz);
+      if(ab!==AIR && (isLogType(ab)||isLeavesType(ab))) put(wx,y,wz,AIR);
+    }
+    /* Verde entre las grietas del concreto */
+    if(h>0.90&&h<=0.95) put(wx,gy+1,wz,DRY_GRASS);
+    else if(h>0.95&&h<=0.98) put(wx,gy+1,wz,MOSS_B);
+  }
+  /* BOWL 15×11 al oeste: fondo a gy, transición de rampas que
+     suben hacia afuera en dos anillos y deck a gy+2. Se patina
+     de verdad: las cuñas de concreto colisionan por su pendiente
+     (rampSurfaceY) y la patineta sale volando por el borde. */
+  var bx0=S.x-15, bx1=S.x-1, bz0=S.z-5, bz1=S.z+5;
+  for(wx=bx0;wx<=bx1;wx++) for(wz=bz0;wz<=bz1;wz++){
+    dx=Math.min(wx-bx0,bx1-wx); dz=Math.min(wz-bz0,bz1-wz);
+    var ring=Math.min(dx,dz);
+    if(ring===0){
+      /* Anillo exterior: rampa alta (gy+1 → gy+2), sube hacia afuera */
+      var rotO = (wx===bx0)?-Math.PI/2 : (wx===bx1)?Math.PI/2 : (wz===bz0)?Math.PI : 0;
+      P(wx,gy+1,wz,CONC0); P(wx,gy+2,wz,RAMP_CONC,rotO);
+    } else if(ring===1){
+      var rotI = (dx<dz||(dx===dz&&wx-bx0<=bx1-wx)) ? ((wx-bx0<bx1-wx)?-Math.PI/2:Math.PI/2)
+               : ((wz-bz0<bz1-wz)?Math.PI:0);
+      if(dx===dz) rotI=(wx-bx0<=bx1-wx)?-Math.PI/2:Math.PI/2;
+      else if(dx<dz) rotI=(wx-bx0<bx1-wx)?-Math.PI/2:Math.PI/2;
+      else rotI=(wz-bz0<bz1-wz)?Math.PI:0;
+      P(wx,gy+1,wz,RAMP_CONC,rotI);
+    } else {
+      P(wx,gy,wz,CONC0);   /* fondo del bowl */
+    }
+  }
+  /* Deck alrededor del bowl a gy+2 (borde patinable) */
+  for(wx=bx0-1;wx<=bx1+1;wx++){ P(wx,gy+1,bz0-1,CONC0); P(wx,gy+2,bz0-1,CONC_SLAB0); P(wx,gy+1,bz1+1,CONC0); P(wx,gy+2,bz1+1,CONC_SLAB0); }
+  for(wz=bz0;wz<=bz1;wz++){ P(bx0-1,gy+1,wz,CONC0); P(bx0-1,gy+2,wz,CONC_SLAB0); }
+  /* Charco con juncos en el fondo del bowl */
+  for(dx=0;dx<3;dx++) for(dz=0;dz<2;dz++){
+    P(S.x-9+dx,gy-1,S.z+dz,GRAVEL); P(S.x-9+dx,gy,S.z+dz,WATER);
+  }
+  P(S.x-10,gy+1,S.z,DRY_GRASS); P(S.x-5,gy+1,S.z+1,DRY_GRASS); P(S.x-8,gy+1,S.z-2,MOSS_B);
+  /* QUARTER PIPES al este: dos rampas enfrentadas de 3 niveles
+     con plataforma arriba (half-pipe abierto) */
+  var qx0=S.x+4, qx1=S.x+14;
+  for(wz=S.z-6;wz<=S.z+6;wz++){
+    /* Lado oeste del half: sube hacia -x */
+    P(qx0,gy+1,wz,RAMP_CONC,-Math.PI/2);
+    P(qx0-1,gy+1,wz,CONC0); P(qx0-1,gy+2,wz,RAMP_CONC,-Math.PI/2);
+    P(qx0-2,gy+1,wz,CONC0); P(qx0-2,gy+2,wz,CONC0); P(qx0-2,gy+3,wz,RAMP_CONC,-Math.PI/2);
+    P(qx0-3,gy+1,wz,CONC0); P(qx0-3,gy+2,wz,CONC0); P(qx0-3,gy+3,wz,CONC0); P(qx0-3,gy+4,wz,CONC_SLAB0);
+    /* Lado este: sube hacia +x */
+    P(qx1,gy+1,wz,RAMP_CONC,Math.PI/2);
+    P(qx1+1,gy+1,wz,CONC0); P(qx1+1,gy+2,wz,RAMP_CONC,Math.PI/2);
+    P(qx1+2,gy+1,wz,CONC0); P(qx1+2,gy+2,wz,CONC0); P(qx1+2,gy+3,wz,RAMP_CONC,Math.PI/2);
+    P(qx1+3,gy+1,wz,CONC0); P(qx1+3,gy+2,wz,CONC0); P(qx1+3,gy+3,wz,CONC0); P(qx1+3,gy+4,wz,CONC_SLAB0);
+  }
+  /* Escaleras con baranda al norte y barandilla de grind al sur:
+     postes de valla + riel encima (se grinda patinando sobre él) */
+  for(dx=0;dx<5;dx++){
+    P(S.x+6+dx,gy+1,S.z-10,STAIRS,Math.PI/2);
+    if(dx>1) P(S.x+6+dx,gy+2,S.z-10,STAIRS,Math.PI/2);
+    if(dx>3) P(S.x+6+dx,gy+3,S.z-10,STAIRS,Math.PI/2);
+    P(S.x+6+dx,gy+2+Math.floor(dx/2),S.z-11,FENCE);
+  }
+  for(dx=0;dx<9;dx++){
+    P(S.x+5+dx,gy+1,S.z+9,FENCE);
+    P(S.x+5+dx,gy+2,S.z+9,RAIL);
+  }
+  /* Funbox central con bordillo, grafitis viejos y verde */
+  for(dx=0;dx<4;dx++) for(dz=0;dz<3;dz++) P(S.x+7+dx,gy+1,S.z-1+dz,CONC0);
+  for(dx=0;dx<4;dx++) P(S.x+7+dx,gy+2,S.z-1,CURB);
+  P(S.x+3,gy+1,S.z+7,VINE_B); P(S.x+15,gy+1,S.z-8,LEAVES);
+  P(S.x+2,gy+1,S.z-9,MOSS_B); P(S.x+12,gy+1,S.z+11,DRY_GRASS);
+  /* Árbol creciendo junto al bowl y nido en el farol roto */
+  P(S.x-14,gy,S.z+9,DIRT);
+  for(y=1;y<=3;y++) P(S.x-14,gy+y,S.z+9,LOG);
+  for(dx=-1;dx<=1;dx++) for(dz=-1;dz<=1;dz++) for(y=3;y<=5;y++){
+    if(Math.abs(dx)===1&&Math.abs(dz)===1&&y===5) continue;
+    if(dx===0&&dz===0&&y<5) continue;
+    P(S.x-14+dx,gy+y,S.z+9+dz,LEAVES);
+  }
+  P(S.x+16,gy+1,S.z+12,FENCE); P(S.x+16,gy+2,S.z+12,FENCE); P(S.x+16,gy+3,S.z+12,NEST_B);
+  /* Cofre olvidado con la patineta vieja (botín al abrirlo) */
+  P(S.x+1,gy+1,S.z+11,CHEST);
+}
+function skateChestAt1873(x,y,z){
+  var list=skateparkListAround1873(x,z);
+  for(var i=0;i<list.length;i++){
+    var S=list[i];
+    if(x===S.x+1&&z===S.z+11&&y===S.gy+1) return S;
+  }
+  return null;
+}
+function maybeRollSkateLoot1873(x,y,z){
+  var S=skateChestAt1873(x,y,z);
+  if(!S) return false;
+  var k=key(x,y,z); if(chestLooted[k]) return true;
+  chestLooted[k]=true;
+  var c=chestAt(x,y,z), i;
+  for(i=0;i<c.length;i++) if(c[i]) return true;
+  function putItem(t,n){ for(var j=0;j<c.length;j++) if(!c[j]){ c[j]={type:t,count:n}; return; } }
+  putItem(SKATE_RED,1); putItem(NOTE_I,1); putItem(SPRAY_BLUE,1); putItem(COOKIE,2);
+  toast('🛹 ¡Una patineta vieja olvidada! Todavía rueda. Y una nota entre las ruedas…',4800);
+  markDirty();
+  return true;
+}
+function skateSeedGraffiti1873(S){
+  var gk='skateGraf'+S.city.rx+','+S.city.rz;
+  if(goalsState[gk]) return;
+  goalsState[gk]=true;
+  if(typeof graffNewGrid!=='function' || graffitiCount()>300) return;
+  var cols=['35c759','f2c230','ff6fb5'];
+  var spots=[[S.x+7,S.gy+1,S.z-2,4],[S.x+4,S.gy+2,S.z+6,5],[S.x-1,S.gy+2,S.z-6,4]];
+  for(var i=0;i<spots.length;i++){
+    var k=graffKey(spots[i][0],spots[i][1],spots[i][2],spots[i][3]);
+    if(graffiti[k]) continue;
+    var gr=graffNewGrid();
+    var pi=graffPalIndex(gr,cols[i%cols.length],false);
+    var code=((pi+1)<<4)|13;
+    for(var cx2=2;cx2<30;cx2++){
+      var cy2=12+Math.round(Math.sin(cx2*0.55+i*2)*4);
+      for(var dy=-3;dy<=3;dy++){
+        var yy=cy2+dy;
+        if(yy>=0&&yy<GRAFF_N&&Math.abs(dy)<3) gr.cells[yy*GRAFF_N+cx2]=code;
+      }
+    }
+    graffiti[k]=graffEncodeGrid(gr);
+    delete graffGrids[k];
+    graffRefreshMesh(k);
+  }
+  markDirty();
+}
+
+/* ---------- Ciervo: malla ---------- */
+function makeDeerMesh1873(){
+  var g=new THREE.Group(); var legs=[], arms=[];
+  var bodyM=mobMat('#a87c4f','#8a6238','#c49a68',731,'#8a6238',4);
+  var lightM=mobMat('#e8dcc4','#d8c8a8','#f7f0dc',732);
+  var darkM=mobMat('#5d4026','#46301c','#75522f',733);
+  var body=mobPart(0.52,0.56,1.0,bodyM,0,0.86,0); g.add(body);
+  g.add(mobPart(0.44,0.3,0.9,lightM,0,0.64,0));                 /* panza clara */
+  [[-0.17,0.36],[0.17,0.36],[-0.17,-0.36],[0.17,-0.36]].forEach(function(p){
+    var leg=mobLimb(0.11,0.62,0.11,bodyM,p[0],0.62,p[1],false);
+    leg.add(mobPart(0.12,0.1,0.14,darkM,0,-0.58,0.01));         /* pezuña */
+    legs.push(leg); g.add(leg);
+  });
+  var neck=mobPart(0.26,0.55,0.3,bodyM,0,1.22,0.52); neck.rotation.x=-0.45; g.add(neck);
+  var headG=new THREE.Group(); headG.position.set(0,1.48,0.68); g.add(headG);
+  headG.add(mobPart(0.3,0.34,0.42,bodyM,0,0,0.05));
+  headG.add(mobPart(0.18,0.16,0.24,lightM,0,-0.08,0.32));       /* hocico */
+  headG.add(mobPart(0.09,0.07,0.05,mobMats.pigEye,0,-0.04,0.45));
+  [-0.12,0.12].forEach(function(ex){
+    headG.add(mobPart(0.055,0.08,0.03,mobMats.pigEye,ex,0.06,0.27));
+    var ear=mobPart(0.16,0.09,0.05,bodyM,ex*1.7,0.14,-0.02); ear.rotation.z=ex>0?-0.5:0.5; headG.add(ear);
+  });
+  /* Cuernos ramificados */
+  [-1,1].forEach(function(s){
+    var main=mobPart(0.05,0.55,0.05,darkM,s*0.13,0.42,-0.05); main.rotation.z=s*-0.35; main.rotation.x=0.25; headG.add(main);
+    var b1=mobPart(0.04,0.3,0.04,darkM,s*0.24,0.52,0.02); b1.rotation.z=s*-0.7; headG.add(b1);
+    var b2=mobPart(0.04,0.26,0.04,darkM,s*0.2,0.66,-0.14); b2.rotation.x=0.6; headG.add(b2);
+    var b3=mobPart(0.035,0.2,0.035,darkM,s*0.3,0.72,-0.05); b3.rotation.z=s*-0.9; headG.add(b3);
+  });
+  var tail=mobPart(0.14,0.3,0.1,lightM,0,1.02,-0.54); tail.rotation.x=0.4; g.add(tail);
+  g.userData.body=body; g.userData.head=headG; g.userData.tail=tail;
+  g.userData.legs=legs; g.userData.arms=arms;
+  return ownMobMaterials(g);
+}
+function sndDeer1873(pan,vol){
+  /* Bramido suave y lejano: dos tonos graves que caen */
+  sfx(196,0.7,'triangle',0.05*(vol||1),147,0,pan||0);
+  sfx(147,0.9,'sine',0.04*(vol||1),110,0.25,pan||0);
+}
+
+/* ---------- Pájaros de los nidos ---------- */
+var birds1873=[];
+function makeBird1873(x,y,z){
+  var g=new THREE.Group();
+  var bodyM=new THREE.MeshLambertMaterial({color:0x4a6a8a});
+  var bellyM=new THREE.MeshLambertMaterial({color:0xe8e0cc});
+  var body=new THREE.Mesh(new THREE.BoxGeometry(0.16,0.14,0.26),bodyM); g.add(body);
+  var belly=new THREE.Mesh(new THREE.BoxGeometry(0.13,0.08,0.2),bellyM); belly.position.y=-0.05; g.add(belly);
+  var head=new THREE.Mesh(new THREE.BoxGeometry(0.13,0.13,0.13),bodyM); head.position.set(0,0.08,0.16); g.add(head);
+  var beak=new THREE.Mesh(new THREE.BoxGeometry(0.05,0.04,0.09),new THREE.MeshLambertMaterial({color:0xe8a33d}));
+  beak.position.set(0,0.06,0.27); g.add(beak);
+  var wings=[];
+  [-1,1].forEach(function(s){
+    var wg=new THREE.Group(); wg.position.set(s*0.08,0.06,0); g.add(wg);
+    var w=new THREE.Mesh(new THREE.BoxGeometry(0.34,0.02,0.18),bodyM); w.position.x=s*0.18; wg.add(w);
+    wings.push(wg);
+  });
+  g.position.set(x,y,z);
+  g.userData.wings=wings;
+  scene.add(g);
+  return { mesh:g, pos:{x:x,y:y,z:z}, home:{x:x,y:y,z:z}, state:'perched', t:Math.random()*4,
+           yaw:Math.random()*Math.PI*2, vy:0, speed:0 };
+}
+function updateBirds1873(dt){
+  if(mpRole==='guest') return;
+  /* Buscar nidos cercanos y poblarlos (tope 6 pájaros) */
+  birdScanT1873-=dt;
+  if(birdScanT1873<=0){
+    birdScanT1873=2.5;
+    if(birds1873.length<6 && !isNight()){
+      var px=Math.floor(player.pos.x), pz=Math.floor(player.pos.z);
+      outer:
+      for(var dx=-26;dx<=26;dx+=2) for(var dz=-26;dz<=26;dz+=2){
+        for(var y=Math.floor(player.pos.y)+6;y>=Math.floor(player.pos.y)-2;y--){
+          if(getB(px+dx,y,pz+dz)===NEST_B){
+            var nestX=px+dx+0.5, nestZ=pz+dz+0.5, exists=false;
+            for(var bi=0;bi<birds1873.length;bi++)
+              if(Math.hypot(birds1873[bi].home.x-nestX,birds1873[bi].home.z-nestZ)<2) exists=true;
+            if(!exists){ birds1873.push(makeBird1873(nestX,y+0.75,nestZ)); break outer; }
+          }
+        }
+      }
+    }
+  }
+  for(var i=birds1873.length-1;i>=0;i--){
+    var b=birds1873[i];
+    var dHome=Math.hypot(b.home.x-player.pos.x,b.home.z-player.pos.z);
+    if(dHome>70){ scene.remove(b.mesh); birds1873.splice(i,1); continue; }
+    var dPlayer=Math.hypot(b.pos.x-player.pos.x,b.pos.z-player.pos.z);
+    b.t-=dt;
+    if(b.state==='perched'){
+      b.mesh.position.set(b.home.x,b.home.y+Math.sin(performance.now()*0.004+i)*0.02,b.home.z);
+      b.mesh.rotation.y=b.yaw;
+      b.mesh.userData.wings.forEach(function(w,s){ w.rotation.z=(s?1:-1)*0.15; });
+      if(dPlayer<6 && !isNight()){
+        b.state='fly'; b.t=7+Math.random()*5; b.speed=5.5; b.vy=2.6;
+        b.yaw=Math.atan2(b.pos.x-player.pos.x,b.pos.z-player.pos.z)+(Math.random()-0.5)*1.2;
+        nz(0.18,0.05,2400,'bandpass',1.5);   /* aleteo */
+        sfx(2800,0.09,'sine',0.03,3400);
+      }
+    } else {
+      /* Vuela en círculo amplio y vuelve al nido */
+      b.yaw+=dt*0.55;
+      var tx=b.home.x+Math.sin(b.yaw)*11, tz=b.home.z+Math.cos(b.yaw)*11;
+      var ty=b.home.y+4.5+Math.sin(performance.now()*0.001+i*2)*1.2;
+      if(b.t<=0){ tx=b.home.x; ty=b.home.y; tz=b.home.z; }
+      var vx=tx-b.pos.x, vy=ty-b.pos.y, vz=tz-b.pos.z;
+      var vl=Math.hypot(vx,vy,vz)||1;
+      b.pos.x+=vx/vl*b.speed*dt; b.pos.y+=vy/vl*b.speed*dt; b.pos.z+=vz/vl*b.speed*dt;
+      b.mesh.position.set(b.pos.x,b.pos.y,b.pos.z);
+      b.mesh.rotation.y=Math.atan2(vx,vz);
+      var flap=Math.sin(performance.now()*0.035+i*3)*0.85;
+      b.mesh.userData.wings.forEach(function(w,s){ w.rotation.z=(s?1:-1)*flap; });
+      if(b.t<=0 && vl<0.6){ b.state='perched'; b.pos.x=b.home.x; b.pos.y=b.home.y; b.pos.z=b.home.z; }
+      if(Math.random()<dt*0.25) sfx(2600+Math.random()*700,0.08,'sine',0.018,3200);
+    }
+  }
+}
+var birdScanT1873=0;
+
+/* ---------- Fauna urbana + manada del amanecer + grind ---------- */
+var faunaT1873=0, grindCd1873=0;
+function countKind1873(kind){
+  var n=0; for(var i=0;i<mobs.length;i++) if(mobs[i].kind===kind&&!mobs[i].dead&&!mobs[i].dying) n++;
+  return n;
+}
+function updateFauna1873(dt){
+  if(mpRole==='guest') return;
+  faunaT1873-=dt;
+  if(faunaT1873>0) return;
+  faunaT1873=6;
+  var C=cityAt(player.pos.x,player.pos.z);
+  var S=null, sl=skateparkListAround1873(player.pos.x,player.pos.z);
+  for(var i=0;i<sl.length;i++)
+    if(Math.hypot(player.pos.x-sl[i].x,player.pos.z-sl[i].z)<30) S=sl[i];
+  if(!isNight()){
+    /* Ciervos y zorros rondando la ciudad/skatepark de día */
+    if((C||S) && countKind1873('deer')<4 && Math.random()<0.55){
+      var cx=C?C.x:S.x, cz=C?C.z:S.z;
+      var ang=Math.random()*Math.PI*2, rr=16+Math.random()*12;
+      var sx=Math.floor(cx+Math.cos(ang)*rr), sz=Math.floor(cz+Math.sin(ang)*rr);
+      genChunk(chunkOf(sx),chunkOf(sz));
+      var sy=groundY(sx,sz);
+      if(sy>WATER_Y){
+        var deer=spawnMobAtPos('deer',sx+0.5,sy,sz+0.5);
+        if(deer && Math.random()<0.35){
+          var baby=spawnMobAtPos('deer',sx+1.5,sy,sz+0.5);
+          if(baby) baby.age=120;   /* cría: crece como los demás bebés */
+        }
+        if(Math.random()<0.4) sndDeer1873(Math.max(-0.8,Math.min(0.8,(sx-player.pos.x)*0.03)),0.7);
+      }
+    }
+    if(C && countKind1873('fox')<2 && Math.random()<0.3){
+      var ang2=Math.random()*Math.PI*2, rr2=14+Math.random()*14;
+      var fx2=Math.floor(C.x+Math.cos(ang2)*rr2), fz2=Math.floor(C.z+Math.sin(ang2)*rr2);
+      genChunk(chunkOf(fx2),chunkOf(fz2));
+      var fy2=groundY(fx2,fz2);
+      if(fy2>WATER_Y) spawnMobAtPos('fox',fx2+0.5,fy2,fz2+0.5);
+    }
+    /* Manada al amanecer: una vez al día, cruza la ciudad */
+    if(C && dayTime>0.03 && dayTime<0.16 && goalsState.herdDay1873!==dayCount && Math.random()<0.5){
+      goalsState.herdDay1873=dayCount; markDirty();
+      for(var hi=0;hi<5;hi++){
+        var hx=Math.floor(C.x-26+hi*2), hz=Math.floor(C.z+(hi%2?2:-2));
+        genChunk(chunkOf(hx),chunkOf(hz));
+        var hy=groundY(hx,hz);
+        if(hy>WATER_Y){
+          var hd=spawnMobAtPos('deer',hx+0.5,hy,hz+0.5);
+          if(hd){ hd.wander=0; hd.herd1873=true; }
+        }
+      }
+      toast('🦌🌅 Una manada de ciervos cruza la ciudad abandonada al amanecer…',4600);
+      sndDeer1873(0,1);
+    }
+  }
+}
+function updateGrind1873(dt){
+  grindCd1873=Math.max(0,grindCd1873-dt);
+  if(!rideBoard || Math.abs(rideBoard.speed)<2.5) return;
+  var bx=Math.floor(rideBoard.pos.x), bz=Math.floor(rideBoard.pos.z);
+  for(var y=Math.floor(rideBoard.pos.y)+1;y>=Math.floor(rideBoard.pos.y)-1;y--){
+    if(getB(bx,y,bz)===RAIL && getB(bx,y-1,bz)===FENCE){
+      /* Grindando la barandilla: chispas, sonido y un empujón */
+      if(grindCd1873<=0){
+        grindCd1873=0.12;
+        spawnPoof(rideBoard.pos.x,rideBoard.pos.y+0.15,rideBoard.pos.z,3);
+        nz(0.09,0.06,3200,'highpass',1);
+      }
+      rideBoard.speed=Math.min(9,Math.abs(rideBoard.speed)+dt*1.2)*Math.sign(rideBoard.speed);
+      if(!goalsState.grind1873){
+        goalsState.grind1873=true; markDirty();
+        toast('🛹✨ ¡Grind en la barandilla del skatepark!',3600);
+        gainXp(4);
+        if(typeof checkAchievements==='function') checkAchievements();
+      }
+      return;
+    }
+  }
+}
+
+/* ---------- Descubrimientos, crecimiento y marcas ---------- */
+var reclaimT1873=0;
+function updateReclaim1873(dt){
+  if(!playing || player.dead) return;
+  /* Los ciervos huyen si te acercas demasiado */
+  for(var di=0;di<mobs.length;di++){
+    var dm=mobs[di];
+    if(dm.kind==='deer' && !dm.dead && !dm.dying && !(dm.fleeT>0)){
+      var dd=Math.hypot(dm.pos.x-player.pos.x,dm.pos.z-player.pos.z);
+      if(dd<7){ dm.fleeT=2.2; dm.fleeX=player.pos.x; dm.fleeZ=player.pos.z; }
+    }
+  }
+  updateBirds1873(dt);
+  updateFauna1873(dt);
+  updateGrind1873(dt);
+  reclaimT1873-=dt;
+  if(reclaimT1873>0) return;
+  reclaimT1873=0.6;
+  /* Ruina especial: al acercarte a la escuela/hospital/tienda */
+  var list=cityListAround(player.pos.x,player.pos.z);
+  for(var i=0;i<list.length;i++){
+    var C=list[i];
+    if(Math.hypot(player.pos.x-C.x,player.pos.z-C.z)>CITY_HALF+42) continue;   /* el skatepark va junto a la ciudad, fuera de su huella */
+    var sp=citySpecials1873(C);
+    for(var j=0;j<sp.length;j++){
+      var B=sp[j].B, kk='special1873_'+sp[j].kind;
+      if(!goalsState[kk] && Math.hypot(player.pos.x-B.x,player.pos.z-B.z)<13){
+        goalsState[kk]=true; goalsState.specialFound1873=true; markDirty(); mmLastKey='';
+        toast(SPECIAL_NAMES1873[sp[j].kind]+': la naturaleza ya entra por las ventanas. Busca su cofre: guarda una nota de antes. 📜',5600);
+        sndFanfare();
+        if(typeof checkAchievements==='function') checkAchievements();
+      }
+    }
+    /* Skatepark junto a esta ciudad */
+    var S=skateparkFor1873(C);
+    if(S && !goalsState.skateFound1873 && Math.hypot(player.pos.x-S.x,player.pos.z-S.z)<24){
+      goalsState.skateFound1873=true; markDirty(); mmLastKey='';
+      toast('🛹🏚️ ¡El skatepark abandonado! Bowl, quarter pipes y barandilla para grindar, con verde entre las grietas y ranas en el charco.',5600);
+      sndFanfare();
+      skateSeedGraffiti1873(S);
+      if(typeof checkAchievements==='function') checkAchievements();
+    }
+  }
+  /* Crece un poco cada día que pasas en la ciudad */
+  if(goalsState.growDay1873!==dayCount && cityAt(player.pos.x,player.pos.z)){
+    goalsState.growDay1873=dayCount;
+    var n=reclaimGrow1873();
+    if(n>0) toast('🌱 La naturaleza sigue reclamando la ciudad: hoy brotó verde nuevo entre las grietas.',4200);
+    markDirty();
+  }
+}
+function reclaimMinimapMark1873(bossMark){
+  if(typeof goalsState==='undefined') return;
+  var list=cityListAround(player.pos.x,player.pos.z);
+  for(var i=0;i<list.length;i++){
+    var C=list[i], sp=citySpecials1873(C);
+    for(var j=0;j<sp.length;j++)
+      if(goalsState['special1873_'+sp[j].kind])
+        bossMark(sp[j].B.x+0.5,sp[j].B.z+0.5,'#7ec8e8',sp[j].kind==='escuela'?'🏫':(sp[j].kind==='hospital'?'🏥':'🏪'),false);
+    var S=skateparkFor1873(C);
+    if(S && goalsState.skateFound1873) bossMark(S.x+0.5,S.z+0.5,'#f2c230','🛹',false);
+  }
+}
+function reclaimBigMapMark1873(dot,label,R){
+  if(typeof goalsState==='undefined') return;
+  var list=discoveredCities();
+  for(var i=0;i<list.length;i++){
+    var C=list[i], sp=citySpecials1873(C);
+    for(var j=0;j<sp.length;j++)
+      if(goalsState['special1873_'+sp[j].kind]){
+        dot(sp[j].B.x+0.5,sp[j].B.z+0.5,'#7ec8e8',6);
+        label(sp[j].B.x+0.5,sp[j].B.z+0.5,SPECIAL_NAMES1873[sp[j].kind],'#cfe8f8');
+      }
+    var S=skateparkFor1873(C);
+    if(S && goalsState.skateFound1873){
+      dot(S.x+0.5,S.z+0.5,'#f2c230',7);
+      label(S.x+0.5,S.z+0.5,'🛹 Skatepark abandonado','#ffe9a8');
+    }
+  }
+}
+function forceSkatepark1873(){
+  var nv=nearestCity(player.pos.x,player.pos.z,4000);
+  if(!nv){ toast('🛹 No hay ciudad (ni skatepark) a menos de 4000 bloques.'); return null; }
+  var S=skateparkFor1873(nv.city);
+  if(!S){ toast('🛹 Esa ciudad no tiene skatepark (terreno no apto).'); return null; }
+  toast('🛹 Skatepark abandonado: '+S.x+', '+S.z+' (junto a la ciudad de '+nv.city.x+', '+nv.city.z+')',4200);
+  return S;
 }
 
 </script>

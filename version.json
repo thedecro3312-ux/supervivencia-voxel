@@ -4,9 +4,9 @@
   "appVersionCode": 2,
   "windowsVersionCode": 2,
   "windowsVersion": "1.1.0",
-  "gameVersion": "1.8.72",
+  "gameVersion": "1.8.73",
   "gameUrl": "https://thedecro3312-ux.github.io/supervivencia-voxel/",
   "apkUrl": "https://thedecro3312-ux.github.io/supervivencia-voxel/SUPERVIVENCIA-VOXEL-v1.1.0.apk",
   "setupUrl": "https://thedecro3312-ux.github.io/supervivencia-voxel/SUPERVIVENCIA-VOXEL-Setup-v1.1.0.exe",
-  "notes": "Arreglo de los pies al sentarse: en la silla y el sofá ya no atraviesan el mueble. Ahora tu personaje se sienta sobre el cojín hacia el borde, con los muslos hacia adelante, las rodillas fuera del asiento, las pantorrillas bajando por delante y los pies colgando libres con un balanceo suave, como sentarse en una silla grande. Vale igual para el Jugador 2 y en línea, en cualquier orientación del mueble."
+  "notes": "El mundo devuelto a la naturaleza: las ciudades abandonadas reverdecen con enredaderas, musgo, árboles rompiendo el pavimento y charcos con juncos, y crecen un poco cada día sin pisar tus construcciones. En cada ciudad hay dos ruinas con historia (escuela, hospital o tienda) con muebles, botiquines que curan, libros viejos y 12 notas de la gente que vivió ahí para coleccionar en tu diario. La fauna vuelve: ciervos pastando entre las ruinas, zorros de día, nidos de pájaros en semáforos y cornisas y manadas al amanecer. Y junto a cada ciudad, el skatepark abandonado: bowl patinable con charco, quarter pipes, barandilla para grindar, grafitis viejos, verde entre las grietas y una patineta olvidada. Todo en terreno nuevo."
 }
