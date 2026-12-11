@@ -788,7 +788,7 @@ var api = {
     <button class="ghostBtn" id="recoverBtn">↩ Recuperar mis mundos con mi código</button>
     <p class="menuNote" id="recoverMsg" style="margin-top:6px"></p>
     <p class="menuNote">Puedes tener varios mundos y cambiar de uno a otro cuando quieras: cada uno guarda su terreno, tu inventario y el día en el que vas. (Tu skin es de tu perfil y vale para todos tus mundos.) <b>El guardado es de verdad:</b> tus mundos se quedan guardados en la nube (Firebase) aunque cierres o recargues la página.</p>
-    <p class="menuNote" id="gameVersionLabel" style="text-align:center">Versión 1.8.58</p>
+    <p class="menuNote" id="gameVersionLabel" style="text-align:center">Versión 1.8.59</p>
   </div>
 </div>
 
@@ -15345,6 +15345,7 @@ var swingArmT=1, strikePhase=0;
 function startArmSwing(){ if(swingArmT>=1) swingArmT=0; }
 function easeOutCubic(x){ return 1-Math.pow(1-x,3); }
 function limbLerp(obj, target, dt, rate){ if(obj) obj.rotation.x += (target-obj.rotation.x)*Math.min(1,dt*(rate||14)); }
+function axisLerp(obj, axis, target, dt, rate){ if(obj) obj.rotation[axis] += (target-obj.rotation[axis])*Math.min(1,dt*(rate||10)); }   /* (1.8.59) vuelta suave a la pose normal al bajar de bici/patineta */
 function setPlayerFlash(on){
   if(!playerGroup || playerFlashOn===on) return;
   playerFlashOn=on;
@@ -15445,23 +15446,31 @@ function updateCameraAndPlayer(dt){
     if(shinLGroup) limbLerp(shinLGroup, Math.max(0,-legLt)*0.55+crouchBlend*0.7+waterBlend*0.5+glideBlend*0.15, dt);
     if(foreRGroup) limbLerp(foreRGroup, -0.18-strike*0.5-waterBlend*0.4, dt);
     if(foreLGroup) limbLerp(foreLGroup, -0.18-waterBlend*0.4, dt);
-    if(foreLGroup) foreLGroup.rotation.z=0;
-    if(foreRGroup) foreRGroup.rotation.z=0;
-    if(shinLGroup) shinLGroup.rotation.z=0;
-    if(shinRGroup) shinRGroup.rotation.z=0;
-    if(armLGroup) armLGroup.rotation.z = 0.06+airBlend*0.35+glideBlend*1.15;   /* arms rest slightly out, spread in the air; (1.8.30) planeando, alas abiertas */
-    if(armRGroup) armRGroup.rotation.z = -0.06-airBlend*0.35-strike*0.1-glideBlend*1.15;
+    /* (1.8.59) Apertura lateral y giro de cada segmento vuelven a su
+       sitio con suavidad: la pose de patinador abría las piernas
+       (z=±0.44) y los brazos (z=±1.12) y la animación normal no
+       reseteaba el z de las piernas, así que al bajar el personaje
+       se quedaba con las piernas abiertas para siempre. Mientras vas
+       montado la pose IK sobrescribe esto cada frame, así que solo
+       se nota como transición breve al bajar. */
+    axisLerp(legLGroup,'z',0,dt); axisLerp(legRGroup,'z',0,dt);
+    axisLerp(legLGroup,'y',0,dt); axisLerp(legRGroup,'y',0,dt);
+    axisLerp(shinLGroup,'z',0,dt); axisLerp(shinRGroup,'z',0,dt);
+    axisLerp(foreLGroup,'z',0,dt); axisLerp(foreRGroup,'z',0,dt);
+    axisLerp(armLGroup,'y',0,dt); axisLerp(armRGroup,'y',0,dt);
+    axisLerp(armLGroup,'z',0.06+airBlend*0.35+glideBlend*1.15,dt);   /* arms rest slightly out, spread in the air; (1.8.30) planeando, alas abiertas */
+    axisLerp(armRGroup,'z',-0.06-airBlend*0.35-strike*0.1-glideBlend*1.15,dt);
     playerGroup.position.set(player.pos.x, player.pos.y, player.pos.z);
     playerGroup.rotation.y = player.yaw+Math.PI;
     /* (1.8.30) Inclinación del cuerpo: nadar, caer, agacharse,
        esprintar (hacia delante) y planear (casi horizontal). */
     var sprintLean=(moveSpeed>5.4&&player.onGround)?0.13:0;
     playerGroup.rotation.x = waterBlend*0.38 + airBlend*0.05 + sprintLean + glideBlend*0.85;
-    if(upperGroup){ upperGroup.rotation.x = crouchBlend*0.55; upperGroup.rotation.z=0; upperGroup.rotation.y=0; }   /* (1.8.58) la pose de bici pone su propio balanceo */   /* (1.8.36) el tronco se inclina desde la cadera */
+    if(upperGroup){ axisLerp(upperGroup,'x',crouchBlend*0.55,dt); axisLerp(upperGroup,'z',0,dt); axisLerp(upperGroup,'y',0,dt); }   /* (1.8.59) suave al bajar de bici/patineta; (1.8.58) la pose de bici pone su propio balanceo */   /* (1.8.36) el tronco se inclina desde la cadera */
     var squash=1-landDip*0.55;   /* (1.8.30) las rodillas absorben la caída: el modelo se encoge un instante */
     playerGroup.scale.set(2-squash>1.12?1.12:2-squash, squash, 2-squash>1.12?1.12:2-squash);
     playerGroup.rotation.z = hurtT>0 ? Math.sin(hurtT*26)*hurtT*0.22 : 0;   /* hurt flinch */
-    if(headGroup){ headGroup.rotation.x = -player.pitch*(1-waterBlend*0.5) - crouchBlend*0.3; headGroup.rotation.y=0; headGroup.rotation.z=0; }   /* (1.8.36) la cabeza compensa y mira al frente agachado */
+    if(headGroup){ axisLerp(headGroup,'x',-player.pitch*(1-waterBlend*0.5) - crouchBlend*0.3,dt,18); axisLerp(headGroup,'y',0,dt); axisLerp(headGroup,'z',0,dt); }   /* (1.8.59) la cabeza vuelve suave al bajar (en la patineta miraba de lado); (1.8.36) compensa y mira al frente agachado */
     var bob = active ? Math.abs(Math.sin(walkPhase))*0.055*speedF : 0;
     playerGroup.position.y += bob - landDip - crouchBlend*0.22 + Math.sin(tNow*2.1)*0.03*waterBlend;   /* (1.8.36) agachado baja lo justo: los pies se quedan en el suelo */
   }
@@ -15484,7 +15493,7 @@ function updateCameraAndPlayer(dt){
         playerGroup.scale.set(1,1,1);
         if(heldMesh3) heldMesh3.visible=false;   /* manos en el manubrio / equilibrio */
       }
-    }
+    } else if(heldMesh3 && heldType()) heldMesh3.visible=true;   /* (1.8.59) al bajar, el objeto en la mano se vuelve a ver */
   if(fpGroup){
     var fpTargetX = -0.45 + strike*0.55 + (waterBlend>0.03 ? Math.sin(tNow*5.2)*0.22*waterBlend : 0);   /* (1.8.12) the first-person arm chops with the same strike: at full strike the arm hangs straight (0.10), the chop; (1.8.20) nadando, el brazo rema */
     fpGroup.rotation.x += (fpTargetX-fpGroup.rotation.x)*Math.min(1,dt*16);
@@ -24515,6 +24524,7 @@ function mpUpdateRemoteAvatars(dt){
       }
     }
     if(rp.vehMesh) rp.vehMesh.visible=false;
+    if(rp.heldMesh && rp.data.held) rp.heldMesh.visible=true;   /* (1.8.59) al bajar de bici/patineta su objeto en la mano se vuelve a ver */
     g.rotation.z=0;
     rp.crouchBlend=((rp.crouchBlend||0)+(((rp.data.crouch)?1:0)-(rp.crouchBlend||0))*Math.min(1,dt*11));   /* (1.8.36) su agachado, suave */
     if(rp.upper) rp.upper.rotation.x=rp.crouchBlend*0.55;

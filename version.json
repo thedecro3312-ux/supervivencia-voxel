@@ -4,9 +4,9 @@
   "appVersionCode": 2,
   "windowsVersionCode": 2,
   "windowsVersion": "1.1.0",
-  "gameVersion": "1.8.58",
+  "gameVersion": "1.8.59",
   "gameUrl": "https://thedecro3312-ux.github.io/supervivencia-voxel/",
   "apkUrl": "https://thedecro3312-ux.github.io/supervivencia-voxel/SUPERVIVENCIA-VOXEL-v1.1.0.apk",
   "setupUrl": "https://thedecro3312-ux.github.io/supervivencia-voxel/SUPERVIVENCIA-VOXEL-Setup-v1.1.0.exe",
-  "notes": "1.8.58: 🚲🧢🛹 ¡Ciclista de verdad, gorras y patineta! Tu personaje ya pedalea sentado en el sillín, con las piernas siguiendo los pedales, las manos en el manubrio que gira contigo, tumbándose en las curvas, echándose atrás al frenar, levantándose al saltar y apoyando un pie al parar; también se ve así en línea. Craftea gorras de colores y sombreros (de paja, gorro de invierno, de bruja con visión nocturna y corona de flores) y equípalos en el hueco Sombrero del inventario sin quitarte el casco: protegen del sol o abrigan y el hambre baja más despacio. Y la patineta: W empuja, A/D gira inclinándote, Espacio ollie, J en el aire gira 180° y aterrizar el truco da XP, S frena y X te baja."
+  "notes": "1.8.59: 🛹 Arreglo de la pose al bajar de la patineta: tu personaje ya no se queda con las piernas abiertas ni la pose rara después de bajarse (también pasaba al bajar de la bicicleta parado apoyando el pie). Al bajar vuelve a la pose normal con una transición suave, caminar y correr se ven bien otra vez y el objeto que llevas en la mano se vuelve a ver; lo mismo para los demás jugadores en línea."
 }
