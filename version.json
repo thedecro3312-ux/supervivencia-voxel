@@ -4,9 +4,9 @@
   "appVersionCode": 2,
   "windowsVersionCode": 2,
   "windowsVersion": "1.1.0",
-  "gameVersion": "1.8.66",
+  "gameVersion": "1.8.67",
   "gameUrl": "https://thedecro3312-ux.github.io/supervivencia-voxel/",
   "apkUrl": "https://thedecro3312-ux.github.io/supervivencia-voxel/SUPERVIVENCIA-VOXEL-v1.1.0.apk",
   "setupUrl": "https://thedecro3312-ux.github.io/supervivencia-voxel/SUPERVIVENCIA-VOXEL-Setup-v1.1.0.exe",
-  "notes": "Fuegos artificiales: cohetes de colores y formas (esfera, estrella, corazón, carita y cascada multicolor) y caja de espectáculo con palanca. Mochilita para tu lobo o gato: 9 casillas de inventario propio, recoge objetos cercanos y se guarda con tu mascota."
+  "notes": "Botón «🎮 Volver a la Sala de Juegos» en el menú principal, la pausa y los ajustes: desde la partida guarda tu mundo antes de salir (y avisa si eres el anfitrión) y te lleva a la Sala en la misma pestaña."
 }
