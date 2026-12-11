@@ -4,9 +4,9 @@
   "appVersionCode": 2,
   "windowsVersionCode": 2,
   "windowsVersion": "1.1.0",
-  "gameVersion": "1.8.59",
+  "gameVersion": "1.8.60",
   "gameUrl": "https://thedecro3312-ux.github.io/supervivencia-voxel/",
   "apkUrl": "https://thedecro3312-ux.github.io/supervivencia-voxel/SUPERVIVENCIA-VOXEL-v1.1.0.apk",
   "setupUrl": "https://thedecro3312-ux.github.io/supervivencia-voxel/SUPERVIVENCIA-VOXEL-Setup-v1.1.0.exe",
-  "notes": "1.8.59: 🛹 Arreglo de la pose al bajar de la patineta: tu personaje ya no se queda con las piernas abiertas ni la pose rara después de bajarse (también pasaba al bajar de la bicicleta parado apoyando el pie). Al bajar vuelve a la pose normal con una transición suave, caminar y correr se ven bien otra vez y el objeto que llevas en la mano se vuelve a ver; lo mismo para los demás jugadores en línea."
+  "notes": "1.8.60: 🧱🛣️🏚️ Concreto, pavimento y ciudades abandonadas. Polvo de concreto en 10 colores (4 arena + 4 grava + pigmento, salen 8; sin pigmento gris claro): cae como la arena y al mojarlo con agua se endurece en concreto liso que se pica con pico, con losas de cada color. Pavimento de asfalto (2 grava + arena + carbón) con losas, líneas blanca y amarilla orientables según tu mirada, paso de cebra y bordillo para aceras; sobre pavimento y concreto caminas, pedaleas y patinas un 15% más rápido. Y explorando lejos en terreno nuevo aparecen ciudades abandonadas: calles con líneas gastadas, edificios de concreto de colores apagados con ventanas rotas y algunos derrumbados, coches viejos, faroles, graffiti viejo, vegetación invadiendo, cofres de botín urbano y más monstruos de noche; al descubrir una queda marcada 🏚️ en tus mapas, con logro nuevo."
 }
