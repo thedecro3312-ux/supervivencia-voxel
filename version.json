@@ -4,9 +4,9 @@
   "appVersionCode": 2,
   "windowsVersionCode": 2,
   "windowsVersion": "1.1.0",
-  "gameVersion": "1.8.70",
+  "gameVersion": "1.8.71",
   "gameUrl": "https://thedecro3312-ux.github.io/supervivencia-voxel/",
   "apkUrl": "https://thedecro3312-ux.github.io/supervivencia-voxel/SUPERVIVENCIA-VOXEL-v1.1.0.apk",
   "setupUrl": "https://thedecro3312-ux.github.io/supervivencia-voxel/SUPERVIVENCIA-VOXEL-Setup-v1.1.0.exe",
-  "notes": "Tomar la patineta de la lista de Creativo ya no te llena el inventario (se toma de una en una, como la bici, el globo, el barco y el carrito) y patinaje realista: empuje por remadas con inercia, pavimento rápido y suave, hierba y arena lentas con vibración, hielo resbaloso, cuestas que aceleran bajando y frenan subiendo, carveo inclinándote con radio según velocidad, derrape con polvo girando fuerte, freno con el pie y animación completa de remada, crucero, ollie y parada con un pie en el suelo."
+  "notes": "En la silla y el sofá tu personaje ya se ve sentado de verdad: cadera en el cojín, rodillas dobladas con los pies en el suelo, espalda apoyada en el respaldo y manos en los muslos (en el sofá más hundido, con un brazo en el reposabrazos), mirando alrededor con la cabeza; el Jugador 2 también, y en línea los demás te ven sentado. Los fuegos artificiales suenan como de verdad: silbido que sube, estallido grave con eco que rebota y lluvia de crepitaciones, con retardo y volumen según la distancia. Y la tortuga marina tiene sonidos propios: chapoteo al nadar, resoplido al salir del agua, raspado de arena al cavar su nido, chillidito de las crías camino al agua y golpe sordo de caparazón."
 }

@@ -1502,13 +1502,14 @@ body > #padHint{
     <button class="ghostBtn" id="recoverBtn">↩ Recuperar mis mundos con mi código</button>
     <p class="menuNote" id="recoverMsg" style="margin-top:6px"></p>
     <p class="menuNote">Puedes tener varios mundos y cambiar de uno a otro cuando quieras: cada uno guarda su terreno, tu inventario y el día en el que vas. (Tu skin es de tu perfil y vale para todos tus mundos.) <b>El guardado es de verdad:</b> tus mundos se quedan guardados en la nube (Firebase) aunque cierres o recargues la página.</p>
-    <p class="menuNote" id="gameVersionLabel" style="text-align:center">Versión 1.8.70</p>
+    <p class="menuNote" id="gameVersionLabel" style="text-align:center">Versión 1.8.71</p>
   </div>
 </div>
 
 <div class="overlay hidden" id="helpScreen">
   <div class="card">
     <h2>Cómo jugar</h2>
+    <p><b>🪑 Sentado de verdad y sonidos nuevos:</b> al sentarte en la <b>silla</b> o el <b>sofá</b> tu personaje ahora se <b>ve sentado</b>: cadera en el cojín, rodillas dobladas con los pies en el suelo, espalda apoyada en el respaldo y manos en los muslos (en el sofá, más hundido y con un brazo en el reposabrazos). Puedes mirar alrededor con la cabeza sin girar el cuerpo, y en línea los demás también te ven sentado. Los <b>fuegos artificiales</b> suenan como de verdad: silbido que sube, estallido grave con eco que rebota y lluvia de crepitaciones, con retardo si explotan lejos. Y la <b>tortuga marina</b> tiene sonidos propios: chapoteo al nadar, resoplido al salir del agua, raspado de arena al cavar su nido, chillidito de las crías camino al agua y golpe sordo de caparazón.</p>   <!-- (1.8.71) -->
     <p><b>🛹 Patinaje de verdad:</b> tomar la <b>patineta</b> de la lista de <b>Creativo</b> ya no te llena el inventario (se toma de una en una, como la bici, el globo, el barco y el carrito; lo que no se apila, como las gorras, también). Y patinar ahora se siente real: <b>empujas por remadas</b> y entre remada y remada ruedas libre, el <b>pavimento y el concreto</b> ruedan rápido y suave, la <b>hierba y la arena</b> frenan y vibran, el <b>hielo</b> resbala, <b>bajar cuestas acelera</b> y subirlas cuesta, girar es <b>carvear inclinándote</b> (a poca velocidad giras cerrado, rápido en curvas anchas, y si giras fuerte a velocidad <b>derrapas</b> con polvo), <b>S</b> frena arrastrando el pie (más fuerte cuanto más rápido vas) y al parar apoyas un pie en el suelo. Controles iguales: <b>W</b> empuja, <b>A/D</b> carvea, <b>Espacio</b> ollie, <b>J</b> truco, <b>X</b> baja.</p>   <!-- (1.8.70) -->
     <p><b>🛹🎆 Patineta y fuegos, mejorados:</b> en <b>Creativo</b> recoger tu patineta (y la bici, el globo, el barco o el carrito) ya <b>no te llena el inventario de réplicas</b>: si ya llevas una, se recoge sin añadir otra. Tu personaje patina con más vida: pies plantados en la tabla, rodillas flexionadas, brazos de equilibrio que se abren en las curvas, empuje con el pie trasero y flexión al aterrizar el ollie. Y los <b>fuegos artificiales</b> explotan con <b>doble explosión</b>, estelas brillantes que crepitan al caer y formas (estrella, corazón, carita) que se leen mejor; nuevos cohetes <b>arcoíris</b> (papel aluminio + carbón + tintes rojo y amarillo + coral azul + fragmento de cristal), que cambia de color en el aire, y <b>dorado</b> (papel aluminio + carbón + tinte amarillo + lingote de oro), de cascada larga. La caja de espectáculo ahora lanza <b>10 cohetes</b> con salvas y final de arcoíris y dorado.</p>   <!-- (1.8.69) -->
     <p><b>🎨 Creativo por pestañas:</b> en el inventario de <b>Creativo</b> la paleta va separada por tipo — 🧱 Bloques, 🌿 Naturaleza, ⛏️ Herramientas, ⚔️ Combate, 🍖 Comida, 🪑 Muebles, 🚗 Transporte, 🎨 Decoración, ⚙️ Mecanismos, 🐾 Huevos, 💎 Materiales y 🎆 Especiales — con <b>buscador por nombre</b> arriba. Para deshacerte de objetos: agárralos de tu inventario y toca <b>🗑️ Basura</b>, pulsa <b>🧹 Vaciar inventario</b> para tirarlos todos (la armadura equipada se queda), o haz <b>Alt + clic</b> sobre una casilla para eliminar ese montón. El <b>menú principal</b> ahora es compacto: tus mundos a la vista y lo demás (nuevo mundo, multijugador, copia y código) en botones que despliegan su panel.</p>   <!-- (1.8.68) -->
@@ -2548,7 +2549,7 @@ function furnitureSupportCheck(x,y,z,broadcast){
    te ven sentado porque tu posición viaja como siempre; la pose del
    modelo es la de estar quieto, sin pose especial de sentado). */
 var sitState={ p1:null, p2:null };   /* who -> {x,y,z,rot,prevJump} */
-function seatEyeY(t){ return t===SOFA?0.50:0.44; }   /* pies sobre el cojín */
+function seatEyeY(t){ return t===SOFA?0.08:0.12; }   /* (1.8.71) pos.y de sentado: la cámara baja a altura de cojín y el modelo se posa con applySeated1871 */
 function tryFurnitureInteract(hit,who){
   var ent=(who==='p2'?player2:player);
   /* Ya sentado: cualquier clic derecho te levanta, apunte donde apunte. */
@@ -2566,9 +2567,9 @@ function tryFurnitureInteract(hit,who){
     toast((who==='p2'?'🎮':'')+'🪑 No hay hueco encima para sentarte.'); return true;
   }
   var rot=shapeRot[key(hit.x,hit.y,hit.z)]||0;
-  sitState[who]={ x:hit.x, y:hit.y, z:hit.z, rot:rot, prevJump:true };
-  ent.pos.x=hit.x+0.5; ent.pos.z=hit.z+0.5;
-  ent.pos.y=hit.y+seatEyeY(hit.type);
+  sitState[who]={ x:hit.x, y:hit.y, z:hit.z, rot:rot, type:hit.type, prevJump:true };   /* (1.8.71) type para la pose */
+  /* (1.8.71) sin teletransporte: updateSittingFor desliza la
+     posición al asiento y la pose entra mezclada */
   ent.vel.x=0; ent.vel.y=0; ent.vel.z=0; ent.onGround=true;
   ent.yaw=rot+Math.PI;   /* frente del mueble (sin,cos) = mirada (-sin yaw,-cos yaw) */
   ent.pitch=0;
@@ -2604,8 +2605,10 @@ function updateSittingFor(who,ent,dt,ui,jumpHeld){
   if(ent.dead || !isSeat(getB(st.x,st.y,st.z))){ sitState[who]=null; return false; }
   if(jumpHeld && !st.prevJump && !ui){ standUpFromSeat(who); return true; }
   st.prevJump=!!jumpHeld;
-  ent.pos.x=st.x+0.5; ent.pos.z=st.z+0.5;
-  ent.pos.y=st.y+seatEyeY(getB(st.x,st.y,st.z));
+  var _sk=Math.min(1,dt*9);   /* (1.8.71) deslizarse al asiento */
+  ent.pos.x+=(st.x+0.5-ent.pos.x)*_sk;
+  ent.pos.z+=(st.z+0.5-ent.pos.z)*_sk;
+  ent.pos.y+=(st.y+seatEyeY(getB(st.x,st.y,st.z))-ent.pos.y)*_sk;
   ent.vel.x=0; ent.vel.y=0; ent.vel.z=0; ent.onGround=true;
   return true;
 }
@@ -9699,7 +9702,7 @@ var crouching=false, touchCrouch=false;
    y se guarda con el mundo. flyMode2 es el del Jugador 2 (doble
    toque de A), que antes ni siquiera podía volar. */
 var flyMode=true, flyMode2=true, lastJumpTapT=-9, lastJumpTapT2=-9;
-function effEye(){ return crouching?EYE_CROUCH:EYE; }
+function effEye(){ var sb=(typeof seatBlend1871!=='undefined')?seatBlend1871.p1:0; return (crouching?EYE_CROUCH:EYE)-0.42*sb; }   /* (1.8.71) ojo de sentado */
 /* The height of the solid part of a cell, as a world Y: a slab only
    fills its lower half and a bed a little more, an open door fills
    nothing, everything else fills the whole cell. -1 = not solid. */
@@ -9933,6 +9936,7 @@ function tryAttackMob(){
     wearTool(1);
     if(best.kind==='merchant'){ merchantHit(best); return true; }   /* (1.8.42) sin daño ni botín: huye */
     best.hp-=dmg; best.flash=0.15; best.knock=dir.clone().multiplyScalar(best.boss?0.7:4);
+    if(best.kind==='turtle' && typeof sndTurtle1871==='function') sndTurtle1871('shell',best);   /* (1.8.71) golpe sordo de caparazón */
     best.fleeT=(best.kind==='wolf'&&best.tamed)?0.6:2.5; best.fleeX=player.pos.x; best.fleeZ=player.pos.z;   /* passive animals bolt from whoever hit them (see updateMobs); tu lobo solo se aparta un poco */
     petAggroSet(best,'p1');   /* (1.8.28) tu lobo ataca a quien tú ataques */
     sndHitMob();
@@ -10379,6 +10383,7 @@ function updateArrows(dt){
     if(hitMob){
       if(hitMob.kind==='merchant'){ merchantHit(hitMob); scene.remove(a.mesh); arrowsP.splice(i,1); continue; }
       hitMob.hp-=a.dmg; hitMob.flash=0.15;
+      if(hitMob.kind==='turtle' && typeof sndTurtle1871==='function') sndTurtle1871('shell',hitMob);   /* (1.8.71) flecha en el caparazón */
       if(a.fx) applyArrowFx(hitMob, a.fx, 'p1');   /* (1.8.37) fuego quema, veneno daña poco a poco, hielo ralentiza */
       hitMob.fleeT=2.5; hitMob.fleeX=player.pos.x; hitMob.fleeZ=player.pos.z;   /* shot animals run from the archer */
       hitMob.knock=a.vel.clone().multiplyScalar(hitMob.boss?0.02:0.14);
@@ -11513,7 +11518,7 @@ function killMob(m, killer){
   else if(m.kind==='turtle'){
     if(Math.random()<0.7) spawnDrop(SEAGRASS, 1, m.pos.x, m.pos.y+0.5, m.pos.z, (Math.random()-0.5)*2, 2.6, (Math.random()-0.5)*2);
     if(xpOk) gainXp(1);
-    toast('🐢 La tortuga se ha ido… (la escama se consigue dejando crecer a las crías)'); sndAnimalDie('turtle');
+    toast('🐢 La tortuga se ha ido… (la escama se consigue dejando crecer a las crías)'); if(typeof sndTurtle1871==='function') sndTurtle1871('die',m); else sndAnimalDie('turtle');   /* (1.8.71) ya no suena a cerdo */
   }
   else if(m.kind==='fish'){
     spawnDrop(m.fireT>0?COOKED_FISH:FISH, 1, m.pos.x, m.pos.y+0.3, m.pos.z, (Math.random()-0.5)*1.4, 2.2, (Math.random()-0.5)*1.4);   /* (1.8.45) cazar peces */
@@ -16444,6 +16449,7 @@ function updateCameraAndPlayer(dt){
         if(heldMesh3) heldMesh3.visible=false;   /* manos en el manubrio / equilibrio */
       }
     } else if(heldMesh3 && heldType()) heldMesh3.visible=true;   /* (1.8.59) al bajar, el objeto en la mano se vuelve a ver */
+    if(typeof applySeatedLocal1871==='function') applySeatedLocal1871(dt);   /* (1.8.71) sentado de verdad */
   if(fpGroup){
     var fpTargetX = -0.45 + strike*0.55 + (waterBlend>0.03 ? Math.sin(tNow*5.2)*0.22*waterBlend : 0);   /* (1.8.12) the first-person arm chops with the same strike: at full strike the arm hangs straight (0.10), the chop; (1.8.20) nadando, el brazo rema */
     fpGroup.rotation.x += (fpTargetX-fpGroup.rotation.x)*Math.min(1,dt*16);
@@ -16499,6 +16505,7 @@ function updateCameraAndPlayer(dt){
    PC only: keyboard+mouse stay player 1's, a gamepad drives P2.
    Android / touch-only devices never get split-screen. */
 var camera2=null, p2Group=null, p2LegR=null, p2LegL=null, p2ArmR=null, p2ArmL=null, p2Head=null, p2Highlight=null;
+var p2ShinR=null, p2ShinL=null, p2ForeR=null, p2ForeL=null;   /* (1.8.71) rodillas y codos del J2 */
 var p2ArmorSet=null, p2HeldGroup=null, p2HeldShown=-1, p2FpGroup=null, p2FpHeld=null, p2FpHeldShown=-1;
 var p2Mining=null, p2PlaceCd=0, p2PadPrev=[], p2PadSeen=false, p2StatusT=0;
 function splitAllowed(){
@@ -16577,11 +16584,28 @@ function buildP2Mesh(){
   function part(w,h,d,mat,x,y,z){ var m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat); m.position.set(x,y,z); m.castShadow=true; return m; }
   function limb(w,h,d,mat,x,y,z){ var geo=new THREE.BoxGeometry(w,h,d); geo.translate(0,-h/2,0); var m=new THREE.Mesh(geo,mat); m.position.set(x,y,z); m.castShadow=true; return m; }
   p2Group=new THREE.Group();
-  p2LegR=limb(0.24,0.78,0.26,pants,-0.15,0.78,0); var sh1=part(0.25,0.11,0.36,shoe,0,-0.76,0.05); p2LegR.add(sh1); p2Group.add(p2LegR);
-  p2LegL=limb(0.24,0.78,0.26,pants, 0.15,0.78,0); var sh2=part(0.25,0.11,0.36,shoe,0,-0.76,0.05); p2LegL.add(sh2); p2Group.add(p2LegL);
+  /* (1.8.71) Piernas y brazos de dos segmentos (muslo/pantorrilla,
+     brazo/antebrazo) para que el J2 también se siente de verdad */
+  function limb2(w,h,d,mat,x,y,z){
+    var grp=new THREE.Group(); grp.position.set(x,y,z);
+    var geo=new THREE.BoxGeometry(w,h/2,d); geo.translate(0,-h/4,0);
+    var up=new THREE.Mesh(geo,mat); up.castShadow=true; grp.add(up);
+    var joint=new THREE.Group(); joint.position.y=-h/2; grp.add(joint);
+    var geo2=new THREE.BoxGeometry(w*0.92,h/2,d*0.92); geo2.translate(0,-h/4,0);
+    var lo=new THREE.Mesh(geo2,mat); lo.castShadow=true; joint.add(lo);
+    return { grp:grp, joint:joint };
+  }
+  var _p2lR=limb2(0.24,0.78,0.26,pants,-0.15,0.78,0);
+  p2LegR=_p2lR.grp; p2ShinR=_p2lR.joint;
+  p2ShinR.add(part(0.25,0.11,0.36,shoe,0,-0.37,0.05)); p2Group.add(p2LegR);
+  var _p2lL=limb2(0.24,0.78,0.26,pants, 0.15,0.78,0);
+  p2LegL=_p2lL.grp; p2ShinL=_p2lL.joint;
+  p2ShinL.add(part(0.25,0.11,0.36,shoe,0,-0.37,0.05)); p2Group.add(p2LegL);
   p2Group.add(part(0.62,0.70,0.34,shirt,0,1.13,0));
-  p2ArmR=limb(0.20,0.68,0.22,shirt,-0.41,1.44,0); p2Group.add(p2ArmR);
-  p2ArmL=limb(0.20,0.68,0.22,shirt, 0.41,1.44,0); p2Group.add(p2ArmL);
+  var _p2aR=limb2(0.20,0.68,0.22,shirt,-0.41,1.44,0);
+  p2ArmR=_p2aR.grp; p2ForeR=_p2aR.joint; p2Group.add(p2ArmR);
+  var _p2aL=limb2(0.20,0.68,0.22,shirt, 0.41,1.44,0);
+  p2ArmL=_p2aL.grp; p2ForeL=_p2aL.joint; p2Group.add(p2ArmL);
   p2Head=new THREE.Group(); p2Head.position.set(0,1.48,0);
   p2Head.add(part(0.50,0.50,0.50,skin,0,0.25,0));
   p2Head.add(part(0.52,0.12,0.52,hair,0,0.53,0));
@@ -16589,9 +16613,9 @@ function buildP2Mesh(){
   /* His held item and worn armour show on his body too, same
      builders as player 1 (his model is ~1.16× the skin model's
      pixel, hence u and the anchors) */
-  p2ArmorSet=makeArmorSet(0.065,{helm:3.85, chest:17.4, belt:12.2}, p2Head, p2Group, p2ArmR, p2ArmL, p2LegR, p2LegL);
+  p2ArmorSet=makeArmorSet(0.065,{helm:3.85, chest:17.4, belt:12.2}, p2Head, p2Group, p2ArmR, p2ArmL, p2LegR, p2LegL, p2ForeR, p2ForeL, p2ShinR, p2ShinL);   /* (1.8.71) botas y escudo en pantorrilla/antebrazo */
   p2HeldGroup=new THREE.Group();
-  p2HeldGroup.position.set(0,-0.70,0.08); p2HeldGroup.rotation.set(1.05,0,-0.12); p2HeldGroup.visible=false; p2ArmR.add(p2HeldGroup);
+  p2HeldGroup.position.set(0,-0.36,0.08); p2HeldGroup.rotation.set(1.05,0,-0.12); p2HeldGroup.visible=false; p2ForeR.add(p2HeldGroup);   /* (1.8.71) en la mano del antebrazo */
   try{ var tag=mpMakeNameTag('Jugador 2'); if(tag) p2Group.add(tag); }catch(e){}
   p2Group.visible=false;
   scene.add(p2Group);
@@ -16796,6 +16820,7 @@ function p2AttackMob(){
   var st=player2.slots[player2.sel]; if(st && st.ench && st.ench.sharp) dmg+=st.ench.sharp*2;
   p2WearTool();
   if(best.kind==='merchant'){ merchantHit(best); return true; }
+  if(best.kind==='turtle' && typeof sndTurtle1871==='function') sndTurtle1871('shell',best);   /* (1.8.71) golpe sordo de caparazón (J2) */
   best.hp-=dmg; best.flash=0.15; best.knock=dir.clone().multiplyScalar(best.boss?0.7:4);
   best.fleeT=(best.kind==='wolf'&&best.tamed)?0.6:2.5; best.fleeX=player2.pos.x; best.fleeZ=player2.pos.z;   /* animals bolt from player 2 as well */
   petAggroSet(best,'p2');   /* (1.8.28) el lobo del Jugador 2 ataca a quien él ataque */
@@ -17138,9 +17163,17 @@ function updatePlayer2(dt){
     if(p2LegL) p2LegL.rotation.x=legL2;
     if(p2ArmR) p2ArmR.rotation.x=armR2;
     if(p2ArmL) p2ArmL.rotation.x=armL2;
+    /* (1.8.71) rodillas y codos del J2: flexión al andar/nadar */
+    if(p2ShinR) p2ShinR.rotation.x=Math.max(0,-legR2)*0.55+player2.swimBlend*0.5;
+    if(p2ShinL) p2ShinL.rotation.x=Math.max(0,-legL2)*0.55+player2.swimBlend*0.5;
+    if(p2ForeR) p2ForeR.rotation.x=-0.18-player2.swimBlend*0.4;
+    if(p2ForeL) p2ForeL.rotation.x=-0.18-player2.swimBlend*0.4;
+    if(p2LegR) p2LegR.rotation.z=0; if(p2LegL) p2LegL.rotation.z=0;
+    if(p2ArmL) p2ArmL.rotation.y=0; if(p2ArmR) p2ArmR.rotation.y=0;
     if(p2ArmL) p2ArmL.rotation.z=0.06+player2.airBlend*0.35+player2.glideBlend*1.15;
     if(p2ArmR) p2ArmR.rotation.z=-0.06-player2.airBlend*0.35-player2.glideBlend*1.15;
     p2Group.rotation.x=player2.swimBlend*0.38+player2.airBlend*0.05+player2.glideBlend*0.85;
+    if(typeof applySeatedP2_1871==='function') applySeatedP2_1871(dt);   /* (1.8.71) J2 sentado de verdad */
     if(player2.moveSpeed>0.25 && player2.onGround) p2Group.position.y+=Math.abs(Math.sin(player2.walk))*0.055*Math.min(1,player2.moveSpeed/4.4);
     /* His hand and armour follow his own inventory */
     refreshArmorSet(p2ArmorSet, player2.armor);
@@ -25670,6 +25703,7 @@ function layTurtleEggs(m){
   rebuildChunksNearBlock(bx,bz);
   mpBroadcastEdit(bx,gy,bz,TURTLE_EGG_B,0);
   m.layCd=600;
+  if(typeof sndTurtle1871==='function') sndTurtle1871('lay',m);   /* (1.8.71) cava y pone los huevos */
   markDirty();
   if(Math.hypot(player.pos.x-m.pos.x,player.pos.z-m.pos.z)<34)
     toast('🐢🥚 Una tortuga marina puso huevos en la arena. Protégelos con vallas y no los pises: eclosionan en unos minutos (con calor cerca, antes).', 4600);
@@ -25731,6 +25765,7 @@ function updateTurtle(m,dt){
     var sy=WATER_Y+0.55+Math.sin(m.swimPh*0.6)*0.12;
     m.pos.y+=(sy-m.pos.y)*Math.min(1,dt*1.6);
   }
+  if(typeof turtleSndTick1871==='function') turtleSndTick1871(m,dt,inWater,baby);   /* (1.8.71) sonidos propios */
   /* animación: aletas remando y cabeza */
   var fl=m.mesh.userData.flippers||[];
   for(var i=0;i<fl.length;i++) fl[i].rotation.z=Math.sin(m.swimPh+(i%2?Math.PI:0))*(inWater?0.55:0.25)*(i<2?1:-1);
@@ -25779,6 +25814,7 @@ function updateTurtles(dt){
       markDirty();
       if(Math.hypot(player.pos.x-x,player.pos.z-z)<36){
         toast('🐢🥚 ¡Eclosionaron las tortuguitas! Van camino al agua; cada una soltará una escama al crecer.', 4400);
+        if(typeof sndTurtle1871==='function') sndTurtle1871('hatch',null,x+0.5,y+0.4,z+0.5);   /* (1.8.71) cáscara y chilliditos */
         sndFanfare();
       }
     }
@@ -26959,6 +26995,8 @@ function mpPublishSelf(){
     yaw:+player.yaw.toFixed(3), pitch:+player.pitch.toFixed(3), held:heldType(), hp:player.hp, dead:player.dead?1:0, crouch:crouching?1:0,   /* (1.8.36) */
     armor:{ head:armorSlots.head?armorSlots.head.type:0, chest:armorSlots.chest?armorSlots.chest.type:0, legs:armorSlots.legs?armorSlots.legs.type:0, feet:armorSlots.feet?armorSlots.feet.type:0, shield:armorSlots.shield?armorSlots.shield.type:0, glider:armorSlots.glider?armorSlots.glider.type:0, offhand:armorSlots.offhand?armorSlots.offhand.type:0, backpack:armorSlots.backpack?armorSlots.backpack.type:0, hat:armorSlots.hat?armorSlots.hat.type:0 },   /* (1.8.58) sombrero y mochila en línea */
     veh:(typeof rideBike!=='undefined'&&rideBike)?1:((typeof rideBoard!=='undefined'&&rideBoard)?2:0),   /* (1.8.58) pose de ciclista/patinador */
+    seat:(typeof sitState!=='undefined'&&sitState.p1)?(sitState.p1.type===SOFA?2:1):0,   /* (1.8.71) sentado: 1 silla, 2 sofá */
+    seatRot:+(((typeof sitState!=='undefined'&&sitState.p1)?sitState.p1.rot:0)).toFixed(3),
     vehYaw:+(((typeof rideBike!=='undefined'&&rideBike)?rideBike.yaw:((typeof rideBoard!=='undefined'&&rideBoard)?rideBoard.yaw:0))).toFixed(3),
     crank:+(((typeof rideBike!=='undefined'&&rideBike)?(rideBike.crankA||0):0)).toFixed(2),
     lean:+(((typeof rideBike!=='undefined'&&rideBike)?(rideBike.lean||0):((typeof rideBoard!=='undefined'&&rideBoard)?(rideBoard.lean||0):0))).toFixed(3),
@@ -27094,9 +27132,9 @@ function mpUpdateRemoteAvatars(dt){
     var rp=mpRemotes[uid];
     if(!rp.group) continue;
     var g=rp.group, k=1-Math.exp(-dt*11);
-    g.position.x+=(rp.tp.x-g.position.x)*k;
-    g.position.y+=(rp.tp.y-g.position.y)*k;
-    g.position.z+=(rp.tp.z-g.position.z)*k;
+    g.position.x+=((rp.tp.x+(rp.seatBackX1871||0))-g.position.x)*k;   /* (1.8.71) offset de sentado en el objetivo */
+    g.position.y+=((rp.tp.y+(rp.seatDy1871||0))-g.position.y)*k;
+    g.position.z+=((rp.tp.z+(rp.seatBackZ1871||0))-g.position.z)*k;
     g.rotation.y=rp.tp.yaw+Math.PI;
     /* (1.8.9) La etiqueta de un jugador muy cercano tapa el centro de
        la vista: se oculta a menos de ~3 bloques y reaparece al
@@ -27150,6 +27188,7 @@ function mpUpdateRemoteAvatars(dt){
       }
     }
     if(rp.vehMesh) rp.vehMesh.visible=false;
+    if(typeof applySeatedRemote1871==='function' && applySeatedRemote1871(rp,dt)){ if(rp.heldMesh && rp.data.held) rp.heldMesh.visible=true; continue; }   /* (1.8.71) se le ve sentado */
     if(rp.heldMesh && rp.data.held) rp.heldMesh.visible=true;   /* (1.8.59) al bajar de bici/patineta su objeto en la mano se vuelve a ver */
     g.rotation.z=0;
     rp.crouchBlend=((rp.crouchBlend||0)+(((rp.data.crouch)?1:0)-(rp.crouchBlend||0))*Math.min(1,dt*11));   /* (1.8.36) su agachado, suave */
@@ -28988,9 +29027,7 @@ function launchFirework1866(type,x,y,z,remote){
     vx:(Math.random()-0.5)*1.6, vy:15.5+Math.random()*3.5, vz:(Math.random()-0.5)*1.6,
     t:0, fuse:1.05+Math.random()*0.45, trailT:0 });
   fwStats1866.launched++;
-  sfx(500,0.55,'sine',0.045,1900);   /* silbido que sube */
-  sfx(760,0.5,'sine',0.02,2400,null,0.05);   /* (1.8.69) segundo tono del silbido */
-  nz(0.5,0.03,2600,'bandpass',1.2);
+  sndFwLaunch1871(x,y,z,type);   /* (1.8.71) silbido con vibrato y aire, situado */
   if(!remote && typeof mpRoomRef!=='undefined' && mpRoomRef){
     try{ mpRoomRef.child('fwUp').push({ t:type, x:+x.toFixed(2), y:+y.toFixed(2), z:+z.toFixed(2), by:mpUid, ts:Date.now() }).catch(function(){}); }catch(e){}
   }
@@ -29095,7 +29132,7 @@ function igniteFwBox1866(x,y,z,remote){
       delay:i*0.45 });
   fwStats1866.boxShows++;
   toast('🎆 ¡Espectáculo de fuegos artificiales!');
-  nz(0.3,0.06,1800,'bandpass',1);
+  sndFwFuse1871(x+0.5,y+0.5,z+0.5);   /* (1.8.71) mecha que chisporrotea */
   markDirty();
   return true;
 }
@@ -29962,11 +29999,9 @@ function explodeFirework1866(r){
   fwFlash1866.color.setHex((def.shape==='cascade'||def.shape==='gold'||def.shape==='rainbow')?0xfff2c9:fwVivid1869(def.hex));
   fwFlash1866.position.set(r.x,r.y,r.z);
   fwFlash1866.intensity=150;
-  /* estallido con eco y crepitaciones */
-  nz(0.8,0.17,130,'lowpass',0.7);
-  sfx(68,0.55,'sine',0.15,34);
-  nz(0.5,0.07,110,'lowpass',0.6,0.28);          /* eco */
-  for(var c=0;c<8;c++) nz(0.05,0.05,3400,'bandpass',1.4,0.3+c*0.14+Math.random()*0.1);
+  /* (1.8.71) estallido grave con eco que rebota y lluvia de
+     crepitaciones, con retardo y volumen según distancia */
+  sndFwBoom1871(r.x,r.y,r.z,def.shape);
 }
 /* Caja de espectáculo con ritmo: salvas y final con varios a la
    vez, cerrando con arcoíris y dorado. 10 cohetes. */
@@ -29987,7 +30022,7 @@ function igniteFwBox1866(x,y,z,remote){
       delay:show[i][1] });
   fwStats1866.boxShows++;
   toast('🎆 ¡Espectáculo de fuegos artificiales!');
-  nz(0.3,0.06,1800,'bandpass',1);
+  sndFwFuse1871(x+0.5,y+0.5,z+0.5);   /* (1.8.71) mecha que chisporrotea */
   markDirty();
   return true;
 }
@@ -30165,6 +30200,433 @@ function skateGrade1870(b){
   if(ahead===null || behind===null) return 0;
   var g=(ahead-behind)/4.4;
   return Math.max(-0.85, Math.min(0.85, g));
+}
+
+
+
+/* ============================================================
+   (1.8.71) SENTADO DE VERDAD + SONIDO DE FUEGOS Y TORTUGA
+   Decro pidió tres cosas: que en la silla y el sofá el
+   personaje se VEA sentado (hasta ahora quedaba de pie sobre
+   el cojín, sin pose), y mejorar el sonido de los fuegos
+   artificiales y el de la tortuga (que no tenía sonido
+   propio: al morir caía en el chillido de cerdo genérico).
+
+   Sentado: pose con IK de dos huesos (la misma maquinaria de
+   la bici/patineta): cadera hundida en el cojín a la altura
+   de cada mueble, muslos hacia adelante, rodillas dobladas
+   con los pies apoyados en el suelo, torso apoyado en el
+   respaldo (en el sofá más hundido y relajado, con un brazo
+   en el reposabrazos), manos en los muslos, respiración y
+   balanceo suave de piernas. El cuerpo mira según el mueble
+   y la cabeza sigue tu mirada (con límite, como un cuello).
+   Entrar y salir es suave (mezcla de pose + la posición se
+   desliza al asiento); la cámara baja a altura de sentado.
+   El Jugador 2 gana rodillas y codos de verdad (su modelo
+   era de un solo segmento) y se sienta igual; en línea la
+   presencia lleva seat/seatRot y los demás te ven sentado.
+   Si rompen el mueble debajo, te levantas solo (ya pasaba).
+
+   Fuegos: silbido con vibrato y aire que sube de tono,
+   estallido grave con cuerpo, chasquido inicial, eco que
+   rebota dos veces y lluvia de crepitaciones según el tipo
+   (dorado/cascada larga, arcoíris con tonos que suben,
+   formas más graves que las esferas pequeñas). Volumen,
+   paneo y retardo según distancia (como un trueno lejano:
+   dist/340) y mezcla suave cuando la caja lanza la salva
+   final: cada estallido cercano en el tiempo baja un poco
+   el siguiente para que no sature.
+
+   Tortuga: chapoteo de aletas al nadar, resoplido al salir
+   del agua y al respirar en la superficie, raspado de arena
+   al caminar por la playa y al cavar el nido, plops suaves
+   al poner los huevos, chillidito tierno de las crías al
+   eclosionar y camino al agua, golpe sordo de caparazón al
+   pegarle y despedida suave al morir. Todo procedural con
+   volumen/paneo por distancia y enfriamientos por tortuga
+   para que no haya spam. Sin grabaciones nuevas: no hizo
+   falta descargar nada.
+   ============================================================ */
+
+/* ---------- Pose de sentado ---------- */
+var seatBlend1871={ p1:0, p2:0 };
+var lastSeatType1871={ p1:0, p2:0 }, lastSeatRot1871={ p1:0, p2:0 };
+var seatLastPose1871=null;
+function seatInfo1871(type){
+  if(type===SOFA) return { sofa:true, seatTop:0.61, sink:0.19, posY:0.08,
+    footZ:0.58, footLift:0.10, back:-0.14, lean:-0.16, spread:0.16 };
+  return { sofa:false, seatTop:0.59, sink:0.15, posY:0.12,
+    footZ:0.44, footLift:0, back:-0.10, lean:-0.05, spread:0.10 };
+}
+function wrapAngle1871(a){
+  while(a>Math.PI) a-=Math.PI*2;
+  while(a<-Math.PI) a+=Math.PI*2;
+  return a;
+}
+function lerpRot1871(obj, tx, ty, tz, blend){
+  if(!obj) return;
+  obj.rotation.x += (tx-obj.rotation.x)*blend;
+  obj.rotation.y += (ty-obj.rotation.y)*blend;
+  obj.rotation.z += (tz-obj.rotation.z)*blend;
+}
+/* Aplica la pose de sentado a las partes de un modelo (local,
+   J2 o avatar en línea) mezclada por blend (0 de pie, 1
+   sentado). Devuelve el desplazamiento del grupo respecto a
+   pos.y del jugador y las medidas de la pose para pruebas. */
+function applySeated1871(p, type, blend, pitch, headYaw, hipH, seg){
+  if(!p || !p.legR || blend<=0.001) return null;
+  var info=seatInfo1871(type);
+  var tNow=performance.now()*0.001;
+  var footY=hipH-info.seatTop+info.sink+0.02+(info.footLift||0);   /* pie en el suelo; en el sofá cuelga un poco en el borde */
+  var sway=Math.sin(tNow*1.3)*0.015;            /* balanceo suave de piernas */
+  var fz=info.footZ*(hipH/(12*SKPX));
+  var ikL=ik2(0,hipH,fz+sway,footY,seg,seg,1);
+  var ikR=ik2(0,hipH,fz-0.05-sway,footY,seg,seg,1);
+  lerpRot1871(p.legL, ikL.a1, 0,  info.spread, blend);
+  lerpRot1871(p.legR, ikR.a1, 0, -info.spread, blend);
+  lerpRot1871(p.shinL, ikL.a2, 0, -info.spread*0.5, blend);
+  lerpRot1871(p.shinR, ikR.a2, 0,  info.spread*0.5, blend);
+  var breathe=Math.sin(tNow*1.8)*0.02;
+  if(p.upper) lerpRot1871(p.upper, info.lean+breathe, 0, Math.sin(tNow*0.9)*0.015, blend);
+  if(info.sofa){
+    /* brazo izquierdo en el reposabrazos, derecho en el muslo */
+    lerpRot1871(p.armL, -0.18, 0, 0.58, blend);
+    lerpRot1871(p.foreL, -0.95, 0, 0.10, blend);
+    lerpRot1871(p.armR, -0.52, 0, -0.16, blend);
+    lerpRot1871(p.foreR, -0.62, 0, -0.06, blend);
+  } else {
+    /* manos apoyadas en los muslos */
+    lerpRot1871(p.armL, -0.55, 0, 0.15, blend);
+    lerpRot1871(p.armR, -0.55, 0, -0.15, blend);
+    lerpRot1871(p.foreL, -0.58, 0, 0.05, blend);
+    lerpRot1871(p.foreR, -0.58, 0, -0.05, blend);
+  }
+  if(p.head){
+    var hy=Math.max(-0.95,Math.min(0.95,headYaw||0));
+    lerpRot1871(p.head, -(pitch||0)*0.85-info.lean*0.7+breathe*0.5, hy, 0, blend);
+  }
+  var pose={ dy:blend*((info.seatTop-info.sink-hipH)-info.posY),
+    back:blend*info.back, info:info, blend:blend,
+    thighX:ikL.a1, shinX:ikL.a2,
+    hipAboveSeat:(info.seatTop-info.sink)-info.seatTop,
+    footLocalY:footY, footZ:fz };
+  seatLastPose1871=pose;
+  return pose;
+}
+function seatBlendTick1871(who, dt){
+  var target=sitState[who]?1:0;
+  var b=seatBlend1871[who]+(target-seatBlend1871[who])*Math.min(1,dt*7);
+  if(Math.abs(target-b)<0.01) b=target;
+  seatBlend1871[who]=b;
+  if(sitState[who]){
+    lastSeatType1871[who]=sitState[who].type||CHAIR;
+    lastSeatRot1871[who]=sitState[who].rot||0;
+  }
+  return b;
+}
+/* Jugador 1: tras la animación normal (y la de bici/patineta,
+   que nunca coincide con estar sentado). */
+function applySeatedLocal1871(dt){
+  var blend=seatBlendTick1871('p1',dt);
+  if(blend<=0.001 || !playerGroup) return;
+  var rot=lastSeatRot1871.p1;
+  var headYaw=wrapAngle1871(player.yaw-(rot+Math.PI));
+  var pose=applySeated1871(localRiderParts(), lastSeatType1871.p1, blend,
+    player.pitch, headYaw, 12*SKPX, 6*SKPX);
+  if(!pose) return;
+  playerGroup.position.y+=pose.dy;
+  playerGroup.position.x+=Math.sin(rot)*pose.back;
+  playerGroup.position.z+=Math.cos(rot)*pose.back;
+  playerGroup.rotation.y+=wrapAngle1871(rot-playerGroup.rotation.y)*blend;
+  playerGroup.rotation.x*=(1-blend);
+  playerGroup.rotation.z*=(1-blend);
+  playerGroup.scale.set(1,1,1);
+}
+/* Jugador 2 en pantalla dividida (modelo con rodillas desde
+   esta versión: cadera a 0.78, segmentos de 0.39). */
+function applySeatedP2_1871(dt){
+  var blend=seatBlendTick1871('p2',dt);
+  if(blend<=0.001 || !p2Group) return;
+  var rot=lastSeatRot1871.p2;
+  var headYaw=wrapAngle1871(player2.yaw-(rot+Math.PI));
+  var pose=applySeated1871(
+    { legR:p2LegR, shinR:(typeof p2ShinR!=='undefined'?p2ShinR:null),
+      legL:p2LegL, shinL:(typeof p2ShinL!=='undefined'?p2ShinL:null),
+      armR:p2ArmR, foreR:(typeof p2ForeR!=='undefined'?p2ForeR:null),
+      armL:p2ArmL, foreL:(typeof p2ForeL!=='undefined'?p2ForeL:null),
+      upper:null, head:p2Head },
+    lastSeatType1871.p2, blend, player2.pitch, headYaw, 0.78, 0.39);
+  if(!pose) return;
+  /* su torso no pivota en la cadera: inclinación suave del conjunto */
+  var info=seatInfo1871(lastSeatType1871.p2);
+  pose.dy=blend*((info.seatTop-info.sink-0.78)-info.posY);
+  p2Group.position.y+=pose.dy;
+  p2Group.position.x+=Math.sin(rot)*pose.back;
+  p2Group.position.z+=Math.cos(rot)*pose.back;
+  p2Group.rotation.y+=wrapAngle1871(rot-p2Group.rotation.y)*blend;
+  p2Group.rotation.x=p2Group.rotation.x*(1-blend)+info.lean*0.6*blend;
+}
+/* Avatar en línea: la presencia lleva seat (1 silla, 2 sofá)
+   y seatRot; clientes viejos no lo mandan y se ven de pie
+   sobre el cojín como antes. */
+function applySeatedRemote1871(rp, dt){
+  var seat=rp.data.seat||0;
+  rp.seatBlend1871=((rp.seatBlend1871||0)+((seat?1:0)-(rp.seatBlend1871||0))*Math.min(1,dt*7));
+  var blend=rp.seatBlend1871;
+  if(blend<=0.001 || !rp.legR){ rp.seatDy1871=0; rp.seatBackX1871=0; rp.seatBackZ1871=0; return false; }
+  var rot=(typeof rp.data.seatRot==='number')?rp.data.seatRot:(rp.tp.yaw+Math.PI);
+  var headYaw=wrapAngle1871((rp.data.yaw||0)-(rot+Math.PI));
+  var pose=applySeated1871(
+    { legR:rp.legR, shinR:rp.shinR, legL:rp.legL, shinL:rp.shinL,
+      armR:rp.armR, foreR:rp.foreR, armL:rp.armL, foreL:rp.foreL,
+      upper:rp.upper, head:rp.headG },
+    seat===2?SOFA:CHAIR, blend, rp.data.pitch||0, headYaw, 12*SKPX, 6*SKPX);
+  if(!pose) return false;
+  var g=rp.group;
+  /* El desplazamiento va al objetivo de la interpolación del
+     llamador (rp.seatDy1871): sumarlo aquí cada frame lo
+     acumularía, porque la posición remota se interpola. */
+  rp.seatDy1871=pose.dy;
+  rp.seatBackX1871=Math.sin(rot)*pose.back;
+  rp.seatBackZ1871=Math.cos(rot)*pose.back;
+  g.rotation.y+=wrapAngle1871(rot-g.rotation.y)*blend;
+  g.rotation.x*=(1-blend);
+  g.rotation.z*=(1-blend);
+  return blend>0.5;
+}
+
+/* ---------- Utilidades de sonido situado ---------- */
+function sndDist1871(x,y,z){
+  var dx=x-player.pos.x, dy=y-(player.pos.y+1.62), dz=z-player.pos.z;
+  var dist=Math.sqrt(dx*dx+dy*dy+dz*dz);
+  var rx=Math.cos(player.yaw), rz=-Math.sin(player.yaw);   /* vector derecha */
+  var pan=dist>0.5?Math.max(-0.85,Math.min(0.85,(dx*rx+dz*rz)/dist*0.85)):0;
+  return { dist:dist, pan:pan };
+}
+/* Tono con barrido y vibrato opcional (silbidos, respiraciones).
+   Respeta ajustes y el tope de voces como sfx/nz. */
+var fwSndStats1871={ launch:0, boom:0, crackle:0, fuse:0, lastDist:0,
+  lastDelay:0, lastVol:0, lastFreq:0, lastShape:'', voices:0 };
+function tone1871(f0,f1,dur,type,vol,delay,pan,vibHz,vibAmt){
+  if(!settings.sound) return false;
+  try{
+    ensureAudio();
+    if(audioVoices>=AUDIO_VOICE_CAP) return false;
+    var t=AC.currentTime+(delay||0);
+    var o=AC.createOscillator(), g=AC.createGain();
+    audioVoices++; fwSndStats1871.voices++;
+    o.onended=function(){ audioVoices--; fwSndStats1871.voices--; };
+    o.type=type||'sine';
+    o.frequency.setValueAtTime(Math.max(24,f0),t);
+    o.frequency.exponentialRampToValueAtTime(Math.max(24,f1),t+dur);
+    if(vibHz){
+      var lfo=AC.createOscillator(), lg=AC.createGain();
+      lfo.frequency.value=vibHz; lg.gain.value=vibAmt||f0*0.06;
+      lfo.connect(lg); lg.connect(o.frequency);
+      lfo.start(t); lfo.stop(t+dur+0.05);
+    }
+    g.gain.setValueAtTime(0.0001,t);
+    g.gain.exponentialRampToValueAtTime(Math.max(0.0002,vol*settings.vol),t+Math.min(0.06,dur*0.3));
+    g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+    o.connect(g); g.connect(audioDest(pan));
+    o.start(t); o.stop(t+dur+0.05);
+    return true;
+  }catch(e){ return false; }
+}
+/* Ruido con filtro que barre (aire del silbido, eco grave). */
+function noise1871(dur,vol,f0,f1,type,q,delay,pan,bypassCap){
+  if(!settings.sound) return false;
+  try{
+    ensureAudio();
+    if(!bypassCap && audioVoices>=AUDIO_VOICE_CAP) return false;
+    var t=AC.currentTime+(delay||0);
+    var src=AC.createBufferSource(); src.buffer=noiseBuf; src.loop=true;
+    audioVoices++; fwSndStats1871.voices++;
+    src.onended=function(){ audioVoices--; fwSndStats1871.voices--; };
+    src.playbackRate.value=0.9+Math.random()*0.2;
+    var fl=AC.createBiquadFilter(); fl.type=type||'bandpass'; fl.Q.value=q||0.9;
+    fl.frequency.setValueAtTime(Math.max(30,f0),t);
+    fl.frequency.exponentialRampToValueAtTime(Math.max(30,f1),t+dur);
+    var g=AC.createGain();
+    g.gain.setValueAtTime(0.0001,t);
+    g.gain.exponentialRampToValueAtTime(Math.max(0.0002,vol*settings.vol),t+0.012);
+    g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+    src.connect(fl); fl.connect(g); g.connect(audioDest(pan));
+    src.start(t); src.stop(t+dur+0.05);
+    return true;
+  }catch(e){ return false; }
+}
+
+/* ---------- Fuegos artificiales: sonido ---------- */
+var fwBoomTimes1871=[];
+function sndFwLaunch1871(x,y,z,type){
+  var sd=sndDist1871(x,y,z);
+  var vol=Math.max(0.10,Math.min(1,1.05-sd.dist*0.012));
+  var def=(typeof FW_DEFS1866!=='undefined')?FW_DEFS1866[type]:null;
+  var big=def&&(def.shape==='gold'||def.shape==='cascade'||def.shape==='rainbow');
+  /* mecha: chisporroteo corto al encender */
+  noise1871(0.16,0.05*vol,3200,5200,'highpass',0.8,0,sd.pan);
+  /* silbido que sube con vibrato, más grave en los grandes */
+  var f0=big?430:560, f1=big?1500:2150;
+  tone1871(f0,f1,0.85,'sine',0.055*vol,0.03,sd.pan,26,f0*0.10);
+  /* aire que acompaña la subida */
+  noise1871(0.85,0.035*vol,1400,3600,'bandpass',1.1,0.03,sd.pan);
+  fwSndStats1871.launch++;
+  fwSndStats1871.lastDist=sd.dist; fwSndStats1871.lastVol=vol;
+  fwSndStats1871.lastFreq=f1;
+  return { dist:sd.dist, vol:vol, pan:sd.pan };
+}
+function sndFwFuse1871(x,y,z){
+  var sd=sndDist1871(x,y,z);
+  var vol=Math.max(0.1,Math.min(1,1-sd.dist*0.02));
+  for(var i=0;i<4;i++)
+    noise1871(0.05,0.045*vol,3600,5200,'highpass',0.9,i*0.09+Math.random()*0.04,sd.pan);
+  noise1871(0.4,0.03*vol,1800,2800,'bandpass',1,0,sd.pan);
+  fwSndStats1871.fuse++;
+  return { dist:sd.dist, vol:vol };
+}
+function sndFwBoom1871(x,y,z,shape){
+  var sd=sndDist1871(x,y,z);
+  var delay=Math.min(1.1,sd.dist/340);        /* retardo del trueno */
+  var vol=Math.max(0.12,Math.min(1,1.12-sd.dist*0.011));
+  /* mezcla suave en salvas: estallidos recientes bajan el siguiente */
+  var now=performance.now();
+  fwBoomTimes1871=fwBoomTimes1871.filter(function(t){ return now-t<700; });
+  var mix=1/Math.sqrt(1+fwBoomTimes1871.length*0.7);
+  fwBoomTimes1871.push(now);
+  vol*=mix;
+  var big=(shape==='star'||shape==='heart'||shape==='face'||
+           shape==='gold'||shape==='cascade'||shape==='rainbow');
+  var f0=big?54+Math.random()*10:76+Math.random()*16;
+  /* chasquido inicial + cuerpo grave que cae */
+  noise1871(0.10,0.20*vol,2600,700,'bandpass',0.7,delay,sd.pan);
+  tone1871(f0,f0*0.42,0.85,'sine',0.30*vol,delay,sd.pan);
+  noise1871(0.9,0.22*vol,320,70,'lowpass',0.6,delay,sd.pan);
+  /* eco que rebota, dos veces, cada vez más grave y lejos */
+  tone1871(f0*0.8,f0*0.36,0.7,'sine',0.13*vol,delay+0.34,sd.pan*0.8);
+  noise1871(0.8,0.07*vol,190,55,'lowpass',0.6,delay+0.68,-sd.pan*0.6);
+  /* lluvia de crepitaciones según el tipo */
+  var nC=(shape==='gold'||shape==='cascade')?16:(shape==='rainbow'?12:(big?9:7));
+  var span=(shape==='gold'||shape==='cascade')?2.4:1.5;
+  nC=Math.max(4,Math.round(nC*mix));   /* en salvas, menos crepitaciones por estallido */
+  var made=0;
+  for(var c=0;c<nC;c++){
+    var cd=delay+0.22+Math.pow(Math.random(),1.4)*span;
+    var cp=Math.max(-0.85,Math.min(0.85,sd.pan+(Math.random()-0.5)*0.7));
+    if(noise1871(0.035,0.055*vol*(1-c/(nC*1.6)),4200+Math.random()*2200,2400,
+        'bandpass',1.6,cd,cp,true)) made++;   /* crepitación suave: no compite por el tope de voces */
+    if(shape==='rainbow' && c%3===0)
+      tone1871(700+c*90,1100+c*120,0.16,'sine',0.016*vol,cd,cp);
+  }
+  fwSndStats1871.boom++;
+  fwSndStats1871.crackle+=made;
+  fwSndStats1871.lastDist=sd.dist; fwSndStats1871.lastDelay=delay;
+  fwSndStats1871.lastVol=vol; fwSndStats1871.lastFreq=f0;
+  fwSndStats1871.lastShape=shape||'sphere';
+  return { dist:sd.dist, delay:delay, vol:vol, freq:f0, crackles:made, mix:mix };
+}
+
+/* ---------- Tortuga: sonido propio ---------- */
+var turtleSndStats1871={ swim:0, breath:0, dig:0, lay:0, baby:0,
+  shell:0, hatch:0, die:0, lastKind:'', lastDist:0, lastVol:0 };
+var turtleSndLast1871={};
+function sndTurtle1871(kind,m,x,y,z){
+  var px=(m?m.pos.x:x), py=(m?m.pos.y+0.3:y), pz=(m?m.pos.z:z);
+  if(px===undefined||px===null) return false;
+  var sd=sndDist1871(px,py,pz);
+  var maxD=(kind==='die'||kind==='hatch')?42:34;
+  if(sd.dist>maxD) return false;
+  var now=performance.now();
+  /* enfriamiento por tortuga y anti-coro global por tipo */
+  if(m){
+    m.sndCd1871=m.sndCd1871||{};
+    var cd={ swim:2400, breath:5200, dig:1300, lay:4000, baby:2600, shell:350 }[kind]||900;
+    if(m.sndCd1871[kind] && now-m.sndCd1871[kind]<cd) return false;
+    m.sndCd1871[kind]=now;
+  }
+  if(kind!=='shell' && turtleSndLast1871[kind] && now-turtleSndLast1871[kind]<200)
+    return false;
+  turtleSndLast1871[kind]=now;
+  var vol=Math.max(0.08,Math.min(1,1.02-sd.dist*0.026));
+  var pan=sd.pan;
+  if(kind==='swim'){
+    /* palada de aletas: chapoteo suave + burbujitas */
+    noise1871(0.34,0.075*vol,420,900,'bandpass',0.7,0,pan);
+    noise1871(0.22,0.04*vol,1500,2400,'bandpass',0.9,0.10,pan);
+    tone1871(240,420,0.16,'sine',0.018*vol,0.06,pan);
+  } else if(kind==='breath'){
+    /* resoplido al sacar la cabeza: exhala y coge aire */
+    noise1871(0.42,0.085*vol,900,380,'bandpass',0.8,0,pan);
+    noise1871(0.3,0.05*vol,500,950,'bandpass',0.8,0.46,pan);
+    tone1871(300,190,0.3,'sine',0.016*vol,0.02,pan);
+  } else if(kind==='dig'){
+    /* raspado de arena con las aletas traseras */
+    for(var i=0;i<3;i++)
+      noise1871(0.20,0.07*vol,850+i*160,520,'bandpass',0.7,i*0.24,pan);
+    noise1871(0.5,0.035*vol,300,180,'lowpass',0.7,0.05,pan);
+  } else if(kind==='lay'){
+    /* cava, y los huevos caen con plops suaves */
+    for(var j=0;j<3;j++)
+      noise1871(0.2,0.065*vol,900,540,'bandpass',0.7,j*0.22,pan);
+    for(var k=0;k<3;k++)
+      tone1871(320-k*30,150,0.14,'sine',0.045*vol,0.7+k*0.34,pan);
+    noise1871(0.4,0.04*vol,700,420,'bandpass',0.8,1.8,pan);   /* tapa el nido */
+  } else if(kind==='baby'||kind==='hatch'){
+    if(kind==='hatch') noise1871(0.12,0.09*vol,3400,1800,'highpass',0.9,0,pan);
+    /* chillidito tierno, dos notas que suben */
+    var base=880+Math.random()*160;
+    tone1871(base,base*1.45,0.13,'sine',0.05*vol,kind==='hatch'?0.12:0,pan);
+    tone1871(base*1.18,base*1.62,0.15,'sine',0.045*vol,(kind==='hatch'?0.12:0)+0.17,pan);
+    if(kind==='hatch')
+      tone1871(base*0.94,base*1.3,0.14,'sine',0.04*vol,0.42,pan);
+  } else if(kind==='shell'){
+    /* golpe sordo de caparazón con resonancia hueca */
+    tone1871(215,92,0.22,'triangle',0.16*vol,0,pan);
+    tone1871(540,430,0.16,'sine',0.05*vol,0.01,pan);
+    noise1871(0.09,0.09*vol,900,380,'lowpass',0.8,0,pan);
+  } else if(kind==='die'){
+    noise1871(0.6,0.07*vol,800,300,'bandpass',0.8,0,pan);
+    tone1871(260,120,0.55,'sine',0.04*vol,0.05,pan);
+    tone1871(180,80,0.3,'triangle',0.08*vol,0.35,pan);
+  } else return false;
+  if(turtleSndStats1871[kind]!==undefined) turtleSndStats1871[kind]++;
+  turtleSndStats1871.lastKind=kind;
+  turtleSndStats1871.lastDist=sd.dist;
+  turtleSndStats1871.lastVol=vol;
+  return true;
+}
+/* Latido sonoro de cada tortuga: transiciones agua/tierra,
+   paladas, respiraciones, raspados y chillidos de cría. */
+function turtleSndTick1871(m,dt,inWater,baby){
+  if(m.dead||m.dying) return;
+  if(m.wasWater1871===undefined){ m.wasWater1871=inWater; m.sndT1871=Math.random()*2; return; }
+  if(inWater && !m.wasWater1871){
+    sndTurtle1871('swim',m); sndTurtle1871('breath',m);
+    if(baby) sndTurtle1871('baby',m);
+  } else if(!inWater && m.wasWater1871){
+    sndTurtle1871('breath',m);
+  }
+  m.wasWater1871=inWater;
+  m.sndT1871=(m.sndT1871||0)-dt;
+  if(m.sndT1871>0) return;
+  var moving=(m.targetX!==null&&m.targetX!==undefined);
+  if(inWater){
+    m.sndT1871=2.6+Math.random()*2.2;
+    if(moving) sndTurtle1871('swim',m);
+    else if(Math.random()<0.45) sndTurtle1871('breath',m);
+    if(baby && Math.random()<0.4) sndTurtle1871('baby',m);
+  } else if(m.state==='lay' && moving){
+    /* cerca del nido cava; de camino, raspa la arena */
+    var dNest=Math.hypot((m.targetX||m.pos.x)-m.pos.x,(m.targetZ||m.pos.z)-m.pos.z);
+    m.sndT1871=1.5+Math.random()*0.8;
+    sndTurtle1871(dNest<2.6?'dig':'dig',m);
+  } else if(moving){
+    m.sndT1871=baby?1.3+Math.random():2.0+Math.random()*1.4;
+    sndTurtle1871('dig',m);
+    if(baby && Math.random()<0.55) sndTurtle1871('baby',m);
+  } else {
+    m.sndT1871=3+Math.random()*3;
+  }
 }
 
 </script>
