@@ -665,6 +665,719 @@ var api = {
     body.touch .tBtns{ grid-template-columns:48px 48px; }
     body.touch .tBtn{ width:48px; height:48px; font-size:10px; }
   }
+/* ===== (1.8.62) Interfaz, HUD y menú ===== */
+/* ============================================================
+   Supervivencia Voxel v1.8.62 — Rediseño visual UI/HUD/menú
+   Insertar AL FINAL del bloque de estilos existente.
+   No borra reglas viejas: sobrescribe por orden + especificidad.
+   Sin imágenes externas, sin backdrop-filter en el HUD.
+   ============================================================ */
+:root{
+  --panel:rgba(14,18,13,.86);
+  --panel-line:rgba(190,220,165,.34);
+  --ink:#f4f6ec;
+  --ink-dim:#cdd4bf;
+  --accent:#7ac74f;
+  --accent-bright:#9be15d;
+  --accent-dark:#4a7c2f;
+  --danger:#e5484d;
+  --gold:#f5c542;
+  --ui-edge:#0a0c09;
+  --ui-face:#232a20;
+  --ui-face-2:#1a2017;
+  --ui-line:#4c5546;
+  --ui-hard:0 4px 0 rgba(0,0,0,.45);
+  --tBtn:64px;          /* tamaño botón táctil (módulo controles) */
+  --tOpacity:.85;         /* opacidad botones táctiles / joystick */
+  --crossSize:22px;     /* mira */
+  --crossColor:#ffffff;
+}
+
+/* ---------- Base: foco, scrollbars ---------- */
+button{ -webkit-tap-highlight-color:transparent; }
+button:focus-visible, input:focus-visible, select:focus-visible,
+a:focus-visible, [tabindex]:focus-visible{
+  outline:3px solid var(--gold); outline-offset:2px;
+}
+.card, .invCard, #recipes, #topBtns.open, .ctlSection{
+  scrollbar-width:thin; scrollbar-color:#5d7a45 rgba(0,0,0,.35);
+}
+.card::-webkit-scrollbar, .invCard::-webkit-scrollbar,
+#recipes::-webkit-scrollbar, #topBtns.open::-webkit-scrollbar{ width:10px; height:10px; }
+.card::-webkit-scrollbar-track, .invCard::-webkit-scrollbar-track,
+#recipes::-webkit-scrollbar-track{ background:rgba(0,0,0,.35); border-radius:6px; }
+.card::-webkit-scrollbar-thumb, .invCard::-webkit-scrollbar-thumb,
+#recipes::-webkit-scrollbar-thumb, #topBtns.open::-webkit-scrollbar-thumb{
+  background:linear-gradient(180deg,#6fa34c,#476b2e);
+  border:2px solid #141a10; border-radius:6px;
+}
+::selection{ background:rgba(122,199,79,.55); color:#fff; }
+
+/* ---------- Overlay y tarjetas ---------- */
+.overlay{
+  background:
+    radial-gradient(120% 90% at 50% 38%, rgba(0,0,0,0) 42%, rgba(0,0,0,.55) 100%),
+    rgba(5,10,6,.66);
+  padding:14px;
+}
+.overlay .card{
+  background:linear-gradient(180deg,#28301f 0%,#20261c 46%,#191f16 100%);
+  border:3px solid var(--ui-edge);
+  border-radius:14px;
+  box-shadow:
+    inset 0 2px 0 rgba(255,255,255,.14),
+    inset 0 -3px 0 rgba(0,0,0,.35),
+    0 0 0 2px var(--ui-line),
+    0 10px 0 rgba(0,0,0,.32),
+    0 26px 54px rgba(0,0,0,.62);
+  padding:24px 26px 26px;
+}
+.card h1, .card h2{ letter-spacing:.01em; }
+.card h2{
+  font-size:25px; font-weight:800; line-height:1.15;
+  border-left:7px solid var(--accent);
+  padding:2px 0 2px 12px; margin:0 0 12px;
+  text-shadow:2px 2px 0 rgba(0,0,0,.55);
+}
+#deathScreen .card{ border-color:#2a0d0d; box-shadow:inset 0 2px 0 rgba(255,255,255,.12),0 0 0 2px #7a3436,0 10px 0 rgba(0,0,0,.32),0 26px 54px rgba(0,0,0,.62); }
+#deathScreen .card h2{ border-left-color:var(--danger); color:#ffd9d2; }
+.card p{ line-height:1.58; }
+
+/* ---------- Botones con relieve de bloque ---------- */
+.bigBtn, .ghostBtn, .fileBtn, .skinPreset,
+.recipe button, .brewRow button, .anvilRow button,
+.enchRow button, .tradeRow button, .mapBtns button, .mapWpRow button,
+.worldRow .wPlay, .worldRow .wHost, .worldRow .wExport, .worldRow .wDel,
+.invBtns button, #chatSend{
+  border-radius:9px;
+  box-shadow:
+    inset 0 2px 0 rgba(255,255,255,.28),
+    inset 0 -3px 0 rgba(0,0,0,.34),
+    var(--ui-hard);
+  text-shadow:1px 1px 0 rgba(0,0,0,.45);
+  transition:transform .07s ease, filter .12s ease, box-shadow .07s ease;
+}
+.bigBtn{
+  background:linear-gradient(180deg,#79bd4e 0%,#5d9c39 52%,#4a7c2f 100%);
+  border:3px solid #1d3314; color:#fff;
+  font-weight:800; letter-spacing:.04em;
+}
+.bigBtn:hover{ filter:brightness(1.09); transform:translateY(-1px); }
+.bigBtn:active, .ghostBtn:active, .fileBtn:active, .skinPreset:active,
+.recipe button:active, .brewRow button:active, .anvilRow button:active,
+.worldRow button:active, .invBtns button:active{
+  transform:translateY(3px);
+  box-shadow:inset 0 2px 0 rgba(255,255,255,.16), inset 0 -1px 0 rgba(0,0,0,.3), 0 1px 0 rgba(0,0,0,.45);
+}
+.bigBtn:disabled, .ghostBtn:disabled{ filter:grayscale(.55) brightness(.75); transform:none; cursor:not-allowed; }
+.ghostBtn{
+  background:linear-gradient(180deg,#3d4536 0%,#2e3529 55%,#262d22 100%);
+  border:3px solid #11150e; color:var(--ink); font-weight:700;
+}
+.ghostBtn:hover{ filter:brightness(1.14); border-color:#2c3d20; transform:translateY(-1px); }
+.fileBtn{ background:linear-gradient(180deg,#a07c26,#7a5c1e); }
+.skinPreset{ background:linear-gradient(180deg,#3d4536,#2a3125); }
+.skinPreset.selSkin{ background:linear-gradient(180deg,#79bd4e,#4a7c2f); border-color:#1d3314; }
+
+/* ---------- Inputs, selects, rangos ---------- */
+.card input[type=text], .card input[type=number], .card input[type=search],
+.menuCard input[type=text], .mapWpRow input, #chatInput{
+  background:#10140d; color:var(--ink);
+  border:2px solid #454f3d; border-radius:8px;
+  box-shadow:inset 0 3px 6px rgba(0,0,0,.55), inset 0 -1px 0 rgba(255,255,255,.07);
+  padding:11px 12px; font-family:inherit;
+}
+.card input[type=text]::placeholder, .mapWpRow input::placeholder{ color:#8d9780; }
+.card input[type=text]:focus, .menuCard input[type=text]:focus,
+.mapWpRow input:focus, #chatInput:focus{
+  border-color:var(--accent); outline:none;
+  box-shadow:inset 0 3px 6px rgba(0,0,0,.55), 0 0 0 3px rgba(122,199,79,.28);
+}
+.card select, .setRow select, .menuSel{
+  background:linear-gradient(180deg,#1d241a,#141a11); color:var(--ink);
+  border:2px solid #454f3d; border-radius:8px;
+  box-shadow:inset 0 2px 0 rgba(255,255,255,.09), 0 3px 0 rgba(0,0,0,.4);
+  font-family:inherit; font-weight:600;
+}
+.card select:focus, .setRow select:focus, .menuSel:focus{
+  border-color:var(--accent); outline:none; box-shadow:0 0 0 3px rgba(122,199,79,.28);
+}
+.menuSel{ padding:11px 12px; }
+.setRow{
+  margin:0; padding:11px 2px; gap:12px;
+  border-bottom:1px dashed rgba(205,212,191,.18);
+}
+.setRow label{ line-height:1.35; }
+.setRow input[type=range], .card input[type=range]{
+  accent-color:var(--accent); min-height:34px; cursor:pointer;
+}
+.card input[type=checkbox], .hostRow input[type=checkbox]{
+  accent-color:var(--accent); width:23px; height:23px; cursor:pointer;
+}
+.setVal{ color:var(--gold); text-shadow:1px 1px 0 rgba(0,0,0,.6); }
+.hostRow{ padding:9px 2px; border-bottom:1px dashed rgba(205,212,191,.16); }
+.codeBox{
+  border-radius:10px;
+  background:
+    repeating-linear-gradient(45deg, rgba(245,197,66,.06) 0 10px, transparent 10px 20px),
+    #12160e;
+  box-shadow:inset 0 3px 8px rgba(0,0,0,.6);
+  text-shadow:2px 2px 0 rgba(0,0,0,.65);
+}
+.controlsGrid{ gap:7px 16px; }
+.controlsGrid b{
+  background:#141a11; border:1.5px solid #454f3d; border-bottom-width:3px;
+  border-radius:6px; padding:2px 8px; text-align:center; white-space:nowrap;
+}
+
+/* Filas genéricas (recetas, comercio, gremio, metas, marcas…) */
+.recipe, .enchRow, .tradeRow, .brewRow, .anvilRow, .goalRow, .wpRow{
+  background:linear-gradient(180deg,rgba(255,255,255,.055),rgba(255,255,255,.02));
+  border:2px solid #12160f; border-radius:10px;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.1), 0 3px 0 rgba(0,0,0,.35);
+}
+.recipe:hover, .enchRow:hover, .tradeRow:hover,
+.brewRow:hover, .anvilRow:hover, .wpRow:hover{ border-color:#43543a; }
+.recipe button, .brewRow button, .anvilRow button{
+  background:linear-gradient(180deg,#79bd4e,#4a7c2f); border-color:#1d3314;
+}
+.recipe button:disabled, .brewRow button:disabled, .anvilRow button:disabled{
+  background:#343a31; box-shadow:none; text-shadow:none;
+}
+.goalRow.done{ border-color:rgba(122,199,79,.65); }
+.wpRow.selWp{ border-color:var(--gold); }
+
+/* ============================================================
+   MENÚ PRINCIPAL — panorama cielo→tierra + héroe
+   ============================================================ */
+#startScreen{
+  background:
+    repeating-linear-gradient(0deg, rgba(255,255,255,.045) 0 2px, transparent 2px 18px),
+    repeating-linear-gradient(90deg, rgba(0,0,0,.05) 0 2px, transparent 2px 18px),
+    linear-gradient(180deg,#5fa8dc 0%,#93c9ec 30%,#c4e4c2 52%,#6f9c4c 70%,#4c3a22 88%,#33261a 100%);
+  padding:14px;
+}
+.menuPanorama{
+  position:absolute; inset:0; overflow:hidden;
+  pointer-events:none; z-index:0;
+}
+/* suelo pixelado al pie del panorama */
+.menuPanorama::before{
+  content:""; position:absolute; left:0; right:0; bottom:0; height:15%;
+  background:
+    repeating-linear-gradient(90deg, rgba(0,0,0,.22) 0 3px, transparent 3px 34px),
+    repeating-linear-gradient(0deg, rgba(255,255,255,.07) 0 3px, transparent 3px 34px),
+    linear-gradient(180deg,#7ac74f 0 16px,#5d9c39 16px 22px,#6b4a2c 22px,#4c3420 100%);
+  box-shadow:0 -4px 0 rgba(0,0,0,.18);
+}
+/* sol cuadrado pixel */
+.menuPanorama::after{
+  content:""; position:absolute; top:6%; right:7%; width:64px; height:64px;
+  background:linear-gradient(180deg,#fff3a6,#f5c542);
+  box-shadow:0 0 0 6px rgba(245,197,66,.28), 0 0 44px 12px rgba(245,197,66,.4);
+  opacity:.92;
+}
+.menuBlock{
+  position:absolute; border:3px solid rgba(10,12,9,.55);
+  box-shadow:inset 0 3px 0 rgba(255,255,255,.28), inset 0 -4px 0 rgba(0,0,0,.3), 0 6px 0 rgba(0,0,0,.2);
+  animation:menuBlockFloat 7s ease-in-out infinite alternate;
+  will-change:transform;
+}
+.menuBlock.mb-grass{ background:linear-gradient(180deg,#7ac74f 0 30%,#6b4a2c 30% 100%); }
+.menuBlock.mb-dirt{ background:repeating-linear-gradient(45deg,#7a5636 0 8px,#64452b 8px 16px); }
+.menuBlock.mb-stone{ background:repeating-linear-gradient(0deg,#8b8f8a 0 9px,#74787a 9px 18px); }
+.menuBlock.mb-wood{ background:repeating-linear-gradient(90deg,#8a6a3e 0 7px,#6f5430 7px 14px); }
+.menuBlock.mb-leaf{ background:repeating-linear-gradient(45deg,#4a7c2f 0 7px,#3c6627 7px 14px); }
+.menuBlock.mb-sand{ background:repeating-linear-gradient(0deg,#e3d29b 0 8px,#d3bf82 8px 16px); }
+@keyframes menuBlockFloat{
+  from{ transform:translateY(0) rotate(-1.2deg); }
+  to{ transform:translateY(-16px) rotate(1.6deg); }
+}
+
+#startScreen .menuCard{
+  position:relative; z-index:2;
+  max-width:640px; width:100%;
+  padding:0 26px 26px;
+  overflow-x:hidden;
+}
+.menuHero{
+  margin:0 -26px 8px; padding:24px 26px 18px; text-align:center;
+  background:
+    repeating-linear-gradient(0deg, rgba(255,255,255,.04) 0 2px, transparent 2px 16px),
+    repeating-linear-gradient(90deg, rgba(0,0,0,.09) 0 2px, transparent 2px 16px),
+    linear-gradient(180deg,rgba(122,199,79,.34) 0%,rgba(74,124,47,.2) 55%,rgba(0,0,0,.14) 100%);
+  border-bottom:4px solid #141a10;
+  box-shadow:inset 0 -3px 0 rgba(245,197,66,.55);
+  border-radius:11px 11px 0 0;
+}
+.menuVersionBadge{
+  display:inline-block; margin:0 0 10px; padding:3px 12px;
+  background:rgba(10,14,8,.72); color:var(--gold);
+  border:2px solid rgba(245,197,66,.65); border-radius:999px;
+  font-size:12px; font-weight:800; letter-spacing:.09em; text-transform:uppercase;
+  box-shadow:0 3px 0 rgba(0,0,0,.4);
+}
+#startScreen .menuCard h1, .menuHero h1{
+  margin:0; font-size:clamp(36px,7.4vw,54px); font-weight:900;
+  line-height:1.04; letter-spacing:.01em; color:#fff;
+  filter:drop-shadow(3px 3px 0 rgba(16,32,10,.9)) drop-shadow(6px 6px 0 rgba(0,0,0,.28));
+  animation:menuTitleFloat 4.6s ease-in-out infinite alternate;
+}
+@keyframes menuTitleFloat{ from{ transform:translateY(0); } to{ transform:translateY(-4px); } }
+.menuHero h1 .vox, .card h1 .vox{
+  color:var(--accent-bright);
+  background:linear-gradient(180deg,#c6f28e 0%,#7ac74f 58%,#4f8f33 100%);
+  -webkit-background-clip:text; background-clip:text;
+  -webkit-text-fill-color:transparent;
+}
+.menuHero p{
+  max-width:52ch; margin:10px auto 0; color:#e6ecd8; font-size:15.5px;
+}
+.menuQuickRow{ display:flex; gap:9px; margin-top:16px; }
+.menuQuickBtn{
+  flex:1 1 0; min-width:0; min-height:46px; padding:10px 6px;
+  background:linear-gradient(180deg,rgba(61,69,54,.96),rgba(38,45,34,.96));
+  color:var(--ink); border:3px solid #11150e; border-radius:9px;
+  font-family:inherit; font-size:14.5px; font-weight:800; white-space:nowrap;
+  box-shadow:inset 0 2px 0 rgba(255,255,255,.24), inset 0 -3px 0 rgba(0,0,0,.34), var(--ui-hard);
+  text-shadow:1px 1px 0 rgba(0,0,0,.5);
+  transition:transform .07s ease, filter .12s ease, box-shadow .07s ease;
+}
+.menuQuickBtn:hover{ filter:brightness(1.16); transform:translateY(-1px); }
+.menuQuickBtn:active{ transform:translateY(3px); box-shadow:inset 0 2px 0 rgba(255,255,255,.14),0 1px 0 rgba(0,0,0,.45); }
+
+/* Secciones como separadores con línea */
+.menuLabel{
+  display:flex; align-items:center; gap:10px;
+  font-size:14px; font-weight:800; letter-spacing:.06em; text-transform:uppercase;
+  color:var(--gold); margin:24px 0 10px;
+  text-shadow:1.5px 1.5px 0 rgba(0,0,0,.65);
+}
+.menuLabel::before{
+  content:""; flex:0 0 18px; height:4px; border-radius:2px;
+  background:var(--accent); box-shadow:0 2px 0 rgba(0,0,0,.4);
+}
+.menuLabel::after{
+  content:""; flex:1 1 auto; height:2px;
+  background:linear-gradient(90deg,rgba(245,197,66,.55),rgba(245,197,66,0));
+}
+#invRecipeMount .menuLabel{ color:#4a4a4a; text-shadow:1px 1px 0 rgba(255,255,255,.55); }
+
+/* Filas de mundo como tarjetas */
+.worldRow, .wRow{
+  background:linear-gradient(180deg,#2d3628 0%,#232a20 100%);
+  border:2.5px solid #12160f; border-radius:11px;
+  box-shadow:inset 0 2px 0 rgba(255,255,255,.11), 0 4px 0 rgba(0,0,0,.38);
+  padding:11px 12px; margin:9px 0;
+  transition:transform .1s ease, border-color .12s ease, filter .12s ease;
+}
+.worldRow:hover, .wRow:hover{ transform:translateY(-1.5px); border-color:#55703f; filter:brightness(1.07); }
+.worldRow.current, .wRow.current{
+  border-color:var(--accent);
+  box-shadow:inset 0 2px 0 rgba(255,255,255,.12), 0 0 0 2px rgba(122,199,79,.35), 0 4px 0 rgba(0,0,0,.38);
+}
+.worldRow .wName{ font-size:16.5px; text-shadow:1px 1px 0 rgba(0,0,0,.6); }
+.worldRow .wMeta{ line-height:1.4; }
+.worldRow .wPlay{ background:linear-gradient(180deg,#79bd4e,#4a7c2f); border-color:#1d3314; }
+.worldRow .wHost{ background:linear-gradient(180deg,#2a648c,#1f4d6b); }
+.worldRow .wExport{ background:linear-gradient(180deg,#3d4c34,#2c3a26); }
+.worldRow .wDel{ background:linear-gradient(180deg,#4a3434,#3a2b2b); }
+.worldRow .wDel:hover{ background:linear-gradient(180deg,#8f2f33,#6e2226); color:#fff; border-color:#2a0d0d; }
+.worldRow .wDel[data-confirm]{ background:linear-gradient(180deg,#c23b40,#8f1d1d); color:#fff; }
+
+#createWorldBtn{
+  margin-top:14px; padding:16px 14px; font-size:20px;
+  background:linear-gradient(180deg,#8fd35c 0%,#63a83e 52%,#4a7c2f 100%);
+  border-color:#1a2e12;
+  box-shadow:inset 0 3px 0 rgba(255,255,255,.35), inset 0 -4px 0 rgba(0,0,0,.32), 0 6px 0 rgba(0,0,0,.45), 0 0 22px rgba(122,199,79,.28);
+}
+#createWorldBtn:active{
+  box-shadow:inset 0 2px 0 rgba(255,255,255,.18), inset 0 -1px 0 rgba(0,0,0,.3), 0 1px 0 rgba(0,0,0,.45);
+}
+.menuCard .ghostBtn{ margin-top:10px; }
+#gameVersionLabel{
+  margin-top:22px; padding-top:14px; text-align:center;
+  border-top:2px dashed rgba(205,212,191,.22);
+  color:#9aa78c; font-weight:700; letter-spacing:.08em;
+}
+
+/* ============================================================
+   HUD
+   ============================================================ */
+#clockBox{
+  background:linear-gradient(180deg,rgba(30,38,27,.88),rgba(16,21,14,.88));
+  border:2.5px solid #10140d; border-radius:11px;
+  box-shadow:inset 0 2px 0 rgba(255,255,255,.16), 0 0 0 1.5px rgba(190,220,165,.28), var(--ui-hard);
+  padding:7px 13px; text-shadow:1px 1px 0 rgba(0,0,0,.65);
+}
+#dayLabel{ color:#fff; font-weight:800; }
+#phaseLabel{ color:var(--gold); font-weight:700; }
+#fpsMeter{ color:var(--accent-bright); }
+.hudBtn{
+  background:linear-gradient(180deg,rgba(52,61,46,.92),rgba(33,40,29,.92));
+  border:2.5px solid #10140d; border-radius:10px; color:var(--ink);
+  box-shadow:inset 0 2px 0 rgba(255,255,255,.2), inset 0 -3px 0 rgba(0,0,0,.32), var(--ui-hard);
+  text-shadow:1px 1px 0 rgba(0,0,0,.55);
+  transition:transform .07s ease, filter .12s ease, box-shadow .07s ease;
+}
+.hudBtn:hover{ filter:brightness(1.16); transform:translateY(-1px); }
+.hudBtn:active{
+  background:linear-gradient(180deg,#2c3527,#20261c); transform:translateY(3px);
+  box-shadow:inset 0 2px 0 rgba(255,255,255,.12), 0 1px 0 rgba(0,0,0,.45);
+}
+#splitBtnTop{ background:linear-gradient(180deg,#8fd35c,#5d9c39); }
+
+#toast{
+  background:linear-gradient(180deg,rgba(38,46,32,.95),rgba(22,28,19,.95));
+  border:2.5px solid var(--gold); border-radius:11px;
+  box-shadow:inset 0 2px 0 rgba(255,255,255,.18), 0 5px 0 rgba(0,0,0,.42), 0 14px 30px rgba(0,0,0,.45);
+  padding:11px 20px; text-shadow:1px 1px 0 rgba(0,0,0,.6);
+  animation:toastIn .3s cubic-bezier(.2,1.4,.4,1);
+}
+@keyframes toastIn{
+  from{ opacity:0; transform:translate(-50%,-14px) scale(.94); }
+  to{ opacity:1; transform:translate(-50%,0) scale(1); }
+}
+#lockHint, #wpMarker, #defenseHud{
+  border-radius:11px; border-width:2.5px;
+  box-shadow:inset 0 2px 0 rgba(255,255,255,.16), var(--ui-hard), 0 12px 26px rgba(0,0,0,.4);
+  text-shadow:1px 1px 0 rgba(0,0,0,.6);
+}
+#objective, #guildTracker{
+  background:linear-gradient(180deg,rgba(24,30,20,.78),rgba(14,18,12,.78));
+  border:2px solid rgba(16,20,13,.9); border-left:5px solid var(--gold);
+  border-radius:0 11px 11px 0;
+  box-shadow:0 4px 0 rgba(0,0,0,.35), 0 10px 22px rgba(0,0,0,.35);
+  padding:9px 13px; text-shadow:1px 1px 0 rgba(0,0,0,.65);
+}
+#guildTracker{ border-left-color:#e05555; }
+.splitTag{
+  border-radius:9px; border:2.5px solid #10140d;
+  box-shadow:inset 0 2px 0 rgba(255,255,255,.16), var(--ui-hard);
+}
+
+/* Mira y barra de picado (vars del módulo de controles) */
+#crosshair, #crosshair2{
+  width:var(--crossSize,22px); height:var(--crossSize,22px);
+}
+#crosshair::before, #crosshair::after,
+#crosshair2::before, #crosshair2::after{ background:var(--crossColor,#fff); }
+#crosshair::before, #crosshair2::before{ width:2px; width:max(2px,calc(var(--crossSize,22px)/11)); }
+#crosshair::after, #crosshair2::after{ height:2px; height:max(2px,calc(var(--crossSize,22px)/11)); }
+#mineWrap{
+  border:2px solid rgba(16,20,13,.9); border-radius:999px; overflow:hidden;
+  background:rgba(0,0,0,.62); box-shadow:0 0 0 1.5px rgba(255,255,255,.3), 0 3px 0 rgba(0,0,0,.4);
+  height:10px;
+}
+#mineBar{
+  background:repeating-linear-gradient(45deg,#8fd35c 0 8px,#63a83e 8px 16px);
+  border-radius:999px;
+}
+
+/* Minimapa */
+#minimap{
+  border:3px solid #10140d; border-radius:10px;
+  box-shadow:0 0 0 2px rgba(245,197,66,.4), 0 5px 0 rgba(0,0,0,.4), 0 14px 28px rgba(0,0,0,.45);
+}
+#minimapLabel{
+  display:inline-block; margin-top:6px; padding:2.5px 11px;
+  background:rgba(14,18,12,.82); border:2px solid rgba(190,220,165,.3);
+  border-radius:999px; text-shadow:1px 1px 0 #000;
+  box-shadow:0 3px 0 rgba(0,0,0,.4);
+}
+
+/* HUD inferior: nombre, efectos, medidores, XP, hotbar */
+#selName:not(:empty), #selName2:not(:empty){
+  background:rgba(12,16,10,.72); border:2px solid rgba(190,220,165,.3);
+  border-radius:999px; padding:2.5px 14px; font-weight:800;
+  text-shadow:1.5px 1.5px 0 #000; box-shadow:0 3px 0 rgba(0,0,0,.4);
+}
+.effChip{
+  border-width:2px; box-shadow:inset 0 1.5px 0 rgba(255,255,255,.22), 0 3px 0 rgba(0,0,0,.4);
+  text-shadow:1px 1px 0 rgba(0,0,0,.6); padding:3px 11px;
+}
+#meters, #meters2{
+  align-items:center; gap:8px;
+  background:rgba(10,13,9,.5); border:2px solid rgba(255,255,255,.14);
+  border-radius:999px; padding:4px 12px;
+  box-shadow:inset 0 2px 5px rgba(0,0,0,.45);
+}
+.meter{ font-size:18px; gap:1.5px; filter:drop-shadow(0 2px 1.5px rgba(0,0,0,.75)); }
+#armorMeter{ filter:drop-shadow(0 2px 1.5px rgba(0,0,0,.75)); }
+#xpWrap{
+  height:13px; border:2px solid #10140d; border-radius:999px; overflow:visible;
+  background:rgba(8,10,7,.68);
+  box-shadow:0 0 0 1.5px rgba(255,255,255,.22), inset 0 2px 4px rgba(0,0,0,.6);
+}
+#xpFill{
+  border-radius:999px;
+  background:linear-gradient(180deg,#b6f47e 0%,#7ee83a 55%,#4f9c22 100%);
+  box-shadow:0 0 10px rgba(126,232,58,.65), inset 0 2px 0 rgba(255,255,255,.45);
+}
+#xpLevel{ font-size:14px; }
+#hotbar, #hotbar2, .offhandSlot{
+  background:linear-gradient(180deg,rgba(24,29,21,.78),rgba(12,15,10,.78));
+  border:3px solid #10140d; border-radius:11px; padding:4px; gap:4px;
+  box-shadow:inset 0 2px 0 rgba(255,255,255,.14), 0 5px 0 rgba(0,0,0,.42), 0 14px 28px rgba(0,0,0,.4);
+}
+.offhandSlot{ border-color:#4a3a10; box-shadow:inset 0 2px 0 rgba(255,255,255,.14),0 0 0 1.5px rgba(245,197,66,.45),0 5px 0 rgba(0,0,0,.42); }
+.slot{
+  border:2.5px solid #1c1f1a; border-radius:7px;
+  background:linear-gradient(180deg,rgba(150,150,150,.5),rgba(105,105,105,.42));
+  box-shadow:inset 2px 2px 0 rgba(0,0,0,.4), inset -2px -2px 0 rgba(255,255,255,.28);
+  transition:transform .1s ease, border-color .1s ease, box-shadow .1s ease;
+}
+.slot.sel{
+  border-color:var(--gold); transform:scale(1.09); z-index:2;
+  box-shadow:inset 0 0 0 2px rgba(255,255,255,.65), 0 0 0 2px rgba(245,197,66,.55), 0 0 16px rgba(245,197,66,.55), 0 4px 0 rgba(0,0,0,.4);
+}
+.slot .cnt{ font-size:13.5px; }
+.durBar{ border-radius:3px; box-shadow:0 1px 0 rgba(0,0,0,.5); }
+
+/* Jefe y daño */
+#bossName{
+  display:inline-block; padding:2px 16px;
+  background:rgba(12,10,10,.62); border:2px solid rgba(245,197,66,.5); border-radius:999px;
+}
+#bossTrack{
+  height:15px; border-radius:999px; border:2.5px solid #0c0a0a;
+  box-shadow:0 0 0 1.5px rgba(245,197,66,.55), inset 0 3px 5px rgba(0,0,0,.7), 0 4px 0 rgba(0,0,0,.4);
+}
+#bossFill{ box-shadow:inset 0 3px 0 rgba(255,255,255,.4), inset 0 -3px 0 rgba(0,0,0,.35); }
+#dmgFlash{
+  background:radial-gradient(90% 90% at 50% 50%, rgba(229,72,77,.1) 45%, rgba(229,72,77,.5) 100%);
+}
+
+/* Chat */
+.chatLine{
+  border-radius:0 8px 8px 0; border-left-width:4px;
+  box-shadow:0 3px 0 rgba(0,0,0,.32);
+}
+#chatInput{ border-radius:9px; }
+#chatSend{
+  background:linear-gradient(180deg,#79bd4e,#4a7c2f); border:2.5px solid #1d3314; border-radius:9px;
+}
+
+/* ============================================================
+   Inventario / crafteo / horno / cofre (tarjeta clara MC pulida)
+   ============================================================ */
+.invCard{
+  border-radius:14px;
+  box-shadow:0 0 0 3px #565d50, inset 2px 2px 0 #fff, inset -2px -2px 0 #555,
+    0 10px 0 rgba(0,0,0,.3), 0 26px 54px rgba(0,0,0,.62);
+}
+.invCard h2{ border-left-color:#5d9c39; }
+.invSlot{
+  border-radius:5px;
+  transition:transform .08s ease, background .1s ease, box-shadow .08s ease;
+}
+.invSlot:hover{
+  background:#b5c493; transform:scale(1.07); z-index:2;
+  box-shadow:inset 2px 2px 0 #373737, inset -2px -2px 0 #fff, 0 0 0 2px rgba(245,197,66,.8), 0 4px 8px rgba(0,0,0,.35);
+}
+.invSlot:active{ transform:scale(.97); }
+.invBtns button{
+  background:linear-gradient(180deg,#7d7d7d,#5f5f5f); border-radius:8px;
+}
+.invBtns button:hover{ filter:brightness(1.12); }
+#invScreen .invBtns{ border-radius:0 0 10px 10px; }
+.craftCard .invSlot, .furnaceCard .invSlot{ border-radius:6px; }
+#skinPreview{ border-radius:10px; border:3px solid #10140d; box-shadow:0 5px 0 rgba(0,0,0,.4); }
+#bigMap{ border-radius:10px; border:3px solid #10140d; box-shadow:0 5px 0 rgba(0,0,0,.4); }
+.mapBtns button, .mapWpRow button{
+  background:linear-gradient(180deg,#3d4536,#2a3125); border-color:#11150e;
+}
+
+/* ============================================================
+   Controles táctiles + módulo de controles (1.8.62)
+   ============================================================ */
+/* --tBtn lo pone el módulo de controles inline en :root (52/64/76px);
+   aquí NO se redefine en body.touch o taparía ese ajuste. */
+#joyBase{
+  opacity:var(--tOpacity,1);
+  background:radial-gradient(circle at 50% 42%, rgba(255,255,255,.16), rgba(10,14,9,.34) 72%);
+  border:2.5px solid rgba(255,255,255,.42);
+  box-shadow:inset 0 3px 0 rgba(255,255,255,.22), 0 6px 0 rgba(0,0,0,.35), 0 14px 28px rgba(0,0,0,.35);
+}
+#joyKnob{
+  background:radial-gradient(circle at 38% 32%, rgba(255,255,255,.75), rgba(190,220,165,.5) 70%);
+  border:2.5px solid rgba(255,255,255,.65);
+  box-shadow:0 4px 0 rgba(0,0,0,.35), 0 8px 16px rgba(0,0,0,.35);
+}
+.tBtns{ grid-template-columns:var(--tBtn,64px) var(--tBtn,64px); }
+.tBtn{
+  width:var(--tBtn,64px); height:var(--tBtn,64px);
+  opacity:var(--tOpacity,1);
+  border-radius:19px;
+  background:linear-gradient(180deg,rgba(52,61,46,.78),rgba(24,30,20,.78));
+  border:2.5px solid rgba(255,255,255,.42);
+  box-shadow:inset 0 3px 0 rgba(255,255,255,.26), inset 0 -4px 0 rgba(0,0,0,.34), 0 5px 0 rgba(0,0,0,.4);
+  text-shadow:1.5px 1.5px 0 rgba(0,0,0,.7); letter-spacing:.03em;
+  transition:transform .07s ease, background .1s ease;
+}
+.tBtn:active, .tBtn.active{
+  background:linear-gradient(180deg,rgba(143,211,92,.85),rgba(74,124,47,.85));
+  transform:translateY(3px) scale(.97);
+  box-shadow:inset 0 2px 0 rgba(255,255,255,.3), 0 1px 0 rgba(0,0,0,.4);
+}
+.tBtn.tWide{ width:auto; }
+#dismountBtn{
+  border-radius:12px; border:2.5px solid rgba(245,197,66,.65);
+  background:linear-gradient(180deg,rgba(74,58,16,.9),rgba(46,35,10,.9));
+  box-shadow:inset 0 2px 0 rgba(255,255,255,.24), 0 5px 0 rgba(0,0,0,.42);
+  text-shadow:1.5px 1.5px 0 rgba(0,0,0,.65);
+}
+body.touch #topBtns.open{
+  border-radius:13px; border:2.5px solid #10140d;
+  background:linear-gradient(180deg,rgba(34,41,29,.97),rgba(20,25,17,.97));
+  box-shadow:0 0 0 1.5px rgba(190,220,165,.3), 0 8px 0 rgba(0,0,0,.35), 0 20px 40px rgba(0,0,0,.55);
+}
+
+/* Zurdo: joystick a la derecha, botones a la izquierda */
+body.touchLefty #joyBase{ left:auto; right:12px; }
+body.touchLefty .tBtns{ right:auto; left:12px; }
+body.touchLefty #dismountBtn{ right:auto; left:14px; }
+
+/* HUD oculto (foto / inmersión) */
+body.hudHidden #topbar, body.hudHidden #bottomHud,
+body.hudHidden #minimapWrap, body.hudHidden #objective,
+body.hudHidden #guildTracker, body.hudHidden #defenseHud{ display:none !important; }
+
+/* Sección de controles en Ajustes (módulo controles) */
+.ctlSection{
+  margin-top:20px; padding:14px 16px 8px;
+  background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(0,0,0,.14));
+  border:2.5px solid #12160f; border-radius:12px;
+  box-shadow:inset 0 2px 0 rgba(255,255,255,.1), 0 4px 0 rgba(0,0,0,.35);
+}
+.ctlSection h3, .ctlSection h4, .ctlSection .menuLabel{
+  margin:0 0 8px; font-size:15px; font-weight:800; letter-spacing:.05em;
+  text-transform:uppercase; color:var(--gold);
+  text-shadow:1.5px 1.5px 0 rgba(0,0,0,.65);
+}
+.ctlRow{
+  display:flex; align-items:center; gap:12px;
+  padding:9px 2px; border-bottom:1px dashed rgba(205,212,191,.18);
+}
+.ctlSection h4{ margin-top:18px; }
+.ctlSection .menuNote{ margin:0 0 6px; }
+.ctlRow:last-child{ border-bottom:none; }
+.ctlRow select, .ctlRow input[type=range]{ flex:1 1 46%; min-width:0; }
+.ctlRow input[type=color]{
+  flex:0 0 auto; width:72px; height:44px; padding:4px; cursor:pointer;
+  background:#141a11; border:2.5px solid #454f3d; border-radius:9px;
+}
+.ctlRow label, .ctlRow .ctlName, .ctlRow > span:first-child{
+  flex:1 1 auto; min-width:0; font-size:14.5px; font-weight:600; line-height:1.35;
+}
+.ctlKeyBtn, .ctlPadBtn{
+  flex:0 0 auto; min-width:108px; min-height:44px; padding:9px 14px;
+  background:linear-gradient(180deg,#232a20,#141a11); color:var(--ink);
+  border:2.5px solid #454f3d; border-bottom-width:5px; border-radius:9px;
+  font-family:inherit; font-size:14px; font-weight:800; letter-spacing:.04em;
+  text-shadow:1px 1px 0 rgba(0,0,0,.6);
+  box-shadow:inset 0 2px 0 rgba(255,255,255,.14), 0 3px 0 rgba(0,0,0,.4);
+  transition:transform .07s ease, filter .12s ease, border-color .12s ease;
+}
+.ctlPadBtn{
+  background:linear-gradient(180deg,#2c3a4a,#1a2531); border-color:#41586e;
+  color:#dff2ff;
+}
+.ctlKeyBtn:hover, .ctlPadBtn:hover{ filter:brightness(1.18); border-color:var(--accent); transform:translateY(-1px); }
+.ctlKeyBtn:active, .ctlPadBtn:active{ transform:translateY(2px); border-bottom-width:2.5px; }
+.ctlKeyBtn.listening, .ctlKeyBtn.waiting, .ctlKeyBtn.active,
+.ctlPadBtn.listening, .ctlPadBtn.waiting, .ctlPadBtn.active{
+  border-color:var(--gold); color:var(--gold);
+  box-shadow:0 0 0 3px rgba(245,197,66,.3), 0 3px 0 rgba(0,0,0,.4);
+  animation:ctlListen 0.8s ease-in-out infinite alternate;
+}
+@keyframes ctlListen{ from{ opacity:1; } to{ opacity:.62; } }
+.ctlReset{
+  display:block; width:100%; margin:12px 0 8px; padding:11px;
+  background:linear-gradient(180deg,#3d4536,#262d22); color:var(--ink);
+  border:3px solid #11150e; border-radius:9px;
+  font-family:inherit; font-size:14.5px; font-weight:800;
+  box-shadow:inset 0 2px 0 rgba(255,255,255,.22), inset 0 -3px 0 rgba(0,0,0,.34), var(--ui-hard);
+  text-shadow:1px 1px 0 rgba(0,0,0,.5);
+  transition:transform .07s ease, filter .12s ease;
+}
+.ctlReset:hover{ filter:brightness(1.14); border-color:#6e3436; transform:translateY(-1px); }
+.ctlReset:active{ transform:translateY(3px); }
+
+/* Aviso de mando (#padHint): píldora si vive en <body>, nota si va en una tarjeta */
+#padHint{
+  background:rgba(14,18,12,.9); color:var(--ink);
+  border:2.5px solid rgba(245,197,66,.65); border-radius:999px;
+  padding:8px 18px; font-size:14px; font-weight:700; text-align:center;
+  text-shadow:1px 1px 0 rgba(0,0,0,.65);
+  box-shadow:inset 0 2px 0 rgba(255,255,255,.16), 0 5px 0 rgba(0,0,0,.42);
+}
+#padHint:empty{ display:none !important; }
+body > #padHint{
+  position:fixed; left:50%; bottom:calc(122px + env(safe-area-inset-bottom));
+  transform:translateX(-50%); z-index:13; pointer-events:none;
+  max-width:min(92vw,520px);
+}
+
+/* ============================================================
+   Móvil (POCO F7, 393px) y pantallas cortas — recompactar
+   ============================================================ */
+@media (max-width:640px){
+  .overlay{ padding:10px; }
+  .overlay .card{ padding:18px 18px 20px; border-radius:12px; }
+  .card h2{ font-size:21px; }
+  #startScreen{ padding:10px; }
+  #startScreen .menuCard{ padding:0 18px 20px; }
+  .menuHero{ margin:0 -18px 6px; padding:20px 18px 15px; border-radius:9px 9px 0 0; }
+  .menuHero p{ font-size:14.5px; }
+  .menuQuickRow{ gap:7px; margin-top:13px; }
+  .menuQuickBtn{ font-size:13.5px; padding:9px 3px; }
+  .menuPanorama::after{ width:44px; height:44px; top:4%; right:5%; }
+  .worldRow, .wRow{ flex-wrap:wrap; padding:10px; }
+  .worldRow .wInfo{ flex:1 1 100%; }
+  .worldRow .wPlay{ flex:1 1 auto; }
+  #createWorldBtn{ font-size:18px; padding:15px 10px; }
+  .setRow{ gap:9px; }
+  .setRow label{ flex:0 0 38%; font-size:13.5px; }
+  .ctlKeyBtn, .ctlPadBtn{ min-width:92px; padding:9px 10px; }
+  #clockBox{ font-size:13px; padding:5px 9px; }
+  .hudBtn{ font-size:13px; padding:7px 10px; }
+  .meter{ font-size:14.5px; }
+  #meters, #meters2{ padding:3px 9px; gap:5px; }
+  .slot{ width:36px; height:36px; min-width:36px; min-height:36px; border-radius:6px; }
+  .slot .swatch{ width:24px; height:24px; }
+  .slot.sel{ transform:scale(1.12); }
+  #minimap{ width:96px; height:96px; }
+  #toast{ top:56px; font-size:14px; padding:9px 15px; }
+  #objective{ max-width:min(76vw,300px); }
+}
+@media (max-height:480px){
+  /* apaisado corto: tope de 48px aunque el ajuste sea «Grande»,
+     si no la columna de botones se sale por arriba */
+  .tBtn{ width:min(var(--tBtn,64px),48px); height:min(var(--tBtn,64px),48px); }
+  .tBtns{ grid-template-columns:min(var(--tBtn,64px),48px) min(var(--tBtn,64px),48px); }
+  .overlay .card{ padding:14px 18px 16px; }
+  #startScreen .menuCard{ padding:0 18px 16px; }
+  .menuHero{ margin:0 -18px 4px; padding:14px 18px 12px; }
+  #startScreen .menuCard h1, .menuHero h1{ font-size:32px; }
+  .menuVersionBadge{ margin-bottom:6px; }
+  .menuQuickRow{ margin-top:10px; }
+  body.touch #minimap{ width:76px; height:76px; }
+  body.touch .tBtn{ font-size:10px; border-radius:14px; }
+}
+
+/* Movimiento reducido: sin flotación ni entradas animadas */
+@media (prefers-reduced-motion:reduce){
+  .menuBlock, .menuHero h1, #toast,
+  .ctlKeyBtn.listening, .ctlPadBtn.listening{ animation:none !important; }
+  .bigBtn, .ghostBtn, .hudBtn, .menuQuickBtn, .worldRow, .slot,
+  .invSlot, .tBtn, .ctlKeyBtn, .ctlPadBtn, .ctlReset{ transition:none !important; }
+}
+
+/* (1.8.62) ajustes finos tras captura: botones rápidos a todo el ancho y tecla a la derecha */
+.menuQuickBtn{ flex:1 1 0; }
+.ctlKeyBtn, .ctlPadBtn{ margin-left:auto; min-width:124px; }
+
 </style>
 </head>
 <body>
@@ -788,7 +1501,7 @@ var api = {
     <button class="ghostBtn" id="recoverBtn">↩ Recuperar mis mundos con mi código</button>
     <p class="menuNote" id="recoverMsg" style="margin-top:6px"></p>
     <p class="menuNote">Puedes tener varios mundos y cambiar de uno a otro cuando quieras: cada uno guarda su terreno, tu inventario y el día en el que vas. (Tu skin es de tu perfil y vale para todos tus mundos.) <b>El guardado es de verdad:</b> tus mundos se quedan guardados en la nube (Firebase) aunque cierres o recargues la página.</p>
-    <p class="menuNote" id="gameVersionLabel" style="text-align:center">Versión 1.8.61</p>
+    <p class="menuNote" id="gameVersionLabel" style="text-align:center">Versión 1.8.62</p>
   </div>
 </div>
 
@@ -892,6 +1605,7 @@ var api = {
       <b>F / R</b><span><b>F</b> usa tu <b>segunda mano</b> (lanza el gancho, pone una antorcha o levanta el escudo para bloquear más fuerte manteniéndola); <b>R</b> intercambia la mano principal con la segunda. En celular, el botón <b>2ª MANO</b>. La segunda mano se ve junto a tu barra rápida</span>
       <b>En celular</b><span>Joystick para moverte, arrastra para mirar y usa los botones PICAR / PONER / SALTAR / USAR / 2ª MANO / AGACHAR. En Creativo aparece además el botón <b>VOLAR</b> para alternar vuelo y caminar (o doble toque en SALTAR)</span>
     </div>
+    <p><b>🎮 Mando (Jugador 1):</b> conecta un control y juega sin teclado: stick izquierdo para moverte, stick derecho para mirar, <b>A</b> saltar, <b>RT</b> picar/atacar, <b>LT</b> usar/colocar, <b>X</b> usar, <b>Y</b> inventario, <b>LB/RB</b> cambiar de casilla, <b>B</b> agacharte o bajar de la montura, <b>L3</b> correr, <b>R3</b> cambiar vista, <b>Back</b> mapa, <b>Start</b> pausa y la cruceta para marca rápida, segunda mano, intercambiar manos y flecha/timbre. En <b>Ajustes → 🎮 Controles</b> puedes reasignar teclas y botones, ajustar la zona muerta y la sensibilidad, el tamaño y la opacidad de los botones táctiles, el modo zurdo y la mira. Con la tecla <b>K</b> ocultas el HUD para fotos. En pantalla dividida, el Jugador 1 usa el primer mando y el Jugador 2 el segundo (o el primero si el J1 juega con teclado).</p>
     <button class="bigBtn" id="helpClose">Entendido</button>
   </div>
 </div>
@@ -11072,6 +11786,7 @@ function damagePlayer(dmg, src){
     else if(def>0 && dmg>=2 && Math.random()<0.7) wearArmorRandom();
   }
   player.hp-=dmg;
+  if(typeof pad1Rumble==='function') pad1Rumble();   /* (1.8.62) vibración del mando J1 */
   hurtT=0.4; setPlayerFlash(true);   /* the model flinches and flashes red in third person */
   $('dmgFlash').style.opacity='1';
   setTimeout(function(){ $('dmgFlash').style.opacity='0'; },140);
@@ -14685,7 +15400,7 @@ document.addEventListener('mousedown',function(e){
   if(e.button===2){ if(!sprayStart()) placeBlock(); }   /* (1.8.57) con lata/esponja, clic derecho mantenido rocía/frota */
 });
 document.addEventListener('mouseup',function(e){ if(e.button===0) mineBtnHeld=false; if(e.button===2) sprayStop(); dragLooking=false; });   /* (1.8.57) al soltar se guarda y difunde el trazo */
-window.addEventListener('blur',function(){ dragLooking=false; mineBtnHeld=false; sprayStop(); });
+window.addEventListener('blur',function(){ dragLooking=false; mineBtnHeld=false; sprayStop(); ctlClearKeys(); pad1ReleaseHeld(); });   /* (1.8.62) */
 document.addEventListener('contextmenu',function(e){ e.preventDefault(); });
 document.addEventListener('keydown',function(e){
   if(e.target && e.target.id==='chatInput'){
@@ -14704,51 +15419,53 @@ document.addEventListener('keydown',function(e){
     if(e.code==='Escape') e.target.blur();
     return;
   }
-  keys[e.code]=true;
-  if(e.code==='Space') e.preventDefault();
-  if(e.code==='F5' || e.code==='KeyV'){
+  var _kc=ctlKeyDown(e); if(_kc===null) return;   /* (1.8.62) reasignación/captura/HUD */
+  physKeys[_kc]=true;
+  keys[_kc]=true;
+  if(_kc==='Space') e.preventDefault();
+  if(_kc==='F5' || _kc==='KeyV'){
     e.preventDefault();   /* F5 would reload the page: it changes the view instead, like Minecraft */
     if(playing && !paused && !uiOpen() && !player.dead) cyclePerspective();
     return;
   }
-  if(skinOpen){ if(e.code==='Escape') closeSkin(); return; }
-  if(furnaceOpen){ if(e.code==='Escape'||e.code==='KeyE'||e.code==='KeyC') closeFurnace(); return; }
-  if(brewOpen){ if(e.code==='Escape'||e.code==='KeyE') closeBrew(); return; }
-  if(anvilOpen){ if(e.code==='Escape'||e.code==='KeyE') closeAnvil(); return; }
-  if(chestOpen){ if(e.code==='Escape'||e.code==='KeyE') closeChest(); return; }
-  if(enchantOpen){ if(e.code==='Escape'||e.code==='KeyE') closeEnchant(); return; }
-  if(tradeOpen){ if(e.code==='Escape'||e.code==='KeyE') closeTrade(); return; }
-  if(goalsOpen){ if(e.code==='Escape'||e.code==='KeyG') closeGoals(); return; }
-  if(achOpen){ if(e.code==='Escape'||e.code==='KeyL') closeAchievements(); return; }
-  if(mapOpen){ if(e.code==='Escape'||e.code==='KeyM') closeMap(); return; }
-  if(!$('settingsScreen').classList.contains('hidden')){ if(e.code==='Escape') closeSettings(); return; }
-  if(!$('helpScreen').classList.contains('hidden')){ if(e.code==='Escape') closeHelp(); return; }
+  if(skinOpen){ if(_kc==='Escape') closeSkin(); return; }
+  if(furnaceOpen){ if(_kc==='Escape'||_kc==='KeyE'||_kc==='KeyC') closeFurnace(); return; }
+  if(brewOpen){ if(_kc==='Escape'||_kc==='KeyE') closeBrew(); return; }
+  if(anvilOpen){ if(_kc==='Escape'||_kc==='KeyE') closeAnvil(); return; }
+  if(chestOpen){ if(_kc==='Escape'||_kc==='KeyE') closeChest(); return; }
+  if(enchantOpen){ if(_kc==='Escape'||_kc==='KeyE') closeEnchant(); return; }
+  if(tradeOpen){ if(_kc==='Escape'||_kc==='KeyE') closeTrade(); return; }
+  if(goalsOpen){ if(_kc==='Escape'||_kc==='KeyG') closeGoals(); return; }
+  if(achOpen){ if(_kc==='Escape'||_kc==='KeyL') closeAchievements(); return; }
+  if(mapOpen){ if(_kc==='Escape'||_kc==='KeyM') closeMap(); return; }
+  if(!$('settingsScreen').classList.contains('hidden')){ if(_kc==='Escape') closeSettings(); return; }
+  if(!$('helpScreen').classList.contains('hidden')){ if(_kc==='Escape') closeHelp(); return; }
   if(!playing) return;
-  if(e.code>='Digit1'&&e.code<='Digit9'){
-    var n=+e.code.slice(-1)-1;
+  if(_kc>='Digit1'&&_kc<='Digit9'){
+    var n=+_kc.slice(-1)-1;
     if(invOpen){ invNumberKey(n); } else selectSlot(n);
   }
-  if(e.code==='KeyE'){ if(invOpen) closeInventory(); else if(craftOpen) closeCraft(); else openInventory(); }   /* (1.8.24) inventario y crafteo 2×2 son la misma pantalla */
-  if(e.code==='KeyQ'){
+  if(_kc==='KeyE'){ if(invOpen) closeInventory(); else if(craftOpen) closeCraft(); else openInventory(); }   /* (1.8.24) inventario y crafteo 2×2 son la misma pantalla */
+  if(_kc==='KeyQ'){
     if(invOpen){ if(hoverSlot>=0) invDropHover(); }
     else dropSelected();
   }
-  if(e.code==='KeyC'){ if(invOpen) closeInventory(); else if(craftOpen) closeCraft(); else openInventory(); }   /* (1.8.24) la C abre el inventario con su zona de crafteo */
-  if(e.code==='KeyH'){ if($('helpScreen').classList.contains('hidden')) openHelp(true); }   /* (1.8.10) Ayuda también con tecla, como Crafteo con la C */
-  if(e.code==='KeyG'){ if(invOpen) closeInventory(); else if(craftOpen) closeCraft(); openGoals(); }
-  if(e.code==='KeyT'){ if(mpRole && playing && !paused && !uiOpen()){ e.preventDefault(); openChatInput(); } }
-  if(e.code==='KeyX'){ if(vehActive && !uiOpen()) dismountVehicle(false); }   /* (1.8.15) X baja de la montura (caballo, gallina de 4 patas o barco) — (1.8.16) no mientras hay un menú abierto */
-  if(e.code==='KeyF' && !e.repeat && !uiOpen()) useOffhand();   /* (1.8.32) F usa la segunda mano (antes usaba el objeto de la principal; eso sigue en clic derecho/USAR) */
-  if(e.code==='KeyR' && !e.repeat && !uiOpen()) swapHands();   /* (1.8.32) R intercambia manos */
-  if(e.code==='KeyM' && !e.repeat && !uiOpen()) openMap();   /* (1.8.37) mapa completo */
-  if(e.code==='KeyL' && !e.repeat && !uiOpen()) openAchievements();   /* (1.8.37) logros */
-  if(e.code==='KeyN' && !e.repeat && !uiOpen()) quickWaypoint();   /* (1.8.37) marca rápida */
-  if(e.code==='KeyB' && !e.repeat && !uiOpen()){ if(rideBike) bikeBell(); else cycleArrow(); }
-  if(e.code==='KeyJ' && !e.repeat && !uiOpen() && typeof rideBoard!=='undefined' && rideBoard) boardTrick();   /* (1.8.58) truco en el aire */   /* (1.8.56) timbre en la bici */   /* (1.8.37) tipo de flecha */
-  if(e.code==='KeyZ' && !e.repeat && !uiOpen() && (isSpray(heldType())||isSponge(heldType()))) cycleNozzle();   /* (1.8.57) boquilla del aerosol */
-  if(e.code==='KeyU' && !e.repeat && !uiOpen() && isSpray(heldType())) cycleStencil();   /* (1.8.57) esténcil de graffiti */
+  if(_kc==='KeyC'){ if(invOpen) closeInventory(); else if(craftOpen) closeCraft(); else openInventory(); }   /* (1.8.24) la C abre el inventario con su zona de crafteo */
+  if(_kc==='KeyH'){ if($('helpScreen').classList.contains('hidden')) openHelp(true); }   /* (1.8.10) Ayuda también con tecla, como Crafteo con la C */
+  if(_kc==='KeyG'){ if(invOpen) closeInventory(); else if(craftOpen) closeCraft(); openGoals(); }
+  if(_kc==='KeyT'){ if(mpRole && playing && !paused && !uiOpen()){ e.preventDefault(); openChatInput(); } }
+  if(_kc==='KeyX'){ if(vehActive && !uiOpen()) dismountVehicle(false); }   /* (1.8.15) X baja de la montura (caballo, gallina de 4 patas o barco) — (1.8.16) no mientras hay un menú abierto */
+  if(_kc==='KeyF' && !e.repeat && !uiOpen()) useOffhand();   /* (1.8.32) F usa la segunda mano (antes usaba el objeto de la principal; eso sigue en clic derecho/USAR) */
+  if(_kc==='KeyR' && !e.repeat && !uiOpen()) swapHands();   /* (1.8.32) R intercambia manos */
+  if(_kc==='KeyM' && !e.repeat && !uiOpen()) openMap();   /* (1.8.37) mapa completo */
+  if(_kc==='KeyL' && !e.repeat && !uiOpen()) openAchievements();   /* (1.8.37) logros */
+  if(_kc==='KeyN' && !e.repeat && !uiOpen()) quickWaypoint();   /* (1.8.37) marca rápida */
+  if(_kc==='KeyB' && !e.repeat && !uiOpen()){ if(rideBike) bikeBell(); else cycleArrow(); }
+  if(_kc==='KeyJ' && !e.repeat && !uiOpen() && typeof rideBoard!=='undefined' && rideBoard) boardTrick();   /* (1.8.58) truco en el aire */   /* (1.8.56) timbre en la bici */   /* (1.8.37) tipo de flecha */
+  if(_kc==='KeyZ' && !e.repeat && !uiOpen() && (isSpray(heldType())||isSponge(heldType()))) cycleNozzle();   /* (1.8.57) boquilla del aerosol */
+  if(_kc==='KeyU' && !e.repeat && !uiOpen() && isSpray(heldType())) cycleStencil();   /* (1.8.57) esténcil de graffiti */
 });
-document.addEventListener('keyup',function(e){ keys[e.code]=false; });
+document.addEventListener('keyup',function(e){ ctlKeyUp(e); });   /* (1.8.62) */
 window.addEventListener('wheel',function(e){
   if(!playing||paused||uiOpen()) return;   /* (1.8.16) con un menú abierto la rueda no cambia la casilla */
   selectSlot((sel + (e.deltaY>0?1:-1) + 9)%9);
@@ -16093,8 +16810,9 @@ function openP2Inventory(){
 }
 function p2Pad(){
   if(!navigator.getGamepads) return null;
-  var gps=navigator.getGamepads(), i;
-  for(i=0;i<gps.length;i++){ if(gps[i] && gps[i].connected) return gps[i]; }
+  var gps=navigator.getGamepads(), i, seen=0;
+  var skipFirst=(typeof ctlPad1UsesPad==='function' && ctlPad1UsesPad());   /* (1.8.62) el primer mando es del J1 */
+  for(i=0;i<gps.length;i++){ if(gps[i] && gps[i].connected){ seen++; if(skipFirst && seen===1) continue; return gps[i]; } }
   return null;
 }
 function p2Btn(pad,i){ return !!(pad && pad.buttons && pad.buttons[i] && pad.buttons[i].pressed); }
@@ -16541,6 +17259,7 @@ function loop(ts){
      and the governor steps back up on its own. */
   var rawDt = (lastT && ts) ? Math.max(0.001, Math.min(1,(ts-lastT)/1000)) : 0.016;
   var dt=Math.min(0.05,(ts-lastT)/1000||0.016); lastT=ts;
+  pad1Poll(dt);   /* (1.8.62) mando J1: también en pausa/menús */
   if(playing){ fpsAcc+=rawDt; fpsFrames++; if(rawDt>0.034 && rawDt<0.5) fpsLong++; if(rawDt<0.5 && rawDt>fpsWorst) fpsWorst=rawDt; if(fpsAcc>=1){ adaptQuality(fpsFrames/Math.max(0.001,fpsAcc), fpsLong, fpsWorst); fpsAcc=0; fpsFrames=0; fpsLong=0; fpsWorst=0; } fpsMeterAcc+=rawDt; fpsMeterFrames++; if(fpsMeterAcc>=0.5){ updateFpsMeter(fpsMeterFrames/Math.max(0.001,fpsMeterAcc)); fpsMeterAcc=0; fpsMeterFrames=0; } }
   processChunkQueue(playing && !paused ? (chunkSpeed()>6 ? 2.2 : 3) : 7);   /* (1.8.32) presupuesto más estricto moviéndote rápido: el frame manda, la precarga ya hizo el trabajo antes */   /* stream queued chunks under a small per-frame budget — tighter while playing (smooth frames), looser behind the menus (fast loading) — so entering a new chunk never freezes the game */
   if(playing && !paused && !player.dead){
@@ -17075,6 +17794,7 @@ function syncSettingsUI(){
   $('setVol').value=Math.round(settings.vol*100); $('setVolVal').textContent=Math.round(settings.vol*100)+'%';
   $('setInvY').value=settings.invY?'1':'0';
   $('setKeepInventory').value=settings.keepInventory?'1':'0';
+  if(typeof ctlSyncUI==='function') ctlSyncUI();   /* (1.8.62) */
 }
 function openSettings(from){
   settingsReturn=from||'menu';
@@ -17276,7 +17996,680 @@ lastChunkX=chunkOf(player.pos.x); lastChunkZ=chunkOf(player.pos.z);
 buildHotbar();
 renderMeters();
 renderWorldList();
+/* ===== (1.8.62) Controles reasignables + mando J1 ===== */
+/* ============================================================
+   (1.8.62) CONTROLES REASIGNABLES + MANDO DEL JUGADOR 1
+   Módulo para insertar dentro del <script> principal (mismo scope
+   global, ES5, var/function como el resto del juego).
+   - Teclas reasignables: se traducen a los códigos canónicos que
+     el juego ya lee (KeyW, Space, KeyE...), así movimiento,
+     vehículos, bici, patineta y globo funcionan sin tocarlos.
+   - Mando J1: el stick y los botones mantenidos escriben teclas
+     virtuales en keys[] (registro pad1Virtual + physKeys), y los
+     botones de acción disparan las mismas funciones que el teclado.
+   - Ajustes en settings.controls (viajan en settingsJson del
+     perfil) + respaldo en localStorage 'voxelControls1862'.
+   Anclajes de integración: ver controls-anchors.md.
+   ============================================================ */
+
+/* ---------- Acciones de teclado reasignables ----------
+   def = código canónico actual que lee el resto del juego. */
+var ctlActions=[
+  {id:'forward',     label:'Avanzar',              def:'KeyW'},
+  {id:'back',        label:'Retroceder',           def:'KeyS'},
+  {id:'left',        label:'Moverse a la izquierda',def:'KeyA'},
+  {id:'right',       label:'Moverse a la derecha', def:'KeyD'},
+  {id:'jump',        label:'Saltar / subir',       def:'Space'},
+  {id:'sprint',      label:'Correr / bajar rápido',def:'ShiftLeft'},
+  {id:'crouch',      label:'Agacharse',            def:'ControlLeft'},
+  {id:'inventory',   label:'Inventario',           def:'KeyE'},
+  {id:'drop',        label:'Soltar objeto',        def:'KeyQ'},
+  {id:'help',        label:'Ayuda',                def:'KeyH'},
+  {id:'goals',       label:'Metas',                def:'KeyG'},
+  {id:'chat',        label:'Chat de la sala',      def:'KeyT'},
+  {id:'dismount',    label:'Bajar de la montura',  def:'KeyX'},
+  {id:'offhand',     label:'Segunda mano',         def:'KeyF'},
+  {id:'swap',        label:'Intercambiar manos',   def:'KeyR'},
+  {id:'map',         label:'Mapa completo',        def:'KeyM'},
+  {id:'achievements',label:'Logros',               def:'KeyL'},
+  {id:'waypoint',    label:'Marca rápida',         def:'KeyN'},
+  {id:'arrow',       label:'Flecha / timbre bici', def:'KeyB'},
+  {id:'trick',       label:'Truco de patineta',    def:'KeyJ'},
+  {id:'nozzle',      label:'Boquilla del aerosol', def:'KeyZ'},
+  {id:'stencil',     label:'Plantilla de graffiti',def:'KeyU'},
+  {id:'view',        label:'Cambiar vista',        def:'KeyV'},
+  {id:'hud',         label:'Ocultar/mostrar HUD',  def:'KeyK'},
+  {id:'hotbar1',     label:'Barra rápida 1',       def:'Digit1'},
+  {id:'hotbar2',     label:'Barra rápida 2',       def:'Digit2'},
+  {id:'hotbar3',     label:'Barra rápida 3',       def:'Digit3'},
+  {id:'hotbar4',     label:'Barra rápida 4',       def:'Digit4'},
+  {id:'hotbar5',     label:'Barra rápida 5',       def:'Digit5'},
+  {id:'hotbar6',     label:'Barra rápida 6',       def:'Digit6'},
+  {id:'hotbar7',     label:'Barra rápida 7',       def:'Digit7'},
+  {id:'hotbar8',     label:'Barra rápida 8',       def:'Digit8'},
+  {id:'hotbar9',     label:'Barra rápida 9',       def:'Digit9'}
+];
+/* ---------- Acciones de mando reasignables ----------
+   def = índice de botón estándar (Xbox/PlayStation genérico). */
+var ctlPadActions=[
+  {id:'jump',      label:'Saltar',                def:0},   /* A / ✕ */
+  {id:'back',      label:'Bajar / agacharse / cerrar', def:1}, /* B / ○ */
+  {id:'use',       label:'Usar / interactuar',    def:2},   /* X / □ */
+  {id:'inventory', label:'Inventario',            def:3},   /* Y / △ */
+  {id:'hotbarPrev',label:'Barra rápida anterior', def:4},   /* LB / L1 */
+  {id:'hotbarNext',label:'Barra rápida siguiente',def:5},   /* RB / R1 */
+  {id:'useHold',   label:'Usar / colocar (mantener)', def:6}, /* LT / L2 */
+  {id:'attack',    label:'Atacar / picar (mantener)', def:7}, /* RT / R2 */
+  {id:'map',       label:'Mapa completo',         def:8},   /* Back / Select */
+  {id:'pause',     label:'Pausa',                 def:9},   /* Start / Options */
+  {id:'sprint',    label:'Correr (interruptor)',  def:10},  /* L3 */
+  {id:'view',      label:'Cambiar vista',         def:11},  /* R3 */
+  {id:'waypoint',  label:'Marca rápida',          def:12},  /* cruceta ↑ */
+  {id:'offhand',   label:'Segunda mano',          def:13},  /* cruceta ↓ */
+  {id:'swap',      label:'Intercambiar manos',    def:14},  /* cruceta ← */
+  {id:'arrow',     label:'Flecha / timbre bici',  def:15}   /* cruceta → */
+];
+var ctlPadNames=['A','B','X','Y','LB','RB','LT','RT','Back','Start','L3','R3',
+  'Cruceta ↑','Cruceta ↓','Cruceta ←','Cruceta →','Guía','Botón 17'];
+
+var ctlCapture=null;      /* {action,el} esperando una tecla */
+var ctlPadCapture=null;   /* {action,el} esperando un botón del mando */
+var physKeys={};          /* códigos canónicos mantenidos por el teclado físico */
+var pad1Virtual={};       /* códigos canónicos mantenidos por el mando J1 */
+var pad1Prev={};          /* estado anterior de botones (por acción) */
+var pad1Active=false;     /* el J1 está usando el mando ahora mismo */
+var pad1SprintToggle=false;
+var pad1Mine=false, pad1Spray=false, pad1UseHeld=false, pad1PlaceT=0;
+var pad1HintT=0, pad1TagCache='';
+var ctlUiBuilt=false;
+
+function ctlDefaults(){
+  var c={ keys:{}, pad:{}, inputMode:'auto', padDead:0.18, padSens:1,
+          touchSize:'normal', touchOpacity:0.85, touchLefty:false,
+          crossSize:22, crossColor:'#ffffff' }, i;
+  for(i=0;i<ctlActions.length;i++) c.keys[ctlActions[i].id]=ctlActions[i].def;
+  for(i=0;i<ctlPadActions.length;i++) c.pad[ctlPadActions[i].id]=ctlPadActions[i].def;
+  return c;
+}
+function ctlClamp(v,lo,hi,def){ v=+v; if(!isFinite(v)) return def; return Math.max(lo,Math.min(hi,v)); }
+
+/* Merge seguro: rellena faltantes y valida tipos. Sirve de migración
+   para perfiles viejos sin settings.controls y para datos corruptos. */
+function ctlEnsureSettings(){
+  if(typeof settings==='undefined' || !settings) return ctlDefaults();
+  var d=ctlDefaults(), c=settings.controls, i, a, v, seen;
+  if(!c || typeof c!=='object') c={};
+  if(!c.keys || typeof c.keys!=='object') c.keys={};
+  if(!c.pad || typeof c.pad!=='object') c.pad={};
+  seen={};
+  for(i=0;i<ctlActions.length;i++){
+    a=ctlActions[i]; v=c.keys[a.id];
+    if(typeof v!=='string' || !/^[A-Za-z0-9]{2,20}$/.test(v) || seen[v]) v=a.def;
+    if(seen[v]){ /* duplicado irrecuperable: la primera acción manda */ }
+    else seen[v]=a.id;
+    c.keys[a.id]=v;
+  }
+  seen={};
+  for(i=0;i<ctlPadActions.length;i++){
+    a=ctlPadActions[i]; v=c.pad[a.id];
+    if(typeof v!=='number' || v!==Math.floor(v) || v<0 || v>17 || seen[v]) v=a.def;
+    if(!seen[v]) seen[v]=a.id;
+    c.pad[a.id]=v;
+  }
+  if(c.inputMode!=='auto' && c.inputMode!=='keyboard' && c.inputMode!=='pad') c.inputMode=d.inputMode;
+  c.padDead=ctlClamp(c.padDead,0,0.5,d.padDead);
+  c.padSens=ctlClamp(c.padSens,0.3,2.5,d.padSens);
+  if(c.touchSize!=='small' && c.touchSize!=='normal' && c.touchSize!=='large') c.touchSize=d.touchSize;
+  c.touchOpacity=ctlClamp(c.touchOpacity,0.2,1,d.touchOpacity);
+  c.touchLefty=!!c.touchLefty;
+  c.crossSize=Math.round(ctlClamp(c.crossSize,10,40,d.crossSize));
+  if(typeof c.crossColor!=='string' || !/^#[0-9a-fA-F]{6}$/.test(c.crossColor)) c.crossColor=d.crossColor;
+  settings.controls=c;
+  return c;
+}
+function ctlSave(){
+  ctlEnsureSettings();
+  try{ localStorage.setItem('voxelControls1862', JSON.stringify(settings.controls)); }catch(e){}
+  if(typeof saveProfileSoon==='function') saveProfileSoon();
+}
+function ctlLoadLocal(){
+  /* Respaldo local al arrancar: solo si el perfil aún no trajo controles.
+     Si el perfil llega después con controles guardados, esos mandan
+     (syncSettingsUI -> ctlSyncUI revalida y reaplica). */
+  try{
+    var raw=localStorage.getItem('voxelControls1862');
+    if(raw && typeof settings!=='undefined' && settings && !settings.controls){
+      settings.controls=JSON.parse(raw);
+    }
+  }catch(e){}
+}
+
+/* ---------- Traducción de teclas ----------
+   Devuelve el código canónico que el juego debe ver, o null si esa
+   tecla física ya no hace nada (su acción fue reasignada a otra). */
+function ctlTranslate(code){
+  if(!code) return null;
+  if(code==='Escape' || code==='F5') return code;   /* siempre pasan tal cual */
+  var c=ctlEnsureSettings(), i, a;
+  for(i=0;i<ctlActions.length;i++){
+    a=ctlActions[i];
+    if(c.keys[a.id]===code) return a.def;
+  }
+  /* Shift/Ctrl derechos como alias, solo si la acción sigue en su def */
+  if(code==='ShiftRight' && c.keys.sprint==='ShiftLeft') return 'ShiftLeft';
+  if(code==='ControlRight' && c.keys.crouch==='ControlLeft') return 'ControlLeft';
+  /* Si code es el def de una acción reasignada a otra tecla: muerta. */
+  for(i=0;i<ctlActions.length;i++){
+    a=ctlActions[i];
+    if(a.def===code) return null;
+  }
+  return code;   /* teclas no reasignables (Enter, KeyC, flechas...) pasan */
+}
+function ctlClearKeys(){
+  physKeys={};
+  if(typeof keys!=='undefined'){
+    for(var k in keys) keys[k]=!!pad1Virtual[k];
+  }
+}
+/* Llamado desde el keydown principal (tras los guardas de chat/campos).
+   Devuelve el código canónico a procesar, o null para ignorar la tecla. */
+function ctlKeyDown(e){
+  if(ctlCapture){
+    e.preventDefault();
+    var cap=ctlCapture; ctlCapture=null;
+    if(e.code==='Escape'){ ctlSyncUI(); return null; }
+    if(e.code==='F5'){ if(typeof toast==='function') toast('⌨️ La tecla F5 está reservada para cambiar la vista.'); ctlSyncUI(); return null; }
+    ctlAssignKey(cap.action, e.code);
+    return null;
+  }
+  var code=ctlTranslate(e.code);
+  if(code===null) return null;
+  pad1Active=false;   /* el J1 tocó el teclado: la ayuda de mando se esconde */
+  if(code==='KeyK'){   /* acción hud (su def canónico) */
+    if(typeof playing!=='undefined' && playing && !e.repeat){
+      document.body.classList.toggle('hudHidden');
+    }
+    return null;
+  }
+  return code;
+}
+/* Llamado desde el keyup principal: soltar siempre limpia, aunque la
+   tecla haya sido reasignada mientras estaba mantenida. */
+function ctlKeyUp(e){
+  var cands=[e.code, ctlTranslate(e.code)];
+  if(e.code==='ShiftRight') cands.push('ShiftLeft');
+  if(e.code==='ControlRight') cands.push('ControlLeft');
+  for(var i=0;i<cands.length;i++){
+    var k=cands[i]; if(!k) continue;
+    physKeys[k]=false;
+    if(typeof keys!=='undefined') keys[k]=!!pad1Virtual[k];
+  }
+}
+function ctlAssignKey(actionId, code){
+  var c=ctlEnsureSettings(), i, a, other=null, mine=null;
+  for(i=0;i<ctlActions.length;i++){
+    a=ctlActions[i];
+    if(a.id===actionId) mine=a;
+    else if(c.keys[a.id]===code) other=a;
+  }
+  if(!mine) return;
+  if(other){
+    /* Conflicto: se intercambian las dos acciones. */
+    c.keys[other.id]=c.keys[actionId];
+    c.keys[actionId]=code;
+    if(typeof toast==='function') toast('⌨️ «'+ctlKeyLabel(code)+'» ahora es '+mine.label+'; '+other.label+' pasó a «'+ctlKeyLabel(c.keys[other.id])+'».');
+  }else{
+    c.keys[actionId]=code;
+    if(typeof toast==='function') toast('⌨️ '+mine.label+': tecla «'+ctlKeyLabel(code)+'».');
+  }
+  ctlClearKeys(); ctlSave(); ctlSyncUI();
+}
+function ctlAssignPad(actionId, btn){
+  var c=ctlEnsureSettings(), i, a, other=null, mine=null;
+  for(i=0;i<ctlPadActions.length;i++){
+    a=ctlPadActions[i];
+    if(a.id===actionId) mine=a;
+    else if(c.pad[a.id]===btn) other=a;
+  }
+  if(!mine) return;
+  if(other){
+    c.pad[other.id]=c.pad[actionId];
+    c.pad[actionId]=btn;
+    if(typeof toast==='function') toast('🎮 «'+ctlPadLabel(btn)+'» ahora es '+mine.label+'; '+other.label+' pasó a «'+ctlPadLabel(c.pad[other.id])+'».');
+  }else{
+    c.pad[actionId]=btn;
+    if(typeof toast==='function') toast('🎮 '+mine.label+': botón «'+ctlPadLabel(btn)+'».');
+  }
+  pad1Prev={}; ctlSave(); ctlSyncUI();
+}
+function ctlKeyLabel(code){
+  if(!code) return '—';
+  if(code.indexOf('Key')===0) return code.slice(3);
+  if(code.indexOf('Digit')===0) return code.slice(5);
+  if(code.indexOf('Numpad')===0) return 'Num '+code.slice(6);
+  var map={Space:'Espacio',ShiftLeft:'Shift izq.',ShiftRight:'Shift der.',
+    ControlLeft:'Ctrl izq.',ControlRight:'Ctrl der.',AltLeft:'Alt izq.',AltRight:'Alt der.',
+    Escape:'Esc',Enter:'Enter',Tab:'Tab',Backspace:'Borrar',CapsLock:'Bloq. Mayús',
+    ArrowUp:'↑',ArrowDown:'↓',ArrowLeft:'←',ArrowRight:'→',Minus:'-',Equal:'=',
+    BracketLeft:'[',BracketRight:']',Semicolon:';',Quote:"'",Comma:',',Period:'.',
+    Slash:'/',Backslash:'\\',Backquote:'`'};
+  return map[code]||code;
+}
+function ctlPadLabel(i){ return ctlPadNames[i]||('Botón '+i); }
+
+/* ---------- Táctil y mira ---------- */
+function ctlApplyTouch(){
+  var c=ctlEnsureSettings(), root=document.documentElement, px=64;
+  if(c.touchSize==='small') px=52; else if(c.touchSize==='large') px=76;
+  root.style.setProperty('--tBtn', px+'px');
+  root.style.setProperty('--tOpacity', String(c.touchOpacity));
+  document.body.classList.remove('tSize-s','tSize-m','tSize-l');
+  document.body.classList.add(c.touchSize==='small'?'tSize-s':(c.touchSize==='large'?'tSize-l':'tSize-m'));
+  document.body.classList.toggle('touchLefty', !!c.touchLefty);
+}
+function ctlApplyCrosshair(){
+  var c=ctlEnsureSettings();
+  var ids=['crosshair','crosshair2'], i, el;
+  for(i=0;i<ids.length;i++){
+    el=document.getElementById(ids[i]); if(!el) continue;
+    el.style.width=c.crossSize+'px'; el.style.height=c.crossSize+'px';
+    el.style.setProperty('--crossColor', c.crossColor);
+    el.style.color=c.crossColor;
+  }
+  document.documentElement.style.setProperty('--crossColor', c.crossColor);
+}
+
+/* ---------- UI de controles dentro de Ajustes ---------- */
+function ctlEl(tag, cls, text){
+  var el=document.createElement(tag);
+  if(cls) el.className=cls;
+  if(text!==undefined) el.textContent=text;
+  return el;
+}
+function ctlRow(labelText, control){
+  var row=ctlEl('div','ctlRow setRow');
+  row.appendChild(ctlEl('label',null,labelText));
+  row.appendChild(control);
+  return row;
+}
+function ctlSelect(id, options, onChange){
+  var sel=ctlEl('select'); sel.id=id;
+  for(var i=0;i<options.length;i++){
+    var o=ctlEl('option',null,options[i][1]); o.value=options[i][0]; sel.appendChild(o);
+  }
+  sel.addEventListener('change',function(){ onChange(this.value); });
+  return sel;
+}
+function ctlRange(id, min, max, step, onInput){
+  var r=ctlEl('input'); r.type='range'; r.id=id; r.min=min; r.max=max; r.step=step;
+  r.addEventListener('input',function(){ onInput(+this.value); });
+  return r;
+}
+function ctlBuildUI(){
+  if(ctlUiBuilt) return;
+  var screen=document.getElementById('settingsScreen');
+  if(!screen) return;
+  var card=screen.querySelector('.card')||screen;
+  var closeBtn=document.getElementById('settingsClose');
+  var sec=ctlEl('div','ctlSection'); sec.id='ctlSection';
+  sec.appendChild(ctlEl('h3',null,'🎮 Controles'));
+  sec.appendChild(ctlEl('p','menuNote','Reasigna teclas y botones del mando. Si una tecla ya está en otra acción, se intercambian. El mando del Jugador 1 es el primer control conectado; en pantalla dividida, el Jugador 2 usa el segundo.'));
+
+  sec.appendChild(ctlRow('Dispositivo de entrada', ctlSelect('ctlInputMode',
+    [['auto','Automático'],['keyboard','Teclado y ratón'],['pad','Mando']],
+    function(v){ ctlEnsureSettings().inputMode=v; pad1Prev={}; ctlSave(); })));
+  sec.appendChild(ctlRow('Zona muerta del mando', ctlRange('ctlPadDead',0,50,1,
+    function(v){ ctlEnsureSettings().padDead=v/100; ctlSave(); ctlSyncUI(); })));
+  sec.appendChild(ctlRow('Sensibilidad del mando', ctlRange('ctlPadSens',30,250,5,
+    function(v){ ctlEnsureSettings().padSens=v/100; ctlSave(); ctlSyncUI(); })));
+  sec.appendChild(ctlRow('Tamaño de botones táctiles', ctlSelect('ctlTouchSize',
+    [['small','Pequeño'],['normal','Normal'],['large','Grande']],
+    function(v){ ctlEnsureSettings().touchSize=v; ctlApplyTouch(); ctlSave(); })));
+  sec.appendChild(ctlRow('Opacidad táctil', ctlRange('ctlTouchOpacity',20,100,5,
+    function(v){ ctlEnsureSettings().touchOpacity=v/100; ctlApplyTouch(); ctlSave(); ctlSyncUI(); })));
+  sec.appendChild(ctlRow('Modo zurdo (táctil)', ctlSelect('ctlTouchLefty',
+    [['0','No'],['1','Sí: joystick a la derecha']],
+    function(v){ ctlEnsureSettings().touchLefty=(v==='1'); ctlApplyTouch(); ctlSave(); })));
+  sec.appendChild(ctlRow('Tamaño de la mira', ctlRange('ctlCrossSize',10,40,1,
+    function(v){ ctlEnsureSettings().crossSize=v; ctlApplyCrosshair(); ctlSave(); ctlSyncUI(); })));
+  var color=ctlEl('input'); color.type='color'; color.id='ctlCrossColor';
+  color.addEventListener('input',function(){ ctlEnsureSettings().crossColor=this.value; ctlApplyCrosshair(); ctlSave(); });
+  sec.appendChild(ctlRow('Color de la mira', color));
+
+  sec.appendChild(ctlEl('h4',null,'⌨️ Teclas'));
+  var i, a, btn;
+  for(i=0;i<ctlActions.length;i++){
+    a=ctlActions[i];
+    btn=ctlEl('button','ctlKeyBtn'); btn.type='button';
+    btn.id='ctlKey-'+a.id; btn.setAttribute('data-action',a.id);
+    (function(actionId, el){
+      el.addEventListener('click',function(){
+        ctlCapture={action:actionId, el:el}; ctlPadCapture=null; ctlSyncUI();
+        el.textContent='Pulsa una tecla… (Esc cancela)';
+        if(el.blur) el.blur();
+      });
+    })(a.id, btn);
+    sec.appendChild(ctlRow(a.label, btn));
+  }
+  sec.appendChild(ctlEl('h4',null,'🎮 Botones del mando (Jugador 1)'));
+  for(i=0;i<ctlPadActions.length;i++){
+    a=ctlPadActions[i];
+    btn=ctlEl('button','ctlPadBtn'); btn.type='button';
+    btn.id='ctlPad-'+a.id; btn.setAttribute('data-action',a.id);
+    (function(actionId, el){
+      el.addEventListener('click',function(){
+        ctlPadCapture={action:actionId, el:el}; ctlCapture=null; ctlSyncUI();
+        el.textContent='Pulsa un botón del mando…';
+        if(el.blur) el.blur();
+      });
+    })(a.id, btn);
+    sec.appendChild(ctlRow(a.label, btn));
+  }
+  var reset=ctlEl('button','ctlReset ghostBtn','Restablecer controles'); reset.type='button';
+  reset.addEventListener('click',function(){
+    settings.controls=ctlDefaults();
+    ctlCapture=null; ctlPadCapture=null; pad1Prev={}; pad1SprintToggle=false;
+    ctlClearKeys(); ctlApplyTouch(); ctlApplyCrosshair(); ctlSave(); ctlSyncUI();
+    if(typeof toast==='function') toast('🎮 Controles restablecidos.');
+  });
+  sec.appendChild(reset);
+
+  if(closeBtn && closeBtn.parentNode===card) card.insertBefore(sec, closeBtn);
+  else card.appendChild(sec);
+  ctlUiBuilt=true;
+}
+function ctlSyncUI(){
+  ctlEnsureSettings();
+  if(!ctlUiBuilt) ctlBuildUI();
+  if(!ctlUiBuilt) return;
+  var c=settings.controls, el, i, a;
+  el=document.getElementById('ctlInputMode'); if(el) el.value=c.inputMode;
+  el=document.getElementById('ctlPadDead'); if(el) el.value=Math.round(c.padDead*100);
+  el=document.getElementById('ctlPadSens'); if(el) el.value=Math.round(c.padSens*100);
+  el=document.getElementById('ctlTouchSize'); if(el) el.value=c.touchSize;
+  el=document.getElementById('ctlTouchOpacity'); if(el) el.value=Math.round(c.touchOpacity*100);
+  el=document.getElementById('ctlTouchLefty'); if(el) el.value=c.touchLefty?'1':'0';
+  el=document.getElementById('ctlCrossSize'); if(el) el.value=c.crossSize;
+  el=document.getElementById('ctlCrossColor'); if(el) el.value=c.crossColor;
+  for(i=0;i<ctlActions.length;i++){
+    a=ctlActions[i]; el=document.getElementById('ctlKey-'+a.id);
+    if(el && !(ctlCapture && ctlCapture.action===a.id)) el.textContent=ctlKeyLabel(c.keys[a.id]);
+  }
+  for(i=0;i<ctlPadActions.length;i++){
+    a=ctlPadActions[i]; el=document.getElementById('ctlPad-'+a.id);
+    if(el && !(ctlPadCapture && ctlPadCapture.action===a.id)) el.textContent=ctlPadLabel(c.pad[a.id]);
+  }
+  ctlApplyTouch(); ctlApplyCrosshair();
+}
+
+/* ---------- Mando del Jugador 1 ---------- */
+function ctlPad1UsesPad(){
+  return ctlEnsureSettings().inputMode!=='keyboard';
+}
+function pad1GetPad(){
+  if(!ctlPad1UsesPad() || !navigator.getGamepads) return null;
+  var gps=navigator.getGamepads(), i;
+  for(i=0;i<gps.length;i++){ if(gps[i] && gps[i].connected) return gps[i]; }
+  return null;
+}
+function pad1Btn(pad, actionId){
+  var idx=ctlEnsureSettings().pad[actionId];
+  return !!(pad && pad.buttons && pad.buttons[idx] && pad.buttons[idx].pressed);
+}
+function pad1Edge(pad, actionId){
+  var now=pad1Btn(pad,actionId), was=!!pad1Prev[actionId];
+  pad1Prev[actionId]=now;
+  return now && !was;
+}
+function pad1Dead(v, dz){
+  if(Math.abs(v)<dz) return 0;
+  return (v-(v>0?dz:-dz))/(1-dz);
+}
+function pad1SetVirtual(want){
+  var codes=['KeyW','KeyA','KeyS','KeyD','Space','ShiftLeft','ControlLeft','KeyF'], i, k;
+  for(i=0;i<codes.length;i++){
+    k=codes[i];
+    pad1Virtual[k]=!!want[k];
+    if(typeof keys!=='undefined') keys[k]=!!(physKeys[k]||pad1Virtual[k]);
+  }
+}
+function pad1ReleaseHeld(){
+  pad1SetVirtual({});
+  if(pad1Mine){ pad1Mine=false; if(typeof mineBtnHeld!=='undefined') mineBtnHeld=false; }
+  if(pad1Spray){ pad1Spray=false; if(typeof sprayStop==='function') sprayStop(); }
+  pad1UseHeld=false;
+}
+function pad1Hint(){
+  var c=ctlEnsureSettings();
+  return '🎮 '+ctlPadLabel(c.pad.jump)+' Saltar · '+ctlPadLabel(c.pad.attack)+' Picar · '+
+         ctlPadLabel(c.pad.useHold)+' Usar · '+ctlPadLabel(c.pad.inventory)+' Inventario · '+
+         ctlPadLabel(c.pad.pause)+' Pausa';
+}
+function pad1Rumble(strong, weak, ms){
+  var pad=pad1GetPad();
+  if(!pad || !pad1Active) return;
+  try{
+    if(pad.vibrationActuator && pad.vibrationActuator.playEffect){
+      pad.vibrationActuator.playEffect('dual-rumble',{
+        duration: ms||180, strongMagnitude: strong===undefined?0.7:strong,
+        weakMagnitude: weak===undefined?0.4:weak });
+    }
+  }catch(e){}
+}
+function pad1CloseTop(){
+  /* Cierra la pantalla abierta más probable; true si cerró algo. */
+  var el;
+  el=document.getElementById('settingsScreen');
+  if(el && !el.classList.contains('hidden')){ if(typeof closeSettings==='function') closeSettings(); return true; }
+  el=document.getElementById('helpScreen');
+  if(el && !el.classList.contains('hidden')){ if(typeof closeHelp==='function') closeHelp(); return true; }
+  if(typeof invOpen!=='undefined' && invOpen && typeof closeInventory==='function'){ closeInventory(); return true; }
+  if(typeof craftOpen!=='undefined' && craftOpen && typeof closeCraft==='function'){ closeCraft(); return true; }
+  if(typeof mapOpen!=='undefined' && mapOpen && typeof closeMap==='function'){ closeMap(); return true; }
+  if(typeof achOpen!=='undefined' && achOpen && typeof closeAchievements==='function'){ closeAchievements(); return true; }
+  if(typeof goalsOpen!=='undefined' && goalsOpen && typeof closeGoals==='function'){ closeGoals(); return true; }
+  return false;
+}
+function pad1TogglePause(){
+  var el=document.getElementById('pauseScreen');
+  var pauseVisible=!!(el && !el.classList.contains('hidden'));
+  if(pauseVisible){
+    el.classList.add('hidden');
+    if(typeof paused!=='undefined') paused=false;
+    if(!pad1Active && typeof lockPointer==='function') lockPointer();
+    return;
+  }
+  if(typeof playing==='undefined' || !playing) return;
+  if(typeof player!=='undefined' && player.dead) return;
+  if(typeof uiOpen==='function' && uiOpen()){ pad1CloseTop(); return; }
+  if(typeof paused!=='undefined') paused=true;
+  if(document.exitPointerLock) document.exitPointerLock();
+  el=document.getElementById('pauseDays');
+  if(el && typeof dayCount!=='undefined') el.textContent=dayCount;
+  if(typeof mpRefreshHud==='function') mpRefreshHud();
+  el=document.getElementById('pauseScreen');
+  if(el) el.classList.remove('hidden');
+}
+
+/* Llamado cada frame desde el loop principal (ver anchors).
+   Funciona también en pausa/menús para poder cerrar y reanudar. */
+function pad1Poll(dt){
+  var c=ctlEnsureSettings();
+  var pad=pad1GetPad();
+
+  /* Captura de botón para reasignar: se resuelve aquí, en el poll. */
+  if(ctlPadCapture){
+    if(pad && pad.buttons){
+      for(var bi=0;bi<pad.buttons.length;bi++){
+        if(pad.buttons[bi] && pad.buttons[bi].pressed){
+          var cap=ctlPadCapture; ctlPadCapture=null;
+          ctlAssignPad(cap.action, bi);
+          break;
+        }
+      }
+    }
+    pad1ReleaseHeld();
+    return;
+  }
+
+  if(!pad){ pad1Active=false; pad1ReleaseHeld(); pad1Prev={}; pad1UpdateHint(dt); return; }
+
+  var dz=c.padDead, axes=pad.axes||[];
+  var ax0=pad1Dead(axes[0]||0,dz), ax1=pad1Dead(axes[1]||0,dz);
+  var ax2=pad1Dead(axes[2]||0,dz), ax3=pad1Dead(axes[3]||0,dz);
+  var anyBtn=false, i;
+  if(pad.buttons) for(i=0;i<pad.buttons.length;i++) if(pad.buttons[i] && pad.buttons[i].pressed){ anyBtn=true; break; }
+  if(anyBtn || ax0||ax1||ax2||ax3) pad1Active=true;
+
+  var isPlaying=(typeof playing!=='undefined' && playing);
+  var isPaused=(typeof paused!=='undefined' && paused);
+  var ui=(typeof uiOpen==='function') ? uiOpen() : false;
+  var dead=(typeof player!=='undefined' && player.dead);
+
+  /* Edges que también valen con menú abierto: cerrar / pausa / inventario */
+  if(pad1Edge(pad,'pause')) pad1TogglePause();
+  if(pad1Edge(pad,'inventory') && isPlaying && !isPaused && !dead){
+    if(typeof invOpen!=='undefined' && invOpen){ if(typeof closeInventory==='function') closeInventory(); }
+    else if(typeof craftOpen!=='undefined' && craftOpen){ if(typeof closeCraft==='function') closeCraft(); }
+    else if(!ui && typeof openInventory==='function') openInventory();
+    else pad1CloseTop();
+  }
+  var backEdge=pad1Edge(pad,'back');
+  if(backEdge && ui) pad1CloseTop();
+
+  if(!isPlaying || isPaused || ui || dead){
+    pad1ReleaseHeld();
+    /* Consume el resto de edges para que no se disparen al cerrar el menú */
+    var ids=['jump','back','use','hotbarPrev','hotbarNext','useHold','attack',
+             'map','sprint','view','waypoint','offhand','swap','arrow'];
+    for(i=0;i<ids.length;i++) pad1Edge(pad,ids[i]);
+    pad1UpdateHint(dt);
+    return;
+  }
+
+  /* --- Cámara: stick derecho --- */
+  if((ax2||ax3) && typeof player!=='undefined'){
+    player.yaw   -= ax2*dt*2.7*c.padSens;
+    player.pitch -= ax3*dt*2.2*c.padSens*((typeof settings!=='undefined' && settings.invY)?-1:1);
+    player.pitch = Math.max(-1.55, Math.min(1.55, player.pitch));
+  }
+
+  /* --- Botones de acción (edges) --- */
+  if(backEdge){
+    if(typeof vehActive!=='undefined' && vehActive && typeof dismountVehicle==='function') dismountVehicle(false);
+  }
+  if(pad1Edge(pad,'hotbarPrev') && typeof selectSlot==='function' && typeof sel!=='undefined')
+    selectSlot((sel+8)%9);
+  if(pad1Edge(pad,'hotbarNext') && typeof selectSlot==='function' && typeof sel!=='undefined')
+    selectSlot((sel+1)%9);
+  if(pad1Edge(pad,'map') && typeof openMap==='function') openMap();
+  if(pad1Edge(pad,'view') && typeof cyclePerspective==='function') cyclePerspective();
+  if(pad1Edge(pad,'waypoint') && typeof quickWaypoint==='function') quickWaypoint();
+  if(pad1Edge(pad,'offhand') && typeof useOffhand==='function') useOffhand();
+  if(pad1Edge(pad,'swap') && typeof swapHands==='function') swapHands();
+  if(pad1Edge(pad,'arrow')){
+    if(typeof rideBike!=='undefined' && rideBike && typeof bikeBell==='function') bikeBell();
+    else if(typeof cycleArrow==='function') cycleArrow();
+  }
+  if(pad1Edge(pad,'sprint')){
+    pad1SprintToggle=!pad1SprintToggle;
+    if(typeof toast==='function') toast(pad1SprintToggle?'🎮🏃 Correr: activado':'🎮🚶 Correr: desactivado');
+  }
+  /* Truco de patineta con A en el aire, como el botón táctil equivalente */
+  if(pad1Edge(pad,'jump') && typeof rideBoard!=='undefined' && rideBoard &&
+     typeof boardTrick==='function' && typeof player!=='undefined' && !player.onGround){
+    boardTrick();
+  }
+
+  /* --- Usar/colocar: X (toque) y LT (mantenido, repite) --- */
+  var useNow=pad1Btn(pad,'use')||pad1Btn(pad,'useHold');
+  pad1Edge(pad,'use'); pad1Edge(pad,'useHold');
+  pad1PlaceT-=dt;
+  if(useNow && !pad1UseHeld){
+    var t=(typeof heldType==='function')?heldType():null;
+    if(t!==null && typeof ITEMS!=='undefined' && ITEMS[t] && ITEMS[t].food &&
+       typeof useItem==='function') useItem();
+    else if(typeof sprayStart==='function' && sprayStart()) pad1Spray=true;
+    else if(typeof placeBlock==='function'){ placeBlock(); pad1PlaceT=0.22; }
+  }else if(useNow && pad1Btn(pad,'useHold') && !pad1Spray && pad1PlaceT<=0){
+    if(typeof placeBlock==='function'){ placeBlock(); pad1PlaceT=0.22; }
+  }
+  if(!useNow && pad1Spray){
+    pad1Spray=false;
+    if(typeof sprayStop==='function') sprayStop();
+  }
+  pad1UseHeld=useNow;
+
+  /* --- Atacar/picar: RT mantenido --- */
+  var atkNow=pad1Btn(pad,'attack');
+  if(pad1Edge(pad,'attack')){
+    if(typeof startArmSwing==='function') startArmSwing();
+    if(typeof attackCooldown!=='undefined' && attackCooldown<=0 &&
+       typeof tryAttackMob==='function' && tryAttackMob()){
+      attackCooldown=(typeof ITEMS!=='undefined' && typeof heldType==='function' &&
+                      ITEMS[heldType()] && ITEMS[heldType()].alu)?0.19:0.28;
+    }
+  }
+  if(atkNow){ pad1Mine=true; if(typeof mineBtnHeld!=='undefined') mineBtnHeld=true; }
+  else if(pad1Mine){ pad1Mine=false; if(typeof mineBtnHeld!=='undefined') mineBtnHeld=false; }
+
+  /* --- Teclas virtuales: stick izquierdo + mantenidos ---
+     Así bici, patineta, globo, monturas y vuelo funcionan gratis. */
+  var want={};
+  if(ax1<-0.35) want.KeyW=true;
+  if(ax1> 0.35) want.KeyS=true;
+  if(ax0<-0.35) want.KeyA=true;
+  if(ax0> 0.35) want.KeyD=true;
+  if(pad1Btn(pad,'jump')) want.Space=true;
+  if(pad1SprintToggle) want.ShiftLeft=true;
+  if(pad1Btn(pad,'back') && !(typeof vehActive!=='undefined' && vehActive)) want.ControlLeft=true;
+  if(pad1Btn(pad,'offhand')) want.KeyF=true;   /* escudo levantado mientras se mantiene */
+  pad1SetVirtual(want);
+
+  pad1UpdateHint(dt);
+}
+function pad1UpdateHint(dt){
+  pad1HintT-=dt;
+  if(pad1HintT>0) return;
+  pad1HintT=0.25;
+  var el=document.getElementById('padHint');
+  var show=pad1Active && (typeof playing!=='undefined' && playing) &&
+           !(typeof paused!=='undefined' && paused) &&
+           !(typeof uiOpen==='function' && uiOpen());
+  if(el){
+    el.style.display=show?'block':'none';
+    if(show) el.textContent=pad1Hint();
+  }
+  var tag=document.getElementById('splitTag1');
+  if(tag && typeof splitActive!=='undefined' && splitActive){
+    var txt=pad1Active?'🎮 J1 · Mando':'🎮 J1 · Teclado + ratón';
+    if(txt!==pad1TagCache){ pad1TagCache=txt; tag.textContent=txt; }
+  }
+}
+
+/* ---------- Arranque ---------- */
+function ctlInit(){
+  ctlLoadLocal();
+  ctlEnsureSettings();
+  ctlBuildUI();
+  ctlSyncUI();
+  if(!document.getElementById('padHint')){
+    var hint=ctlEl('div','padHint'); hint.id='padHint';
+    hint.style.display='none';
+    document.body.appendChild(hint);
+  }
+  window.addEventListener('gamepadconnected',function(e){
+    if(ctlPad1UsesPad() && typeof toast==='function'){
+      toast('🎮 ¡Mando conectado! Jugador 1: '+pad1Hint().slice(3), 4200);
+    }
+  });
+  window.addEventListener('gamepaddisconnected',function(){
+    pad1Active=false; pad1ReleaseHeld(); pad1Prev={};
+  });
+}
+
 initSettingsUI();
+ctlInit();   /* (1.8.62) */
 loadFromServer();
 setInterval(function(){
   if(playing && currentWorld && currentWorld.dbId && (saveDirtyFlag || performance.now()-lastSaveT>20000)) doSave();
@@ -26307,6 +27700,151 @@ window.addEventListener('pagehide',function(){
 
 /* (1.8.6) invite link: ?sala=XXXX joins the room straight from the URL. */
 mpHandleInviteLink();
+/* ===== (1.8.62) Interfaz, HUD y menú ===== */
+/* ============================================================
+   Supervivencia Voxel v1.8.62 — UI: héroe del menú, botones
+   rápidos, badge de versión, panorama de bloques y #padHint.
+   Pegar en el mismo <script> global, al final, y llamar
+   ui1862Init() justo después (ver ui-anchors.md).
+   ES5 (var/function). Idempotente y tolerante a ids ausentes.
+   No duplica lógica: los botones rápidos hacen click() en los
+   botones existentes del menú.
+   ============================================================ */
+var ui1862Done = false;
+
+function ui1862Init() {
+  if (ui1862Done) return;
+  ui1862Done = true;
+
+  function byId(id) { return document.getElementById(id); }
+  function hasClass(el, name) {
+    return !!(el && el.className && (' ' + el.className + ' ').indexOf(' ' + name + ' ') >= 0);
+  }
+
+  /* ---- #padHint vacío y oculto si el módulo de controles
+          todavía no lo creó (él lo rellena y lo muestra) ---- */
+  if (!byId('padHint') && document.body) {
+    var padHint = document.createElement('div');
+    padHint.id = 'padHint';
+    padHint.style.display = 'none'; /* sin clase .hidden: el módulo de
+       controles lo muestra con style.display='block' y .hidden
+       (!important) lo taparía para siempre */
+    padHint.setAttribute('aria-live', 'polite');
+    document.body.appendChild(padHint);
+  }
+
+  var start = byId('startScreen');
+  if (!start) return;
+
+  /* ---- Panorama: bloques flotantes tras la tarjeta ---- */
+  if (!byId('menuPanorama')) {
+    var pano = document.createElement('div');
+    pano.id = 'menuPanorama';
+    pano.className = 'menuPanorama';
+    pano.setAttribute('aria-hidden', 'true');
+    /* [left%, top%, tamaño px, clase, duración s, retraso s, opacidad]
+       Determinista y pegado a los bordes: no tapa la tarjeta. */
+    var blocks = [
+      [3, 12, 46, 'mb-grass', 7.5, 0, .95],
+      [9, 34, 30, 'mb-stone', 6.2, -2.1, .8],
+      [5, 58, 38, 'mb-wood', 8.4, -4.0, .85],
+      [12, 78, 26, 'mb-leaf', 6.8, -1.3, .75],
+      [16, 20, 22, 'mb-sand', 5.9, -3.2, .7],
+      [1, 82, 52, 'mb-dirt', 9.0, -5.1, .9],
+      [88, 16, 40, 'mb-grass', 7.1, -1.8, .95],
+      [93, 40, 28, 'mb-leaf', 6.4, -3.7, .8],
+      [86, 62, 48, 'mb-stone', 8.8, -0.6, .88],
+      [94, 80, 32, 'mb-wood', 6.6, -2.8, .82],
+      [80, 30, 20, 'mb-dirt', 5.6, -4.4, .68],
+      [78, 84, 24, 'mb-sand', 7.9, -1.1, .72],
+      [22, 6, 18, 'mb-leaf', 6.0, -2.5, .55],
+      [70, 8, 16, 'mb-grass', 6.9, -3.9, .5]
+    ];
+    for (var i = 0; i < blocks.length; i++) {
+      var b = blocks[i];
+      var block = document.createElement('div');
+      block.className = 'menuBlock ' + b[3];
+      block.style.left = b[0] + '%';
+      block.style.top = b[1] + '%';
+      block.style.width = b[2] + 'px';
+      block.style.height = b[2] + 'px';
+      block.style.animationDuration = b[4] + 's';
+      block.style.animationDelay = b[5] + 's';
+      block.style.opacity = b[6];
+      pano.appendChild(block);
+    }
+    start.insertBefore(pano, start.firstChild);
+  }
+
+  /* ---- Héroe: envuelve h1 + párrafo intro en .menuHero ---- */
+  var card = null;
+  var cards = start.getElementsByClassName ? start.getElementsByClassName('menuCard') : [];
+  if (cards && cards.length) card = cards[0];
+  if (!card) return;
+  if (card.getElementsByClassName && card.getElementsByClassName('menuHero').length) return;
+
+  var h1 = null, intro = null, child;
+  for (var j = 0; j < card.childNodes.length; j++) {
+    child = card.childNodes[j];
+    if (!child || child.nodeType !== 1) continue;
+    if (!h1 && child.tagName === 'H1') { h1 = child; continue; }
+    if (h1 && !intro && child.tagName === 'P') { intro = child; break; }
+    if (h1 && child.tagName !== 'P') break;
+  }
+  if (!h1) return;
+
+  var hero = document.createElement('div');
+  hero.className = 'menuHero';
+  card.insertBefore(hero, h1);
+
+  /* Badge de versión: clona el texto de #gameVersionLabel
+     (el coordinador debe subir la versión ANTES de init). */
+  var versionLabel = byId('gameVersionLabel');
+  if (versionLabel && versionLabel.textContent) {
+    var badge = document.createElement('div');
+    badge.id = 'menuVersionBadge';
+    badge.className = 'menuVersionBadge';
+    badge.textContent = versionLabel.textContent;
+    hero.appendChild(badge);
+  }
+
+  hero.appendChild(h1);            /* mover, no clonar: ids intactos */
+  if (intro) hero.appendChild(intro);
+
+  /* ---- Botones rápidos: click() en los botones reales ---- */
+  var quickDefs = [
+    ['⚙ Ajustes', 'settingsBtnStart'],
+    ['🎨 Skin', 'skinBtnStart'],
+    ['? Cómo jugar', 'helpBtnStart']
+  ];
+  var row = document.createElement('div');
+  row.className = 'menuQuickRow';
+  var added = 0;
+  for (var k = 0; k < quickDefs.length; k++) {
+    (function (label, targetId) {
+      if (!byId(targetId)) return;
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'menuQuickBtn';
+      btn.textContent = label;
+      btn.addEventListener('click', function () {
+        var target = byId(targetId);
+        if (target && target.click) target.click();
+      });
+      row.appendChild(btn);
+      added++;
+    })(quickDefs[k][0], quickDefs[k][1]);
+  }
+  if (added) hero.appendChild(row);
+
+  /* Marca por si algún CSS futuro quiere acotar a esta versión;
+     el CSS de este módulo NO depende de esta clase. */
+  if (document.body && !hasClass(document.body, 'ui1862')) {
+    document.body.className = (document.body.className ? document.body.className + ' ' : '') + 'ui1862';
+  }
+}
+
+ui1862Init();
 
 </script>
 </body>
