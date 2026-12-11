@@ -4,9 +4,9 @@
   "appVersionCode": 2,
   "windowsVersionCode": 2,
   "windowsVersion": "1.1.0",
-  "gameVersion": "1.8.68",
+  "gameVersion": "1.8.69",
   "gameUrl": "https://thedecro3312-ux.github.io/supervivencia-voxel/",
   "apkUrl": "https://thedecro3312-ux.github.io/supervivencia-voxel/SUPERVIVENCIA-VOXEL-v1.1.0.apk",
   "setupUrl": "https://thedecro3312-ux.github.io/supervivencia-voxel/SUPERVIVENCIA-VOXEL-Setup-v1.1.0.exe",
-  "notes": "Creativo ordenado: paleta por pestañas (bloques, naturaleza, herramientas, combate, comida, muebles, transporte, decoración, mecanismos, huevos, materiales y especiales) con buscador por nombre, casilla de basura y botón para vaciar el inventario. Menú principal compacto sin tanto scrolleo: tus mundos a la vista y nuevo mundo, multijugador, copia y código en paneles desplegables."
+  "notes": "Patineta sin réplicas en Creativo (recogerla ya no te llena el inventario; igual con bici, globo, barco y carrito), animación del patinador más viva (pies plantados, rodillas flexionadas, brazos de equilibrio, empuje y freno con el pie, flexión al aterrizar) y fuegos artificiales mejorados: doble explosión, estelas que crepitan, formas más definidas, cohetes nuevos arcoíris y dorado, y caja de espectáculo de 10 cohetes con final de colores."
 }

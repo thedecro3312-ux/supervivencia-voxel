@@ -1502,13 +1502,14 @@ body > #padHint{
     <button class="ghostBtn" id="recoverBtn">↩ Recuperar mis mundos con mi código</button>
     <p class="menuNote" id="recoverMsg" style="margin-top:6px"></p>
     <p class="menuNote">Puedes tener varios mundos y cambiar de uno a otro cuando quieras: cada uno guarda su terreno, tu inventario y el día en el que vas. (Tu skin es de tu perfil y vale para todos tus mundos.) <b>El guardado es de verdad:</b> tus mundos se quedan guardados en la nube (Firebase) aunque cierres o recargues la página.</p>
-    <p class="menuNote" id="gameVersionLabel" style="text-align:center">Versión 1.8.68</p>
+    <p class="menuNote" id="gameVersionLabel" style="text-align:center">Versión 1.8.69</p>
   </div>
 </div>
 
 <div class="overlay hidden" id="helpScreen">
   <div class="card">
     <h2>Cómo jugar</h2>
+    <p><b>🛹🎆 Patineta y fuegos, mejorados:</b> en <b>Creativo</b> recoger tu patineta (y la bici, el globo, el barco o el carrito) ya <b>no te llena el inventario de réplicas</b>: si ya llevas una, se recoge sin añadir otra. Tu personaje patina con más vida: pies plantados en la tabla, rodillas flexionadas, brazos de equilibrio que se abren en las curvas, empuje con el pie trasero y flexión al aterrizar el ollie. Y los <b>fuegos artificiales</b> explotan con <b>doble explosión</b>, estelas brillantes que crepitan al caer y formas (estrella, corazón, carita) que se leen mejor; nuevos cohetes <b>arcoíris</b> (papel aluminio + carbón + tintes rojo y amarillo + coral azul + fragmento de cristal), que cambia de color en el aire, y <b>dorado</b> (papel aluminio + carbón + tinte amarillo + lingote de oro), de cascada larga. La caja de espectáculo ahora lanza <b>10 cohetes</b> con salvas y final de arcoíris y dorado.</p>   <!-- (1.8.69) -->
     <p><b>🎨 Creativo por pestañas:</b> en el inventario de <b>Creativo</b> la paleta va separada por tipo — 🧱 Bloques, 🌿 Naturaleza, ⛏️ Herramientas, ⚔️ Combate, 🍖 Comida, 🪑 Muebles, 🚗 Transporte, 🎨 Decoración, ⚙️ Mecanismos, 🐾 Huevos, 💎 Materiales y 🎆 Especiales — con <b>buscador por nombre</b> arriba. Para deshacerte de objetos: agárralos de tu inventario y toca <b>🗑️ Basura</b>, pulsa <b>🧹 Vaciar inventario</b> para tirarlos todos (la armadura equipada se queda), o haz <b>Alt + clic</b> sobre una casilla para eliminar ese montón. El <b>menú principal</b> ahora es compacto: tus mundos a la vista y lo demás (nuevo mundo, multijugador, copia y código) en botones que despliegan su panel.</p>   <!-- (1.8.68) -->
     <p><b>🎮 Volver a la Sala de Juegos:</b> el botón <b>«🎮 Volver a la Sala de Juegos»</b> está en el <b>menú principal</b>, en la <b>pausa</b> y en <b>Ajustes</b>. Si estás en partida, primero <b>guarda tu mundo</b> y luego te lleva a la Sala en la misma pestaña; si eres el anfitrión de una sala en línea, te avisa de que la sala se cerrará para tus invitados.</p>   <!-- (1.8.67) -->
 <p>Un mundo de bloques <b>infinito</b>, como en Minecraft: el terreno se va creando por trozos (chunks) conforme avanzas, así que puedes caminar en cualquier dirección sin llegar nunca a un borde. <b>Pica</b> árboles y piedra, <b>craftea</b> herramientas, <b>construye</b> tu refugio y <b>sobrevive</b> la noche: cuando oscurece salen los zombis.</p>
@@ -20136,8 +20137,8 @@ function tryHitVehicle(){
     if(bk3.riding) continue;
     if(aimAtEntity(bk3.pos.x, bk3.pos.y+0.7, bk3.pos.z, 3.6, 1.1)){
       scene.remove(bk3.mesh); bikes.splice(bi2,1);
-      addItem(BIKE_I,1); markDirty();
-      toast('🚲 Recogiste tu bicicleta.');
+      var _addBk=vehPickup1869(BIKE_I); markDirty();   /* (1.8.69) sin réplicas en Creativo */
+      toast(_addBk?'🚲 Recogiste tu bicicleta.':'🚲 Bicicleta recogida (en Creativo ya llevas una, sin réplicas).');
       sndHitMob();
       return true;
     }
@@ -20147,8 +20148,8 @@ function tryHitVehicle(){
     if(bd3.riding) continue;
     if(aimAtEntity(bd3.pos.x, bd3.pos.y+0.25, bd3.pos.z, 3.6, 1.0)){
       scene.remove(bd3.mesh); boards.splice(bdi,1);
-      addItem(bd3.type||SKATE_I,1); markDirty();
-      toast('🛹 Recogiste tu patineta.');
+      var _addBd=vehPickup1869(bd3.type||SKATE_I); markDirty();   /* (1.8.69) sin réplicas en Creativo */
+      toast(_addBd?'🛹 Recogiste tu patineta.':'🛹 Patineta recogida (en Creativo ya llevas una, sin réplicas).');
       sndHitMob();
       return true;
     }
@@ -20161,15 +20162,15 @@ function tryHitVehicle(){
       scene.remove(ct.mesh); carts.splice(ci,1);
       if(ct.chest){
         /* (1.8.48) suelta vagón + cofre + todo el contenido */
-        spawnDrop(MINECART,1,ct.pos.x,ct.pos.y+0.6,ct.pos.z,(Math.random()-0.5)*1.6,3,(Math.random()-0.5)*1.6);
-        spawnDrop(CHEST,1,ct.pos.x,ct.pos.y+0.6,ct.pos.z,(Math.random()-0.5)*1.6,3,(Math.random()-0.5)*1.6);
+        if(!(creativeMode && countItem(MINECART)>=1)) spawnDrop(MINECART,1,ct.pos.x,ct.pos.y+0.6,ct.pos.z,(Math.random()-0.5)*1.6,3,(Math.random()-0.5)*1.6);   /* (1.8.69) sin réplicas en Creativo */
+        if(!(creativeMode && countItem(CHEST)>=1)) spawnDrop(CHEST,1,ct.pos.x,ct.pos.y+0.6,ct.pos.z,(Math.random()-0.5)*1.6,3,(Math.random()-0.5)*1.6);
         (ct.inv||[]).forEach(function(st){
           if(st) spawnDrop(st.type,st.count,ct.pos.x,ct.pos.y+0.7,ct.pos.z,(Math.random()-0.5)*2.4,3.4,(Math.random()-0.5)*2.4,st.dur,st.ench);
         });
         toast('🚃 Recogiste el vagón con cofre: soltó el carrito, el cofre y su contenido.');
       } else {
-        addItem(MINECART,1);
-        toast('🚂 Recogiste tu carrito.');
+        var _addCt=vehPickup1869(MINECART);   /* (1.8.69) */
+        toast(_addCt?'🚂 Recogiste tu carrito.':'🚂 Carrito recogido (en Creativo ya llevas uno, sin réplicas).');
       }
       markDirty();
       sndHitMob();
@@ -20180,8 +20181,8 @@ function tryHitVehicle(){
     var b=boats[i];
     if(aimAtEntity(b.pos.x, b.pos.y+0.35, b.pos.z, 3.6, 1.1)){
       scene.remove(b.mesh); boats.splice(i,1);
-      addItem(BOAT_I,1); markDirty();
-      toast('⛵ Recogiste tu barco.');
+      var _addBt=vehPickup1869(BOAT_I); markDirty();   /* (1.8.69) */
+      toast(_addBt?'⛵ Recogiste tu barco.':'⛵ Barco recogido (en Creativo ya llevas uno, sin réplicas).');
       sndHitMob();
       return true;
     }
@@ -20606,25 +20607,51 @@ function poseRider(p, st){
              gripL:gL, gripR:gR, pedL:pedL, pedR:pedR, leanT:leanT };
   }
   if(st.veh===2){
+    /* (1.8.69) Patinador vivo: pies plantados uno delante y otro
+       detrás, rodillas que flexionan con la velocidad, el ollie y
+       el aterrizaje, torso de lado con hombros contrarrotando al
+       girar, brazos de equilibrio que se abren en curvas y en el
+       aire, cabeza mirando hacia donde avanza, empuje con el pie
+       trasero al acelerar y freno con el pie arrastrando. */
     var spF=Math.min(1,Math.abs(st.speed||0)/7.2), air2=st.air||0;
-    var crouch=0.30+air2*0.22+spF*0.06;
-    var bob2=(st.bob||0)+air2*0.06;
-    if(p.upper){ p.upper.rotation.x=crouch; p.upper.rotation.z=(st.lean||0)*0.7+Math.sin(tNow*2.2)*0.03*spF; p.upper.rotation.y=0.25; }
-    if(p.head){ p.head.rotation.x=-crouch*0.7-(st.pitch||0)*0.25; p.head.rotation.y=-1.15+(st.headYaw||0); p.head.rotation.z=0; }
-    /* De lado sobre la tabla: piernas separadas y rodillas dobladas;
-       al empujar, el pie derecho baja a remar contra el suelo. */
-    var push=st.push||0;
-    p.legL.rotation.set(-0.38-air2*0.25,0,0.44);
-    p.legR.rotation.set((-0.38-air2*0.25)*(1-push)+0.55*push,0,-0.44*(1-push)-0.10*push);
-    if(p.shinL) p.shinL.rotation.set(0.62+air2*0.5,0,-0.28);
-    if(p.shinR) p.shinR.rotation.set((0.62+air2*0.5)*(1-push)+0.15*push,0,0.28*(1-push));
-    /* Brazos abiertos para el equilibrio, ondeando un poco */
-    var wave=Math.sin(tNow*3.1)*0.10*spF;
-    p.armL.rotation.set(-0.15+wave,0,1.12+air2*0.25);
-    p.armR.rotation.set(-0.15-wave,0,-1.12-air2*0.25);
-    if(p.foreL) p.foreL.rotation.set(-0.25,0,0.15);
-    if(p.foreR) p.foreR.rotation.set(-0.25,0,-0.15);
-    return { dy:-0.145+bob2, back:0, yawOff:Math.PI/2+(st.trickSpin||0), roll:(st.lean||0)*0.6 };
+    var push=st.push||0, brake=st.brake||0, land=st.land||0;
+    var turn=st.steer||0;
+    var ollieCrouch=(st.ollieT!==undefined && st.ollieT<0.20) ? (1-st.ollieT/0.20)*0.30 : 0;
+    var crouch=0.26+spF*0.10+air2*0.10+land*0.38+ollieCrouch+brake*0.06;
+    var balance=Math.sin(tNow*2.6)*0.05*spF+turn*0.16;
+    var bob2=(st.bob||0)+air2*0.05-land*0.04;
+    if(p.upper){
+      p.upper.rotation.x=crouch;
+      p.upper.rotation.y=0.38+turn*0.24;               /* hombros contrarrotan */
+      p.upper.rotation.z=(st.lean||0)*0.75+balance;
+    }
+    if(p.head){
+      p.head.rotation.x=-crouch*0.65-(st.pitch||0)*0.25;
+      p.head.rotation.y=-1.28-turn*0.30+(st.headYaw||0);   /* mira hacia donde avanza */
+      p.head.rotation.z=-balance*0.6;
+    }
+    /* Piernas: pie delantero firme sobre los tornillos, trasero en
+       la cola; al empujar el trasero baja a remar, al frenar arrastra */
+    var spread=0.46+spF*0.06+air2*0.04;
+    var knee=0.55+crouch*0.55+air2*0.30;
+    p.legL.rotation.set(-0.30-crouch*0.28-air2*0.18,0,spread);
+    var legRx=(-0.30-crouch*0.28-air2*0.18)*(1-push-brake)+0.68*push+0.52*brake;
+    var legRz=-spread*(1-push-brake)-0.08*push-0.16*brake;
+    p.legR.rotation.set(legRx,0,legRz);
+    if(p.shinL) p.shinL.rotation.set(knee,0,-0.30);
+    if(p.shinR) p.shinR.rotation.set(knee*(1-push-brake)+0.18*push+0.30*brake,0,0.30*(1-push-brake)+0.05*brake);
+    /* Brazos de equilibrio: se abren al girar y en el aire, ondean
+       con la velocidad y acompañan el empuje */
+    var swing=Math.sin(tNow*3.4)*0.12*spF+push*0.35;
+    var armOpen=1.05+air2*0.38+Math.abs(turn)*0.28+land*0.15;
+    p.armL.rotation.set(-0.22+swing+turn*0.32,0,armOpen);
+    p.armR.rotation.set(-0.22-swing-turn*0.32,0,-armOpen);
+    if(p.foreL) p.foreL.rotation.set(-0.38-air2*0.22,0,0.18);
+    if(p.foreR) p.foreR.rotation.set(-0.38-air2*0.22,0,-0.18);
+    return { dy:-0.13-crouch*0.10-land*0.05+bob2, back:0,
+             yawOff:Math.PI/2+(st.trickSpin||0), roll:(st.lean||0)*0.65+balance*0.4,
+             kneeL:knee, spread:spread, armOpen:armOpen, crouch:crouch,
+             upperYaw:p.upper?p.upper.rotation.y:0 };
   }
   return null;
 }
@@ -20645,8 +20672,10 @@ function bikePoseState(b){
            headYaw:Math.max(-1.1,Math.min(1.1,diff))*0.8 };
 }
 function boardPoseState(b){
-  return { veh:2, speed:b.speed, lean:b.lean||0, air:b.airBlend||0,
-           push:b.pushBlend||0, trickSpin:b.trickSpin||0, bob:b.riderBob||0, pitch:player.pitch };
+  return { veh:2, speed:b.speed, lean:b.lean||0, steer:b.steer||0, air:b.airBlend||0,
+           push:b.pushBlend||0, brake:b.brakeBlend||0, ollieT:b.ollieT,
+           land:Math.min(1,(b.landDip||0)/0.09),
+           trickSpin:b.trickSpin||0, bob:b.riderBob||0, pitch:player.pitch };   /* (1.8.69) */
 }
 /* ---------- Gorras y sombreros ---------- */
 function hatDefOf(who){
@@ -20713,7 +20742,7 @@ function spawnBoard(x,y,z,yaw,colorHex,type){
   var mesh=makeBoardMesh(colorHex); mesh.position.set(x,y,z); mesh.rotation.y=yaw||0; scene.add(mesh);
   var b={ mesh:mesh, pos:{x:x,y:y,z:z}, yaw:yaw||0, speed:0, vy:0, onGround:true, riding:false,
           color:colorHex||'#e5342b', type:type||SKATE_I, lean:0, steer:0, airBlend:0,
-          pushBlend:0, pushA:0, trickSpin:0, tricking:false, trickDone:false, riderBob:0, landDip:0 };
+          pushBlend:0, pushA:0, trickSpin:0, tricking:false, trickDone:false, riderBob:0, landDip:0, brakeBlend:0, ollieT:9 };   /* (1.8.69) freno y tiempo desde el ollie */
   boards.push(b); return b;
 }
 function clearBoards(){
@@ -20779,6 +20808,8 @@ function updateBoards(dt){
   /* Empujón visible solo cuando aceleras desde poca velocidad */
   var wantPush=(f>0 && b.onGround && b.speed<5.4) ? Math.max(0,Math.sin(b.pushA)) : 0;
   b.pushBlend+= (wantPush-b.pushBlend)*Math.min(1,dt*10);
+  b.brakeBlend+= (((f<0 && b.onGround && b.speed>0.5)?1:0)-b.brakeBlend)*Math.min(1,dt*8);   /* (1.8.69) freno con el pie */
+  b.ollieT=(b.ollieT===undefined?9:b.ollieT)+dt;
   if(Math.abs(b.speed)>0.05){
     var turn=2.4/(1+Math.abs(b.speed)*0.07);
     b.yaw-=r*turn*dt*Math.sign(b.speed);
@@ -20811,7 +20842,7 @@ function updateBoards(dt){
     if(gy2!==null && b.pos.y-gy2>0.45){ b.onGround=false; b.vy=rampLaunchVy(b)*1.15; if(b.vy>2.5) toast('🛹💨 ¡Salto de rampa! Pulsa J en el aire para el truco.'); }   /* (1.8.63) */
     else if(gy2!==null) b.pos.y+=(gy2-b.pos.y)*Math.min(1,dt*14);
     if(!ui && (keys['Space']||touchJump) && Math.abs(b.speed)>0.4){
-      b.vy=6.4; b.onGround=false; b.tricking=false; b.trickSpin=0; sndJump();
+      b.vy=6.4; b.onGround=false; b.tricking=false; b.trickSpin=0; b.ollieT=0; sndJump();   /* (1.8.69) agachada del ollie */
       toast('🛹 ¡Ollie! Pulsa J en el aire para girar 180°.');
     }
   } else {
@@ -26321,8 +26352,8 @@ function tryHitBalloon(){
     if(b.netRemote || balloonBoardCount(b)>0) continue;
     if(aimAtEntity(b.pos.x,b.pos.y+0.7,b.pos.z,4.4,1.9) || aimAtEntity(b.pos.x,b.pos.y+3.8,b.pos.z,5.6,2.4)){
       scene.remove(b.mesh); balloons.splice(i,1);
-      addItem(BALLOON_I,1); markDirty();
-      toast('🎈 Recogiste tu globo aerostático.');
+      var _addBl=vehPickup1869(BALLOON_I); markDirty();   /* (1.8.69) */
+      toast(_addBl?'🎈 Recogiste tu globo aerostático.':'🎈 Globo recogido (en Creativo ya llevas uno, sin réplicas).');
       sndHitMob(); balloonNetDirty=true; balloonNetPublish(true);
       return true;
     }
@@ -26850,7 +26881,11 @@ function mpPublishSelf(){
     vehYaw:+(((typeof rideBike!=='undefined'&&rideBike)?rideBike.yaw:((typeof rideBoard!=='undefined'&&rideBoard)?rideBoard.yaw:0))).toFixed(3),
     crank:+(((typeof rideBike!=='undefined'&&rideBike)?(rideBike.crankA||0):0)).toFixed(2),
     lean:+(((typeof rideBike!=='undefined'&&rideBike)?(rideBike.lean||0):((typeof rideBoard!=='undefined'&&rideBoard)?(rideBoard.lean||0):0))).toFixed(3),
-    steer:+(((typeof rideBike!=='undefined'&&rideBike)?(rideBike.steer||0):0)).toFixed(3),
+    steer:+(((typeof rideBike!=='undefined'&&rideBike)?(rideBike.steer||0):((typeof rideBoard!=='undefined'&&rideBoard)?(rideBoard.steer||0):0))).toFixed(3),
+    push:+(((typeof rideBoard!=='undefined'&&rideBoard)?(rideBoard.pushBlend||0):0)).toFixed(2),   /* (1.8.69) pose del patinador en línea */
+    brake:+(((typeof rideBoard!=='undefined'&&rideBoard)?(rideBoard.brakeBlend||0):0)).toFixed(2),
+    air:+(((typeof rideBoard!=='undefined'&&rideBoard)?(rideBoard.airBlend||0):0)).toFixed(2),
+    trick:+(((typeof rideBoard!=='undefined'&&rideBoard)?(rideBoard.trickSpin||0):0)).toFixed(3),
     spd:+(((typeof rideBike!=='undefined'&&rideBike)?rideBike.speed:((typeof rideBoard!=='undefined'&&rideBoard)?rideBoard.speed:0))).toFixed(2),
     skinKind:skinPersist.kind, skinName:skinPersist.name, t:Date.now() };
   if(skinPersist.kind==='upload' && skinPersist.data && skinPersist.data.length<=45000) d.skinData=skinPersist.data;
@@ -27001,7 +27036,8 @@ function mpUpdateRemoteAvatars(dt){
       var vehYaw=(typeof rp.data.vehYaw==='number')?rp.data.vehYaw:rp.tp.yaw;
       var rpose=poseRider({legR:rp.legR,shinR:rp.shinR,legL:rp.legL,shinL:rp.shinL,armR:rp.armR,foreR:rp.foreR,armL:rp.armL,foreL:rp.foreL,upper:rp.upper,head:rp.headG},
         { veh:vehKind, crankA:rp.data.crank||0, lean:rp.data.lean||0, steer:rp.data.steer||0,
-          speed:rp.data.spd||0, pitch:rp.data.pitch||0,
+          speed:rp.data.spd||0, pitch:rp.data.pitch||0, push:rp.data.push||0, brake:rp.data.brake||0,
+          air:rp.data.air||0, trickSpin:rp.data.trick||0,   /* (1.8.69) */
           stop:(vehKind===1&&Math.abs(rp.data.spd||0)<0.35)?1:0 });
       if(rpose){
         var vfx=Math.sin(vehYaw), vfz=Math.cos(vehYaw);
@@ -27012,7 +27048,7 @@ function mpUpdateRemoteAvatars(dt){
         if(rp.vehMesh){
           var vehBaseY=g.position.y-rpose.dy-(vehKind===1?0.55:0.18);
           rp.vehMesh.position.set(g.position.x-vfx*rpose.back, vehBaseY, g.position.z-vfz*rpose.back);
-          rp.vehMesh.rotation.y=vehYaw;
+          rp.vehMesh.rotation.y=vehYaw+(vehKind===2?(rp.data.trick||0):0);   /* (1.8.69) la tabla gira con el truco */
           rp.vehMesh.rotation.z=rp.data.lean||0;
           if(vehKind===1){
             rp.vehMesh.userData.crank.rotation.x=rp.data.crank||0;
@@ -28866,6 +28902,7 @@ function launchFirework1866(type,x,y,z,remote){
     t:0, fuse:1.05+Math.random()*0.45, trailT:0 });
   fwStats1866.launched++;
   sfx(500,0.55,'sine',0.045,1900);   /* silbido que sube */
+  sfx(760,0.5,'sine',0.02,2400,null,0.05);   /* (1.8.69) segundo tono del silbido */
   nz(0.5,0.03,2600,'bandpass',1.2);
   if(!remote && typeof mpRoomRef!=='undefined' && mpRoomRef){
     try{ mpRoomRef.child('fwUp').push({ t:type, x:+x.toFixed(2), y:+y.toFixed(2), z:+z.toFixed(2), by:mpUid, ts:Date.now() }).catch(function(){}); }catch(e){}
@@ -29647,6 +29684,315 @@ function compactMenu1868(){
 }
 compactMenu1868();
 
+
+
+/* ============================================================
+   (1.8.69) SIN RÉPLICAS EN CREATIVO + PATINADOR VIVO + FUEGOS
+   Decro reportó que la patineta le llenaba el inventario de
+   réplicas en Creativo. Diagnóstico: colocar no consume en
+   Creativo (consumeSelected es no-op, como con bloques), pero
+   recoger la tabla pegándole SÍ devolvía el ítem con addItem:
+   cada ciclo colocar→recoger sumaba una patineta. El mismo
+   patrón tenían bicicleta, globo, barco y carrito.
+   Regla nueva (vehPickup1869): en Creativo, recoger un vehículo
+   solo te lo devuelve si no llevas ya uno de ese tipo (las
+   patinetas cuentan juntas, sea cual sea el color); si ya
+   llevas uno, el vehículo del mundo se recoge sin añadir
+   réplica. En Supervivencia todo sigue igual: colocar consume
+   y recoger devuelve 1 conservando el color.
+   La pose del patinador se rehízo en poseRider (parche) y los
+   fuegos artificiales ganan doble explosión, estelas, formas
+   más definidas y dos cohetes nuevos: arcoíris y dorado.
+   ============================================================ */
+
+/* ---------- Recoger vehículos sin duplicar en Creativo ---------- */
+function vehPickup1869(type){
+  if(!creativeMode){ addItem(type,1); return true; }
+  var group=(ITEMS[type] && ITEMS[type].skate) ? [SKATE_I,SKATE_RED,SKATE_BLUE] : [type];
+  var have=0, i;
+  for(i=0;i<group.length;i++) have+=countItem(group[i]);
+  if(have>=1) return false;   /* ya llevas uno: sin réplica */
+  addItem(type,1);
+  return true;
+}
+
+/* ---------- Cohetes nuevos: arcoíris y dorado ---------- */
+var FW_RAINBOW=336, FW_GOLD=337;
+fwDef1866(FW_RAINBOW,'Cohete arcoíris',0xff6fb5,'rainbow');
+fwDef1866(FW_GOLD,'Cohete dorado',0xffc21e,'gold');
+RECIPES.push(
+  { out:FW_RAINBOW, outN:2, name:'Cohetes arcoíris', desc:'Papel aluminio + carbón + tintes rojo y amarillo + coral azul + fragmento de cristal, sin forma · explota en esfera que cambia de color como un arcoíris', shapeless:[ALU_SHEET,COAL,DYE_RED,DYE_YELLOW,CORAL_BLUE,CRYSTAL_SHARD] },
+  { out:FW_GOLD, outN:2, name:'Cohetes dorados', desc:'Papel aluminio + carbón + tinte amarillo + lingote de oro, sin forma · cascada dorada larga que cae despacio brillando', shapeless:[ALU_SHEET,COAL,DYE_YELLOW,GOLD_INGOT] }
+);
+CREATIVE_ITEMS.push(FW_RAINBOW,FW_GOLD);
+
+/* Iconos: arcoíris con franjas y dorado brillante */
+var _drawItemIconOrig1869=drawItemIcon;
+drawItemIcon=function(g,t){
+  if(t===FW_RAINBOW){
+    g.fillStyle='#8a6134'; g.fillRect(7,11,2,5);
+    var cols=['#e5342b','#ff7a1a','#f2c230','#35c759','#2e6fe8','#8b3fd9'], i;
+    for(i=0;i<6;i++){ g.fillStyle=cols[i]; g.fillRect(5,4+i,6,1); }
+    g.fillStyle='rgba(255,255,255,.5)'; g.fillRect(5,4,2,6);
+    g.fillStyle='#f2ead8';
+    g.beginPath(); g.moveTo(5,4); g.lineTo(8,0); g.lineTo(11,4); g.closePath(); g.fill();
+    g.fillStyle='#ffd24b';
+    g.fillRect(1,1,1,1); g.fillRect(14,2,1,1); g.fillRect(2,6,1,1); g.fillRect(13,7,1,1);
+    return;
+  }
+  if(t===FW_GOLD){
+    g.fillStyle='#8a6134'; g.fillRect(7,11,2,5);
+    g.fillStyle='#ffc21e'; g.fillRect(5,4,6,8);
+    g.fillStyle='#fff3b0'; g.fillRect(5,4,2,8); g.fillRect(5,7,6,1);
+    g.fillStyle='#e8a00c';
+    g.beginPath(); g.moveTo(5,4); g.lineTo(8,0); g.lineTo(11,4); g.closePath(); g.fill();
+    g.fillStyle='#ffe98a';
+    g.fillRect(1,1,1,1); g.fillRect(14,2,1,1); g.fillRect(2,6,1,1); g.fillRect(13,7,1,1); g.fillRect(12,11,1,1);
+    return;
+  }
+  _drawItemIconOrig1869(g,t);
+};
+
+/* ---------- Fuegos mejorados (sustituyen a los de 1.8.66) ----------
+   Doble explosión (esfera/forma grande + núcleo pequeño blanco
+   dorado dentro), formas con más puntos y menos tembleque para
+   que se lean, colores más vivos con destello inicial, estelas
+   que caen con twinkle y crepitación al final, arcoíris que
+   cambia de color en el aire y dorado de cascada larga.
+   Mismos topes por calidad y sin daño ni fuego. */
+/* Material sin niebla ni tone mapping: el color se ve vivo de
+   noche en vez de lavado grisáceo (como se veía en 1.8.66). */
+function fwMat1866(hex){
+  if(!fwMats1866[hex]) fwMats1866[hex]=new THREE.MeshBasicMaterial({ color:hex, fog:false, toneMapped:false });
+  return fwMats1866[hex];
+}
+function fwVivid1869(hex){
+  var r=(hex>>16)&255, g=(hex>>8)&255, b=hex&255;
+  r=Math.min(255,Math.round(r+(255-r)*0.18));
+  g=Math.min(255,Math.round(g+(255-g)*0.18));
+  b=Math.min(255,Math.round(b+(255-b)*0.18));
+  return (r<<16)|(g<<8)|b;
+}
+function fwShapePoints1869(shape,n){
+  /* como fwShapePoints1866 pero con jitter mínimo: la forma se lee */
+  var pts=[], i, a;
+  if(shape==='star'){
+    for(i=0;i<n;i++){
+      var seg=Math.floor(i/(n/10))%10, tt=(i%(n/10))/(n/10);
+      var a1=-Math.PI/2+seg*Math.PI/5, a2=-Math.PI/2+(seg+1)*Math.PI/5;
+      var r1=(seg%2===0)?1:0.45, r2=((seg+1)%2===0)?1:0.45;
+      pts.push({ x:Math.cos(a1)*r1+(Math.cos(a2)*r2-Math.cos(a1)*r1)*tt,
+                 y:-(Math.sin(a1)*r1+(Math.sin(a2)*r2-Math.sin(a1)*r1)*tt),
+                 z:(Math.random()-0.5)*0.04 });
+    }
+  } else if(shape==='heart'){
+    for(i=0;i<n;i++){
+      a=(i/n)*Math.PI*2;
+      pts.push({ x:16*Math.pow(Math.sin(a),3)/17,
+                 y:(13*Math.cos(a)-5*Math.cos(2*a)-2*Math.cos(3*a)-Math.cos(4*a))/17,
+                 z:(Math.random()-0.5)*0.04 });
+    }
+  } else if(shape==='face'){
+    for(i=0;i<n;i++){
+      var part=i/n;
+      if(part<0.58){ a=(i/(n*0.58))*Math.PI*2; pts.push({ x:Math.cos(a), y:Math.sin(a), z:0 }); }
+      else if(part<0.70){ a=(i/n)*Math.PI*2; pts.push({ x:-0.35+Math.cos(a)*0.09, y:0.34+Math.sin(a)*0.09, z:0 }); }
+      else if(part<0.82){ a=(i/n)*Math.PI*2; pts.push({ x:0.35+Math.cos(a)*0.09, y:0.34+Math.sin(a)*0.09, z:0 }); }
+      else { a=Math.PI*(0.12+0.76*((part-0.82)/0.18)); pts.push({ x:Math.cos(a)*0.58, y:-Math.sin(a)*0.58+0.08, z:0 }); }
+    }
+  } else {
+    var ga=Math.PI*(3-Math.sqrt(5));
+    for(i=0;i<n;i++){
+      var yy=1-(i/Math.max(1,n-1))*2, rr=Math.sqrt(Math.max(0,1-yy*yy)), th=ga*i;
+      pts.push({ x:Math.cos(th)*rr, y:yy, z:Math.sin(th)*rr });
+    }
+  }
+  return pts;
+}
+function explodeFirework1866(r){
+  var def=FW_DEFS1866[r.type]; if(!def) return;
+  fwStats1866.exploded++;
+  fwStats1866.lastShape=def.shape; fwStats1866.lastHex=def.hex;
+  var shaped=(def.shape==='star'||def.shape==='heart'||def.shape==='face');
+  var cap=fwCap1866();
+  /* hacer sitio: las partículas más viejas ceden ante la explosión
+     nueva, para que ninguna salga ahogada por el tope */
+  var need1869=Math.round((shaped?110:95)*0.75);
+  while(fwParts1866.length+need1869>cap && fwParts1866.length>0){
+    var old1869=fwParts1866.shift();
+    scene.remove(old1869.mesh);
+    if(old1869.ownMat) old1869.mesh.material.dispose();
+  }
+  var want=shaped?110:(def.shape==='gold'?100:(def.shape==='cascade'?95:85));
+  var innerW=Math.round(want*0.30);
+  var n=Math.max(0,Math.min(want, cap-fwParts1866.length));
+  var inner=Math.max(0,Math.min(innerW, cap-fwParts1866.length-n));
+  var pts=fwShapePoints1869(def.shape, Math.max(1,want));
+  var yaw=Math.random()*Math.PI*2, cy=Math.cos(yaw), sy=Math.sin(yaw);
+  var speed=(def.shape==='cascade'||def.shape==='gold')?6.4:9.6;
+  var i, p, hex, m, sc;
+  for(i=0;i<n;i++){
+    p=pts[i%pts.length];
+    if(def.shape==='cascade') hex=FW_MULTI_HEX1866[i%FW_MULTI_HEX1866.length];
+    else if(def.shape==='gold') hex=(i%3===0)?0xffe98a:0xffc21e;
+    else if(def.shape==='rainbow') hex=FW_MULTI_HEX1866[i%FW_MULTI_HEX1866.length];
+    else hex=fwVivid1869(def.hex);
+    if(i%6===5 && def.shape!=='gold') hex=0xffffff;
+    m=new THREE.Mesh(partGeo, fwMat1866(hex));
+    m.position.set(r.x,r.y,r.z);
+    sc=2.3+Math.random()*1.1; m.scale.set(sc,sc,sc); m.userData.fwSc=sc;
+    scene.add(m);
+    var life=(def.shape==='gold')?4.2+Math.random()*1.0:
+             (def.shape==='cascade'?3.2+Math.random()*0.8:2.6+Math.random()*0.8);
+    fwParts1866.push({ mesh:m,
+      vx:(p.x*cy-p.z*sy)*speed+(Math.random()-0.5)*0.25,
+      vy:p.y*speed+((def.shape==='cascade'||def.shape==='gold')?1.4:0.5)+(Math.random()-0.5)*0.25,
+      vz:(p.x*sy+p.z*cy)*speed+(Math.random()-0.5)*0.25,
+      life:life, maxLife:life, tw:Math.random()*10,
+      grav:shaped?1.6:((def.shape==='gold')?2.2:3.4),
+      dragK:shaped?0.45:0.9,
+      trail:(i%3===0), trailT:Math.random()*0.1,
+      hue:(def.shape==='rainbow')?(i%7)/7:-1 });
+    fwStats1866.partsSpawned++;
+  }
+  /* doble explosión: núcleo pequeño blanco-dorado dentro */
+  var ga=Math.PI*(3-Math.sqrt(5));
+  for(i=0;i<inner;i++){
+    var yy=1-(i/Math.max(1,inner-1))*2, rr=Math.sqrt(Math.max(0,1-yy*yy)), th=ga*i;
+    hex=(i%2===0)?0xffffff:0xffe98a;
+    m=new THREE.Mesh(partGeo, fwMat1866(hex));
+    m.position.set(r.x,r.y,r.z);
+    sc=1.7+Math.random()*0.8; m.scale.set(sc,sc,sc); m.userData.fwSc=sc;
+    scene.add(m);
+    fwParts1866.push({ mesh:m,
+      vx:Math.cos(th)*rr*4.6, vy:yy*4.6+0.4, vz:Math.sin(th)*rr*4.6,
+      life:1.7+Math.random()*0.5, maxLife:2.0, tw:Math.random()*10,
+      grav:2.4, dragK:1.1, trail:false, trailT:0, hue:-1, inner:true });
+    fwStats1866.partsSpawned++;
+  }
+  fwStats1866.lastParts=n+inner;
+  fwStats1866.lastInner=inner;
+  /* destello inicial más vivo (una sola luz reutilizada) */
+  if(!fwFlash1866){ fwFlash1866=new THREE.PointLight(0xffffff,0,46,1.6); scene.add(fwFlash1866); }
+  fwFlash1866.color.setHex((def.shape==='cascade'||def.shape==='gold'||def.shape==='rainbow')?0xfff2c9:fwVivid1869(def.hex));
+  fwFlash1866.position.set(r.x,r.y,r.z);
+  fwFlash1866.intensity=150;
+  /* estallido con eco y crepitaciones */
+  nz(0.8,0.17,130,'lowpass',0.7);
+  sfx(68,0.55,'sine',0.15,34);
+  nz(0.5,0.07,110,'lowpass',0.6,0.28);          /* eco */
+  for(var c=0;c<8;c++) nz(0.05,0.05,3400,'bandpass',1.4,0.3+c*0.14+Math.random()*0.1);
+}
+/* Caja de espectáculo con ritmo: salvas y final con varios a la
+   vez, cerrando con arcoíris y dorado. 10 cohetes. */
+function igniteFwBox1866(x,y,z,remote){
+  if(getB(x,y,z)!==FW_BOX_B) return false;
+  setB(x,y,z,AIR);
+  if(typeof rebuildChunksNearBlock==='function') rebuildChunksNearBlock(x,z);
+  if(!remote && typeof mpBroadcastEdit==='function') mpBroadcastEdit(x,y,z,AIR,0);
+  var show=[
+    [FW_RED,0],[FW_YELLOW,0.45],[FW_BLUE,0.9],[FW_PINK,1.35],
+    [FW_STAR,1.95],[FW_GREEN,2.0],
+    [FW_HEART,2.7],
+    [FW_MULTI,3.4],[FW_RAINBOW,3.45],[FW_GOLD,3.5]
+  ];
+  for(var i=0;i<show.length;i++)
+    fwQueue1866.push({ t:show[i][0],
+      x:x+0.5+(Math.random()-0.5)*0.6, y:y+1.1, z:z+0.5+(Math.random()-0.5)*0.6,
+      delay:show[i][1] });
+  fwStats1866.boxShows++;
+  toast('🎆 ¡Espectáculo de fuegos artificiales!');
+  nz(0.3,0.06,1800,'bandpass',1);
+  markDirty();
+  return true;
+}
+function updateFireworks1866(dt){
+  var i, r;
+  for(i=fwQueue1866.length-1;i>=0;i--){
+    fwQueue1866[i].delay-=dt;
+    if(fwQueue1866[i].delay<=0){
+      var q=fwQueue1866.splice(i,1)[0];
+      launchFirework1866(q.t,q.x,q.y,q.z,false);
+    }
+  }
+  for(i=fwRockets1866.length-1;i>=0;i--){
+    r=fwRockets1866[i]; r.t+=dt;
+    r.vy-=3.2*dt;
+    r.x+=r.vx*dt; r.y+=r.vy*dt; r.z+=r.vz*dt;
+    r.mesh.position.set(r.x,r.y,r.z);
+    r.mesh.rotation.z=Math.sin(r.t*22)*0.08;
+    r.trailT-=dt;
+    if(r.trailT<=0 && fwParts1866.length<fwCap1866()){
+      r.trailT=0.028;
+      /* estela de chispas doradas + del color del cohete */
+      var defR=FW_DEFS1866[r.type];
+      for(var s2=0;s2<2 && fwParts1866.length<fwCap1866();s2++){
+        var tm=new THREE.Mesh(partGeo, fwMat1866(s2===0?0xffc21e:(defR?fwVivid1869(defR.hex):0xffffff)));
+        tm.position.set(r.x+(Math.random()-0.5)*0.14,r.y-0.45,r.z+(Math.random()-0.5)*0.14);
+        var tsc=s2===0?1.0:0.7; tm.scale.set(tsc,tsc,tsc); tm.userData.fwSc=tsc; scene.add(tm);
+        fwParts1866.push({ mesh:tm, vx:(Math.random()-0.5)*0.7, vy:-1.8-Math.random(), vz:(Math.random()-0.5)*0.7,
+          life:0.55, maxLife:0.55, tw:Math.random()*10, grav:1.2, dragK:0.6, trail:false, trailT:0, hue:-1 });
+      }
+    }
+    if(r.t>=r.fuse || r.y>=61.5 || (r.vy<2 && r.t>0.4)){
+      explodeFirework1866(r);
+      scene.remove(r.mesh);
+      fwRockets1866.splice(i,1);
+    }
+  }
+  var nowMs=performance.now();
+  for(i=fwParts1866.length-1;i>=0;i--){
+    var p=fwParts1866[i]; p.life-=dt;
+    if(p.life<=0){
+      scene.remove(p.mesh);
+      if(p.ownMat) p.mesh.material.dispose();
+      fwParts1866.splice(i,1); continue;
+    }
+    p.vy-=(p.grav!==undefined?p.grav:3.6)*dt;
+    var drag=Math.max(0,1-dt*(p.dragK!==undefined?p.dragK:1.1));
+    p.vx*=drag; p.vz*=drag;
+    p.mesh.position.x+=p.vx*dt; p.mesh.position.y+=p.vy*dt; p.mesh.position.z+=p.vz*dt;
+    /* estela: chispitas que quedan atrás cayendo */
+    if(p.trail){
+      p.trailT-=dt;
+      if(p.trailT<=0 && fwParts1866.length<fwCap1866()*0.8){
+        p.trailT=0.09;
+        var sm=new THREE.Mesh(partGeo, p.mesh.material);
+        sm.position.copy(p.mesh.position);
+        sm.scale.set(0.55,0.55,0.55); sm.userData.fwSc=0.55; scene.add(sm);
+        fwParts1866.push({ mesh:sm, vx:p.vx*0.15, vy:-0.9, vz:p.vz*0.15,
+          life:0.6, maxLife:0.6, tw:Math.random()*10, grav:1.6, dragK:0.8, trail:false, trailT:0, hue:-1 });
+      }
+    }
+    /* arcoíris: el color gira mientras cae */
+    if(p.hue!==undefined && p.hue>=0){
+      if(!p.ownMat){ p.mesh.material=new THREE.MeshBasicMaterial({ color:0xffffff, fog:false, toneMapped:false }); p.ownMat=true; }
+      p.hue=(p.hue+dt*0.35)%1;
+      p.mesh.material.color.setHSL(p.hue,0.95,0.62);
+    }
+    /* brillo que se apaga suave con twinkle y crepitación final */
+    var fade=Math.max(0.1,Math.min(1,p.life/1.5));
+    var tw=0.6+0.4*Math.sin(nowMs*0.02+p.tw*7);
+    if(p.life<0.7) tw*= (Math.sin(nowMs*0.09+p.tw*23)>0.2)?1.25:0.35;   /* crepita */
+    var s=fade*tw*(p.mesh.userData.fwSc||1);
+    p.mesh.scale.set(s,s,s);
+    p.mesh.rotation.x+=dt*4; p.mesh.rotation.y+=dt*3;
+  }
+  if(fwFlash1866 && fwFlash1866.intensity>0)
+    fwFlash1866.intensity=Math.max(0,fwFlash1866.intensity-dt*900);
+  /* cajas con señal de mecanismo cerca del jugador */
+  fwScanT1866-=dt;
+  if(fwScanT1866<=0 && playing && !paused){
+    fwScanT1866=0.4;
+    var cx=Math.floor(player.pos.x), cy=Math.floor(player.pos.y), cz=Math.floor(player.pos.z);
+    for(var bx=cx-10;bx<=cx+10;bx++) for(var bz=cz-10;bz<=cz+10;bz++)
+      for(var by=Math.max(1,cy-4);by<=Math.min(63,cy+6);by++){
+        if(getB(bx,by,bz)!==FW_BOX_B) continue;
+        if(typeof mechPowerAt==='function' && mechPowerAt(bx,by,bz))
+          igniteFwBox1866(bx,by,bz,false);
+      }
+  }
+}
 
 </script>
 </body>
