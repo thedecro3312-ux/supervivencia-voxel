@@ -1502,13 +1502,14 @@ body > #padHint{
     <button class="ghostBtn" id="recoverBtn">↩ Recuperar mis mundos con mi código</button>
     <p class="menuNote" id="recoverMsg" style="margin-top:6px"></p>
     <p class="menuNote">Puedes tener varios mundos y cambiar de uno a otro cuando quieras: cada uno guarda su terreno, tu inventario y el día en el que vas. (Tu skin es de tu perfil y vale para todos tus mundos.) <b>El guardado es de verdad:</b> tus mundos se quedan guardados en la nube (Firebase) aunque cierres o recargues la página.</p>
-    <p class="menuNote" id="gameVersionLabel" style="text-align:center">Versión 1.8.76</p>
+    <p class="menuNote" id="gameVersionLabel" style="text-align:center">Versión 1.8.77</p>
   </div>
 </div>
 
 <div class="overlay hidden" id="helpScreen">
   <div class="card">
     <h2>Cómo jugar</h2>
+    <p><b>📖 Nuevo crafteo sin cuadrícula:</b> abre el <b>libro de recetas</b> con la tecla <b>C</b> (reasignable en Ajustes → Controles), el botón 📖 Recetas o desde el inventario. Busca por nombre, mira materiales (lo que falta en rojo), estación y ⏳ tiempo de armado, y toca <b>×1</b> o <b>×10</b> para encolar. <b>Estaciones:</b> ✋ a mano lo básico (tablas, palos, antorchas) · 🪵 <b>banco de carpintero</b> (tu mesa de crafteo de siempre: las ya colocadas sirven) muebles, puertas, barcos y herramientas de madera y piedra · 🔥 <b>fragua</b> (6 piedras + 2 hierro + 2 tablas, en el carpintero) herramientas y armaduras de metal, rieles y mecanismos · 🍳 <b>cocina</b> (4 tablas + 2 piedras + 1 carbón) comida elaborada, latas y conservas · ♻️ <b>taller de chatarra</b> (4 tablas + 2 hierro + 2 cobre) recicla las ruinas: bicicleta, patineta, globo, cohetes y aerosoles. El <b>horno</b> sigue fundiendo minerales y cocinando carne y pescado. Cada creación tarda según su complejidad (simples 1–2 s, medianas unos segundos, bicicleta 14 s, globo 20 s): la cola de una estación sigue trabajando aunque cierres el libro o te alejes y avisa al terminar; cancelar la cola devuelve los materiales sin empezar. A mano te ocupa las manos: no puedes pelear mientras y si te golpean se cancela devolviéndote todo. En Creativo es instantáneo.</p>   <!-- (1.8.77) -->
     <p><b>🎨 Texturas mejoradas:</b> todo el mundo se ve más bonito de cerca ✨: la hierba tiene briznas y florecitas, la piedra grietas y estratos, la arena ondas y conchitas, las hojas racimos con huecos de luz, el concreto y el pavimento grietas con humedad y verde saliendo entre ellas (la naturaleza sigue reclamando 🌱), el cristal reflejos sucios y los metales cepillado y remaches. Además, las superficies grandes ya no se repiten como un patrón: cada bloque de hierba, piedra, arena o calle varía según dónde esté.</p>   <!-- (1.8.76) -->
     <p><b>✈️🌿 El aeropuerto abandonado:</b> junto a cada <b>ciudad abandonada</b> nueva puede haber un <b>aeropuerto</b> ✈️ devuelto a la naturaleza: una <b>pista agrietada</b> con flores saliendo del concreto, charcos con juncos y el número «09» gastado; un <b>avión grande cubierto de enredaderas</b> con la puerta abierta — entra por la escalera de embarque, siéntate entre los asientos y saquea la cabina, donde la tripulación dejó latas, esmeraldas, un <b>mapa del tesoro</b> y su nota 📜; una <b>torre de control</b> alta para subir en espiral hasta el mirador, con <b>nidos de pájaros</b> en el techo y un cofre con la nota de quien miraba los aviones; y la <b>terminal derrumbada</b> con su letrero «AEROPUERTO» musgoso, mostradores y carritos de equipaje volcados. Al <b>amanecer</b> los <b>ciervos pastan en la pista</b> 🦌, y si <b>planeas bajo sobre el concreto</b>, el viento de la pista te empuja para despegar. Todo en terreno nuevo.</p>   <!-- (1.8.75) -->
     <p><b>🚇🌿🌊 Metro, invernadero y calles-canales:</b> junto a cada <b>ciudad abandonada</b> nueva hay un <b>metro inundado</b> 🚇: baja las escaleras rotas del pabellón con el letrero «METRO» y encontrarás el andén seco, las vías con <b>agua clara y peces</b>, un <b>tren detenido</b> saqueable con maletas y la nota de los últimos pasajeros, enredaderas bajando por los respiraderos… y algo que se mueve en el agua oscura. También hay un <b>invernadero roto</b> 🌿: cúpula de cristal quebrada con un <b>árbol gigante saliendo por el techo</b>, plantas luminosas, mariposas y <b>arbustos de frutos luminosos</b> que solo crecen ahí — cóselos con clic derecho, vuelven a dar en 2 días y al comerlos <b>ves en la oscuridad</b>. Y en la ciudad, una avenida se volvió <b>calle-canal</b> 🌊: un río entre edificios con nenúfares, juncos, carros medio sumergidos y peces, para <b>navegar en barco</b> (el barco ahora flota sobre cualquier agua, también la del canal) y cruzar por el <b>puente roto</b> saltando su hueco. Todo en terreno nuevo.</p>   <!-- (1.8.74) -->
@@ -10812,12 +10813,12 @@ var objectiveStage=0;
    regenerated from this table. */
 var OBJECTIVE_TEXTS=[
   '<b>Objetivo:</b> pica un árbol, craftea tablas y un pico, y construye un refugio antes de que caiga la noche. ¡Cuidado con los zombis!',
-  '<b>Objetivo:</b> abre el crafteo (botón o tecla C) y haz <b>Tablas</b> con tu tronco.',
-  '<b>Objetivo:</b> craftea <b>palos</b> y luego un <b>pico de madera</b>. Pon el pico en la barra y tenlo en la mano para picar piedra más rápido (abre el inventario con E).',
+  '<b>Objetivo:</b> abre el libro de recetas (botón 📖 o tecla C) y haz <b>Tablas</b> con tu tronco.',
+  '<b>Objetivo:</b> craftea <b>palos</b>, un <b>banco de carpintero</b> y en él un <b>pico de madera</b>. Pon el pico en la barra y tenlo en la mano para picar piedra más rápido (abre el inventario con E).',
   '<b>Objetivo:</b> pica piedra y construye un refugio con puerta de aire antes de la noche. Come para no pasar hambre.',
   '<b>Objetivo:</b> sobrevive la noche. Los zombis te buscan: pégales con clic izquierdo o escóndete en tu refugio.',
   '<b>¡Sobreviviste la noche!</b> Hazte un <b>pico de piedra</b> y baja a las cuevas: hay carbón y hierro esperándote.',
-  '<b>Objetivo:</b> baja a una cueva y pica <b>carbón</b> y <b>hierro</b>. Craftea un <b>horno</b> (8 piedras), fúndete lingotes y haz un <b>pico de hierro</b> para los <b>diamantes</b> de lo más profundo.',
+  '<b>Objetivo:</b> baja a una cueva y pica <b>carbón</b> y <b>hierro</b>. Craftea un <b>horno</b> en el carpintero (8 piedras), fúndete lingotes, haz una <b>fragua</b> y en ella un <b>pico de hierro</b> para los <b>diamantes</b> de lo más profundo.',
   '<b>¡Diamantes!</b> Ahora explora las zonas de los jefes: el <b>cementerio del Rey Zombi</b>, el <b>pantano de la Bruja de la Niebla</b> y la <b>mazmorra del Golem de Obsidiana</b> en las cuevas profundas (su escalera de entrada sale a la superficie). Están lejos del inicio: camina y búscalos.'
 ];
 function renderObjectiveForStage(stage){
@@ -10827,12 +10828,12 @@ function renderObjectiveForStage(stage){
 }
 function checkObjective(){
   var o=$('objective'); if(!o) return;
-  if(objectiveStage===0 && (countItem(LOG)>0)){ objectiveStage=1; o.innerHTML='<b>Objetivo:</b> abre el crafteo (botón o tecla C) y haz <b>Tablas</b> con tu tronco.'; toast('¡Primer tronco! Ahora craftea tablas.'); }
-  else if(objectiveStage===1 && countItem(PLANKS)>0){ objectiveStage=2; o.innerHTML='<b>Objetivo:</b> craftea <b>palos</b> y luego un <b>pico de madera</b>. Pon el pico en la barra y tenlo en la mano para picar piedra más rápido (abre el inventario con E).'; }
+  if(objectiveStage===0 && (countItem(LOG)>0)){ objectiveStage=1; o.innerHTML='<b>Objetivo:</b> abre el libro de recetas (botón 📖 o tecla C) y haz <b>Tablas</b> con tu tronco.'; toast('¡Primer tronco! Ahora craftea tablas.'); }
+  else if(objectiveStage===1 && countItem(PLANKS)>0){ objectiveStage=2; o.innerHTML='<b>Objetivo:</b> craftea <b>palos</b>, un <b>banco de carpintero</b> y en él un <b>pico de madera</b>. Pon el pico en la barra y tenlo en la mano para picar piedra más rápido (abre el inventario con E).'; }
   else if(objectiveStage===2 && countItem(WOOD_PICK)>0){ objectiveStage=3; o.innerHTML='<b>Objetivo:</b> pica piedra y construye un refugio con puerta de aire antes de la noche. Come para no pasar hambre.'; toast('¡Pico conseguido! A construir el refugio.'); }
   else if(objectiveStage===3 && isNight()){ objectiveStage=4; o.innerHTML='<b>Objetivo:</b> sobrevive la noche. Los zombis te buscan: pégales con clic izquierdo o escóndete en tu refugio.'; }
   else if(objectiveStage===4 && !isNight()){ objectiveStage=5; o.innerHTML='<b>¡Sobreviviste la noche!</b> Hazte un <b>pico de piedra</b> y baja a las cuevas: hay carbón y hierro esperándote.'; }
-  else if(objectiveStage===5 && countItem(STONE_PICK)>0){ objectiveStage=6; o.innerHTML='<b>Objetivo:</b> baja a una cueva y pica <b>carbón</b> y <b>hierro</b>. Craftea un <b>horno</b> (8 piedras), fúndete lingotes y haz un <b>pico de hierro</b> para los <b>diamantes</b> de lo más profundo.'; toast('⛏ A por las cuevas: carbón, hierro y diamantes.'); }
+  else if(objectiveStage===5 && countItem(STONE_PICK)>0){ objectiveStage=6; o.innerHTML='<b>Objetivo:</b> baja a una cueva y pica <b>carbón</b> y <b>hierro</b>. Craftea un <b>horno</b> en el carpintero (8 piedras), fúndete lingotes, haz una <b>fragua</b> y en ella un <b>pico de hierro</b> para los <b>diamantes</b> de lo más profundo.'; toast('⛏ A por las cuevas: carbón, hierro y diamantes.'); }
   else if(objectiveStage===6 && countItem(DIAMOND)>0){ objectiveStage=7; o.innerHTML='<b>¡Diamantes!</b> Ahora explora las zonas de los jefes: el <b>cementerio del Rey Zombi</b>, el <b>pantano de la Bruja de la Niebla</b> y la <b>mazmorra del Golem de Obsidiana</b> en las cuevas profundas (su escalera de entrada sale a la superficie). Están lejos del inicio: camina y búscalos.'; toast('💎 ¡Tu primer diamante!'); }
 }
 
@@ -33011,6 +33012,698 @@ function forceAirport1875(){
   toast('✈️ Aeropuerto abandonado: '+A.x+', '+A.z+' (junto a la ciudad de '+nv.city.x+', '+nv.city.z+')',4200);
   return A;
 }
+
+/* ================================================================
+   (1.8.77) Libro de recetas con clic + estaciones de trabajo +
+   tiempo de armado con cola.
+   - Adiós cuadrícula: el libro muestra TODAS las recetas viejas
+     (mismos materiales y cantidades) por pestañas, con buscador,
+     materiales que tienes/te faltan, estación y ⏳ tiempo.
+   - Estaciones: a mano, banco de carpintero (la mesa de crafteo
+     de siempre, mismo bloque: las mesas colocadas siguen
+     sirviendo), fragua, cocina y taller de chatarra. El horno
+     sigue fundiendo/cocinando materia prima como antes.
+   - Cada creación tarda según complejidad (ver craftTime1877):
+     simples 0,8–2 s, medianas 3–8 s, grandes 10–20 s. Se puede
+     encolar (×10); la cola de una estación sigue aunque cierres
+     el libro o te alejes, y avisa «✅ … listo» entregando al
+     inventario del dueño (si no cabe, cae junto a la estación).
+     Cancelar la cola devuelve los materiales de lo no empezado.
+     A mano te ocupa las manos: no puedes pelear/picar/colocar
+     mientras, y si recibes daño se cancela devolviendo todo.
+     En Creativo el libro crea al instante y sin gastar.
+   ================================================================ */
+var FORGE_B=356, KITCHEN_B=357, SCRAP_B=358;
+BLOCKS[FORGE_B]  ={ name:'Fragua', hard:2.2, drop:FORGE_B, colors:['#6e4a3a','#3a3a40','#ff7a1a','#8a8f96'], stone:true };
+BLOCKS[KITCHEN_B]={ name:'Cocina', hard:1.2, drop:KITCHEN_B, colors:['#a37e42','#e8dcc0','#c2502e','#5d8a3c'] };
+BLOCKS[SCRAP_B]  ={ name:'Taller de chatarra', hard:1.6, drop:SCRAP_B, colors:['#7a7f86','#b08b4f','#4a7a8c','#c7d0d9'], stone:true };
+BLOCKS[CRAFT_TABLE].name='Banco de carpintero';
+/* Texturas propias de cada estación (pixel art 32×32): fragua de
+   piedra con boca encendida, cocina de madera con olla y hierbas,
+   taller de chatarra de paneles remachados con engranaje. */
+function stationTexture1877(t){
+  var c=document.createElement('canvas'); c.width=c.height=32;
+  var g=c.getContext('2d'), r=texRng(187700+t*131);
+  function px(x,y,w,h,col){ g.fillStyle=col; g.fillRect(x,y,w,h); }
+  function speck(col,n){ for(var i=0;i<n;i++) px((r()*32)|0,(r()*32)|0,1,1,col); }
+  if(t===FORGE_B){
+    px(0,0,32,32,'#5d4a42'); speck('#6e5a50',90); speck('#4a3a34',70);
+    for(var y=7;y<32;y+=8) px(0,y,32,1,'#3a2e28');
+    for(var x=7;x<32;x+=8) px(x,0,1,32,'#463832');
+    px(4,2,24,4,'#2e2e34'); px(6,3,20,2,'#45454e');          /* campana */
+    px(9,15,14,12,'#1a0d06'); px(11,19,10,7,'#ff7a1a');      /* boca */
+    px(13,21,6,5,'#ffc230'); px(15,23,2,3,'#fff3b0');
+    px(7,13,18,2,'#2e2e34'); px(5,27,22,3,'#2e2e34');
+    speck('#57a639',14);                                      /* verde en la piedra */
+  } else if(t===KITCHEN_B){
+    px(0,0,32,32,'#a37e42'); speck('#b8904f',80); speck('#8a6a38',60);
+    for(var y2=7;y2<32;y2+=8) px(0,y2,32,1,'#6e5327');
+    px(0,12,32,5,'#e8dcc0'); px(0,16,32,1,'#c9b890');         /* encimera */
+    px(10,4,12,8,'#3a3a40'); px(9,3,14,2,'#55555f');          /* olla */
+    px(12,5,8,2,'#c2502e'); px(14,1,2,2,'#ffffff'); px(18,0,2,2,'#f2f2e8');
+    px(3,20,7,8,'#7a4a2e'); px(4,21,5,2,'#c2502e');           /* cajón */
+    px(22,20,7,8,'#5d8a3c'); speck('#7ab648',20);             /* hierbas */
+    px(14,22,4,6,'#2e2e34');
+  } else {
+    px(0,0,32,32,'#7a7f86'); speck('#8a9098',80); speck('#666c74',70);
+    px(0,0,16,16,'#4a7a8c'); px(16,16,16,16,'#b08b4f');       /* paneles reciclados */
+    speck('#5d8a9c',30); speck('#c49a5a',30);
+    px(0,15,32,2,'#3a3e44'); px(15,0,2,32,'#3a3e44');
+    [[2,2],[28,2],[2,28],[28,28],[13,2],[2,13]].forEach(function(o){
+      px(o[0],o[1],2,2,'#e8edf2'); });
+    px(11,11,10,10,'#2e3438'); px(13,13,6,6,'#c7d0d9');       /* engranaje */
+    px(15,15,2,2,'#2e3438'); px(14,9,4,3,'#c7d0d9'); px(14,20,4,3,'#c7d0d9');
+    px(9,14,3,4,'#c7d0d9'); px(20,14,3,4,'#c7d0d9');
+    speck('#57a639',10);
+  }
+  var tex=new THREE.CanvasTexture(c);
+  tex.magFilter=THREE.NearestFilter; tex.minFilter=THREE.NearestFilter;
+  if(THREE.SRGBColorSpace) tex.colorSpace=THREE.SRGBColorSpace;
+  return tex;
+}
+if(typeof materials!=='undefined' && typeof THREE!=='undefined'){
+  [FORGE_B,KITCHEN_B,SCRAP_B].forEach(function(t){
+    materials[t]=new THREE.MeshLambertMaterial({ map:stationTexture1877(t) });
+  });
+  materials[FORGE_B].emissive=new THREE.Color(0x2a1204);
+}
+CREATIVE_ITEMS.push(FORGE_B,KITCHEN_B,SCRAP_B);
+
+/* Recetas de las estaciones nuevas (en el carpintero, para no
+   encerrarse: la fragua pide hierro ya fundido en el horno). */
+RECIPES.push(
+  { out:FORGE_B, outN:1, name:'Fragua', desc:'6 Piedras + 2 Lingotes de hierro + 2 Tablas · aquí forjas herramientas y armaduras de metal, rieles y mecanismos de hierro', shapeless:[STONE,STONE,STONE,STONE,STONE,STONE,IRON_INGOT,IRON_INGOT,PLANKS,PLANKS] },
+  { out:KITCHEN_B, outN:1, name:'Cocina', desc:'4 Tablas + 2 Piedras + 1 Carbón · aquí preparas comida elaborada, latas y conservas (el horno sigue fundiendo y cocinando carne y pescado)', shapeless:[PLANKS,PLANKS,PLANKS,PLANKS,STONE,STONE,COAL] },
+  { out:SCRAP_B, outN:1, name:'Taller de chatarra', desc:'4 Tablas + 2 Lingotes de hierro + 2 Lingotes de cobre · aquí reciclas la chatarra de las ruinas: bicicleta, patineta, globo, cohetes, aerosoles…', shapeless:[PLANKS,PLANKS,PLANKS,PLANKS,IRON_INGOT,IRON_INGOT,COPPER_INGOT,COPPER_INGOT] }
+);
+/* La receta vieja de la mesa ahora se llama como su estación. */
+RECIPES.forEach(function(r){
+  if(r.out===CRAFT_TABLE){ r.name='Banco de carpintero';
+    r.desc='4 Tablas · colócalo y úsalo (clic derecho): muebles, puertas, barcos, herramientas de madera y piedra, y las demás estaciones'; }
+});
+
+var STATIONS1877={
+  hand:   { id:'hand',    icon:'✋', label:'A mano',              block:0 },
+  carp:   { id:'carp',    icon:'🪵', label:'Banco de carpintero', block:CRAFT_TABLE },
+  forge:  { id:'forge',   icon:'🔥', label:'Fragua',              block:FORGE_B },
+  kitchen:{ id:'kitchen', icon:'🍳', label:'Cocina',              block:KITCHEN_B },
+  scrap:  { id:'scrap',   icon:'♻️', label:'Taller de chatarra',  block:SCRAP_B }
+};
+function stationOfBlock1877(t){
+  for(var k in STATIONS1877) if(STATIONS1877[k].block===t && t) return k;
+  return null;
+}
+
+/* ---------- Reparto de recetas por estación ---------- */
+function recipeStation1877(r){
+  var o=r.out, n=norm1868(r.name);
+  var hand=[PLANKS,STICK,TORCH,CRAFT_TABLE,DYE_RED,DYE_YELLOW,WOOL_RED,WOOL_YELLOW,SPONGE_I];
+  if(hand.indexOf(o)>=0) return 'hand';
+  var kitchen=[BREAD,SOUP_MUSH,STEW_MEAT,CAKE,COOKIE,HONEY_BREAD,GOLDEN_APPLE,
+    CAN_MEAT,CAN_FISH,CAN_SOUP,WRAP_MEAT,WRAP_FISH,WRAP_BREAD];
+  if(kitchen.indexOf(o)>=0) return 'kitchen';
+  var scrap=[BIKE_I,SKATE_I,SKATE_RED,SKATE_BLUE,BALLOON_I,ANTENNA_B,ALU_SHEET,CAN_EMPTY,
+    ALU_DOOR,ALU_LADDER,GRAPPLE,GLIDER,COMPASS_KING,COMPASS_WITCH,DIVE_HELM,CRYSTAL_LAMP,
+    TRAFFIC_LIGHT,RAMP_CONC,PAVEMENT,PAV_SLAB,PAV_LINE_W,PAV_LINE_Y,PAV_CROSS,CURB,
+    PET_PACK,PET_PACK_RED,PET_PACK_BLUE];
+  if(scrap.indexOf(o)>=0) return 'scrap';
+  if(typeof isFirework1866==='function' && isFirework1866(o)) return 'scrap';
+  if(o===FW_BOX_B) return 'scrap';
+  if(o>=CONC_POWDER0 && o<CONC_POWDER0+30) return 'scrap';   /* polvos, concretos y losas */
+  var forge=[IRON_PICK,IRON_AXE,IRON_SWORD,IRON_SHOVEL,DIAMOND_PICK,DIAMOND_AXE,DIAMOND_SWORD,DIAMOND_SHOVEL,
+    COPPER_PICK,COPPER_AXE,COPPER_SWORD,COPPER_SHOVEL,ALU_PICK,ALU_AXE,ALU_SWORD,ALU_SHOVEL,
+    I_HELM,I_CHEST,I_LEGS,I_BOOTS,D_HELM,D_CHEST,D_LEGS,D_BOOTS,C_HELM,C_CHEST,C_LEGS,C_BOOTS,
+    A_HELM,A_CHEST,A_LEGS,A_BOOTS,RAIL,POWER_RAIL,MINECART,CHEST_CART,PISTON,STICKY_PISTON,
+    BUCKET,ANVIL_B,BREW_B,ENCHANT_TABLE,PORTAL_FRAME,LIGHTNING_ROD,ARROW_FIRE,ARROW_POISON,ARROW_ICE,
+    BOTTLE,SHIELD,ALU_BLOCK,ALU_SLAB,IRON_BLOCK,DIAMOND_BLOCK,COPPER_BLOCK,GOLD_BLOCK,EMERALD_BLOCK,COAL_BLOCK];
+  if(forge.indexOf(o)>=0) return 'forge';
+  if(/lingote|esmeralda$|diamante$|carbon$/.test(n) && r.outN===9) return 'forge';   /* deshacer bloques */
+  return 'carp';   /* madera, piedra, muebles, cuero, comida simple de taller… */
+}
+
+/* ---------- Tiempo de armado según complejidad ----------
+   Escala: simples 0,8–2 s · medianas 3–8 s · grandes 10–20 s.
+   Base por materiales distintos/total y estación, con ajustes
+   por tipo (transporte y piezas únicas tardan más; lotes de
+   bloques y comida, menos por unidad). */
+function craftTime1877(r){
+  var need=recipeNeeds(r), total=0, kinds=0, k;
+  for(k in need){ total+=need[k]; kinds++; }
+  var t=0.8 + total*0.55 + kinds*0.45;
+  var o=r.out, n=norm1868(r.name);
+  if(r.station1877==='hand') t=Math.min(t,2);
+  if(/tablas|palos|antorchas|tinte|lana/.test(n)) t=1;
+  if(/pico|hacha|espada|pala|azada|cana|arco|escudo|gancho/.test(n)) t=Math.max(t,4.5);
+  if(/casco|pechera|pantalones|botas|gorra|sombrero|corona|mochila|montura|planeador/.test(n)) t=Math.max(t,6);
+  if(/silla|mesa|sofa|estanteria|cama|cofre|puerta|lienzo|cuadro|alfombra|maceta|lampara|panal/.test(n)) t=Math.max(t,4);
+  if(/pan|sopa|guiso|pastel|galleta|miel|lata de|envuelto|manzana dorada/.test(n)) t=Math.max(3,Math.min(t,6));
+  if(/cohete/.test(n)) t=6;
+  if(/caja de fuegos/.test(n)) t=12;
+  if(/patineta/.test(n)) t=8;
+  if(/bicicleta/.test(n)) t=14;
+  if(/globo/.test(n)) t=20;
+  if(/barco|carrito|vagon/.test(n)) t=Math.max(t,8);
+  if(/fragua|cocina|taller de chatarra|horno|yunque|soporte|mesa de encantamientos|marco de portal|semaforo|antena/.test(n)) t=Math.max(t,10);
+  if(/concreto|pavimento|bordillo|paso de cebra|ladrillos|losas|escaleras|vallas|rampa/.test(n)) t=Math.max(2.5,Math.min(t,5));
+  if(r.outN>=9) t=Math.min(t,3);          /* deshacer un bloque: rápido */
+  return Math.round(Math.max(0.8,Math.min(20,t))*2)/2;
+}
+RECIPES.forEach(function(r){
+  r.station1877=recipeStation1877(r);
+  r.time1877=craftTime1877(r);
+  r.cat1877=(typeof creativeCat1868==='function')?creativeCat1868(r.out):'especiales';
+  if(r.out===FORGE_B||r.out===KITCHEN_B||r.out===SCRAP_B||r.out===CRAFT_TABLE) r.cat1877='muebles';
+});
+
+/* ---------- Estado del libro y de las colas ---------- */
+var book1877={ station:'hand', pos:null, owner:'p1', tab:'todo', stationFilter:'context',
+               query:'', returnInv:false, open:false };
+var craftQueues1877={};   /* clave -> {owner,station,pos,slotsArr,armorArr,jobs:[],current} */
+var craftHud1877=null, craftLastTick1877=performance.now(), craftSoundT1877=0, craftSwingT1877=0;
+
+function ownerNow1877(){ return (typeof invForP2!=='undefined' && (invForP2||craftForP2)) ? 'p2' : 'p1'; }
+function queueKey1877(owner,station,pos){
+  return owner+':'+station+':'+(pos?(pos.x+','+pos.y+','+pos.z):'hand');
+}
+function queue1877(owner,station,pos,create){
+  var k=queueKey1877(owner,station,pos), q=craftQueues1877[k];
+  if(!q && create){
+    q={ key:k, owner:owner, station:station, pos:pos?{x:pos.x,y:pos.y,z:pos.z}:null,
+        slotsArr:slots, armorArr:armorSlots, jobs:[], current:null };
+    craftQueues1877[k]=q;
+  }
+  return q;
+}
+function handBusy1877(owner){
+  var q=craftQueues1877[queueKey1877(owner,'hand',null)];
+  return !!(q && (q.current || q.jobs.length));
+}
+function capOfArr1877(armorArr){
+  return (armorArr && normArmor(armorArr).backpack) ? SLOTS_MAX : SLOTS_N;
+}
+function addToArr1877(arr,armorArr,t,n){
+  var max=stackMax(t), cap=capOfArr1877(armorArr), i, s;
+  for(i=0;i<cap && n>0;i++){ s=arr[i]; if(s && s.type===t && !s.paint && s.count<max){
+    var add=Math.min(max-s.count,n); s.count+=add; n-=add; } }
+  for(i=0;i<cap && n>0;i++){ if(!arr[i]){ var put=Math.min(max,n);
+    arr[i]={type:t,count:put}; if(itemHasDur(t)) arr[i].dur=ITEMS[t].dur; n-=put; } }
+  return n;
+}
+function refundJob1877(q,job){
+  var need=recipeNeeds(job.recipe), k;
+  for(k in need){
+    var left=addToArr1877(q.slotsArr,q.armorArr,+k,need[k]);
+    if(left>0 && typeof spawnDrop==='function'){
+      var p=q.pos?{x:q.pos.x+0.5,y:q.pos.y+1.2,z:q.pos.z+0.5}
+                 :(q.owner==='p2'?player2.pos:player.pos);
+      spawnDrop(+k,left,p.x,p.y,p.z,0,2.2,0);
+    }
+  }
+}
+function deliverJob1877(q,job){
+  var r=job.recipe;
+  var left=addToArr1877(q.slotsArr,q.armorArr,r.out,r.outN);
+  if(left>0 && typeof spawnDrop==='function'){
+    var p=q.pos?{x:q.pos.x+0.5,y:q.pos.y+1.2,z:q.pos.z+0.5}
+               :(q.owner==='p2'?player2.pos:player.pos);
+    spawnDrop(r.out,left,p.x,p.y,p.z,0,2.2,0);
+  }
+  sndCraft(); checkObjective(); updateCounts(); markDirty();
+  toast('✅ '+r.name+(r.outN>1?' ×'+r.outN:'')+' listo'+(q.station!=='hand'?' en tu '+STATIONS1877[q.station].label.toLowerCase():'')+'.',3400);
+  if(book1877.open) renderBook1877();
+}
+function cancelQueued1877(q,includeCurrent,why){
+  if(!q) return 0;
+  var n=0;
+  if(includeCurrent && q.current){ refundJob1877(q,q.current); q.current=null; n++; }
+  while(q.jobs.length){ refundJob1877(q,q.jobs.shift()); n++; }
+  if(n){ updateCounts(); markDirty(); if(book1877.open) renderBook1877(); updateCraftHud1877(); }
+  if(why && n) toast(why,3600);
+  return n;
+}
+function cancelAllQueues1877(why){
+  for(var k in craftQueues1877) cancelQueued1877(craftQueues1877[k],true,null);
+  craftQueues1877={};
+  if(why) toast(why,3600);
+  updateCraftHud1877();
+}
+
+/* Encolar n creaciones: consume materiales al encolar. */
+function enqueueCraft1877(r,n){
+  var st=r.station1877;
+  if(creativeMode){
+    var leftC=addItem(r.out,r.outN*n);
+    sndCraft(); updateCounts(); checkObjective();
+    toast('📖 '+r.name+(n>1?' ×'+(r.outN*n):'')+' creado al instante (Creativo).');
+    if(book1877.open) renderBook1877();
+    return n;
+  }
+  var need=recipeNeeds(r), maxByMats=n, k;
+  for(k in need) maxByMats=Math.min(maxByMats, Math.floor(countItem(+k)/need[k]));
+  if(maxByMats<=0){
+    var falta=[];
+    for(k in need) if(countItem(+k)<need[k]) falta.push(itemName(+k)+' ×'+(need[k]-countItem(+k)));
+    toast('📖 Te falta: '+falta.join(', ')+
+      (st!=='hand'&&book1877.station!==st?' · y se hace en tu '+STATIONS1877[st].label.toLowerCase():'')+'.',4200);
+    return 0;
+  }
+  if(st!=='hand' && book1877.station!==st){
+    toast('🛠️ Necesitas '+(st==='forge'?'una fragua':st==='kitchen'?'una cocina':
+      st==='scrap'?'un taller de chatarra':'un banco de carpintero')+' para hacer '+r.name+'.',4200);
+    return 0;
+  }
+  var made=Math.min(n,maxByMats);
+  for(k in need) removeItemCount(+k,need[k]*made);
+  var q=queue1877(book1877.owner, st, st==='hand'?null:book1877.pos, true);
+  /* La cola entrega al inventario de quien encoló, aunque luego
+     se cierre el libro o se intercambie el contexto J1/J2. */
+  q.slotsArr=slots; q.armorArr=armorSlots;
+  for(var i=0;i<made;i++) q.jobs.push({ recipe:r, total:r.time1877, left:r.time1877 });
+  if(!q.current && q.jobs.length) q.current=q.jobs.shift();
+  sfx(500,0.07,'sine',0.05);
+  toast('⏳ Armando '+r.name+(made>1?' ×'+made:'')+' ('+fmtTime1877(r.time1877)+
+        (made>1?' cada uno':'')+')'+(st==='hand'?' — manos ocupadas':' en tu '+STATIONS1877[st].label.toLowerCase())+'.',3600);
+  updateCounts(); markDirty();
+  if(book1877.open) renderBook1877();
+  updateCraftHud1877();
+  return made;
+}
+function fmtTime1877(s){ return (s%1===0?String(s):String(s).replace('.',','))+' s'; }
+
+/* Sonido de trabajo según estación. */
+function workSound1877(st,vol){
+  vol=vol||0.05;
+  if(st==='forge'){ sfx(1250+Math.random()*500,0.09,'square',vol*0.7,700); nz(0.05,vol*0.5,2600,'highpass',0.8); }
+  else if(st==='carp'){ nz(0.16,vol,900,'bandpass',1.6); sfx(220,0.08,'triangle',vol*0.6,160,0.05); }
+  else if(st==='kitchen'){ nz(0.2,vol*0.8,420,'lowpass',0.8); sfx(520+Math.random()*240,0.1,'sine',vol*0.5,760,0.04); }
+  else if(st==='scrap'){ sfx(180+Math.random()*60,0.12,'sawtooth',vol*0.55,120); nz(0.07,vol*0.6,1800,'bandpass',2); }
+  else { nz(0.08,vol*0.7,1200,'bandpass',1.2); sfx(340,0.06,'triangle',vol*0.5,260,0.03); }
+}
+
+/* Avance de colas: sigue con el libro cerrado y lejos de la
+   estación; en pausa o fuera del mundo se detiene. */
+function tickCraft1877(){
+  var now=performance.now(), dt=Math.min(0.5,(now-craftLastTick1877)/1000);
+  craftLastTick1877=now;
+  if(typeof playing==='undefined' || !playing || paused || dt<=0) return;
+  var any=false;
+  for(var key in craftQueues1877){
+    var q=craftQueues1877[key];
+    if(q.pos && getB(q.pos.x,q.pos.y,q.pos.z)!==STATIONS1877[q.station].block){
+      cancelQueued1877(q,true,'🛠️ Tu '+STATIONS1877[q.station].label.toLowerCase()+
+        ' ya no está: te devolví los materiales de la cola.');
+      continue;
+    }
+    if(!q.current && q.jobs.length){ q.current=q.jobs.shift(); }
+    if(!q.current) continue;
+    any=true;
+    q.current.left-=dt;
+    /* sonido y gesto si el dueño está cerca */
+    var ownerPos=q.owner==='p2'?player2.pos:player.pos;
+    var near=!q.pos || Math.hypot(ownerPos.x-(q.pos.x+0.5),ownerPos.z-(q.pos.z+0.5))<9;
+    if(near){
+      craftSoundT1877-=dt;
+      if(craftSoundT1877<=0){ craftSoundT1877=0.65+Math.random()*0.3; workSound1877(q.station,0.045); }
+      if(q.owner==='p1'){ craftSwingT1877-=dt;
+        if(craftSwingT1877<=0){ craftSwingT1877=0.55; if(typeof startArmSwing==='function') startArmSwing(); } }
+    }
+    if(q.current.left<=0){
+      var done=q.current; q.current=null;
+      deliverJob1877(q,done);
+      if(!q.current && q.jobs.length) q.current=q.jobs.shift();
+    }
+  }
+  if(any || book1877.open){ updateCraftHud1877(); if(book1877.open) renderQueue1877(); }
+}
+setInterval(tickCraft1877,100);
+
+/* A mano: manos ocupadas. Daño cancela devolviendo todo;
+   pelear/picar/colocar se bloquea mientras armas a mano. */
+var _damagePlayer1877=damagePlayer;
+damagePlayer=function(dmg,src){
+  var wasHp=player.hp;
+  _damagePlayer1877(dmg,src);
+  if(player.hp<wasHp && handBusy1877('p1'))
+    cancelQueued1877(craftQueues1877[queueKey1877('p1','hand',null)],true,
+      '✋ ¡Te interrumpieron! Se canceló lo que armabas a mano y recuperaste los materiales.');
+};
+var _damagePlayer2_1877=damagePlayer2;
+damagePlayer2=function(dmg,quiet,cause){
+  var wasHp=player2.hp;
+  _damagePlayer2_1877(dmg,quiet,cause);
+  if(player2.hp<wasHp && handBusy1877('p2'))
+    cancelQueued1877(craftQueues1877[queueKey1877('p2','hand',null)],true,
+      '🎮✋ ¡Interrumpieron al Jugador 2! Se canceló lo que armaba a mano y recuperó los materiales.');
+};
+var _placeBlock1877=placeBlock;
+placeBlock=function(){
+  var hit=raycastVoxel(6), st=hit?stationOfBlock1877(hit.type):null;
+  if(st){ openBook1877(st,{x:hit.x,y:hit.y,z:hit.z},'p1',false); return; }
+  if(handBusy1877('p1')){ toast('✋ Tienes las manos ocupadas armando: espera o cancela la cola en el libro (C).',3200); return; }
+  _placeBlock1877();
+};
+var _p2UseOrPlace1877=p2UseOrPlace;
+p2UseOrPlace=function(){
+  var hit=raycastFor(player2,6), st=hit?stationOfBlock1877(hit.type):null;
+  if(st){
+    p2SwapInv(); craftForP2=true;
+    openBook1877(st,{x:hit.x,y:hit.y,z:hit.z},'p2',false);
+    return;
+  }
+  if(handBusy1877('p2')){ toast('🎮✋ El Jugador 2 tiene las manos ocupadas armando.',3200); return; }
+  _p2UseOrPlace1877();
+};
+document.addEventListener('mousedown',function(e){
+  if(e.button===0 && playing && !paused && !uiOpen() && handBusy1877('p1')){
+    e.stopImmediatePropagation(); e.preventDefault();
+    toast('✋ Manos ocupadas armando: no puedes pelear ni picar hasta terminar o cancelar (C).',3000);
+  }
+},true);
+
+/* Al cambiar de mundo, la cola no viaja: se devuelve todo. */
+var _enterWorld1877=enterWorld;
+enterWorld=function(entry){
+  cancelAllQueues1877(null);
+  _enterWorld1877(entry);
+};
+
+if(typeof flushSaveOnHide==='function'){
+  var _flushSaveOnHide1877=flushSaveOnHide;
+  flushSaveOnHide=function(){ cancelAllQueues1877(null); _flushSaveOnHide1877(); };
+}
+
+/* ---------- Interfaz del libro ---------- */
+function injectCraftCss1877(){
+  if($('craftCss1877')) return;
+  var st=document.createElement('style'); st.id='craftCss1877';
+  st.textContent=
+   '#craftFlexHome{display:none!important}'+
+   '#craftScreen .invSub:not(#craftModeNote),#craftScreen .invLabel{display:none!important}'+
+   '#craftScreen .craftCard{max-height:94vh;overflow-y:auto}'+
+   '#craftClose{position:sticky;bottom:0;background:#262b23;z-index:2}'+
+   '#craftScreen .craftCard{display:flex;flex-direction:column;height:94vh}'+
+   '#craftRecipeHome,#recipeBookWrap{display:flex;flex-direction:column;min-height:0;flex:1}'+
+   '#recipeBookWrap .craftHint:not(#bookCount1877){display:none}'+
+   '#recipes{flex:1;min-height:110px;max-height:none!important}'+
+   '#invCraftZone .craftFlex,#invCraftZone #craftTip{display:none!important}'+
+   '.book1877Tabs{display:flex;flex-wrap:nowrap;overflow-x:auto;gap:6px;margin:6px 0;padding-bottom:4px}'+
+   '.book1877Tabs button,.book1877Stations button{background:#33382f;color:var(--ink);border:2px solid #14160f;padding:7px 10px;font-weight:700;font-size:13px;cursor:pointer}'+
+   '.book1877Tabs button.on,.book1877Stations button.on{background:var(--accent-dark);color:#fff}'+
+   '.book1877Stations{display:flex;flex-wrap:nowrap;overflow-x:auto;gap:6px;margin:6px 0;padding-bottom:4px}'+
+   '.book1877Tabs button,.book1877Stations button{flex:0 0 auto}'+
+   '#bookSearch1877{width:100%;box-sizing:border-box;background:#171a15;color:var(--ink);border:2px solid #3a4034;padding:9px;font-size:14px;margin:4px 0}'+
+   '#recipes{max-height:32vh!important;overflow-y:auto;padding-right:4px}'+
+   '.recipe1877{display:flex;gap:10px;align-items:center;background:#262b23;border:2px solid #12140f;padding:9px 10px;margin:7px 0;cursor:pointer}'+
+   '.recipe1877.locked{opacity:.62}'+
+   '.recipe1877 .ricon{width:40px;height:40px;flex:0 0 auto;background:#171a15;border:2px solid #0c0e0b;display:flex;align-items:center;justify-content:center}'+
+   '.recipe1877 .ricon canvas{width:32px;height:32px;image-rendering:pixelated}'+
+   '.recipe1877 .rmain{flex:1;min-width:0;text-align:left}'+
+   '.recipe1877 .rname{font-weight:800;font-size:15px;color:var(--ink)}'+
+   '.recipe1877 .rmats{font-size:12.5px;color:var(--ink-dim);line-height:1.45}'+
+   '.recipe1877 .rmiss{color:#ff7a6b;font-weight:700}'+
+   '.recipe1877 .rmeta{font-size:12.5px;color:var(--gold);font-weight:700}'+
+   '.recipe1877 .rbtns{display:flex;flex-direction:column;gap:5px}'+
+   '.recipe1877 .rbtns button{background:var(--accent-dark);color:#fff;border:2px solid #20331a;font-weight:800;padding:7px 12px;cursor:pointer}'+
+   '.recipe1877 .rbtns button:disabled{background:#3a3f3a;color:#9a9a8e;cursor:not-allowed}'+
+   '#queue1877{background:#1d211a;border:2px solid #3a4034;padding:8px 10px;margin:8px 0;text-align:left}'+
+   '.qrow1877{display:flex;align-items:center;gap:8px;margin:5px 0;font-size:13px}'+
+   '.qbar1877{flex:1;height:12px;background:#101208;border:1px solid #000;overflow:hidden}'+
+   '.qfill1877{height:100%;background:linear-gradient(90deg,#7ac74f,#f2c230);width:0%}'+
+   '#craftHud1877{position:fixed;left:50%;transform:translateX(-50%);bottom:118px;z-index:11;background:rgba(18,22,16,.88);border:2px solid #f2c230;color:#fff;padding:7px 12px;font-weight:700;font-size:13px;display:none;min-width:230px;text-align:center;pointer-events:none}'+
+   '#craftHud1877 .qbar1877{margin-top:5px}';
+  document.head.appendChild(st);
+}
+function buildBookChrome1877(){
+  injectCraftCss1877();
+  var wrap=$('recipeBookWrap'); if(!wrap || wrap.dataset.book1877) return;
+  wrap.dataset.book1877='1';
+  var label=wrap.querySelector('.menuLabel'); if(label) label.textContent='📖 Libro de recetas';
+  var counts=$('craftInv');
+  var chrome=document.createElement('div'); chrome.id='bookChrome1877';
+  chrome.innerHTML=
+    '<div id="queue1877"></div>'+
+    '<input id="bookSearch1877" type="text" placeholder="🔎 Buscar receta… (ej.: pico, cohete, sopa)" autocomplete="off">'+
+    '<div class="book1877Stations" id="bookStations1877"></div>'+
+    '<div class="book1877Tabs" id="bookTabs1877"></div>'+
+    '<p id="bookCount1877" class="craftHint"></p>';
+  if(counts && counts.parentNode===wrap) wrap.insertBefore(chrome,counts.nextSibling);
+  else wrap.insertBefore(chrome,wrap.firstChild);
+  var hint=wrap.querySelector('.craftHint:not(#bookCount1877)');
+  if(hint) hint.innerHTML='🛠️ <b>Estaciones:</b> ✋ a mano lo básico · 🪵 <b>banco de carpintero</b> (tu mesa de siempre) muebles y herramientas de madera/piedra · 🔥 <b>fragua</b> metal y rieles · 🍳 <b>cocina</b> comida elaborada y latas · ♻️ <b>taller de chatarra</b> bici, patineta, globo y cohetes. El <b>horno</b> sigue fundiendo y cocinando carne y pescado. Cada creación tarda su ⏳ tiempo y se puede encolar: la estación sigue trabajando aunque te vayas.';
+  /* pestañas por tipo */
+  var tabs=$('bookTabs1877');
+  CREATIVE_CATS1868.forEach(function(c){
+    if(c.id==='huevos'||c.id==='naturaleza') return;
+    var b=document.createElement('button'); b.type='button'; b.dataset.cat=c.id;
+    b.textContent=c.icon+' '+c.label;
+    b.addEventListener('click',function(){ book1877.tab=c.id; renderBook1877(); });
+    tabs.appendChild(b);
+  });
+  var stBox=$('bookStations1877');
+  [{id:'context',label:'📍 Aquí'},{id:'all',label:'🗂️ Todas'}].concat(
+    Object.keys(STATIONS1877).map(function(k){ return {id:k,label:STATIONS1877[k].icon+' '+STATIONS1877[k].label}; })
+  ).forEach(function(s){
+    var b=document.createElement('button'); b.type='button'; b.dataset.st=s.id; b.textContent=s.label;
+    b.addEventListener('click',function(){ book1877.stationFilter=s.id; renderBook1877(); });
+    stBox.appendChild(b);
+  });
+  $('bookSearch1877').addEventListener('input',function(e){
+    book1877.query=e.target.value; renderBook1877();
+  });
+  if(!craftHud1877){
+    craftHud1877=document.createElement('div'); craftHud1877.id='craftHud1877';
+    document.body.appendChild(craftHud1877);
+  }
+}
+function bookFiltered1877(){
+  var q=norm1868(book1877.query).trim();
+  return RECIPES.filter(function(r){
+    if(book1877.tab!=='todo' && r.cat1877!==book1877.tab) return false;
+    if(!q && book1877.stationFilter==='context'){
+      if(r.station1877!==book1877.station && r.station1877!=='hand') return false;
+    } else if(!q && book1877.stationFilter!=='all' && r.station1877!==book1877.stationFilter) return false;
+    if(q && norm1868(r.name).indexOf(q)<0 && norm1868(itemName(r.out)).indexOf(q)<0) return false;
+    return true;
+  });
+}
+function matsHtml1877(r){
+  var need=recipeNeeds(r), parts=[], k;
+  for(k in need){
+    var have=creativeMode?need[k]:countItem(+k), ok=have>=need[k];
+    parts.push('<span class="'+(ok?'':'rmiss')+'">'+itemName(+k)+' '+Math.min(have,need[k])+'/'+need[k]+'</span>');
+  }
+  return parts.join(' · ');
+}
+function canCraftHere1877(r){
+  return creativeMode || r.station1877==='hand' || r.station1877===book1877.station;
+}
+function renderBook1877(){
+  buildBookChrome1877();
+  var box=$('recipes'); if(!box) return;
+  var countsEl=$('craftInv');
+  if(countsEl) countsEl.innerHTML='Estás en: <b>'+STATIONS1877[book1877.station].icon+' '+
+    STATIONS1877[book1877.station].label+'</b>'+(creativeMode?' · Creativo: instantáneo y sin gastar':' · un toque encola la creación');
+  Array.prototype.forEach.call($('bookTabs1877').children,function(b){
+    b.classList.toggle('on',b.dataset.cat===book1877.tab); });
+  Array.prototype.forEach.call($('bookStations1877').children,function(b){
+    b.classList.toggle('on',b.dataset.st===book1877.stationFilter); });
+  renderQueue1877();
+  var list=bookFiltered1877();
+  var count=$('bookCount1877');
+  if(count) count.textContent=list.length+' receta(s)'+(book1877.query.trim()?' para «'+book1877.query.trim()+'»':'');
+  box.innerHTML='';
+  var frag=document.createDocumentFragment();
+  list.forEach(function(r){
+    var need=recipeNeeds(r), haveAll=true, k;
+    for(k in need) if(!creativeMode && countItem(+k)<need[k]) haveAll=false;
+    var here=canCraftHere1877(r);
+    var div=document.createElement('div');
+    div.className='recipe1877'+((haveAll&&here)?'':' locked');
+    div.dataset.out=r.out; div.dataset.station=r.station1877;
+    var icon=document.createElement('div'); icon.className='ricon';
+    var cv=document.createElement('canvas'); cv.width=cv.height=16;
+    drawItemIcon(cv.getContext('2d'),r.out); icon.appendChild(cv);
+    var main=document.createElement('div'); main.className='rmain';
+    main.innerHTML='<div class="rname"></div><div class="rmats"></div><div class="rmeta"></div>';
+    main.querySelector('.rname').textContent=r.name+(r.outN>1?' ×'+r.outN:'');
+    main.querySelector('.rmats').innerHTML=matsHtml1877(r);
+    main.querySelector('.rmeta').textContent=STATIONS1877[r.station1877].icon+' '+
+      STATIONS1877[r.station1877].label+' · ⏳ '+fmtTime1877(r.time1877)+
+      (here?'':' · 🔒 necesitas esa estación');
+    var btns=document.createElement('div'); btns.className='rbtns';
+    [1,10].forEach(function(n){
+      var b=document.createElement('button'); b.type='button'; b.textContent='×'+n;
+      b.disabled=!(haveAll&&here);
+      b.setAttribute('aria-label','Armar '+n+' × '+r.name);
+      b.addEventListener('click',function(e){ e.stopPropagation(); enqueueCraft1877(r,n); });
+      btns.appendChild(b);
+    });
+    div.appendChild(icon); div.appendChild(main); div.appendChild(btns);
+    div.title=r.desc||'';
+    div.addEventListener('click',function(){
+      if(!here){ enqueueCraft1877(r,1); return; }   /* explica dónde */
+      if(haveAll) enqueueCraft1877(r,1);
+      else enqueueCraft1877(r,1);                    /* explica qué falta */
+    });
+    frag.appendChild(div);
+  });
+  box.appendChild(frag);
+}
+function renderQueue1877(){
+  var box=$('queue1877'); if(!box) return;
+  var rows=[], k, q;
+  for(k in craftQueues1877){
+    q=craftQueues1877[k];
+    if(q.owner!==book1877.owner) continue;
+    if(!q.current && !q.jobs.length) continue;
+    rows.push(q);
+  }
+  if(!rows.length){
+    box.innerHTML='<b>⏳ Cola de armado:</b> nada en curso. Toca una receta para encolarla.';
+    return;
+  }
+  box.innerHTML='<b>⏳ Cola de armado</b> (sigue aunque cierres el libro o te alejes de la estación)';
+  rows.forEach(function(q){
+    var row=document.createElement('div'); row.className='qrow1877';
+    var cur=q.current;
+    var pct=cur?Math.max(0,Math.min(100,(1-cur.left/cur.total)*100)):0;
+    var txt=document.createElement('span');
+    txt.textContent=STATIONS1877[q.station].icon+' '+(cur?cur.recipe.name:'…')+
+      (q.jobs.length?' (+'+q.jobs.length+' en cola)':'')+
+      (cur?' · quedan '+Math.ceil(cur.left)+' s':'');
+    var bar=document.createElement('div'); bar.className='qbar1877';
+    var fill=document.createElement('div'); fill.className='qfill1877'; fill.style.width=pct+'%';
+    bar.appendChild(fill);
+    row.appendChild(txt); row.appendChild(bar);
+    if(q.jobs.length){
+      var cancel=document.createElement('button'); cancel.type='button';
+      cancel.textContent='Cancelar cola';
+      cancel.addEventListener('click',function(){
+        var n=cancelQueued1877(q,false,null);
+        toast('⏳ Cola cancelada: recuperaste los materiales de '+n+' creación(es) sin empezar.');
+        renderBook1877();
+      });
+      row.appendChild(cancel);
+    }
+    box.appendChild(row);
+  });
+}
+function updateCraftHud1877(){
+  if(!craftHud1877) return;
+  var best=null,k,q;
+  for(k in craftQueues1877){ q=craftQueues1877[k];
+    if(q.current && (!best || q.current.left<best.current.left)) best=q; }
+  if(!best || book1877.open || !playing){ craftHud1877.style.display='none'; return; }
+  var cur=best.current, pct=Math.max(0,Math.min(100,(1-cur.left/cur.total)*100));
+  craftHud1877.innerHTML='⏳ '+STATIONS1877[best.station].icon+' Armando <b></b> · '+Math.ceil(cur.left)+' s'+
+    (best.jobs.length?' (+'+best.jobs.length+' en cola)':'')+
+    '<div class="qbar1877"><div class="qfill1877" style="width:'+pct+'%"></div></div>';
+  craftHud1877.querySelector('b').textContent=cur.recipe.name;
+  craftHud1877.style.display='block';
+}
+
+function openBook1877(station,pos,owner,returnInv){
+  buildBookChrome1877();
+  book1877.station=station||'hand';
+  book1877.pos=pos||null;
+  book1877.owner=owner||ownerNow1877();
+  book1877.returnInv=!!returnInv;
+  book1877.stationFilter='context';
+  book1877.open=true;
+  /* el libro vive en la pantalla de crafteo de siempre, sin rejilla */
+  var book=$('recipeBookWrap');
+  if(book && $('craftRecipeHome')) $('craftRecipeHome').appendChild(book);
+  craftMode=3; craftOpen=true;
+  document.exitPointerLock&&document.exitPointerLock();
+  var ct=$('craftTitle');
+  if(ct) ct.textContent='📖 Libro de recetas · '+STATIONS1877[book1877.station].icon+' '+STATIONS1877[book1877.station].label;
+  var note=$('craftModeNote');
+  if(note) note.innerHTML='Sin cuadrícula: busca la receta, mira sus materiales, su estación y su ⏳ tiempo de armado, y toca <b>×1</b> o <b>×10</b> para encolarla. Lo que te falta sale en <b style="color:#ff7a6b">rojo</b>.';
+  var invMain=$('craftInvMain'), invHot=$('craftInvHot');
+  if(invMain) invMain.style.display='none';
+  if(invHot) invHot.style.display='none';
+  renderBook1877(); renderCursor();
+  $('craftScreen').classList.remove('hidden');
+  updateLockHint(); updateCraftHud1877();
+}
+function closeBook1877(){
+  book1877.open=false;
+  $('craftScreen').classList.add('hidden');
+  if(book1877.returnInv && invOpen){
+    craftOpen=false; renderInvGrid(); renderCursor(); updateCraftHud1877();
+    return;
+  }
+  returnCursor();
+  if(craftForP2){ craftForP2=false; p2SwapInv(); renderHotbar(); renderHotbar2(); }
+  craftOpen=false;
+  if(!player.dead && playing){ paused=false; lockPointer(); }
+  updateCraftHud1877();
+}
+/* Compatibilidad: todo lo que abría crafteo abre ahora el libro.
+   openCraft(3) era la mesa: ahora banco de carpintero sin pos
+   conocida (la interacción con el bloque pasa su posición). */
+openCraft=function(mode){
+  if(mode===3){ openBook1877('carp',book1877.pos&&book1877.station==='carp'?book1877.pos:null,ownerNow1877(),false); return; }
+  openBook1877('hand',null,ownerNow1877(),false);
+};
+closeCraft=function(){ if(book1877.open) closeBook1877(); else if(invOpen) closeInventory(); };
+renderRecipeBook=function(){ if(book1877.open) renderBook1877(); };
+renderCraftGrid=function(){ if(book1877.open) renderBook1877(); };
+renderCraft=function(){ if(book1877.open) renderBook1877(); };
+
+/* Inventario: fuera la rejilla 2×2, dentro el botón del libro.
+   La paleta creativa y el inventario normal no cambian. */
+var _openInventory1877=openInventory;
+openInventory=function(){
+  _openInventory1877();
+  buildBookChrome1877();
+  var zone=$('invCraftZone');
+  if(zone){
+    var lbl=zone.querySelector('.invLabel');
+    if(lbl) lbl.textContent='📖 Recetas y estaciones';
+    if(!zone.querySelector('#invBookBtn1877')){
+      var b=document.createElement('button'); b.id='invBookBtn1877'; b.type='button';
+      b.className='ghostBtn'; b.textContent='📖 Abrir libro de recetas (C)';
+      b.addEventListener('click',function(){
+        openBook1877('hand',null,ownerNow1877(),true);
+      });
+      zone.appendChild(b);
+      var p=document.createElement('p'); p.className='craftHint';
+      p.textContent='A mano haces lo básico; el resto, en su estación: 🪵 carpintero, 🔥 fragua, 🍳 cocina, ♻️ taller de chatarra.';
+      zone.appendChild(p);
+    }
+  }
+  var mount=$('invRecipeMount'); if(mount) mount.style.display='none';
+};
+var _closeInventory1877=closeInventory;
+closeInventory=function(){
+  if(book1877.open && book1877.returnInv){ closeBook1877(); return; }
+  _closeInventory1877();
+};
+
+/* Tecla C reasignable para el libro (acción nueva en Controles). */
+if(typeof ctlActions!=='undefined' && !ctlActions.some(function(a){return a.id==='recipes';})){
+  ctlActions.splice(8,0,{id:'recipes',label:'Libro de recetas',def:'KeyC'});
+  if(typeof ctlEnsureSettings==='function') ctlEnsureSettings();
+}
+document.addEventListener('keydown',function(e){
+  if(e.target && (e.target.tagName==='INPUT'||e.target.tagName==='TEXTAREA')) return;
+  var code=(typeof ctlTranslate==='function')?ctlTranslate(e.code):e.code;
+  if(code!=='KeyC' || e.repeat) return;
+  if(!playing) return;
+  e.preventDefault(); e.stopImmediatePropagation();
+  if(book1877.open) closeBook1877();
+  else if(invOpen) openBook1877('hand',null,ownerNow1877(),true);
+  else if(!uiOpen()) openBook1877('hand',null,'p1',false);
+},true);
+
+/* Botones de arriba y de pausa con su nombre nuevo. */
+(function(){
+  var top=$('craftBtnTop'); if(top){ top.textContent='📖 Recetas (C)'; top.title='Libro de recetas y estaciones de trabajo'; }
+  var pause=$('craftBtnPause'); if(pause) pause.textContent='📖 Libro de recetas';
+  var close=$('craftClose'); if(close) close.textContent='Volver al juego (C)';
+  buildBookChrome1877();
+})();
 
 </script>
 </body>

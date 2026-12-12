@@ -4,9 +4,9 @@
   "appVersionCode": 2,
   "windowsVersionCode": 2,
   "windowsVersion": "1.1.0",
-  "gameVersion": "1.8.76",
+  "gameVersion": "1.8.77",
   "gameUrl": "https://thedecro3312-ux.github.io/supervivencia-voxel/",
   "apkUrl": "https://thedecro3312-ux.github.io/supervivencia-voxel/SUPERVIVENCIA-VOXEL-v1.1.0.apk",
   "setupUrl": "https://thedecro3312-ux.github.io/supervivencia-voxel/SUPERVIVENCIA-VOXEL-Setup-v1.1.0.exe",
-  "notes": "Texturas mejoradas en todo el mundo: cada bloque ahora se pinta con el doble de detalle. La hierba tiene briznas y florecitas, la tierra piedritas y raíces, la piedra grietas y estratos, la arena ondas del viento y conchitas, las hojas racimos con huecos de luz, los minerales destellan en la roca, el concreto y el pavimento llevan grietas con humedad y verde saliendo entre ellas — la naturaleza sigue reclamando —, el cristal tiene reflejos sucios y los metales cepillado, rayones y remaches. Además, las superficies grandes ya no se repiten como un patrón: hierba, tierra, piedra, arena, hojas, calles y concreto varían según dónde estén, así que cada pradera y cada calle se ve distinta. Sin cambios en tus mundos guardados."
+  "notes": "📖 Nuevo crafteo sin cuadrícula: libro de recetas con clic (tecla C), pestañas, buscador, materiales en rojo si te faltan y ⏳ tiempo de armado con cola. Estaciones de trabajo: a mano lo básico, 🪵 banco de carpintero (tu mesa de siempre), 🔥 fragua para metal y rieles, 🍳 cocina para comida elaborada y latas, ♻️ taller de chatarra para reciclar ruinas en bicicleta, patineta, globo y cohetes. La cola sigue trabajando aunque te alejes y avisa al terminar; a mano te ocupa las manos."
 }
