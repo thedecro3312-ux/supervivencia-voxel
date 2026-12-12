@@ -1502,13 +1502,14 @@ body > #padHint{
     <button class="ghostBtn" id="recoverBtn">↩ Recuperar mis mundos con mi código</button>
     <p class="menuNote" id="recoverMsg" style="margin-top:6px"></p>
     <p class="menuNote">Puedes tener varios mundos y cambiar de uno a otro cuando quieras: cada uno guarda su terreno, tu inventario y el día en el que vas. (Tu skin es de tu perfil y vale para todos tus mundos.) <b>El guardado es de verdad:</b> tus mundos se quedan guardados en la nube (Firebase) aunque cierres o recargues la página.</p>
-    <p class="menuNote" id="gameVersionLabel" style="text-align:center">Versión 1.8.77</p>
+    <p class="menuNote" id="gameVersionLabel" style="text-align:center">Versión 1.8.78</p>
   </div>
 </div>
 
 <div class="overlay hidden" id="helpScreen">
   <div class="card">
     <h2>Cómo jugar</h2>
+    <p><b>🪑🎨 Mesas con cara propia en cada lado:</b> el <b>banco de carpintero</b>, la <b>fragua</b>, la <b>cocina</b>, el <b>taller de chatarra</b>, el <b>horno</b>, la <b>mesa de encantamientos</b> y el <b>cofre</b> ya no repiten la misma textura en todos los lados: cada uno tiene su <b>tapa de trabajo</b> (herramientas, olla, plano, libro…), su <b>frente</b> con cajones, boca o puerta, <b>laterales</b> con patas y estructura, una <b>trasera</b> más simple con un toque de musgo 🌱 y la <b>base</b> oscura. Al colocarlos, el frente <b>mira hacia ti</b>; los que ya tenías puestos quedan como están. La <b>mesa de comedor</b> gana un cajón frontal y la <b>estantería</b> paneles laterales, y el <b>yunque</b> y el <b>soporte de pociones</b> también giran al colocarlos.</p>   <!-- (1.8.78) -->
     <p><b>📖 Nuevo crafteo sin cuadrícula:</b> abre el <b>libro de recetas</b> con la tecla <b>C</b> (reasignable en Ajustes → Controles), el botón 📖 Recetas o desde el inventario. Busca por nombre, mira materiales (lo que falta en rojo), estación y ⏳ tiempo de armado, y toca <b>×1</b> o <b>×10</b> para encolar. <b>Estaciones:</b> ✋ a mano lo básico (tablas, palos, antorchas) · 🪵 <b>banco de carpintero</b> (tu mesa de crafteo de siempre: las ya colocadas sirven) muebles, puertas, barcos y herramientas de madera y piedra · 🔥 <b>fragua</b> (6 piedras + 2 hierro + 2 tablas, en el carpintero) herramientas y armaduras de metal, rieles y mecanismos · 🍳 <b>cocina</b> (4 tablas + 2 piedras + 1 carbón) comida elaborada, latas y conservas · ♻️ <b>taller de chatarra</b> (4 tablas + 2 hierro + 2 cobre) recicla las ruinas: bicicleta, patineta, globo, cohetes y aerosoles. El <b>horno</b> sigue fundiendo minerales y cocinando carne y pescado. Cada creación tarda según su complejidad (simples 1–2 s, medianas unos segundos, bicicleta 14 s, globo 20 s): la cola de una estación sigue trabajando aunque cierres el libro o te alejes y avisa al terminar; cancelar la cola devuelve los materiales sin empezar. A mano te ocupa las manos: no puedes pelear mientras y si te golpean se cancela devolviéndote todo. En Creativo es instantáneo.</p>   <!-- (1.8.77) -->
     <p><b>🎨 Texturas mejoradas:</b> todo el mundo se ve más bonito de cerca ✨: la hierba tiene briznas y florecitas, la piedra grietas y estratos, la arena ondas y conchitas, las hojas racimos con huecos de luz, el concreto y el pavimento grietas con humedad y verde saliendo entre ellas (la naturaleza sigue reclamando 🌱), el cristal reflejos sucios y los metales cepillado y remaches. Además, las superficies grandes ya no se repiten como un patrón: cada bloque de hierba, piedra, arena o calle varía según dónde esté.</p>   <!-- (1.8.76) -->
     <p><b>✈️🌿 El aeropuerto abandonado:</b> junto a cada <b>ciudad abandonada</b> nueva puede haber un <b>aeropuerto</b> ✈️ devuelto a la naturaleza: una <b>pista agrietada</b> con flores saliendo del concreto, charcos con juncos y el número «09» gastado; un <b>avión grande cubierto de enredaderas</b> con la puerta abierta — entra por la escalera de embarque, siéntate entre los asientos y saquea la cabina, donde la tripulación dejó latas, esmeraldas, un <b>mapa del tesoro</b> y su nota 📜; una <b>torre de control</b> alta para subir en espiral hasta el mirador, con <b>nidos de pájaros</b> en el techo y un cofre con la nota de quien miraba los aviones; y la <b>terminal derrumbada</b> con su letrero «AEROPUERTO» musgoso, mostradores y carritos de equipaje volcados. Al <b>amanecer</b> los <b>ciervos pastan en la pista</b> 🦌, y si <b>planeas bajo sobre el concreto</b>, el viento de la pista te empuja para despegar. Todo en terreno nuevo.</p>   <!-- (1.8.75) -->
@@ -2168,6 +2169,10 @@ function furnitureGeo(code){
     box(0.82,0.12,0.08, 0,0.08,-0.40, WOOD);
     box(0.08,0.12,0.82, -0.40,0.08,0, WOOD);
     box(0.08,0.12,0.82,  0.40,0.08,0, WOOD);
+    box(0.56,0.11,0.05, 0,0.08,0.445, WOOD_L);          /* (1.8.78) cajón frontal */
+    box(0.46,0.05,0.03, 0,0.08,0.47, WOOD_XD);
+    box(0.10,0.04,0.04, 0,0.08,0.485, 0xc9962e);        /* tirador de latón */
+    box(0.70,0.05,0.05, 0,-0.30,0.40, WOOD_D);          /* travesaño frontal bajo */
     box(0.98,0.09,0.98, 0,0.205,0, WOOD_L);             /* tablero (tope 0.25) */
     box(0.90,0.03,0.90, 0,0.26,0, 0xc9a35f);            /* borde claro */
     boxY(0.58,0.025,0.58, 0,0.285,0, 0xf2ead8, Math.PI/4);  /* mantel en rombo */
@@ -2201,6 +2206,12 @@ function furnitureGeo(code){
        cacheada para todas las estanterías), un libro tumbado y una
        plantita en la balda alta. */
     box(0.96,1.0,0.08, 0,0,-0.34, WOOD_XD);             /* fondo */
+    box(0.04,0.72,0.52, -0.505,0,0, WOOD);              /* (1.8.78) panel lateral */
+    box(0.04,0.72,0.52,  0.505,0,0, WOOD);
+    box(0.04,0.56,0.36, -0.515,0,0, WOOD_XD);
+    box(0.04,0.56,0.36,  0.515,0,0, WOOD_XD);
+    box(1.04,0.06,0.82, 0,0.52,0, WOOD_D);              /* cornisa */
+    box(0.30,0.04,0.20, -0.30,0.56,0.18, 0x4a7d3a);     /* musgo en la cornisa */
     box(0.09,1.0,0.72, -0.455,0,0, WOOD_D);             /* laterales */
     box(0.09,1.0,0.72,  0.455,0,0, WOOD_D);
     box(1.0,0.09,0.76, 0,0.455,0, WOOD);                /* techo */
@@ -2381,6 +2392,8 @@ function paintFurnitureTex(g,ox,type,r){
     g.fillStyle='#f2ead8'; g.fillRect(ox+5,4,6,2);
     g.fillStyle='#6e5327'; g.fillRect(ox+2,8,2,7); g.fillRect(ox+12,8,2,7);
     g.fillRect(ox+2,11,12,1);
+    g.fillStyle='#c49e5f'; g.fillRect(ox+5,8,6,2);      /* (1.8.78) cajón */
+    g.fillStyle='#c9962e'; g.fillRect(ox+7,8,2,1);
   } else if(type===SOFA){
     g.fillStyle='#5f3870'; g.fillRect(ox+2,3,12,6);
     g.fillStyle='#7a4a8c'; g.fillRect(ox+1,6,3,7); g.fillRect(ox+12,6,3,7);
@@ -4200,7 +4213,7 @@ if(isRailType(t)){   /* (1.8.53) icono de vía: traviesas + dos raíles (dorados
   return;
 }
 
-  if(BLOCKS[t]){ var tex=materials[t] && materials[t].map; if(tex && tex.image){ var tw=tex.image.height; if(BLOCKS[t].atlas4) g.drawImage(tex.image,0,0,tw,tw,0,0,16,16); else if(BLOCKS[t].atlas) g.drawImage(tex.image,tw,0,tw,tw,0,0,16,16); else g.drawImage(tex.image,0,0,tw,tw,0,0,16,16);   /* (1.8.76) tile de 32 */ return; } g.fillStyle='#888'; g.fillRect(1,1,14,14); return; }
+  if(BLOCKS[t]){ var tex=materials[t] && materials[t].map; if(tex && tex.image){ var tw=tex.image.height; if(BLOCKS[t].atlas5||BLOCKS[t].atlas4) g.drawImage(tex.image,0,0,tw,tw,0,0,16,16);   /* (1.8.78) icono = frente */ else if(BLOCKS[t].atlas) g.drawImage(tex.image,tw,0,tw,tw,0,0,16,16); else g.drawImage(tex.image,0,0,tw,tw,0,0,16,16);   /* (1.8.76) tile de 32 */ return; } g.fillStyle='#888'; g.fillRect(1,1,14,14); return; }
   var def=ITEMS[t]; if(!def) return;
   g.fillStyle=def.color;
   if(t===APPLE){ g.beginPath(); g.arc(8,9,5.5,0,7); g.fill(); g.fillStyle='#5d3f20'; g.fillRect(7,1,2,3); g.fillStyle='#3f7d26'; g.fillRect(9,2,3,2); }
@@ -7446,6 +7459,7 @@ function paintWoolTex(g,ox,r,base,dark,light){
   for(y=1;y<16;y+=2){ for(x=0;x<16;x++) if(r()<0.35) tPx(g,ox,x,y,dark); }
 }
 function paintFace(g,ox,type,face,r){
+  if(typeof paintTableFace1878==='function' && paintTableFace1878(g,ox,type,face,r)) return;   /* (1.8.78) mesas atlas5 */
   if(type===GRASS){ if(face==='top') paintGrassTop(g,ox,r); else if(face==='bottom') paintDirt(g,ox,r); else paintGrassSide(g,ox,r); }
   else if(type===LOG){ if(face==='side') paintLogSide(g,ox,r); else paintLogTop(g,ox,r); }
   else if(type===DIRT) paintDirt(g,ox,r);
@@ -7607,7 +7621,15 @@ function makeTexture(type,variant1876){
   var def = BLOCKS[type], c = document.createElement('canvas'), g;
   var vs = (variant1876||0)*7919;
   var faces;
-  if(def.atlas4){
+  if(def.atlas5){   /* (1.8.78) mesas: frente|lado|trasera|tapa|base */
+    c.width=80; c.height=16; g = c.getContext('2d');
+    faces=['front','side','back','top','bottom'];
+    paintFace(g,0,type,'front',texRng(5000+type*131+vs));
+    paintFace(g,16,type,'side',texRng(6000+type*131+vs));
+    paintFace(g,32,type,'back',texRng(9000+type*131+vs));
+    paintFace(g,48,type,'top',texRng(7000+type*131+vs));
+    paintFace(g,64,type,'bottom',texRng(8000+type*131+vs));
+  } else if(def.atlas4){
     c.width=64; c.height=16; g = c.getContext('2d');
     faces=['front','side','top','bottom'];
     paintFace(g,0,type,'front',texRng(5000+type*131+vs));
@@ -7917,6 +7939,18 @@ function atlasBoxGeo(size){
    [+x,-x,+y,-y,+z,-z] → [side, side, top, bottom, front, side], so
    only the +z face shows the firebox. Placed furnaces are rotated
    (furnaceRot) so that face looks at whoever placed the block. */
+function tableBoxGeo(size){   /* (1.8.78) atlas5 de mesas */
+  var geo = new THREE.BoxGeometry(size,size,size);
+  var uv = geo.attributes.uv, region = [1,1,3,4,0,2], f, v;
+  for(f=0;f<6;f++) for(v=0;v<4;v++){
+    var i=f*4+v;
+    var u=(0.5+uv.getX(i)*15)/16, w=(0.5+uv.getY(i)*15)/16;
+    uv.setXY(i, (region[f]+u)/5, w);
+  }
+  uv.needsUpdate = true;
+  return geo;
+}
+var tableUnitGeo=null, dropTableGeo=null;
 function furnaceBoxGeo(size){
   var geo = new THREE.BoxGeometry(size,size,size);
   var uv = geo.attributes.uv, region = [1,1,2,3,0,1], f, v;
@@ -8233,6 +8267,10 @@ function blockGeo(t){
   if(t===TORCH){
     if(!torchUnitGeo) torchUnitGeo = torchSolidGeo();
     return torchUnitGeo;
+  }
+  if(BLOCKS[t] && BLOCKS[t].atlas5){   /* (1.8.78) */
+    if(!tableUnitGeo) tableUnitGeo = tableBoxGeo(1);
+    return tableUnitGeo;
   }
   if(BLOCKS[t] && BLOCKS[t].atlas4){
     if(!furnaceUnitGeo) furnaceUnitGeo = furnaceBoxGeo(1);
@@ -8613,7 +8651,7 @@ function buildChunkMesh(cx,cz){
       dummy.rotation.y = (typeof tt==='string' && /^\d+v\d$/.test(tt)) ? ((texVariantAt1876(arr[i*3]+31,arr[i*3+1],arr[i*3+2]-17)%4)*Math.PI/2)   /* (1.8.76) giro anti-patrón */
         : (typeof tt==='string' && tt.indexOf('90f')===0) ? hash2(arr[i*3]*1.93+arr[i*3+1],arr[i*3+2]*2.71)*Math.PI   /* (1.8.65) cada llama girada distinto */
         : (typeof tt==='string' && tt.indexOf('fur')===0) ? (shapeRot[key(arr[i*3],arr[i*3+1],arr[i*3+2])]||0)   /* (1.8.53) muebles orientables */
-        : (+tt===FURNACE) ? (furnaceRot[key(arr[i*3],arr[i*3+1],arr[i*3+2])]||0)
+        : (typeof isTable1878==='function' && isTable1878(+tt)) ? (furnaceRot[key(arr[i*3],arr[i*3+1],arr[i*3+2])]||0)   /* (1.8.78) frente de mesa */
         : ((+tt===STAIRS||isDoorType(+tt)||tt==='25o'||tt==='237o'||+tt===BED||+tt===BED_FOOT||+tt===PAV_LINE_W||+tt===PAV_LINE_Y||+tt===PAV_CROSS) ? (shapeRot[key(arr[i*3],arr[i*3+1],arr[i*3+2])]||0) : 0);   /* (1.8.37) la cama gira hacia su otra mitad */
       if(+tt===WATER){
         /* Flowed water sits lower the weaker its level is, like
@@ -10356,7 +10394,8 @@ function updateMining(dt){
       drop=0;
       var hint=needTierHint(def.needTier); if(hint) toast(hint);
     }
-    if(hit.type===FURNACE){ emptyFurnaceInto(hit.x,hit.y,hit.z); delete furnaceRot[k]; }
+    if(hit.type===FURNACE){ emptyFurnaceInto(hit.x,hit.y,hit.z); }
+    if(typeof isTable1878==='function' && isTable1878(hit.type)) delete furnaceRot[k];   /* (1.8.78) */
     if(hit.type===CHEST){ emptyChestInto(hit.x,hit.y,hit.z); }
     var bedMateHit=(hit.type===BED||hit.type===BED_FOOT)?bedMate(hit.x,hit.y,hit.z):null;
     if((hit.type===BED||hit.type===BED_FOOT) && bedSpawn && Math.floor(bedSpawn.y)===hit.y+1 &&
@@ -10512,8 +10551,8 @@ function placeBlock(){
     if(hit.ny===0 && (hit.nx||hit.nz)) torchMount[tmk]= hit.nx===1?'nx':hit.nx===-1?'px':hit.nz===1?'nz':'pz';
     else delete torchMount[tmk];
   }
-  if(t===FURNACE){
-    /* The front (firebox face, +z in the atlas) turns to face the
+  if(typeof isTable1878==='function' && isTable1878(t)){   /* (1.8.78) mesas orientables */
+    /* The front (+z in the atlas) turns to face the
        player who placed the block, like in Minecraft. */
     var fdx=player.pos.x-(x+0.5), fdz=player.pos.z-(z+0.5);
     furnaceRot[key(x,y,z)] = Math.abs(fdx)>Math.abs(fdz) ? (fdx>0?Math.PI/2:-Math.PI/2) : (fdz>0?0:Math.PI);
@@ -12059,7 +12098,8 @@ function spawnDrop(t,n,x,y,z,vx,vy,vz,dur,ench,paint){   /* (1.8.54) paint: pint
        (grass, log) need the atlas-UV cube so their faces line up */
     if(!dropAtlasGeo) dropAtlasGeo = atlasBoxGeo(0.34);
     if(!dropFurnaceGeo) dropFurnaceGeo = furnaceBoxGeo(0.34);
-    mesh=new THREE.Mesh(t===TORCH ? torchDropGeo() : (isRailType(t) ? blockGeo(t) : (isFurniture(t) ? furnitureScaledGeo(t,0.55) : (BLOCKS[t].atlas4 ? dropFurnaceGeo : (BLOCKS[t].atlas ? dropAtlasGeo : dropGeo)))), dropMaterial(t));   /* (1.8.53) */
+    if(!dropTableGeo) dropTableGeo = tableBoxGeo(0.34);   /* (1.8.78) */
+    mesh=new THREE.Mesh(t===TORCH ? torchDropGeo() : (isRailType(t) ? blockGeo(t) : (isFurniture(t) ? furnitureScaledGeo(t,0.55) : (BLOCKS[t].atlas5 ? dropTableGeo : (BLOCKS[t].atlas4 ? dropFurnaceGeo : (BLOCKS[t].atlas ? dropAtlasGeo : dropGeo))))), dropMaterial(t));   /* (1.8.53) */
     if(isRailType(t)) mesh.scale.setScalar(0.55);
   } else {
     /* Food / sticks / tools are flat 2D drawings in Minecraft, not
@@ -16409,7 +16449,7 @@ function heldPart(grp, w, h, d, color, x, y, z, rz){
 function buildHeldModel(t){
   var grp=new THREE.Group();
   if(BLOCKS[t]){
-    var geo = t===TORCH ? torchHeldGeo() : (isRailType(t) ? blockGeo(t) : (isFurniture(t) ? furnitureScaledGeo(t,0.30) : (BLOCKS[t].atlas4 ? furnaceBoxGeo(0.17) : (BLOCKS[t].atlas ? atlasBoxGeo(0.17) : new THREE.BoxGeometry(0.17,0.17,0.17)))));   /* (1.8.53) */
+    var geo = t===TORCH ? torchHeldGeo() : (isRailType(t) ? blockGeo(t) : (isFurniture(t) ? furnitureScaledGeo(t,0.30) : (BLOCKS[t].atlas5 ? tableBoxGeo(0.17) : (BLOCKS[t].atlas4 ? furnaceBoxGeo(0.17) : (BLOCKS[t].atlas ? atlasBoxGeo(0.17) : new THREE.BoxGeometry(0.17,0.17,0.17))))));   /* (1.8.53) */
     var bm=new THREE.Mesh(geo, isFurniture(t) ? ((t===TABLE_LAMP&&lanternOnMat)?lanternOnMat:mechMat) : materials[t]);   /* (1.8.53) */   /* global block material: never dispose it with the model */
     bm.userData.sharedMat=true; if(t===TORCH||isFurniture(t)||isRailType(t)) bm.userData.sharedGeo=true;   /* (1.8.53) */
     if(isRailType(t)){ bm.scale.setScalar(0.36); bm.position.y=0.20; } else bm.position.y=0.10;   /* (1.8.53) */
@@ -17197,7 +17237,8 @@ function p2BreakBlock(hit){
   var drop=def?def.drop:0;
   var heldIt=ITEMS[p2HeldType()];
   if(drop && def.needTier!==undefined && !(heldIt && heldIt.kind==='pick' && heldIt.tier>=def.needTier)) drop=0;
-  if(hit.type===FURNACE){ emptyFurnaceInto(hit.x,hit.y,hit.z); delete furnaceRot[k]; }
+  if(hit.type===FURNACE){ emptyFurnaceInto(hit.x,hit.y,hit.z); }
+    if(typeof isTable1878==='function' && isTable1878(hit.type)) delete furnaceRot[k];   /* (1.8.78) */
   if(hit.type===CHEST){ emptyChestInto(hit.x,hit.y,hit.z); }
   var bedMateHit2=(hit.type===BED||hit.type===BED_FOOT)?bedMate(hit.x,hit.y,hit.z):null;
   if((hit.type===BED||hit.type===BED_FOOT) && bedSpawn && Math.floor(bedSpawn.y)===hit.y+1 &&
@@ -17338,7 +17379,7 @@ function p2UseOrPlace(){
     if(hit.ny===0 && (hit.nx||hit.nz)) torchMount[tmk]= hit.nx===1?'nx':hit.nx===-1?'px':hit.nz===1?'nz':'pz';
     else delete torchMount[tmk];
   }
-  if(t===FURNACE){
+  if(typeof isTable1878==='function' && isTable1878(t)){   /* (1.8.78) mesas orientables J2 */
     var fdx=player2.pos.x-(x+0.5), fdz=player2.pos.z-(z+0.5);
     furnaceRot[key(x,y,z)] = Math.abs(fdx)>Math.abs(fdz) ? (fdx>0?Math.PI/2:-Math.PI/2) : (fdz>0?0:Math.PI);
   }
@@ -27770,7 +27811,7 @@ function mpApplyRemoteEdit(e){
      siguiente snapshot del anfitrión resincroniza a quien quedó atrás. */
   if(mpRole && !mpSettings.build && e.by!==mpUid && !isDoorType(e.t) && e.t!==LEVER && e.t!==BUTTON && !(e.t===CROP && (e.rot||0)>=1)) return;   /* (1.8.42) accionar palanca/botón es usar, no construir */
   var x=e.x|0, y=e.y|0, z=e.z|0, t=e.t|0, k=key(x,y,z);
-  if(t===FURNACE && e.rot) furnaceRot[k]=e.rot;
+  if(typeof isTable1878==='function' && isTable1878(t)){ if(e.rot) furnaceRot[k]=e.rot; else delete furnaceRot[k]; }   /* (1.8.78) frente remoto; rot 0 = sur */
   if(isDoorType(t)){
     /* Door edits carry the open flag as +100 on the rot (see
        toggleDoor): a toggle arrives for a cell that is ALREADY a
@@ -27811,7 +27852,7 @@ function mpApplyRemoteEdit(e){
   if(t===TORCH){ var mc=['','px','nx','pz','nz'][e.rot|0]; if(mc) torchMount[k]=mc; else delete torchMount[k]; }   /* a remote torch keeps the wall mount its placer chose */
   if(getB(x,y,z)===t) return;
   if(t===AIR && furnaces[k]) emptyFurnaceInto(x,y,z);   /* a furnace mined by someone else spills its contents here too */
-  if(t!==FURNACE) delete furnaceRot[k];
+  if(!(typeof isTable1878==='function' && isTable1878(t))) delete furnaceRot[k];   /* (1.8.78) */
   if(t!==TORCH) delete torchMount[k];
   setB(x,y,z,t);
   /* Only remesh a chunk that is already generated AND on screen: for
@@ -33704,6 +33745,291 @@ document.addEventListener('keydown',function(e){
   var close=$('craftClose'); if(close) close.textContent='Volver al juego (C)';
   buildBookChrome1877();
 })();
+
+
+/* ================================================================
+   (1.8.78) Mesas y estaciones con cara propia en cada lado.
+   Decro: «mejora la textura de las mesas para que no se repita la
+   misma cara en todos los lados». Hasta la 1.8.77 la fragua, la
+   cocina y el taller usaban UNA textura para las 6 caras; el
+   cofre y la mesa de encantamientos también; el banco de
+   carpintero repetía el lateral en los 4 lados y el horno
+   repetía su lateral en la trasera.
+   Ahora esos 7 bloques usan atlas5: [frente | lado | trasera |
+   tapa | base] (5 tiles de 16 pintados como siempre, subidos a
+   32 con el detalle de la 1.8.76). La tapa es la superficie de
+   trabajo de cada oficio, el frente lleva cajones/boca/puerta,
+   los lados patas y estructura, la trasera es más simple y la
+   base oscura. El frente mira a quien lo coloca: se reutiliza
+   furnaceRot (la rotación guardada del horno desde siempre),
+   así que los bloques viejos ya colocados quedan con una
+   orientación válida (0 = frente al sur) sin tocar saves.
+   La mesa de comedor y la estantería ya eran geometría 3D por
+   color de vértice (1.8.53): se les añade cajón frontal /
+   panel lateral para que frente, lado y trasera se lean
+   distinto también en ellas. Yunque y soporte de pociones
+   (geometría con forma, no cubo) ahora también giran al
+   colocarlos. Sin ids, recetas, colisiones ni saves nuevos.
+   ================================================================ */
+var TABLE_FACES_1878=[CRAFT_TABLE,FURNACE,FORGE_B,KITCHEN_B,SCRAP_B,ENCHANT_TABLE,CHEST];
+function isTable1878(t){
+  return t===CRAFT_TABLE||t===FURNACE||t===ENCHANT_TABLE||t===CHEST||
+         t===ANVIL_B||t===BREW_B||
+         (typeof FORGE_B!=='undefined' && (t===FORGE_B||t===KITCHEN_B||t===SCRAP_B));
+}
+/* --- utilidades de pintado 16×16 (mismo estilo que paintFace) --- */
+function tbRect(g,ox,x,y,w,h,col){ g.fillStyle=col; g.fillRect(ox+x,y,w,h); }
+function tbMoss(g,ox,r,n){ /* toque de musgo en bordes bajos: naturaleza reclamando */
+  for(var i=0;i<n;i++){ var x=(r()*16)|0, y=12+((r()*4)|0);
+    tPx(g,ox,x,y,r()<0.6?'#4a7d3a':'#6a9a4a'); }
+}
+function tbLegs(g,ox,leg,dark,inner){
+  /* patas en las esquinas y hueco en sombra entre ellas */
+  tbRect(g,ox,0,2,3,14,leg); tbRect(g,ox,13,2,3,14,leg);
+  tbRect(g,ox,0,2,1,14,dark); tbRect(g,ox,15,2,1,14,dark);
+  tbRect(g,ox,3,8,10,8,inner);
+  tbRect(g,ox,3,13,10,2,dark);              /* travesaño bajo */
+  tbRect(g,ox,0,14,3,2,dark); tbRect(g,ox,13,14,3,2,dark); /* pies */
+}
+function tbBottom(g,ox,r,base,dark){
+  tFill(g,ox,base); tSpeck(g,ox,r,dark,26);
+  tbRect(g,ox,0,0,16,2,dark); tbRect(g,ox,0,14,16,2,dark);
+  tbRect(g,ox,0,0,2,16,dark); tbRect(g,ox,14,0,2,16,dark);
+  tbRect(g,ox,1,1,3,3,dark); tbRect(g,ox,12,1,3,3,dark);
+  tbRect(g,ox,1,12,3,3,dark); tbRect(g,ox,12,12,3,3,dark); /* patas desde abajo */
+}
+function paintTableFace1878(g,ox,type,face,r){
+  if(!BLOCKS[type] || !BLOCKS[type].atlas5) return false;
+  var i,x,y;
+  if(type===CRAFT_TABLE){ /* banco de carpintero: madera reciclada */
+    if(face==='top'){
+      paintCraftTop(g,ox,r);
+      tbRect(g,ox,2,12,7,1,'#8a6a38'); tbRect(g,ox,9,11,4,2,'#c9c9c9'); /* serrucho */
+      for(i=0;i<4;i++) tPx(g,ox,10+i,13,'#8a8f96');
+      tbRect(g,ox,12,2,1,5,'#e0b62a'); tPx(g,ox,12,7,'#2c2c33');        /* lápiz */
+      tSpeck(g,ox,r,'#e8d9b0',7);                                        /* virutas */
+    } else if(face==='front'){
+      paintPlanks(g,ox,r);
+      tbRect(g,ox,0,0,16,3,'#8a6134'); tbRect(g,ox,0,0,16,1,'#c49e5f'); /* tapa de frente */
+      tbRect(g,ox,1,4,6,5,'#a87c3a'); tbRect(g,ox,9,4,6,5,'#a87c3a');   /* dos cajones */
+      tbRect(g,ox,1,4,6,1,'#6e5327'); tbRect(g,ox,9,4,6,1,'#6e5327');
+      tbRect(g,ox,3,6,2,1,'#3a3a40'); tbRect(g,ox,11,6,2,1,'#3a3a40');  /* tiradores */
+      tbRect(g,ox,1,10,3,4,'#4a4a52'); tbRect(g,ox,2,9,1,2,'#8a8f96');  /* tornillo de banco */
+      tbRect(g,ox,6,11,9,3,'#54381c');                                   /* hueco bajo */
+      tbRect(g,ox,0,14,2,2,'#54381c'); tbRect(g,ox,14,14,2,2,'#54381c');
+      tbMoss(g,ox,r,4);
+    } else if(face==='side'){
+      paintPlanks(g,ox,r);
+      tbRect(g,ox,0,0,16,3,'#8a6134'); tbRect(g,ox,0,0,16,1,'#c49e5f');
+      tbLegs(g,ox,'#77572c','#54381c','#3a2a16');
+      tbRect(g,ox,4,9,8,2,'#a87c3a'); tbRect(g,ox,5,7,6,2,'#bd9a5e');   /* tablas en la balda */
+      tbRect(g,ox,11,3,3,3,'#3f3f46'); tbRect(g,ox,12,6,1,4,'#8a6a38'); /* martillo colgado */
+      tbMoss(g,ox,r,5);
+    } else if(face==='back'){
+      paintPlanks(g,ox,r);
+      tbRect(g,ox,0,0,16,3,'#77572c');
+      for(i=0;i<12;i++){ tPx(g,ox,2+i,13-i,'#6e5327'); tPx(g,ox,2+i,3+i,'#6e5327'); } /* aspa */
+      tbRect(g,ox,0,14,2,2,'#54381c'); tbRect(g,ox,14,14,2,2,'#54381c');
+      tbMoss(g,ox,r,9);
+    } else tbBottom(g,ox,r,'#54381c','#3a2812');
+    return true;
+  }
+  if(type===FURNACE){ /* horno: frente/tapa/base de siempre, trasera nueva */
+    if(face==='front') paintFurnaceFront(g,ox,r);
+    else if(face==='top') paintFurnaceTop(g,ox,r);
+    else if(face==='bottom') paintFurnaceBottom(g,ox,r);
+    else if(face==='back'){
+      paintFurnaceSide(g,ox,r);
+      tbRect(g,ox,5,4,6,5,'#2e2e34');                                   /* rejilla trasera */
+      for(y=5;y<9;y++) tbRect(g,ox,6,y,4,1,'#141418');
+      tbRect(g,ox,6,10,4,3,'rgba(20,16,12,.55)');                       /* hollín */
+      tbMoss(g,ox,r,7);
+    } else paintFurnaceSide(g,ox,r);
+    return true;
+  }
+  if(type===FORGE_B){ /* fragua: piedra, boca encendida, fuelle */
+    if(face==='top'){
+      paintStone(g,ox,r);
+      tbRect(g,ox,0,0,16,2,'#6e5a50'); tbRect(g,ox,0,14,16,2,'#463832');
+      tbRect(g,ox,5,5,6,4,'#3a3a40'); tbRect(g,ox,6,6,4,2,'#55555f');   /* yunquecillo */
+      tbRect(g,ox,7,9,2,3,'#2e2e34');
+      tbRect(g,ox,11,2,3,3,'#1a0d06'); tbRect(g,ox,12,3,1,1,'#ff7a1a'); /* brasas */
+      tPx(g,ox,11,3,'#ffc230'); tPx(g,ox,13,4,'#e07b2a');
+      tbRect(g,ox,2,11,5,1,'#8a6a38'); tbRect(g,ox,7,10,3,2,'#c9c9c9'); /* martillo */
+      tbRect(g,ox,2,3,3,2,'#d8d8d8');                                   /* lingote */
+    } else if(face==='front'){
+      paintStone(g,ox,r);
+      for(y=3;y<16;y+=4) tbRect(g,ox,0,y,16,1,'#5d4a42');
+      tbRect(g,ox,2,1,12,3,'#2e2e34'); tbRect(g,ox,4,1,8,1,'#55555f');  /* campana */
+      tbRect(g,ox,3,6,10,7,'#1a0d06');                                  /* boca */
+      tbRect(g,ox,5,9,6,4,'#ff7a1a'); tbRect(g,ox,6,10,4,3,'#ffc230');
+      tbRect(g,ox,7,11,2,2,'#fff3b0');
+      tbRect(g,ox,3,5,10,1,'#3a3a40'); tbRect(g,ox,2,13,12,2,'#2e2e34');/* repisa y cajón de ceniza */
+      tbRect(g,ox,7,13,2,1,'#8a8f96');
+      tbMoss(g,ox,r,4);
+    } else if(face==='side'){
+      paintStone(g,ox,r);
+      for(y=3;y<16;y+=4) tbRect(g,ox,0,y,16,1,'#5d4a42');
+      tbRect(g,ox,2,5,8,6,'#8a6134'); tbRect(g,ox,3,6,6,4,'#a87c3a');   /* fuelle */
+      for(i=0;i<4;i++) tbRect(g,ox,3+i*2,6,1,4,'#6e5327');
+      tbRect(g,ox,10,7,4,2,'#3a3a40');                                  /* tubo */
+      tbRect(g,ox,1,13,14,2,'#463832'); tbMoss(g,ox,r,6);
+    } else if(face==='back'){
+      paintStone(g,ox,r);
+      for(y=3;y<16;y+=4) tbRect(g,ox,0,y,16,1,'#5d4a42');
+      tbRect(g,ox,6,0,4,10,'#3a3a40'); tbRect(g,ox,7,0,1,10,'#55555f'); /* chimenea */
+      tbRect(g,ox,5,10,6,4,'#2e2e34'); tbRect(g,ox,6,11,4,2,'#141418');
+      tbMoss(g,ox,r,10);
+    } else tbBottom(g,ox,r,'#4a3a34','#2e2420');
+    return true;
+  }
+  if(type===KITCHEN_B){ /* cocina: encimera, olla, horno con ventana */
+    if(face==='top'){
+      paintPlanks(g,ox,r);
+      tbRect(g,ox,0,0,16,16,'rgba(232,220,192,.25)');
+      tbRect(g,ox,5,4,6,6,'#3a3a40'); tbRect(g,ox,6,5,4,4,'#c2502e');   /* olla de guiso */
+      tPx(g,ox,7,6,'#e07b2a'); tPx(g,ox,8,7,'#5d8a3c'); tPx(g,ox,6,8,'#f2c230');
+      tbRect(g,ox,1,11,6,4,'#d8c491');                                  /* tabla de cortar */
+      tbRect(g,ox,2,12,3,1,'#e07b2a'); tPx(g,ox,5,12,'#5d8a3c');        /* zanahoria */
+      tbRect(g,ox,12,11,3,3,'#5d8a3c'); tSpeck(g,ox,r,'#7ab648',6);     /* hierbas */
+      tbRect(g,ox,12,2,2,2,'#f2ead8');                                  /* salero */
+    } else if(face==='front'){
+      paintPlanks(g,ox,r);
+      tbRect(g,ox,0,2,16,2,'#e8dcc0'); tbRect(g,ox,0,4,16,1,'#c9b890'); /* encimera */
+      tbRect(g,ox,3,6,10,7,'#3a3a40');                                  /* puerta del horno */
+      tbRect(g,ox,5,8,6,3,'#1c1410'); tbRect(g,ox,6,9,2,1,'#ff9a3d');   /* ventana encendida */
+      tbRect(g,ox,3,6,10,1,'#8a8f96');
+      tPx(g,ox,4,5,'#2e2e34'); tPx(g,ox,7,5,'#2e2e34'); tPx(g,ox,10,5,'#c2502e'); /* mandos */
+      tbRect(g,ox,13,5,2,6,'#e8dcc0'); tbRect(g,ox,13,7,2,1,'#c2502e'); /* paño colgado */
+      tbRect(g,ox,0,14,2,2,'#54381c'); tbRect(g,ox,14,14,2,2,'#54381c');
+    } else if(face==='side'){
+      paintPlanks(g,ox,r);
+      tbRect(g,ox,0,2,16,2,'#e8dcc0');
+      tbLegs(g,ox,'#77572c','#54381c','#3a2a16');
+      tbRect(g,ox,4,6,3,3,'#c9d8d0'); tbRect(g,ox,4,6,3,1,'#8a6a38');   /* tarros */
+      tbRect(g,ox,9,6,3,3,'#e8b93e'); tbRect(g,ox,9,6,3,1,'#8a6a38');
+      tbRect(g,ox,6,10,4,2,'#5d8a3c');                                  /* manojo de hierbas */
+      tbMoss(g,ox,r,4);
+    } else if(face==='back'){
+      paintPlanks(g,ox,r);
+      tbRect(g,ox,0,2,16,2,'#c9b890');
+      tbRect(g,ox,11,0,3,9,'#8a8f96'); tbRect(g,ox,12,0,1,9,'#c7d0d9'); /* tubo de humo */
+      tbRect(g,ox,2,6,7,7,'#8a6134'); tbRect(g,ox,3,7,5,5,'#77572c');   /* panel simple */
+      tbMoss(g,ox,r,9);
+    } else tbBottom(g,ox,r,'#54381c','#3a2812');
+    return true;
+  }
+  if(type===SCRAP_B){ /* taller de chatarra: paneles remachados */
+    if(face==='top'){
+      tFill(g,ox,'#7a7f86'); tSpeck(g,ox,r,'#8a9098',22); tSpeck(g,ox,r,'#666c74',18);
+      tbRect(g,ox,1,1,7,6,'#4a7a8c');                                   /* plano */
+      tbRect(g,ox,2,2,5,1,'#cfeef5'); tbRect(g,ox,2,4,3,1,'#cfeef5');
+      tbRect(g,ox,10,9,4,4,'#2e3438'); tbRect(g,ox,11,10,2,2,'#c7d0d9');/* engranaje */
+      tbRect(g,ox,11,8,2,1,'#c7d0d9'); tbRect(g,ox,11,13,2,1,'#c7d0d9');
+      tbRect(g,ox,9,3,6,1,'#c7d0d9'); tbRect(g,ox,14,2,2,3,'#8a9098');  /* llave inglesa */
+      tPx(g,ox,3,12,'#e8edf2'); tPx(g,ox,5,13,'#e8edf2'); tPx(g,ox,7,12,'#f2c230'); /* tornillos */
+    } else if(face==='front'){
+      tFill(g,ox,'#7a7f86'); tSpeck(g,ox,r,'#8a9098',20);
+      tbRect(g,ox,0,0,16,3,'#b08b4f'); tbRect(g,ox,0,0,16,1,'#d8b878');  /* encimera de madera reciclada */
+      tbRect(g,ox,1,5,9,5,'#4a7a8c');                                   /* cajón grande */
+      tbRect(g,ox,1,5,9,1,'#2e3438'); tbRect(g,ox,4,7,3,1,'#e8edf2');
+      tbRect(g,ox,11,5,4,8,'#666c74');                                  /* puerta */
+      tbRect(g,ox,12,8,1,2,'#e8edf2');
+      [[1,4],[9,4],[1,13],[14,4],[14,13]].forEach(function(p){ tPx(g,ox,p[0],p[1],'#e8edf2'); });
+      tbRect(g,ox,2,11,7,2,'#2e3438'); tbMoss(g,ox,r,4);
+    } else if(face==='side'){
+      tFill(g,ox,'#666c74'); tSpeck(g,ox,r,'#7a7f86',18);
+      tbRect(g,ox,0,0,16,3,'#b08b4f');
+      tbRect(g,ox,2,4,12,8,'#4a4e54');                                  /* tablero de herramientas */
+      for(y=5;y<12;y+=2) for(x=3;x<14;x+=2) tPx(g,ox,x,y,'#2e3438');
+      tbRect(g,ox,4,5,1,5,'#c7d0d9'); tbRect(g,ox,3,5,3,1,'#8a9098');   /* destornillador */
+      tbRect(g,ox,9,5,3,2,'#c2502e'); tbRect(g,ox,10,7,1,4,'#8a6a38');  /* martillo */
+      tbRect(g,ox,0,14,3,2,'#2e3438'); tbRect(g,ox,13,14,3,2,'#2e3438');
+      tbMoss(g,ox,r,5);
+    } else if(face==='back'){
+      tFill(g,ox,'#666c74'); tSpeck(g,ox,r,'#7a7f86',16); tSpeck(g,ox,r,'#8a5a3a',8); /* óxido */
+      tbRect(g,ox,0,0,16,3,'#8a6a38');
+      tbRect(g,ox,3,5,10,6,'#565c64');                                  /* rejilla */
+      for(y=6;y<11;y+=2) tbRect(g,ox,4,y,8,1,'#2e3438');
+      [[1,4],[14,4],[1,13],[14,13]].forEach(function(p){ tPx(g,ox,p[0],p[1],'#c7d0d9'); });
+      tbMoss(g,ox,r,10);
+    } else tbBottom(g,ox,r,'#3a3e44','#24282e');
+    return true;
+  }
+  if(type===ENCHANT_TABLE){ /* mesa de encantamientos: obsidiana y diamante */
+    if(face==='top'){
+      tFill(g,ox,'#17102a'); tSpeck(g,ox,r,'#241745',20); tSpeck(g,ox,r,'#3b2566',8);
+      tbRect(g,ox,3,4,10,8,'#8c2f26');                                  /* libro abierto */
+      tbRect(g,ox,4,5,4,6,'#f2ead8'); tbRect(g,ox,8,5,4,6,'#f2ead8');
+      tbRect(g,ox,5,7,2,1,'#9a8f78'); tbRect(g,ox,9,7,2,1,'#9a8f78');
+      tbRect(g,ox,5,9,2,1,'#9a8f78'); tbRect(g,ox,9,9,2,1,'#c77dff');
+      [[1,1],[13,1],[1,13],[13,13]].forEach(function(p){ tbRect(g,ox,p[0],p[1],2,2,'#4fe3d0'); });
+      tSpeck(g,ox,r,'#c77dff',5);
+    } else if(face==='front'){
+      tFill(g,ox,'#17102a'); tSpeck(g,ox,r,'#241745',18);
+      tbRect(g,ox,0,0,16,3,'#241745'); tbRect(g,ox,0,0,16,1,'#4a2d82');
+      tbRect(g,ox,5,3,6,8,'#8c2f26');                                   /* paño rojo */
+      tbRect(g,ox,6,4,4,6,'#a83a30'); tbRect(g,ox,7,6,2,2,'#f2c230');   /* emblema */
+      tbRect(g,ox,1,5,2,2,'#4fe3d0'); tbRect(g,ox,13,5,2,2,'#4fe3d0');  /* diamantes */
+      tbRect(g,ox,0,13,16,3,'#0d0819'); tSpeck(g,ox,r,'#c77dff',4);
+    } else if(face==='side'){
+      tFill(g,ox,'#1f1638'); tSpeck(g,ox,r,'#2a1c4e',16);
+      tbRect(g,ox,0,0,16,3,'#241745');
+      tbRect(g,ox,2,5,12,2,'#3b2566'); tbRect(g,ox,2,10,12,2,'#120b21');/* estratos */
+      tbRect(g,ox,7,6,2,4,'#4fe3d0');                                   /* gema lateral */
+      tbRect(g,ox,0,13,16,3,'#0d0819'); tSpeck(g,ox,r,'#8a63d8',4);
+    } else if(face==='back'){
+      tFill(g,ox,'#120b21'); tSpeck(g,ox,r,'#1f1638',16);
+      tbRect(g,ox,0,0,16,3,'#1c1233');
+      tbRect(g,ox,7,6,2,4,'#4a2d82'); tbRect(g,ox,6,7,4,1,'#4a2d82');   /* runa tenue */
+      tbRect(g,ox,0,13,16,3,'#0d0819'); tbMoss(g,ox,r,5);
+    } else tbBottom(g,ox,r,'#120b21','#080512');
+    return true;
+  }
+  if(type===CHEST){ /* cofre: tapa, cierre al frente, bisagras atrás */
+    if(face==='top'){
+      paintPlanks(g,ox,r);
+      tbRect(g,ox,0,0,16,2,'#54381c'); tbRect(g,ox,0,14,16,2,'#54381c');
+      tbRect(g,ox,2,0,2,16,'#3a3a40'); tbRect(g,ox,12,0,2,16,'#3a3a40');/* bandas */
+      tbRect(g,ox,7,12,2,3,'#c9c9c9');                                  /* cierre asomando */
+      tSpeck(g,ox,r,'#e8d9b0',4);
+    } else if(face==='front'){
+      paintChestTex(g,ox,r);
+      tbRect(g,ox,2,0,2,16,'#3a3a40'); tbRect(g,ox,12,0,2,16,'#3a3a40');
+      tbRect(g,ox,6,4,4,5,'#2e2e34'); tbRect(g,ox,7,5,2,3,'#f2c230');   /* cerradura dorada */
+      tPx(g,ox,7,6,'#8a6a1e');
+      tbMoss(g,ox,r,3);
+    } else if(face==='side'){
+      paintPlanks(g,ox,r);
+      tbRect(g,ox,0,5,16,1,'#54381c'); tbRect(g,ox,0,6,16,1,'#77572c'); /* tapa */
+      tbRect(g,ox,0,0,2,16,'#3a3a40'); tbRect(g,ox,14,0,2,16,'#3a3a40');
+      tbRect(g,ox,5,8,6,1,'#2e2e34'); tbRect(g,ox,5,8,1,3,'#2e2e34');   /* asa lateral */
+      tbRect(g,ox,10,8,1,3,'#2e2e34'); tbRect(g,ox,6,10,4,1,'#8a8f96');
+      tbRect(g,ox,1,14,3,2,'#54381c'); tbRect(g,ox,12,14,3,2,'#54381c');
+      tbMoss(g,ox,r,5);
+    } else if(face==='back'){
+      paintPlanks(g,ox,r);
+      tbRect(g,ox,0,5,16,1,'#54381c'); tbRect(g,ox,0,6,16,1,'#77572c');
+      tbRect(g,ox,2,0,2,16,'#3a3a40'); tbRect(g,ox,12,0,2,16,'#3a3a40');
+      tbRect(g,ox,2,4,2,3,'#8a8f96'); tbRect(g,ox,12,4,2,3,'#8a8f96');  /* bisagras */
+      tbMoss(g,ox,r,9);
+    } else tbBottom(g,ox,r,'#54381c','#3a2812');
+    return true;
+  }
+  return false;
+}
+/* Activar atlas5 y reconstruir materiales (buildMaterials ya corrió
+   en initThree, antes de este módulo, como en la 1.8.77). */
+TABLE_FACES_1878.forEach(function(t){
+  BLOCKS[t].atlas5=true; delete BLOCKS[t].atlas; delete BLOCKS[t].atlas4;
+  if(typeof materials!=='undefined' && typeof THREE!=='undefined'){
+    var old=materials[t];
+    materials[t]=new THREE.MeshLambertMaterial({ map:makeTexture(t) });
+    if(t===FORGE_B) materials[t].emissive=new THREE.Color(0x2a1204);
+    if(old && old.map && old.map.dispose) old.map.dispose();
+    if(old && old.dispose) old.dispose();
+  }
+});
 
 </script>
 </body>

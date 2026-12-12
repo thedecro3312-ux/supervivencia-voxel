@@ -4,9 +4,9 @@
   "appVersionCode": 2,
   "windowsVersionCode": 2,
   "windowsVersion": "1.1.0",
-  "gameVersion": "1.8.77",
+  "gameVersion": "1.8.78",
   "gameUrl": "https://thedecro3312-ux.github.io/supervivencia-voxel/",
   "apkUrl": "https://thedecro3312-ux.github.io/supervivencia-voxel/SUPERVIVENCIA-VOXEL-v1.1.0.apk",
   "setupUrl": "https://thedecro3312-ux.github.io/supervivencia-voxel/SUPERVIVENCIA-VOXEL-Setup-v1.1.0.exe",
-  "notes": "📖 Nuevo crafteo sin cuadrícula: libro de recetas con clic (tecla C), pestañas, buscador, materiales en rojo si te faltan y ⏳ tiempo de armado con cola. Estaciones de trabajo: a mano lo básico, 🪵 banco de carpintero (tu mesa de siempre), 🔥 fragua para metal y rieles, 🍳 cocina para comida elaborada y latas, ♻️ taller de chatarra para reciclar ruinas en bicicleta, patineta, globo y cohetes. La cola sigue trabajando aunque te alejes y avisa al terminar; a mano te ocupa las manos."
+  "notes": "🪑🎨 Mesas con cara propia en cada lado: banco de carpintero, fragua, cocina, taller de chatarra, horno, mesa de encantamientos y cofre ya no repiten la misma textura en todos los lados. Cada uno tiene su tapa de trabajo (herramientas, olla, plano, libro abierto…), frente con cajones, boca o puerta, laterales con patas y estructura, trasera más simple con un toque de musgo y base oscura. Al colocarlos el frente mira hacia ti; los ya puestos quedan como están. La mesa de comedor gana un cajón frontal, la estantería paneles laterales, y el yunque y el soporte de pociones también giran al colocarlos."
 }
